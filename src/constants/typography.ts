@@ -1,27 +1,24 @@
-import { Platform } from 'react-native';
+import { appTheme } from './design';
 
 export const typography = {
-  fontFamily: Platform.select({
-    ios: 'System',
-    android: 'Roboto',
-    default: 'System',
-  }),
-  
+  fontFamily: appTheme.typography.familyBody,
+  headingFamily: appTheme.typography.familyHeading,
+
   fontSize: {
-    xs: 11,
-    sm: 12,
-    md: 13,
-    lg: 14,
-    xl: 15,
-    xxl: 18,
-    xxxl: 20,
-    display: 28,
+    xs: appTheme.typography.size.caption,
+    sm: 13,
+    md: appTheme.typography.size.body,
+    lg: 15,
+    xl: appTheme.typography.size.bodyLg,
+    xxl: appTheme.typography.size.title,
+    xxxl: 24,
+    display: appTheme.typography.size.hero,
   },
-  
+
   fontWeight: {
-    regular: '400',
-    medium: '500',
-    semibold: '600',
-    bold: '700',
+    regular: appTheme.typography.weight.regular,
+    medium: appTheme.typography.weight.medium,
+    semibold: appTheme.typography.weight.semibold,
+    bold: appTheme.typography.weight.bold,
   },
 };

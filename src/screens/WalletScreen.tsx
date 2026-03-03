@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Badge } from '../components/common/Badge';
-import { Button } from '../components/common/Button';
+import { Badge, Button } from '../components/common';
+import { appTheme } from '../constants/design';
 import { ApiError } from '../services/api/client';
 import { Credential, getHolderCredentials } from '../services/api/walletApi';
+import FadeInSection from '../components/common/FadeInSection';
 
 const DEMO_HOLDER_DID = 'did:example:holder-001';
 const MAX_RECENT_ITEMS = 6;
@@ -14,7 +15,7 @@ const statusTone: Record<Credential['status'], 'success' | 'warning'> = {
   REVOKED: 'warning',
 };
 
-export const WalletScreen: React.FC = () => {
+const WalletScreen: React.FC = () => {
   const [credentials, setCredentials] = useState<Credential[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -53,85 +54,102 @@ export const WalletScreen: React.FC = () => {
   }, [credentials]);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={{ flex: 1, backgroundColor: appTheme.colors.background }}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.title}>Credential Wallet</Text>
+        <FadeInSection>
+          <Text style={styles.title}>Credential Wallet</Text>
+          <Text style={styles.subtitle}>Your recent records and status from the wallet API.</Text>
+        </FadeInSection>
 
-        <View style={styles.actions}>
+        <FadeInSection delay={40} style={styles.actions}>
           <Button title="Add Document" variant="secondary" style={styles.actionButton} />
-          <Button title="Refresh" style={styles.actionButton} onPress={() => void loadCredentials()} loading={isLoading} />
-        </View>
+          <Button
+            title="Refresh"
+            style={styles.actionButton}
+            onPress={() => void loadCredentials()}
+            loading={isLoading}
+          />
+        </FadeInSection>
 
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Recent Documents</Text>
-          <Text style={styles.sectionSubtitle}>Holder DID: {DEMO_HOLDER_DID}</Text>
-        </View>
-        <View style={styles.listCard}>
-          {errorMessage ? (
-            <View style={styles.messageRow}>
-              <Text style={styles.errorText}>{errorMessage}</Text>
-            </View>
-          ) : recentActivity.length === 0 && !isLoading ? (
-            <View style={styles.messageRow}>
-              <Text style={styles.emptyText}>No credentials returned from the API.</Text>
-            </View>
-          ) : (
-            recentActivity.map((item, index) => (
-              <View
-                key={item.id}
-                style={[styles.activityRow, index < recentActivity.length - 1 && styles.rowBorder]}>
-                <View style={styles.activityInfo}>
-                  <Text style={styles.activityTitle}>{item.title}</Text>
-                  <Text style={styles.activityDate}>{item.date}</Text>
-                </View>
-                <Badge label={item.status} tone={statusTone[item.status]} />
+        <FadeInSection delay={80}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Recent Documents</Text>
+            <Text style={styles.sectionSubtitle}>Holder DID: {DEMO_HOLDER_DID}</Text>
+          </View>
+          <View style={styles.listCard}>
+            {errorMessage ? (
+              <View style={styles.messageRow}>
+                <Text style={styles.errorText}>{errorMessage}</Text>
               </View>
-            ))
-          )}
-        </View>
+            ) : recentActivity.length === 0 && !isLoading ? (
+              <View style={styles.messageRow}>
+                <Text style={styles.emptyText}>No credentials returned from the API.</Text>
+              </View>
+            ) : (
+              recentActivity.map((item, index) => (
+                <View
+                  key={item.id}
+                  style={[styles.activityRow, index < recentActivity.length - 1 && styles.rowBorder]}>
+                  <View style={styles.activityInfo}>
+                    <Text style={styles.activityTitle}>{item.title}</Text>
+                    <Text style={styles.activityDate}>{item.date}</Text>
+                  </View>
+                  <Badge label={item.status} tone={statusTone[item.status]} />
+                </View>
+              ))
+            )}
+          </View>
+        </FadeInSection>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#f8fafc',
-  },
   content: {
-    padding: 16,
-    gap: 16,
+    paddingHorizontal: appTheme.spacing.screenH,
+    paddingTop: appTheme.spacing.screenTop,
+    paddingBottom: 132,
+    gap: appTheme.spacing.lg,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#0f172a',
-    marginTop: 8,
+    fontSize: appTheme.typography.size.hero,
+    fontWeight: appTheme.typography.weight.bold,
+    color: appTheme.colors.text,
+    fontFamily: appTheme.typography.familyHeading,
+  },
+  subtitle: {
+    marginTop: 4,
+    fontSize: appTheme.typography.size.body,
+    color: appTheme.colors.textMuted,
+    fontFamily: appTheme.typography.familyBody,
   },
   sectionHeader: {
-    marginTop: 4,
+    marginBottom: appTheme.spacing.sm,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#0f172a',
+    fontSize: appTheme.typography.size.title,
+    fontWeight: appTheme.typography.weight.bold,
+    color: appTheme.colors.text,
+    fontFamily: appTheme.typography.familyHeading,
   },
   sectionSubtitle: {
     marginTop: 4,
-    fontSize: 12,
-    color: '#64748b',
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.textSubtle,
+    fontFamily: appTheme.typography.familyBody,
   },
   listCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 14,
+    backgroundColor: appTheme.colors.surface,
+    borderRadius: appTheme.radius.xl,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: appTheme.colors.border,
     overflow: 'hidden',
+    ...appTheme.shadow.soft,
   },
   rowBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
+    borderBottomColor: appTheme.colors.border,
   },
   actions: {
     flexDirection: 'row',
@@ -141,8 +159,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   activityRow: {
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: appTheme.spacing.lg,
+    paddingVertical: appTheme.spacing.md,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -152,26 +170,30 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   activityTitle: {
-    fontSize: 15,
-    color: '#0f172a',
-    fontWeight: '600',
+    fontSize: appTheme.typography.size.body,
+    color: appTheme.colors.text,
+    fontWeight: appTheme.typography.weight.semibold,
+    fontFamily: appTheme.typography.familyBody,
   },
   activityDate: {
     marginTop: 2,
-    fontSize: 12,
-    color: '#64748b',
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.textSubtle,
+    fontFamily: appTheme.typography.familyBody,
   },
   messageRow: {
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: appTheme.spacing.lg,
+    paddingVertical: appTheme.spacing.md,
   },
   emptyText: {
-    fontSize: 14,
-    color: '#64748b',
+    fontSize: appTheme.typography.size.body,
+    color: appTheme.colors.textSubtle,
+    fontFamily: appTheme.typography.familyBody,
   },
   errorText: {
-    fontSize: 14,
-    color: '#b91c1c',
+    fontSize: appTheme.typography.size.body,
+    color: appTheme.colors.danger,
+    fontFamily: appTheme.typography.familyBody,
   },
 });
 

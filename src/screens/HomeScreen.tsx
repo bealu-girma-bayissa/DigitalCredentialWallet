@@ -1,10 +1,10 @@
 import React from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Button } from '../components/common/Button';
-import { Badge } from '../components/common/Badge';
-import QuickActionCard from '../components/home/QuickActionCard';
+import { Badge, Button, FadeInSection, ScreenBackground } from '../components/common';
 import ActivityItem from '../components/home/ActivityItem';
+import QuickActionCard from '../components/home/QuickActionCard';
+import { appTheme } from '../constants/design';
 
 const activities = [
   { id: '1', title: 'Credential Verified', date: 'Today', status: 'Completed' as const },
@@ -14,74 +14,138 @@ const activities = [
 
 export default function HomeScreen() {
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>VC Wallet</Text>
-        <Text style={styles.subtitle}>Manage credentials and identity securely.</Text>
+    <ScreenBackground>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <FadeInSection>
+          <Text style={styles.eyebrow}>Identity Hub</Text>
+          <Text style={styles.title}>VC Wallet</Text>
+          <Text style={styles.subtitle}>Manage credentials and identity with privacy-first controls.</Text>
+        </FadeInSection>
 
-        <View style={styles.statusCard}>
-          <Text style={styles.statusTitle}>Wallet Status</Text>
-          <Badge label="Active" tone="success" />
+        <FadeInSection delay={40} style={styles.statusCard}>
+          <View style={styles.statusRow}>
+            <Text style={styles.statusTitle}>Wallet Status</Text>
+            <Badge label="Active" tone="success" />
+          </View>
           <Text style={styles.statusText}>Last sync: just now</Text>
-        </View>
+        </FadeInSection>
 
-        <View style={styles.actions}>
+        <FadeInSection delay={80} style={styles.actions}>
           <QuickActionCard title="Scan" subtitle="Import credential" />
           <QuickActionCard title="Share" subtitle="Send credential" />
-        </View>
+        </FadeInSection>
 
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
-        </View>
-        <View style={styles.row}>
-          <Button title="Scan Credential" style={styles.button} />
-          <Button title="Add Credential" variant="secondary" style={styles.button} />
-        </View>
+        <FadeInSection delay={120}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Quick Actions</Text>
+          </View>
+          <View style={styles.row}>
+            <Button title="Scan Credential" style={styles.button} />
+            <Button title="Add Credential" variant="secondary" style={styles.button} />
+          </View>
+        </FadeInSection>
 
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Recent Activity</Text>
-        </View>
-        <View style={styles.list}>
-          {activities.map((item, index) => (
-            <ActivityItem
-              key={item.id}
-              title={item.title}
-              date={item.date}
-              status={item.status}
-              border={index < activities.length - 1}
-            />
-          ))}
-        </View>
+        <FadeInSection delay={160}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Recent Activity</Text>
+          </View>
+          <View style={styles.list}>
+            {activities.map((item, index) => (
+              <ActivityItem
+                key={item.id}
+                title={item.title}
+                date={item.date}
+                status={item.status}
+                border={index < activities.length - 1}
+              />
+            ))}
+          </View>
+        </FadeInSection>
       </ScrollView>
-    </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#f8fafc' },
-  content: { padding: 16, gap: 16 },
-  title: { fontSize: 28, fontWeight: '700', color: '#0f172a' },
-  subtitle: { fontSize: 14, color: '#475569' },
-  statusCard: {
-    backgroundColor: '#fff',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    padding: 14,
-    gap: 8,
+  content: {
+    paddingHorizontal: appTheme.spacing.screenH,
+    paddingTop: appTheme.spacing.screenTop,
+    paddingBottom: 132,
+    gap: appTheme.spacing.lg,
   },
-  statusTitle: { fontSize: 16, fontWeight: '700', color: '#0f172a' },
-  statusText: { fontSize: 13, color: '#64748b' },
-  actions: { flexDirection: 'row', gap: 10 },
-  sectionHeader: { marginTop: 2 },
-  sectionTitle: { fontSize: 18, fontWeight: '700', color: '#0f172a' },
-  row: { flexDirection: 'row', gap: 10 },
-  button: { flex: 1 },
-  list: {
-    backgroundColor: '#fff',
-    borderRadius: 14,
+  eyebrow: {
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.primary,
+    fontWeight: appTheme.typography.weight.semibold,
+    fontFamily: appTheme.typography.familyBody,
+    textTransform: 'uppercase',
+    letterSpacing: 0.9,
+  },
+  title: {
+    marginTop: 2,
+    fontSize: appTheme.typography.size.hero,
+    fontWeight: appTheme.typography.weight.bold,
+    fontFamily: appTheme.typography.familyHeading,
+    color: appTheme.colors.text,
+  },
+  subtitle: {
+    marginTop: 4,
+    fontSize: appTheme.typography.size.body,
+    color: appTheme.colors.textMuted,
+    fontFamily: appTheme.typography.familyBody,
+  },
+  statusCard: {
+    backgroundColor: appTheme.colors.surface,
+    borderRadius: appTheme.radius.xl,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: appTheme.colors.border,
+    padding: appTheme.spacing.lg,
+    gap: appTheme.spacing.sm,
+    ...appTheme.shadow.strong,
+  },
+  statusRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 10,
+  },
+  statusTitle: {
+    fontSize: appTheme.typography.size.title,
+    fontWeight: appTheme.typography.weight.bold,
+    fontFamily: appTheme.typography.familyHeading,
+    color: appTheme.colors.text,
+  },
+  statusText: {
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.textSubtle,
+    fontFamily: appTheme.typography.familyBody,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  sectionHeader: {
+    marginBottom: appTheme.spacing.sm,
+  },
+  sectionTitle: {
+    fontSize: appTheme.typography.size.title,
+    fontWeight: appTheme.typography.weight.bold,
+    fontFamily: appTheme.typography.familyHeading,
+    color: appTheme.colors.text,
+  },
+  row: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  button: {
+    flex: 1,
+  },
+  list: {
+    backgroundColor: appTheme.colors.surface,
+    borderRadius: appTheme.radius.xl,
+    borderWidth: 1,
+    borderColor: appTheme.colors.border,
     overflow: 'hidden',
+    ...appTheme.shadow.soft,
   },
 });

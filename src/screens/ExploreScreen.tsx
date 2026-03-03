@@ -1,5 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput } from 'react-native';
+
+import { FadeInSection, ScreenBackground } from '../components/common';
+import { appTheme } from '../constants/design';
 
 const items = [
   { id: '1', title: 'What is a Verifiable Credential?', text: 'A tamper-evident digital credential.' },
@@ -16,76 +19,116 @@ export default function ExploreScreen() {
       return items;
     }
 
-    return items.filter(
-      (item) =>
-        item.title.toLowerCase().includes(term) || item.text.toLowerCase().includes(term)
-    );
+    return items.filter((item) => item.title.toLowerCase().includes(term) || item.text.toLowerCase().includes(term));
   }, [query]);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>Explore</Text>
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search credentials and topics..."
-          placeholderTextColor="#94a3b8"
-          style={styles.searchInput}
-          autoCorrect={false}
-          autoCapitalize="none"
-        />
+    <ScreenBackground>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <FadeInSection>
+          <Text style={styles.title}>Explore</Text>
+          <Text style={styles.subtitle}>Learning resources and insights for verifiable credentials.</Text>
+        </FadeInSection>
+
+        <FadeInSection delay={40}>
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search credentials and topics..."
+            placeholderTextColor={appTheme.colors.textSubtle}
+            style={styles.searchInput}
+            autoCorrect={false}
+            autoCapitalize="none"
+          />
+        </FadeInSection>
 
         {filteredItems.length === 0 ? (
-          <View style={styles.emptyCard}>
+          <FadeInSection delay={80} style={styles.emptyCard}>
             <Text style={styles.emptyTitle}>No results found</Text>
             <Text style={styles.emptyText}>Try another keyword.</Text>
-          </View>
+          </FadeInSection>
         ) : (
-          filteredItems.map((item) => (
-            <View key={item.id} style={styles.card}>
+          filteredItems.map((item, index) => (
+            <FadeInSection key={item.id} delay={80 + index * 40} style={styles.card}>
               <Text style={styles.cardTitle}>{item.title}</Text>
               <Text style={styles.cardText}>{item.text}</Text>
-            </View>
+            </FadeInSection>
           ))
         )}
       </ScrollView>
-    </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#f8fafc' },
-  content: { padding: 16, gap: 12 },
-  title: { fontSize: 28, fontWeight: '700', color: '#0f172a' },
+  content: {
+    paddingHorizontal: appTheme.spacing.screenH,
+    paddingTop: appTheme.spacing.screenTop,
+    paddingBottom: 132,
+    gap: 12,
+  },
+  title: {
+    fontSize: appTheme.typography.size.hero,
+    fontWeight: appTheme.typography.weight.bold,
+    color: appTheme.colors.text,
+    fontFamily: appTheme.typography.familyHeading,
+  },
+  subtitle: {
+    marginTop: 4,
+    fontSize: appTheme.typography.size.body,
+    color: appTheme.colors.textMuted,
+    fontFamily: appTheme.typography.familyBody,
+  },
   searchInput: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
+    backgroundColor: appTheme.colors.surface,
+    borderRadius: appTheme.radius.lg,
     borderWidth: 1,
-    borderColor: '#cbd5e1',
+    borderColor: appTheme.colors.border,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    fontSize: 14,
-    color: '#0f172a',
+    fontSize: appTheme.typography.size.body,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.text,
+    ...appTheme.shadow.soft,
   },
   card: {
-    backgroundColor: '#fff',
-    borderRadius: 14,
+    backgroundColor: appTheme.colors.surface,
+    borderRadius: appTheme.radius.xl,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    padding: 14,
+    borderColor: appTheme.colors.border,
+    padding: appTheme.spacing.lg,
     gap: 6,
+    ...appTheme.shadow.soft,
   },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: '#0f172a' },
-  cardText: { fontSize: 14, color: '#475569' },
+  cardTitle: {
+    fontSize: appTheme.typography.size.bodyLg,
+    fontWeight: appTheme.typography.weight.bold,
+    color: appTheme.colors.text,
+    fontFamily: appTheme.typography.familyHeading,
+  },
+  cardText: {
+    fontSize: appTheme.typography.size.body,
+    color: appTheme.colors.textMuted,
+    fontFamily: appTheme.typography.familyBody,
+  },
   emptyCard: {
-    backgroundColor: '#fff',
-    borderRadius: 14,
+    backgroundColor: appTheme.colors.surface,
+    borderRadius: appTheme.radius.xl,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    padding: 14,
+    borderColor: appTheme.colors.border,
+    padding: appTheme.spacing.lg,
     gap: 4,
+    ...appTheme.shadow.soft,
   },
-  emptyTitle: { fontSize: 16, fontWeight: '700', color: '#0f172a' },
-  emptyText: { fontSize: 14, color: '#64748b' },
+  emptyTitle: {
+    fontSize: appTheme.typography.size.bodyLg,
+    fontWeight: appTheme.typography.weight.bold,
+    color: appTheme.colors.text,
+    fontFamily: appTheme.typography.familyHeading,
+  },
+  emptyText: {
+    fontSize: appTheme.typography.size.body,
+    color: appTheme.colors.textSubtle,
+    fontFamily: appTheme.typography.familyBody,
+  },
 });

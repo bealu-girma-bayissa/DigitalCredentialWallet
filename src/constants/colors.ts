@@ -1,33 +1,29 @@
+import { appTheme, palette } from './design';
+
 export const colors = {
-  // Primary
-  primary: '#007AFF',
-  primaryLight: '#F0F7FF',
-  primaryDark: '#0056CC',
-  
-  // Status
-  success: '#34C759',
-  successLight: '#E8F5E9',
-  warning: '#FF9500',
-  warningLight: '#FFF5E6',
-  error: '#FF3B30',
-  errorLight: '#FFE8E8',
-  
-  // Neutral
-  white: '#FFFFFF',
-  background: '#F5F5F5',
-  cardBackground: '#FFFFFF',
-  
-  // Text
-  textPrimary: '#1A1A1A',
-  textSecondary: '#8E8E93',
-  textTertiary: '#C7C7CC',
-  textInverse: '#FFFFFF',
-  
-  // Border
-  border: '#E5E5EA',
-  borderLight: '#F2F2F7',
-  
-  // Tab
-  tabActive: '#007AFF',
-  tabInactive: '#8E8E93',
+  primary: appTheme.colors.primary,
+  primaryLight: appTheme.colors.primarySoft,
+  primaryDark: '#0059A6',
+
+  success: appTheme.colors.success,
+  successLight: '#E8F7F1',
+  warning: appTheme.colors.warning,
+  warningLight: '#FFF5E5',
+  error: appTheme.colors.danger,
+  errorLight: '#FEECEB',
+
+  white: palette.white,
+  background: appTheme.colors.background,
+  cardBackground: appTheme.colors.surfaceStrong,
+
+  textPrimary: appTheme.colors.text,
+  textSecondary: appTheme.colors.textMuted,
+  textTertiary: appTheme.colors.textSubtle,
+  textInverse: palette.white,
+
+  border: appTheme.colors.border,
+  borderLight: '#EEF3F8',
+
+  tabActive: appTheme.colors.primary,
+  tabInactive: appTheme.colors.tabInactive,
 };

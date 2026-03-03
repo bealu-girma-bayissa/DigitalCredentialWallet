@@ -10,6 +10,8 @@ import {
   ViewStyle,
 } from 'react-native';
 
+import { appTheme } from '../../constants/design';
+
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger';
 
 export interface ButtonProps extends Omit<PressableProps, 'style'> {
@@ -22,10 +24,26 @@ export interface ButtonProps extends Omit<PressableProps, 'style'> {
 }
 
 const colorsByVariant: Record<ButtonVariant, { bg: string; border: string; text: string }> = {
-  primary: { bg: '#1f6feb', border: '#1f6feb', text: '#ffffff' },
-  secondary: { bg: '#f3f4f6', border: '#f3f4f6', text: '#111827' },
-  outline: { bg: 'transparent', border: '#1f6feb', text: '#1f6feb' },
-  danger: { bg: '#dc2626', border: '#dc2626', text: '#ffffff' },
+  primary: {
+    bg: appTheme.colors.primary,
+    border: appTheme.colors.primary,
+    text: '#ffffff',
+  },
+  secondary: {
+    bg: appTheme.colors.surface,
+    border: appTheme.colors.border,
+    text: appTheme.colors.text,
+  },
+  outline: {
+    bg: 'transparent',
+    border: appTheme.colors.primary,
+    text: appTheme.colors.primary,
+  },
+  danger: {
+    bg: appTheme.colors.danger,
+    border: appTheme.colors.danger,
+    text: '#ffffff',
+  },
 };
 
 export const Button: React.FC<ButtonProps> = ({
@@ -50,8 +68,10 @@ export const Button: React.FC<ButtonProps> = ({
         {
           backgroundColor: palette.bg,
           borderColor: palette.border,
-          opacity: isDisabled ? 0.6 : pressed ? 0.85 : 1,
+          opacity: isDisabled ? 0.58 : 1,
+          transform: [{ scale: pressed ? 0.985 : 1 }],
         },
+        variant === 'primary' && styles.primaryShadow,
         fullWidth && styles.fullWidth,
         style,
       ]}
@@ -67,21 +87,25 @@ export const Button: React.FC<ButtonProps> = ({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 44,
-    minWidth: 120,
+    minHeight: 46,
+    minWidth: 124,
     paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
+    paddingVertical: 11,
+    borderRadius: appTheme.radius.md,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  primaryShadow: {
+    ...appTheme.shadow.soft,
   },
   fullWidth: {
     width: '100%',
   },
   label: {
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: appTheme.typography.size.body,
+    fontWeight: appTheme.typography.weight.semibold,
+    fontFamily: appTheme.typography.familyBody,
     letterSpacing: 0.2,
   },
 });

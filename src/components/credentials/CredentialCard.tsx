@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { appTheme } from '../../constants/design';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
 
@@ -26,12 +27,13 @@ export default function CredentialCard({ title, issuer, status, onView }: Creden
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 14,
+    backgroundColor: appTheme.colors.surface,
+    borderRadius: appTheme.radius.lg,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    padding: 14,
-    gap: 10,
+    borderColor: appTheme.colors.border,
+    padding: appTheme.spacing.lg,
+    gap: 12,
+    ...appTheme.shadow.soft,
   },
   header: {
     flexDirection: 'row',
@@ -41,12 +43,14 @@ const styles = StyleSheet.create({
   },
   title: {
     flex: 1,
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#0f172a',
+    fontSize: appTheme.typography.size.bodyLg,
+    fontWeight: appTheme.typography.weight.bold,
+    fontFamily: appTheme.typography.familyHeading,
+    color: appTheme.colors.text,
   },
   issuer: {
-    fontSize: 13,
-    color: '#64748b',
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.textSubtle,
+    fontFamily: appTheme.typography.familyBody,
   },
 });

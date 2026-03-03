@@ -1,3 +1,3 @@
-import WalletScreen from '@/src/screens/WalletScreen';
+import WalletTabScreen from '@/src/screens/WalletScreen';
 
-export default WalletScreen;
+export default WalletTabScreen;

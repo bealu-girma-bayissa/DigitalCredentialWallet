@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { appTheme } from '../../constants/design';
 import { Badge } from '../common/Badge';
 
 interface ActivityItemProps {
@@ -24,8 +25,8 @@ export default function ActivityItem({ title, date, status, border = false }: Ac
 
 const styles = StyleSheet.create({
   row: {
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingHorizontal: appTheme.spacing.lg,
+    paddingVertical: appTheme.spacing.md,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -33,19 +34,21 @@ const styles = StyleSheet.create({
   },
   border: {
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
+    borderBottomColor: appTheme.colors.border,
   },
   info: {
     flex: 1,
   },
   title: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#0f172a',
+    fontSize: appTheme.typography.size.body,
+    fontWeight: appTheme.typography.weight.semibold,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.text,
   },
   date: {
     marginTop: 2,
-    fontSize: 12,
-    color: '#64748b',
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.textSubtle,
+    fontFamily: appTheme.typography.familyBody,
   },
 });

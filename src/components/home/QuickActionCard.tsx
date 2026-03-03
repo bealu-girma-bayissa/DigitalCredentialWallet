@@ -1,5 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { appTheme } from '../../constants/design';
 
 interface QuickActionCardProps {
   title: string;
@@ -10,6 +12,7 @@ interface QuickActionCardProps {
 export default function QuickActionCard({ title, subtitle, onPress }: QuickActionCardProps) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+      <View style={styles.dot} />
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.subtitle}>{subtitle}</Text>
     </Pressable>
@@ -19,23 +22,33 @@ export default function QuickActionCard({ title, subtitle, onPress }: QuickActio
 const styles = StyleSheet.create({
   card: {
     flex: 1,
-    backgroundColor: '#ffffff',
-    borderRadius: 14,
+    backgroundColor: appTheme.colors.surface,
+    borderRadius: appTheme.radius.lg,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    padding: 14,
-    gap: 4,
+    borderColor: appTheme.colors.border,
+    padding: appTheme.spacing.lg,
+    gap: 6,
+    ...appTheme.shadow.soft,
   },
   pressed: {
-    opacity: 0.85,
+    opacity: 0.9,
+    transform: [{ scale: 0.985 }],
+  },
+  dot: {
+    width: 10,
+    height: 10,
+    borderRadius: appTheme.radius.pill,
+    backgroundColor: appTheme.colors.primary,
   },
   title: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#0f172a',
+    fontSize: appTheme.typography.size.bodyLg,
+    fontWeight: appTheme.typography.weight.semibold,
+    fontFamily: appTheme.typography.familyHeading,
+    color: appTheme.colors.text,
   },
   subtitle: {
-    fontSize: 13,
-    color: '#64748b',
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.textSubtle,
+    fontFamily: appTheme.typography.familyBody,
   },
 });
