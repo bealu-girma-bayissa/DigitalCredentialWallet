@@ -2,16 +2,25 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
 class StorageService {
+  private readonly SECURE_STORE_OPTIONS = {
+    keychainService: 'com.vcwallet.credentials',
+  } as const;
+
+  // Sanitize keys to only contain allowed characters
+  private sanitizeKey(key: string): string {
+    // Replace @ with _at_ and other special chars with underscores
+    return key.replace(/@/g, '_at_').replace(/[^a-zA-Z0-9._-]/g, '_');
+  }
+
   async storeData<T>(key: string, data: T): Promise<void> {
+    const sanitizedKey = this.sanitizeKey(key);
     const serialized = JSON.stringify(data);
     
     if (Platform.OS === 'web') {
-      localStorage.setItem(key, serialized);
+      localStorage.setItem(sanitizedKey, serialized);
     } else {
       try {
-        await SecureStore.setItemAsync(key, serialized, {
-          keychainService: 'com.vcwallet.credentials',
-        });
+        await SecureStore.setItemAsync(sanitizedKey, serialized, this.SECURE_STORE_OPTIONS);
       } catch (error) {
         console.error('Storage error:', error);
       }
@@ -19,13 +28,15 @@ class StorageService {
   }
 
   async retrieveData<T>(key: string): Promise<T | null> {
+    const sanitizedKey = this.sanitizeKey(key);
+    
     if (Platform.OS === 'web') {
-      const data = localStorage.getItem(key);
+      const data = localStorage.getItem(sanitizedKey);
       if (!data) return null;
       return JSON.parse(data) as T;
     } else {
       try {
-        const data = await SecureStore.getItemAsync(key);
+        const data = await SecureStore.getItemAsync(sanitizedKey, this.SECURE_STORE_OPTIONS);
         if (!data) return null;
         return JSON.parse(data) as T;
       } catch (error) {
@@ -36,11 +47,13 @@ class StorageService {
   }
 
   async deleteData(key: string): Promise<void> {
+    const sanitizedKey = this.sanitizeKey(key);
+    
     if (Platform.OS === 'web') {
-      localStorage.removeItem(key);
+      localStorage.removeItem(sanitizedKey);
     } else {
       try {
-        await SecureStore.deleteItemAsync(key);
+        await SecureStore.deleteItemAsync(sanitizedKey, this.SECURE_STORE_OPTIONS);
       } catch (error) {
         console.error('Delete error:', error);
       }

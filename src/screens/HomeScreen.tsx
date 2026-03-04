@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 
 import { Badge, Button, FadeInSection, ScreenBackground } from '../components/common';
 import ActivityItem from '../components/home/ActivityItem';
@@ -27,7 +28,10 @@ export default function HomeScreen() {
 
         <FadeInSection delay={40} style={styles.statusCard}>
           <View style={styles.statusRow}>
-            <Text style={styles.statusTitle}>Wallet Status</Text>
+            <View style={styles.statusHeader}>
+              <Ionicons name="shield-checkmark" size={24} color={appTheme.colors.primary} />
+              <Text style={styles.statusTitle}>Wallet Status</Text>
+            </View>
             <Badge label="Active" tone="success" />
           </View>
           <Text style={styles.statusText}>Last sync: just now</Text>
@@ -35,11 +39,15 @@ export default function HomeScreen() {
 
         <FadeInSection delay={80} style={styles.actions}>
           <QuickActionCard
-            title="Scan"
-            subtitle="Import credential"
-            onPress={() => router.push('/scan')}
+            title="Add"
+            subtitle="New credential"
+            onPress={() => router.push('/(tabs)/credentials')}
           />
-          <QuickActionCard title="Share" subtitle="Send credential" />
+          <QuickActionCard
+            title="Share"
+            subtitle="Send credential"
+            onPress={() => router.push('/share')}
+          />
         </FadeInSection>
 
         <FadeInSection delay={120}>
@@ -48,11 +56,16 @@ export default function HomeScreen() {
           </View>
           <View style={styles.row}>
             <Button
-              title="Scan Credential"
+              title="View Credentials"
               style={styles.button}
-              onPress={() => router.push('/scan')}
+              onPress={() => router.push('/(tabs)/credentials')}
             />
-            <Button title="Add Credential" variant="secondary" style={styles.button} />
+            <Button 
+              title="Explore" 
+              variant="secondary" 
+              style={styles.button}
+              onPress={() => router.push('/(tabs)/explore')}
+            />
           </View>
         </FadeInSection>
 
@@ -114,11 +127,43 @@ const styles = StyleSheet.create({
     gap: appTheme.spacing.sm,
     ...appTheme.shadow.strong,
   },
+  authCard: {
+    backgroundColor: appTheme.colors.surface,
+    borderRadius: appTheme.radius.xl,
+    borderWidth: 1,
+    borderColor: appTheme.colors.border,
+    padding: appTheme.spacing.lg,
+    gap: appTheme.spacing.md,
+    ...appTheme.shadow.soft,
+  },
+  authHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  authTitle: {
+    fontSize: appTheme.typography.size.bodyLg,
+    fontWeight: appTheme.typography.weight.semibold,
+    fontFamily: appTheme.typography.familyHeading,
+    color: appTheme.colors.text,
+  },
+  authActions: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  authButton: {
+    flex: 1,
+  },
   statusRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 10,
+  },
+  statusHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   statusTitle: {
     fontSize: appTheme.typography.size.title,
