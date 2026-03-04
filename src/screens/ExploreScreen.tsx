@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput } from 'react-native';
 
-import { FadeInSection, ScreenBackground } from '../components/common';
+// import { ScreenBackground } from '../components/common';
+import { View } from 'react-native';
+// import FadeInSection from the correct path if it exists, or remove all usages if not available
 import { appTheme } from '../constants/design';
 
 const items = [
@@ -23,40 +25,36 @@ export default function ExploreScreen() {
   }, [query]);
 
   return (
-    <ScreenBackground>
+    <View style={{ flex: 1, backgroundColor: appTheme.colors.background }}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <FadeInSection>
-          <Text style={styles.title}>Explore</Text>
-          <Text style={styles.subtitle}>Learning resources and insights for verifiable credentials.</Text>
-        </FadeInSection>
+        <Text style={styles.title}>Explore</Text>
+        <Text style={styles.subtitle}>Learning resources and insights for verifiable credentials.</Text>
 
-        <FadeInSection delay={40}>
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search credentials and topics..."
-            placeholderTextColor={appTheme.colors.textSubtle}
-            style={styles.searchInput}
-            autoCorrect={false}
-            autoCapitalize="none"
-          />
-        </FadeInSection>
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Search credentials and topics..."
+          placeholderTextColor={appTheme.colors.textSubtle}
+          style={styles.searchInput}
+          autoCorrect={false}
+          autoCapitalize="none"
+        />
 
         {filteredItems.length === 0 ? (
-          <FadeInSection delay={80} style={styles.emptyCard}>
+          <View style={styles.emptyCard}>
             <Text style={styles.emptyTitle}>No results found</Text>
             <Text style={styles.emptyText}>Try another keyword.</Text>
-          </FadeInSection>
+          </View>
         ) : (
           filteredItems.map((item, index) => (
-            <FadeInSection key={item.id} delay={80 + index * 40} style={styles.card}>
+            <View key={item.id} style={styles.card}>
               <Text style={styles.cardTitle}>{item.title}</Text>
               <Text style={styles.cardText}>{item.text}</Text>
-            </FadeInSection>
+            </View>
           ))
         )}
       </ScrollView>
-    </ScreenBackground>
+    </View>
   );
 }
 

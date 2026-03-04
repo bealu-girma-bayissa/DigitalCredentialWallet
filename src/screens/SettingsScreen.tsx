@@ -7,7 +7,6 @@ import { appTheme } from '../constants/design';
 import FadeInSection from '../components/common/FadeInSection';
 
 export default function SettingsScreen() {
-  const [biometric, setBiometric] = useState(true);
   const [notifications, setNotifications] = useState(false);
 
   return (
@@ -19,16 +18,6 @@ export default function SettingsScreen() {
         </FadeInSection>
 
         <FadeInSection delay={40} style={styles.item}>
-          <Text style={styles.label}>Biometric Lock</Text>
-          <Switch
-            value={biometric}
-            onValueChange={setBiometric}
-            trackColor={{ false: '#CBD7E6', true: '#7FC0E5' }}
-            thumbColor={biometric ? appTheme.colors.primary : '#EEF2F7'}
-          />
-        </FadeInSection>
-
-        <FadeInSection delay={80} style={styles.item}>
           <Text style={styles.label}>Push Notifications</Text>
           <Switch
             value={notifications}
@@ -38,7 +27,7 @@ export default function SettingsScreen() {
           />
         </FadeInSection>
 
-        <FadeInSection delay={120} style={styles.actions}>
+        <FadeInSection delay={80} style={styles.actions}>
           <Button title="Backup Wallet" />
           <Button title="Logout" variant="danger" />
         </FadeInSection>

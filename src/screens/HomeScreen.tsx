@@ -1,5 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 
 import { Badge, Button, FadeInSection, ScreenBackground } from '../components/common';
 import ActivityItem from '../components/home/ActivityItem';
@@ -13,6 +14,8 @@ const activities = [
 ];
 
 export default function HomeScreen() {
+  const router = useRouter();
+
   return (
     <ScreenBackground>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -31,7 +34,11 @@ export default function HomeScreen() {
         </FadeInSection>
 
         <FadeInSection delay={80} style={styles.actions}>
-          <QuickActionCard title="Scan" subtitle="Import credential" />
+          <QuickActionCard
+            title="Scan"
+            subtitle="Import credential"
+            onPress={() => router.push('/scan')}
+          />
           <QuickActionCard title="Share" subtitle="Send credential" />
         </FadeInSection>
 
@@ -40,7 +47,11 @@ export default function HomeScreen() {
             <Text style={styles.sectionTitle}>Quick Actions</Text>
           </View>
           <View style={styles.row}>
-            <Button title="Scan Credential" style={styles.button} />
+            <Button
+              title="Scan Credential"
+              style={styles.button}
+              onPress={() => router.push('/scan')}
+            />
             <Button title="Add Credential" variant="secondary" style={styles.button} />
           </View>
         </FadeInSection>
