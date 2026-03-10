@@ -20,6 +20,7 @@ export interface Credential {
   signature: string;
   status: CredentialStatus;
   issued_at: string;
+  expires_at?: string;
 }
 
 export interface CredentialRequest {

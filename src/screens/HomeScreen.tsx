@@ -1,88 +1,228 @@
-import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
-import { Badge, Button, FadeInSection, ScreenBackground } from '../components/common';
-import ActivityItem from '../components/home/ActivityItem';
-import QuickActionCard from '../components/home/QuickActionCard';
+import { Badge, FadeInSection, ScreenBackground } from '../components/common';
 import { appTheme } from '../constants/design';
-
-const activities = [
-  { id: '1', title: 'Credential Verified', date: 'Today', status: 'Completed' as const },
-  { id: '2', title: 'Wallet Backup', date: 'Yesterday', status: 'Completed' as const },
-  { id: '3', title: 'Credential Share Request', date: '2 days ago', status: 'Pending' as const },
-];
+import { useAuth } from '../contexts/AuthContext';
+import { mockCredentialService } from '../services/mockCredentialService';
+import { activityService, Activity } from '../services/activityService';
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { authState } = useAuth();
+  const [credentials, setCredentials] = useState<any[]>([]);
+  const [greeting, setGreeting] = useState('Good morning');
+  const [recentActivities, setRecentActivities] = useState<Activity[]>([]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      loadCredentials();
+      loadActivities();
+    }, [])
+  );
+
+  useEffect(() => {
+    updateGreeting();
+  }, []);
+
+  const updateGreeting = () => {
+    const hour = new Date().getHours();
+    
+    if (hour >= 5 && hour < 12) {
+      setGreeting('Good morning');
+    } else if (hour >= 12 && hour < 17) {
+      setGreeting('Good afternoon');
+    } else if (hour >= 17 && hour < 21) {
+      setGreeting('Good evening');
+    } else {
+      setGreeting('Good night');
+    }
+  };
+
+  const loadCredentials = async () => {
+    try {
+      const creds = await mockCredentialService.getHolderCredentials('did:example:holder-001');
+      setCredentials(creds.slice(0, 3)); // Show first 3 credentials
+    } catch (error) {
+      console.error('Failed to load credentials:', error);
+    }
+  };
+
+  const loadActivities = async () => {
+    try {
+      const activities = await activityService.getRecentActivities(5);
+      setRecentActivities(activities);
+    } catch (error) {
+      console.error('Failed to load activities:', error);
+    }
+  };
+
+  const userName = authState.user?.fullName?.split(' ')[0] || 'User';
+
+  const getCredentialIcon = (type: string) => {
+    const lowerType = type.toLowerCase();
+    
+    // Government credentials
+    if (lowerType.includes('government') || lowerType.includes('national id')) {
+      return 'shield-checkmark';
+    }
+    if (lowerType.includes('driver') || lowerType.includes('license')) {
+      return 'car';
+    }
+    if (lowerType.includes('passport')) {
+      return 'document';
+    }
+    if (lowerType.includes('birth')) {
+      return 'person';
+    }
+    
+    // Employment credentials
+    if (lowerType.includes('employment') || lowerType.includes('employment proof')) {
+      return 'briefcase';
+    }
+    if (lowerType.includes('salary')) {
+      return 'cash';
+    }
+    if (lowerType.includes('experience')) {
+      return 'star';
+    }
+    
+    // Education credentials
+    if (lowerType.includes('degree') || lowerType.includes('university')) {
+      return 'school';
+    }
+    if (lowerType.includes('diploma')) {
+      return 'ribbon';
+    }
+    if (lowerType.includes('certificate') || lowerType.includes('transcript')) {
+      return 'checkmark-circle';
+    }
+    
+    // Bank credentials
+    if (lowerType.includes('bank') || lowerType.includes('account')) {
+      return 'card';
+    }
+    if (lowerType.includes('credit')) {
+      return 'wallet';
+    }
+    if (lowerType.includes('loan')) {
+      return 'trending-up';
+    }
+    
+    // Health credentials
+    if (lowerType.includes('health') || lowerType.includes('insurance')) {
+      return 'medical';
+    }
+    if (lowerType.includes('vaccination')) {
+      return 'shield';
+    }
+    if (lowerType.includes('medical')) {
+      return 'pulse';
+    }
+    
+    // Professional credentials
+    if (lowerType.includes('license') || lowerType.includes('professional')) {
+      return 'ribbon';
+    }
+    if (lowerType.includes('membership')) {
+      return 'people';
+    }
+    
+    // Default
+    return 'document-text';
+  };
 
   return (
     <ScreenBackground>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Greeting */}
         <FadeInSection>
-          <Text style={styles.eyebrow}>Identity Hub</Text>
-          <Text style={styles.title}>VC Wallet</Text>
-          <Text style={styles.subtitle}>Manage credentials and identity with privacy-first controls.</Text>
+          <Text style={styles.greeting}>{greeting}, {userName}</Text>
         </FadeInSection>
 
+        {/* Wallet Status Card */}
         <FadeInSection delay={40} style={styles.statusCard}>
-          <View style={styles.statusRow}>
-            <View style={styles.statusHeader}>
-              <Ionicons name="shield-checkmark" size={24} color={appTheme.colors.primary} />
-              <Text style={styles.statusTitle}>Wallet Status</Text>
+          <View style={styles.statusContent}>
+            <Ionicons name="shield-checkmark" size={28} color={appTheme.colors.primary} />
+            <View style={styles.statusText}>
+              <Text style={styles.statusLabel}>ID Wallet:</Text>
+              <Text style={styles.statusValue}>SECURE</Text>
             </View>
-            <Badge label="Active" tone="success" />
           </View>
-          <Text style={styles.statusText}>Last sync: just now</Text>
         </FadeInSection>
 
-        <FadeInSection delay={80} style={styles.actions}>
-          <QuickActionCard
-            title="Add"
-            subtitle="New credential"
+        {/* Request New Credential Button */}
+        <FadeInSection delay={80}>
+          <TouchableOpacity 
+            style={styles.requestButton}
             onPress={() => router.push('/(tabs)/credentials')}
-          />
-          <QuickActionCard
-            title="Share"
-            subtitle="Send credential"
-            onPress={() => router.push('/share')}
-          />
+          >
+            <Ionicons name="add-circle" size={24} color="#fff" />
+            <Text style={styles.requestButtonText}>REQUEST NEW CREDENTIAL</Text>
+          </TouchableOpacity>
         </FadeInSection>
 
+        {/* Credentials Grid */}
         <FadeInSection delay={120}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Quick Actions</Text>
-          </View>
-          <View style={styles.row}>
-            <Button
-              title="View Credentials"
-              style={styles.button}
-              onPress={() => router.push('/(tabs)/credentials')}
-            />
-            <Button 
-              title="Explore" 
-              variant="secondary" 
-              style={styles.button}
-              onPress={() => router.push('/(tabs)/explore')}
-            />
+          <View style={styles.credentialsGrid}>
+            {credentials.map((credential) => (
+              <TouchableOpacity
+                key={credential.id}
+                style={styles.credentialCard}
+                onPress={() => router.push('/(tabs)/credentials')}
+              >
+                <View style={styles.credentialIconContainer}>
+                  <Ionicons 
+                    name={getCredentialIcon(credential.credential_type)} 
+                    size={32} 
+                    color={appTheme.colors.primary}
+                  />
+                </View>
+                <Text style={styles.credentialType} numberOfLines={2}>
+                  {credential.credential_type}
+                </Text>
+                <Badge 
+                  label="VALID" 
+                  tone={credential.status === 'ACTIVE' ? 'success' : 'warning'}
+                />
+                <Text style={styles.credentialIssuer} numberOfLines={1}>
+                  Issuer: {credential.issuer_did.split(':').pop()}
+                </Text>
+              </TouchableOpacity>
+            ))}
           </View>
         </FadeInSection>
 
+        {/* Recent Activity */}
         <FadeInSection delay={160}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Recent Activity</Text>
-          </View>
-          <View style={styles.list}>
-            {activities.map((item, index) => (
-              <ActivityItem
-                key={item.id}
-                title={item.title}
-                date={item.date}
-                status={item.status}
-                border={index < activities.length - 1}
-              />
-            ))}
+          <Text style={styles.sectionTitle}>Recent Activity</Text>
+          <View style={styles.activityList}>
+            {recentActivities.length > 0 ? (
+              recentActivities.map((activity) => (
+                <View key={activity.id} style={styles.activityItem}>
+                  <View style={styles.activityIcon}>
+                    <Ionicons 
+                      name={activityService.getActivityIcon(activity.type)} 
+                      size={20} 
+                      color={appTheme.colors.primary}
+                    />
+                  </View>
+                  <View style={styles.activityContent}>
+                    <Text style={styles.activityTitle}>{activity.title}</Text>
+                    <Text style={styles.activityTime}>
+                      {activityService.formatTimeAgo(activity.timestamp)}
+                    </Text>
+                  </View>
+                </View>
+              ))
+            ) : (
+              <View style={styles.emptyActivity}>
+                <Ionicons name="information-circle" size={24} color={appTheme.colors.textSubtle} />
+                <Text style={styles.emptyActivityText}>No recent activities</Text>
+              </View>
+            )}
           </View>
         </FadeInSection>
       </ScrollView>
@@ -97,111 +237,152 @@ const styles = StyleSheet.create({
     paddingBottom: 132,
     gap: appTheme.spacing.lg,
   },
-  eyebrow: {
-    fontSize: appTheme.typography.size.caption,
-    color: appTheme.colors.primary,
-    fontWeight: appTheme.typography.weight.semibold,
-    fontFamily: appTheme.typography.familyBody,
-    textTransform: 'uppercase',
-    letterSpacing: 0.9,
-  },
-  title: {
-    marginTop: 2,
-    fontSize: appTheme.typography.size.hero,
+  greeting: {
+    fontSize: 28,
     fontWeight: appTheme.typography.weight.bold,
     fontFamily: appTheme.typography.familyHeading,
     color: appTheme.colors.text,
-  },
-  subtitle: {
-    marginTop: 4,
-    fontSize: appTheme.typography.size.body,
-    color: appTheme.colors.textMuted,
-    fontFamily: appTheme.typography.familyBody,
   },
   statusCard: {
     backgroundColor: appTheme.colors.surface,
-    borderRadius: appTheme.radius.xl,
+    borderRadius: appTheme.radius.lg,
     borderWidth: 1,
     borderColor: appTheme.colors.border,
     padding: appTheme.spacing.lg,
-    gap: appTheme.spacing.sm,
-    ...appTheme.shadow.strong,
-  },
-  authCard: {
-    backgroundColor: appTheme.colors.surface,
-    borderRadius: appTheme.radius.xl,
-    borderWidth: 1,
-    borderColor: appTheme.colors.border,
-    padding: appTheme.spacing.lg,
-    gap: appTheme.spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: appTheme.spacing.lg,
     ...appTheme.shadow.soft,
   },
-  authHeader: {
+  statusContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-  },
-  authTitle: {
-    fontSize: appTheme.typography.size.bodyLg,
-    fontWeight: appTheme.typography.weight.semibold,
-    fontFamily: appTheme.typography.familyHeading,
-    color: appTheme.colors.text,
-  },
-  authActions: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  authButton: {
+    gap: appTheme.spacing.lg,
     flex: 1,
   },
-  statusRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 10,
-  },
-  statusHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  statusTitle: {
-    fontSize: appTheme.typography.size.title,
-    fontWeight: appTheme.typography.weight.bold,
-    fontFamily: appTheme.typography.familyHeading,
-    color: appTheme.colors.text,
-  },
   statusText: {
+    flex: 1,
+  },
+  statusLabel: {
     fontSize: appTheme.typography.size.caption,
     color: appTheme.colors.textSubtle,
     fontFamily: appTheme.typography.familyBody,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
-  actions: {
+  statusValue: {
+    fontSize: appTheme.typography.size.title,
+    fontWeight: appTheme.typography.weight.bold,
+    fontFamily: appTheme.typography.familyHeading,
+    color: appTheme.colors.primary,
+    marginTop: 2,
+  },
+  requestButton: {
+    backgroundColor: appTheme.colors.primary,
+    borderRadius: appTheme.radius.lg,
+    paddingVertical: appTheme.spacing.lg,
+    paddingHorizontal: appTheme.spacing.xl,
     flexDirection: 'row',
-    gap: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: appTheme.spacing.md,
+    ...appTheme.shadow.soft,
   },
-  sectionHeader: {
-    marginBottom: appTheme.spacing.sm,
+  requestButtonText: {
+    fontSize: appTheme.typography.size.bodyLg,
+    fontWeight: appTheme.typography.weight.bold,
+    color: '#fff',
+    fontFamily: appTheme.typography.familyHeading,
+    letterSpacing: 0.5,
+  },
+  credentialsGrid: {
+    flexDirection: 'row',
+    gap: appTheme.spacing.md,
+    flexWrap: 'wrap',
+  },
+  credentialCard: {
+    flex: 1,
+    minWidth: '30%',
+    backgroundColor: appTheme.colors.surface,
+    borderRadius: appTheme.radius.lg,
+    borderWidth: 1,
+    borderColor: appTheme.colors.border,
+    padding: appTheme.spacing.md,
+    alignItems: 'center',
+    gap: appTheme.spacing.sm,
+    ...appTheme.shadow.soft,
+  },
+  credentialIconContainer: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: appTheme.colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  credentialType: {
+    fontSize: appTheme.typography.size.caption,
+    fontWeight: appTheme.typography.weight.semibold,
+    color: appTheme.colors.text,
+    fontFamily: appTheme.typography.familyBody,
+    textAlign: 'center',
+  },
+  credentialIssuer: {
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.textSubtle,
+    fontFamily: appTheme.typography.familyBody,
+    textAlign: 'center',
   },
   sectionTitle: {
     fontSize: appTheme.typography.size.title,
     fontWeight: appTheme.typography.weight.bold,
     fontFamily: appTheme.typography.familyHeading,
     color: appTheme.colors.text,
+    marginBottom: appTheme.spacing.md,
   },
-  row: {
+  activityList: {
+    gap: appTheme.spacing.md,
+  },
+  activityItem: {
     flexDirection: 'row',
-    gap: 10,
+    alignItems: 'center',
+    gap: appTheme.spacing.md,
+    paddingVertical: appTheme.spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: appTheme.colors.border,
   },
-  button: {
+  activityIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: appTheme.colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  activityContent: {
     flex: 1,
   },
-  list: {
-    backgroundColor: appTheme.colors.surface,
-    borderRadius: appTheme.radius.xl,
-    borderWidth: 1,
-    borderColor: appTheme.colors.border,
-    overflow: 'hidden',
-    ...appTheme.shadow.soft,
+  activityTitle: {
+    fontSize: appTheme.typography.size.body,
+    fontWeight: appTheme.typography.weight.semibold,
+    color: appTheme.colors.text,
+    fontFamily: appTheme.typography.familyBody,
+  },
+  activityTime: {
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.textSubtle,
+    fontFamily: appTheme.typography.familyBody,
+    marginTop: 2,
+  },
+  emptyActivity: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: appTheme.spacing.xl,
+    gap: appTheme.spacing.md,
+  },
+  emptyActivityText: {
+    fontSize: appTheme.typography.size.body,
+    color: appTheme.colors.textSubtle,
+    fontFamily: appTheme.typography.familyBody,
   },
 });

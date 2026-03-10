@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { authService, AuthState, User } from '../services/authService';
+import { activityService } from '../services/activityService';
 
 interface AuthContextType {
   authState: AuthState;
@@ -23,6 +24,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const loadAuthState = async () => {
       try {
         console.log('Loading auth state...');
+        // For fresh start, clear any existing auth data
+        // Comment this out if you want to persist login between app restarts
+        await authService.logout();
+        console.log('Auth state cleared for fresh start');
+        
         const state = await authService.getAuthState();
         console.log('Auth state loaded:', state.isAuthenticated);
         setAuthState(state);
@@ -50,6 +56,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const newState = await authService.getAuthState();
       console.log('AuthContext: new auth state', newState);
       setAuthState(newState);
+      
+      // Record login activity
+      await activityService.recordActivity(
+        'login',
+        'Logged in',
+        `User ${email} logged in successfully`,
+      );
+      
       return user;
     } catch (error) {
       console.error('AuthContext: login error', error);
@@ -67,6 +81,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async (): Promise<void> => {
     console.log('AuthContext: logout called');
     try {
+      // Record logout activity before clearing auth state
+      const currentUser = authState.user?.email || 'User';
+      await activityService.recordActivity(
+        'logout',
+        'Logged out',
+        `User ${currentUser} logged out`,
+      );
+      
       await authService.logout();
       console.log('AuthContext: authService.logout completed');
       setAuthState({

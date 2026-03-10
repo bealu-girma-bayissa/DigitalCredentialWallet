@@ -1,10 +1,11 @@
 import { Credential, CredentialRequest, VerificationResponse } from './api/walletApi';
+import { qrCodeService } from './qrCodeService';
 
 // Mock credentials data for demo
 const MOCK_CREDENTIALS: Credential[] = [
   {
     id: 'cred-001',
-    issuer_did: 'did:example:issuer-gov',
+    issuer_did: 'did:example:issuer-gov-aa',
     holder_did: 'did:example:holder-001',
     credential_type: 'Government ID',
     credential_data: {
@@ -12,14 +13,16 @@ const MOCK_CREDENTIALS: Credential[] = [
       id_number: 'GOV123456',
       issue_date: '2023-01-15',
       expiry_date: '2028-01-15',
+      issuing_authority: 'Addis Ababa City Administration',
     },
     signature: 'mock-signature-gov-001',
     status: 'ACTIVE',
     issued_at: '2023-01-15T10:00:00Z',
+    expires_at: '2028-01-15T10:00:00Z',
   },
   {
     id: 'cred-002',
-    issuer_did: 'did:example:issuer-gov',
+    issuer_did: 'did:example:issuer-gov-moe',
     holder_did: 'did:example:holder-001',
     credential_type: 'Driver License',
     credential_data: {
@@ -28,14 +31,16 @@ const MOCK_CREDENTIALS: Credential[] = [
       class: 'C',
       issue_date: '2022-06-20',
       expiry_date: '2027-06-20',
+      issuing_authority: 'Federal Ministry of Transport',
     },
     signature: 'mock-signature-gov-002',
     status: 'ACTIVE',
     issued_at: '2022-06-20T14:30:00Z',
+    expires_at: '2027-06-20T14:30:00Z',
   },
   {
     id: 'cred-003',
-    issuer_did: 'did:example:issuer-acme',
+    issuer_did: 'did:example:issuer-emp-ethiopian-airlines',
     holder_did: 'did:example:holder-001',
     credential_type: 'Employment Proof',
     credential_data: {
@@ -44,14 +49,16 @@ const MOCK_CREDENTIALS: Credential[] = [
       position: 'Software Engineer',
       department: 'Engineering',
       start_date: '2023-03-01',
+      employer: 'Ethiopian Airlines',
     },
     signature: 'mock-signature-acme-001',
     status: 'ACTIVE',
     issued_at: '2023-03-01T09:00:00Z',
+    expires_at: '2026-03-01T09:00:00Z',
   },
   {
     id: 'cred-004',
-    issuer_did: 'did:example:issuer-university',
+    issuer_did: 'did:example:issuer-edu-aau-4kilo',
     holder_did: 'did:example:holder-001',
     credential_type: 'University Degree',
     credential_data: {
@@ -60,14 +67,16 @@ const MOCK_CREDENTIALS: Credential[] = [
       major: 'Computer Science',
       graduation_date: '2020-05-15',
       gpa: '3.8',
+      university: 'Addis Ababa University',
     },
     signature: 'mock-signature-uni-001',
     status: 'ACTIVE',
     issued_at: '2020-05-15T16:00:00Z',
+    expires_at: '2030-05-15T16:00:00Z',
   },
   {
     id: 'cred-005',
-    issuer_did: 'did:example:issuer-bank',
+    issuer_did: 'did:example:issuer-bank-cbe',
     holder_did: 'did:example:holder-001',
     credential_type: 'Bank Account Verification',
     credential_data: {
@@ -75,10 +84,12 @@ const MOCK_CREDENTIALS: Credential[] = [
       account_number: '****1234',
       account_type: 'Checking',
       verified_date: '2023-08-10',
+      bank_name: 'Commercial Bank of Ethiopia',
     },
     signature: 'mock-signature-bank-001',
     status: 'ACTIVE',
     issued_at: '2023-08-10T11:20:00Z',
+    expires_at: '2025-08-10T11:20:00Z',
   },
 ];
 
@@ -173,16 +184,12 @@ class MockCredentialService {
       throw new Error('Credential not found');
     }
     
-    const shareData = {
-      credential_id: credential.id,
-      credential_type: credential.credential_type,
-      holder_did: credential.holder_did,
-      issuer_did: credential.issuer_did,
-      status: credential.status,
-    };
-    
     const shareUrl = `vcwallet://verify/${credential.id}`;
-    const qrCode = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(JSON.stringify(shareData))}`;
+    const qrCode = qrCodeService.generateCredentialQRCode(
+      credential.id,
+      credential.credential_type,
+      credential.holder_did
+    );
     
     return { shareUrl, qrCode };
   }

@@ -6,6 +6,7 @@ import { Badge, Button } from '../components/common';
 import FadeInSection from '../components/common/FadeInSection';
 import { appTheme } from '../constants/design';
 import { mockCredentialService } from '../services/mockCredentialService';
+import { activityService } from '../services/activityService';
 import { Credential } from '../services/api/walletApi';
 
 export default function CredentialsScreen() {
@@ -24,19 +25,78 @@ export default function CredentialsScreen() {
   
   // Request form state
   const [selectedOrganization, setSelectedOrganization] = useState('');
+  const [selectedIssuer, setSelectedIssuer] = useState('');
   const [selectedCredentialType, setSelectedCredentialType] = useState('');
   const [requestNote, setRequestNote] = useState('');
   const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
 
-  // Available organizations
+  // Available organization types
   const organizations = [
-    { id: 'gov', name: 'Government Authority', did: 'did:example:issuer-gov' },
-    { id: 'health', name: 'Health Authority', did: 'did:example:issuer-health' },
-    { id: 'edu', name: 'University', did: 'did:example:issuer-university' },
-    { id: 'bank', name: 'Financial Institution', did: 'did:example:issuer-bank' },
-    { id: 'employer', name: 'Employer/Company', did: 'did:example:issuer-acme' },
-    { id: 'professional', name: 'Professional Board', did: 'did:example:issuer-professional' },
+    { id: 'gov', name: 'Government Authority' },
+    { id: 'health', name: 'Health Authority' },
+    { id: 'edu', name: 'University' },
+    { id: 'bank', name: 'Financial Institution' },
+    { id: 'employer', name: 'Employer/Company' },
+    { id: 'professional', name: 'Professional Board' },
   ];
+
+  // Specific issuers by organization type - Ethiopian Institutions
+  const issuersByOrg: Record<string, Array<{ id: string; name: string; did: string }>> = {
+    gov: [
+      { id: 'gov-1', name: 'Federal Ministry of Education', did: 'did:example:issuer-gov-moe' },
+      { id: 'gov-2', name: 'Addis Ababa City Administration', did: 'did:example:issuer-gov-aa' },
+      { id: 'gov-3', name: 'Oromia Regional Government', did: 'did:example:issuer-gov-oromia' },
+      { id: 'gov-4', name: 'SNNPR Regional Government', did: 'did:example:issuer-gov-snnpr' },
+      { id: 'gov-5', name: 'Amhara Regional Government', did: 'did:example:issuer-gov-amhara' },
+    ],
+    health: [
+      { id: 'health-1', name: 'Federal Ministry of Health', did: 'did:example:issuer-health-federal' },
+      { id: 'health-2', name: 'Addis Ababa Health Bureau', did: 'did:example:issuer-health-aa' },
+      { id: 'health-3', name: 'Ethiopian Red Cross Society', did: 'did:example:issuer-health-redcross' },
+      { id: 'health-4', name: 'Addis Ababa University Hospital', did: 'did:example:issuer-health-aau' },
+    ],
+    edu: [
+      // First Generation Universities
+      { id: 'edu-1', name: 'Addis Ababa University (4 Kilo Campus)', did: 'did:example:issuer-edu-aau-4kilo' },
+      { id: 'edu-2', name: 'Addis Ababa University (5 Kilo Campus)', did: 'did:example:issuer-edu-aau-5kilo' },
+      { id: 'edu-3', name: 'Addis Ababa University (6 Kilo Campus)', did: 'did:example:issuer-edu-aau-6kilo' },
+      { id: 'edu-4', name: 'Haramaya University', did: 'did:example:issuer-edu-haramaya' },
+      { id: 'edu-5', name: 'Hawassa University', did: 'did:example:issuer-edu-hawassa' },
+      { id: 'edu-6', name: 'Bahir Dar University', did: 'did:example:issuer-edu-bahirdar' },
+      // Second Generation Universities
+      { id: 'edu-7', name: 'Wolkite University', did: 'did:example:issuer-edu-wolkite' },
+      { id: 'edu-8', name: 'Dire Dawa University', did: 'did:example:issuer-edu-diredawa' },
+      { id: 'edu-9', name: 'Wolaita Sodo University', did: 'did:example:issuer-edu-wolaita' },
+      // Private Universities
+      { id: 'edu-10', name: 'Rift Valley University', did: 'did:example:issuer-edu-rift' },
+      { id: 'edu-11', name: 'Unity University', did: 'did:example:issuer-edu-unity' },
+      { id: 'edu-12', name: 'Admas University', did: 'did:example:issuer-edu-admas' },
+      { id: 'edu-13', name: 'Addis Ababa Science and Technology University', did: 'did:example:issuer-edu-aastec' },
+    ],
+    bank: [
+      { id: 'bank-1', name: 'National Bank of Ethiopia', did: 'did:example:issuer-bank-nbe' },
+      { id: 'bank-2', name: 'Commercial Bank of Ethiopia', did: 'did:example:issuer-bank-cbe' },
+      { id: 'bank-3', name: 'Dashen Bank', did: 'did:example:issuer-bank-dashen' },
+      { id: 'bank-4', name: 'Awash International Bank', did: 'did:example:issuer-bank-awash' },
+      { id: 'bank-5', name: 'United Bank', did: 'did:example:issuer-bank-united' },
+      { id: 'bank-6', name: 'Abyssinia Bank', did: 'did:example:issuer-bank-abyssinia' },
+    ],
+    employer: [
+      { id: 'emp-1', name: 'Ethiopian Airlines', did: 'did:example:issuer-emp-ethiopian-airlines' },
+      { id: 'emp-2', name: 'Ethio Telecom', did: 'did:example:issuer-emp-ethio-telecom' },
+      { id: 'emp-3', name: 'Ethiopian Electric Utility', did: 'did:example:issuer-emp-eeu' },
+      { id: 'emp-4', name: 'Ethiopian Shipping and Logistics Services', did: 'did:example:issuer-emp-eslse' },
+      { id: 'emp-5', name: 'Ministry of Finance', did: 'did:example:issuer-emp-mof' },
+      { id: 'emp-6', name: 'Ethiopian Revenue and Customs Authority', did: 'did:example:issuer-emp-erca' },
+    ],
+    professional: [
+      { id: 'prof-1', name: 'Ethiopian Bar Association', did: 'did:example:issuer-prof-bar' },
+      { id: 'prof-2', name: 'Ethiopian Medical Association', did: 'did:example:issuer-prof-medical' },
+      { id: 'prof-3', name: 'Ethiopian Engineers Association', did: 'did:example:issuer-prof-engineering' },
+      { id: 'prof-4', name: 'Ethiopian Accountants Association', did: 'did:example:issuer-prof-accounting' },
+      { id: 'prof-5', name: 'Ethiopian Architects Association', did: 'did:example:issuer-prof-architects' },
+    ],
+  };
 
   // Credential types by organization
   const credentialTypesByOrg: Record<string, string[]> = {
@@ -74,9 +134,115 @@ export default function CredentialsScreen() {
     }
   };
 
+  const getCredentialIcon = (type: string) => {
+    const lowerType = type.toLowerCase();
+    
+    // Government credentials
+    if (lowerType.includes('government') || lowerType.includes('national id')) {
+      return 'shield-checkmark';
+    }
+    if (lowerType.includes('driver') || lowerType.includes('license')) {
+      return 'car';
+    }
+    if (lowerType.includes('passport')) {
+      return 'document';
+    }
+    if (lowerType.includes('birth')) {
+      return 'person';
+    }
+    
+    // Employment credentials
+    if (lowerType.includes('employment') || lowerType.includes('employment proof')) {
+      return 'briefcase';
+    }
+    if (lowerType.includes('salary')) {
+      return 'cash';
+    }
+    if (lowerType.includes('experience')) {
+      return 'star';
+    }
+    
+    // Education credentials
+    if (lowerType.includes('degree') || lowerType.includes('university')) {
+      return 'school';
+    }
+    if (lowerType.includes('diploma')) {
+      return 'ribbon';
+    }
+    if (lowerType.includes('certificate') || lowerType.includes('transcript')) {
+      return 'checkmark-circle';
+    }
+    
+    // Bank credentials
+    if (lowerType.includes('bank') || lowerType.includes('account')) {
+      return 'card';
+    }
+    if (lowerType.includes('credit')) {
+      return 'wallet';
+    }
+    if (lowerType.includes('loan')) {
+      return 'trending-up';
+    }
+    
+    // Health credentials
+    if (lowerType.includes('health') || lowerType.includes('insurance')) {
+      return 'medical';
+    }
+    if (lowerType.includes('vaccination')) {
+      return 'shield';
+    }
+    if (lowerType.includes('medical')) {
+      return 'pulse';
+    }
+    
+    // Professional credentials
+    if (lowerType.includes('license') || lowerType.includes('professional')) {
+      return 'ribbon';
+    }
+    if (lowerType.includes('membership')) {
+      return 'people';
+    }
+    
+    // Default
+    return 'document-text';
+  };
+
+  const getIssuerName = (issuerDid: string, credentialData: Record<string, unknown>): string => {
+    // Check if issuer name is in credential data
+    if (credentialData.issuing_authority) {
+      return credentialData.issuing_authority as string;
+    }
+    if (credentialData.employer) {
+      return credentialData.employer as string;
+    }
+    if (credentialData.university) {
+      return credentialData.university as string;
+    }
+    if (credentialData.bank_name) {
+      return credentialData.bank_name as string;
+    }
+    
+    // Fallback to DID parsing
+    const didParts = issuerDid.split('-');
+    if (didParts.length > 0) {
+      const lastPart = didParts[didParts.length - 1];
+      return lastPart.charAt(0).toUpperCase() + lastPart.slice(1);
+    }
+    
+    return issuerDid;
+  };
+
   const handleViewDetails = (credential: Credential) => {
     setSelectedCredential(credential);
     setShowDetailModal(true);
+    // Record activity
+    activityService.recordActivity(
+      'credential_viewed',
+      `Viewed ${credential.credential_type}`,
+      `Opened details for ${credential.credential_type}`,
+      credential.id,
+      credential.credential_type
+    );
   };
 
   const handleShare = (credential: Credential) => {
@@ -87,25 +253,26 @@ export default function CredentialsScreen() {
 
   const handleOpenRequestModal = () => {
     setSelectedOrganization('');
+    setSelectedIssuer('');
     setSelectedCredentialType('');
     setRequestNote('');
     setShowRequestModal(true);
   };
 
   const handleSubmitRequest = async () => {
-    if (!selectedOrganization || !selectedCredentialType) {
-      alert('Please select organization and credential type');
+    if (!selectedOrganization || !selectedIssuer || !selectedCredentialType) {
+      alert('Please select organization, issuer, and credential type');
       return;
     }
 
     setIsSubmittingRequest(true);
     try {
-      const org = organizations.find(o => o.id === selectedOrganization);
-      if (!org) return;
+      const issuer = issuersByOrg[selectedOrganization]?.find(i => i.id === selectedIssuer);
+      if (!issuer) return;
 
       await mockCredentialService.requestCredential({
         holder_did: 'did:example:holder-001',
-        issuer_did: org.did,
+        issuer_did: issuer.did,
         credential_type: selectedCredentialType,
         request_data: {
           note: requestNote,
@@ -116,9 +283,19 @@ export default function CredentialsScreen() {
       alert('Credential request submitted successfully!');
       setShowRequestModal(false);
       setSelectedOrganization('');
+      setSelectedIssuer('');
       setSelectedCredentialType('');
       setRequestNote('');
       loadPendingRequests(); // Reload requests
+      
+      // Record activity
+      activityService.recordActivity(
+        'request',
+        `Requested ${selectedCredentialType}`,
+        `Sent credential request to ${issuer.name}`,
+        undefined,
+        selectedCredentialType
+      );
     } catch (error) {
       alert('Failed to submit request');
     } finally {
@@ -133,6 +310,15 @@ export default function CredentialsScreen() {
       const data = await mockCredentialService.shareCredential(selectedCredential.id);
       setShareData(data);
       setShowShareModal(false);
+      
+      // Record activity
+      activityService.recordActivity(
+        'share',
+        `Shared ${selectedCredential.credential_type}`,
+        `Generated QR code for ${selectedCredential.credential_type}`,
+        selectedCredential.id,
+        selectedCredential.credential_type
+      );
     } catch (error) {
       alert('Failed to generate QR code');
     }
@@ -283,7 +469,7 @@ export default function CredentialsScreen() {
               <View style={styles.card}>
                 <View style={styles.header}>
                   <View style={styles.headerLeft}>
-                    <Ionicons name="document-text" size={24} color={appTheme.colors.primary} />
+                    <Ionicons name={getCredentialIcon(credential.credential_type)} size={24} color={appTheme.colors.primary} />
                     <Text style={styles.cardTitle}>{credential.credential_type}</Text>
                   </View>
                   <Badge
@@ -291,10 +477,15 @@ export default function CredentialsScreen() {
                     tone={credential.status === 'ACTIVE' ? 'success' : 'warning'}
                   />
                 </View>
-                <Text style={styles.issuer}>Issued by: {credential.issuer_did.split(':').pop()}</Text>
+                <Text style={styles.issuer}>Issued by: {getIssuerName(credential.issuer_did, credential.credential_data)}</Text>
                 <Text style={styles.date}>
                   Issued: {new Date(credential.issued_at).toLocaleDateString()}
                 </Text>
+                {credential.expires_at && (
+                  <Text style={styles.date}>
+                    Expires: {new Date(credential.expires_at).toLocaleDateString()}
+                  </Text>
+                )}
                 <View style={styles.actions}>
                   <Button
                     title="View Details"
@@ -342,6 +533,11 @@ export default function CredentialsScreen() {
                 </View>
 
                 <View style={styles.detailSection}>
+                  <Text style={styles.detailLabel}>Issuer</Text>
+                  <Text style={styles.detailValue}>{getIssuerName(selectedCredential.issuer_did, selectedCredential.credential_data)}</Text>
+                </View>
+
+                <View style={styles.detailSection}>
                   <Text style={styles.detailLabel}>Issuer DID</Text>
                   <Text style={styles.detailValue}>{selectedCredential.issuer_did}</Text>
                 </View>
@@ -357,6 +553,15 @@ export default function CredentialsScreen() {
                     {new Date(selectedCredential.issued_at).toLocaleString()}
                   </Text>
                 </View>
+
+                {selectedCredential.expires_at && (
+                  <View style={styles.detailSection}>
+                    <Text style={styles.detailLabel}>Expires At</Text>
+                    <Text style={styles.detailValue}>
+                      {new Date(selectedCredential.expires_at).toLocaleString()}
+                    </Text>
+                  </View>
+                )}
 
                 <View style={styles.detailSection}>
                   <Text style={styles.detailLabel}>Credential Data</Text>
@@ -388,12 +593,12 @@ export default function CredentialsScreen() {
 
             <ScrollView style={styles.modalBody}>
               <Text style={styles.infoText}>
-                Select an organization and credential type to request
+                Select an organization, issuer, and credential type to request
               </Text>
 
               {/* Organization Selection */}
               <View style={styles.formSection}>
-                <Text style={styles.formLabel}>Select Organization *</Text>
+                <Text style={styles.formLabel}>Select Organization Type *</Text>
                 {organizations.map(org => (
                   <TouchableOpacity
                     key={org.id}
@@ -403,6 +608,7 @@ export default function CredentialsScreen() {
                     ]}
                     onPress={() => {
                       setSelectedOrganization(org.id);
+                      setSelectedIssuer(''); // Reset issuer when org changes
                       setSelectedCredentialType(''); // Reset credential type when org changes
                     }}>
                     <View style={styles.radioButton}>
@@ -410,16 +616,42 @@ export default function CredentialsScreen() {
                         <View style={styles.radioButtonInner} />
                       )}
                     </View>
-                    <View style={styles.optionContent}>
-                      <Text style={styles.optionTitle}>{org.name}</Text>
-                      <Text style={styles.optionSubtitle}>{org.did}</Text>
-                    </View>
+                    <Text style={styles.optionTitle}>{org.name}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
 
-              {/* Credential Type Selection */}
+              {/* Issuer Selection */}
               {selectedOrganization && (
+                <View style={styles.formSection}>
+                  <Text style={styles.formLabel}>Select Specific Issuer *</Text>
+                  {issuersByOrg[selectedOrganization]?.map(issuer => (
+                    <TouchableOpacity
+                      key={issuer.id}
+                      style={[
+                        styles.selectionOption,
+                        selectedIssuer === issuer.id && styles.selectionOptionActive,
+                      ]}
+                      onPress={() => {
+                        setSelectedIssuer(issuer.id);
+                        setSelectedCredentialType(''); // Reset credential type when issuer changes
+                      }}>
+                      <View style={styles.radioButton}>
+                        {selectedIssuer === issuer.id && (
+                          <View style={styles.radioButtonInner} />
+                        )}
+                      </View>
+                      <View style={styles.optionContent}>
+                        <Text style={styles.optionTitle}>{issuer.name}</Text>
+                        <Text style={styles.optionSubtitle}>{issuer.did}</Text>
+                      </View>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+
+              {/* Credential Type Selection */}
+              {selectedIssuer && (
                 <View style={styles.formSection}>
                   <Text style={styles.formLabel}>Select Credential Type *</Text>
                   {credentialTypesByOrg[selectedOrganization]?.map(type => (
@@ -472,7 +704,7 @@ export default function CredentialsScreen() {
                 title={isSubmittingRequest ? 'Submitting...' : 'Submit Request'}
                 style={styles.footerButton}
                 onPress={handleSubmitRequest}
-                disabled={!selectedOrganization || !selectedCredentialType || isSubmittingRequest}
+                disabled={!selectedOrganization || !selectedIssuer || !selectedCredentialType || isSubmittingRequest}
               />
             </View>
           </View>

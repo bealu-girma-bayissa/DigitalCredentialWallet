@@ -1,4 +1,5 @@
 import { storageService } from './storageService';
+import * as Crypto from 'expo-crypto';
 
 export interface User {
   id: string;
@@ -6,6 +7,12 @@ export interface User {
   email: string;
   walletDid?: string;
   dob?: string;
+  profilePicture?: string; // Base64 encoded image
+}
+
+interface StoredCredentials {
+  passwordSalt: string;
+  passwordHash: string;
 }
 
 export interface AuthState {
@@ -17,6 +24,31 @@ export interface AuthState {
 class AuthService {
   private readonly AUTH_KEY = 'auth_state';
   private readonly TOKEN_KEY = 'auth_token';
+
+  private normalizeEmail(email: string): string {
+    return email.trim().toLowerCase();
+  }
+
+  private getUserKey(email: string): string {
+    return 'user_' + this.normalizeEmail(email);
+  }
+
+  private getCredsKey(email: string): string {
+    return 'creds_' + this.normalizeEmail(email);
+  }
+
+  private bytesToHex(bytes: Uint8Array): string {
+    return Array.from(bytes)
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  private async hashPassword(password: string, salt: string): Promise<string> {
+    return Crypto.digestStringAsync(
+      Crypto.CryptoDigestAlgorithm.SHA256,
+      `${salt}:${password}`
+    );
+  }
 
   async getAuthState(): Promise<AuthState> {
     try {
@@ -40,28 +72,29 @@ class AuthService {
 
   async login(email: string, password: string): Promise<User> {
     try {
-      console.log('AuthService: Starting login for', email);
-      
-      // For demo: Auto-create user if doesn't exist
-      const userKey = 'user_' + email;
-      console.log('AuthService: Looking for user with key', userKey);
-      
-      let storedUser = await storageService.retrieveData<User>(userKey);
-      console.log('AuthService: Stored user found:', !!storedUser);
-      
-      if (!storedUser) {
-        console.log('AuthService: Creating new user');
-        storedUser = {
-          id: `user-${Date.now()}`,
-          fullName: email.split('@')[0].replace(/[._-]/g, ' '),
-          email,
-          walletDid: `did:example:holder-${Date.now()}`,
-          dob: '1990-01-01',
-        };
-        
-        // Store the new user
-        await storageService.storeData(userKey, storedUser);
-        console.log('AuthService: New user stored');
+      const normalizedEmail = this.normalizeEmail(email);
+      console.log('AuthService: Starting login for', normalizedEmail);
+
+      if (!normalizedEmail || !password) {
+        throw new Error('Email and password are required.');
+      }
+      if (!normalizedEmail.includes('@')) {
+        throw new Error('Please enter a valid email address.');
+      }
+
+      const userKey = this.getUserKey(normalizedEmail);
+      const credsKey = this.getCredsKey(normalizedEmail);
+
+      const storedUser = await storageService.retrieveData<User>(userKey);
+      const storedCreds = await storageService.retrieveData<StoredCredentials>(credsKey);
+
+      if (!storedUser || !storedCreds) {
+        throw new Error('No account found for this email. Please sign up first.');
+      }
+
+      const computedHash = await this.hashPassword(password, storedCreds.passwordSalt);
+      if (computedHash !== storedCreds.passwordHash) {
+        throw new Error('Incorrect password.');
       }
 
       const user: User = storedUser;
@@ -81,19 +114,45 @@ class AuthService {
 
   async signup(fullName: string, email: string, password: string, dob?: string): Promise<User> {
     try {
-      console.log('AuthService: Starting signup for', email);
-      
-      const user: User = {
-        id: `user-${Date.now()}`,
-        fullName,
-        email,
-        walletDid: `did:example:holder-${Date.now()}`,
-        dob: dob || '1990-01-01',
-      };
+      const normalizedEmail = this.normalizeEmail(email);
+      console.log('AuthService: Starting signup for', normalizedEmail);
+
+      if (!fullName?.trim() || !normalizedEmail || !password) {
+        throw new Error('Full name, email, and password are required.');
+      }
+      if (!normalizedEmail.includes('@')) {
+        throw new Error('Please enter a valid email address.');
+      }
 
       // Store user locally for login reference
-      const userKey = 'user_' + email;
+      const userKey = this.getUserKey(normalizedEmail);
+      const credsKey = this.getCredsKey(normalizedEmail);
+
+      const existingUser = await storageService.retrieveData<User>(userKey);
+      const existingCreds = await storageService.retrieveData<StoredCredentials>(credsKey);
+      if (existingUser && existingCreds) {
+        throw new Error('An account with this email already exists. Please login instead.');
+      }
+
+      const saltBytes = await Crypto.getRandomBytesAsync(16);
+      const passwordSalt = this.bytesToHex(saltBytes);
+      const passwordHash = await this.hashPassword(password, passwordSalt);
+
+      // If the old demo login ever created a "ghost" user without credentials,
+      // allow signup to complete the account by setting credentials now.
+      const user: User = {
+        ...(existingUser ?? {
+          id: `user-${Date.now()}`,
+          walletDid: `did:example:holder-${Date.now()}`,
+          dob: dob || '1990-01-01',
+        }),
+        fullName: fullName.trim(),
+        email: normalizedEmail,
+        dob: dob || existingUser?.dob || '1990-01-01',
+      };
+
       await storageService.storeData(userKey, user);
+      await storageService.storeData<StoredCredentials>(credsKey, { passwordSalt, passwordHash });
       console.log('AuthService: Signup successful');
 
       return user;
@@ -120,6 +179,54 @@ class AuthService {
 
   async getUser(): Promise<User | null> {
     return storageService.retrieveData<User>(this.AUTH_KEY);
+  }
+
+  async resetPassword(email: string, newPassword: string): Promise<void> {
+    try {
+      const normalizedEmail = this.normalizeEmail(email);
+      console.log('AuthService: Resetting password for', normalizedEmail);
+
+      if (!normalizedEmail || !newPassword) {
+        throw new Error('Email and password are required.');
+      }
+
+      const userKey = this.getUserKey(normalizedEmail);
+      const credsKey = this.getCredsKey(normalizedEmail);
+
+      const storedUser = await storageService.retrieveData<User>(userKey);
+      if (!storedUser) {
+        throw new Error('No account found for this email.');
+      }
+
+      // Generate new password hash
+      const saltBytes = await Crypto.getRandomBytesAsync(16);
+      const passwordSalt = this.bytesToHex(saltBytes);
+      const passwordHash = await this.hashPassword(newPassword, passwordSalt);
+
+      // Update credentials
+      await storageService.storeData<StoredCredentials>(credsKey, {
+        passwordSalt,
+        passwordHash,
+      });
+
+      console.log('AuthService: Password reset successfully');
+    } catch (error) {
+      console.error('AuthService: Password reset error:', error);
+      throw new Error('Password reset failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+    }
+  }
+
+  async updateUserProfile(user: User): Promise<void> {
+    try {
+      const normalizedEmail = this.normalizeEmail(user.email);
+      const userKey = this.getUserKey(normalizedEmail);
+      await storageService.storeData(userKey, user);
+      await storageService.storeData(this.AUTH_KEY, user);
+      console.log('AuthService: User profile updated successfully');
+    } catch (error) {
+      console.error('AuthService: Update profile error:', error);
+      throw new Error('Failed to update profile');
+    }
   }
 }
 

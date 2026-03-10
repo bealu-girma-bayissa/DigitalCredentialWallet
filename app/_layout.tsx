@@ -22,12 +22,12 @@ function RootLayoutNav() {
 
     const segment0 = segments[0];
     const inTabsGroup = segment0 === '(tabs)';
-    const inPublicAuthRoute = segment0 === 'login' || segment0 === 'signup';
+    const inPublicAuthRoute = segment0 === 'login' || segment0 === 'signup' || segment0 === 'forgot-password';
 
     console.log('Auth State:', authState.isAuthenticated, 'Segments:', segments, 'In Auth Group:', inPublicAuthRoute);
 
     if (!authState.isAuthenticated && !inPublicAuthRoute) {
-      // Unauthenticated users can only access login/signup.
+      // Unauthenticated users can only access login/signup/forgot-password.
       console.log('Redirecting to login - not authenticated');
       router.replace('/login');
     } else if (authState.isAuthenticated && !inTabsGroup) {
@@ -50,6 +50,7 @@ function RootLayoutNav() {
         }}>
         <Stack.Screen name="login" />
         <Stack.Screen name="signup" />
+        <Stack.Screen name="forgot-password" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="share" options={{ headerShown: true, title: 'Share' }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal', headerShown: true, title: 'Modal' }} />
