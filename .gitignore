@@ -61,3 +61,7 @@ app-example
 !README.md
 kiro/
 .kiro/
+.expo/
+expo/
+.vscode/
+.idea/
