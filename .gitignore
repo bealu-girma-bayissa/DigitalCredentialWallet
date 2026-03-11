@@ -2,7 +2,14 @@
 
 # dependencies
 node_modules/
-
+Digital_Verifiable_Credential_Wallet.docx
+DEMO_CREDENTIALS.md
+documentation.md
+ENDPOINT_VERIFICATION.md
+FLOW_AND_IMPLEMENTATION.md
+PROJECT_DOCUMENTATION.docx
+PROJECT_DOCUMENTATION.md
+QR_CODE_FIX.md
 # Expo
 .expo/
 dist/
