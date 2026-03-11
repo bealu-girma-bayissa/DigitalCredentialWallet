@@ -59,8 +59,10 @@ app-example
 *.rtf
 *.txt
 !README.md
-kiro/
+# kiro
 .kiro/
+**/.kiro/
+*.kiro
 .expo/
 expo/
 .vscode/
