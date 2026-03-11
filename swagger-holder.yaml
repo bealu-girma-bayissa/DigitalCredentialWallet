@@ -1,0 +1,483 @@
+openapi: 3.0.3
+info:
+  title: Digital Wallet API - Holder
+  version: 2.0.0
+  description: Holder-specific endpoints for managing credentials and presentations
+servers:
+  - url: http://localhost:8000/api
+    description: Development server
+
+security:
+  - bearerAuth: []
+
+paths:
+  /identity/register/:
+    post:
+      tags: [Authentication]
+      summary: Self-register as holder
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, full_name]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                full_name:
+                  type: string
+                phone:
+                  type: string
+      responses:
+        '201':
+          description: Registration successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+
+  /identity/login/:
+    post:
+      tags: [Authentication]
+      summary: Holder login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+
+  /identity/logout/:
+    post:
+      tags: [Authentication]
+      summary: Logout
+      responses:
+        '200':
+          description: Logout successful
+
+  /identity/wallets/:
+    get:
+      tags: [Wallet Management]
+      summary: List my wallets
+      responses:
+        '200':
+          description: List of wallets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Wallet'
+    post:
+      tags: [Wallet Management]
+      summary: Create new wallet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [wallet_name, device_id]
+              properties:
+                wallet_name:
+                  type: string
+                device_id:
+                  type: string
+      responses:
+        '201':
+          description: Wallet created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wallet'
+
+  /identity/wallets/{id}/:
+    get:
+      tags: [Wallet Management]
+      summary: Get wallet details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Wallet details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wallet'
+
+  /identity/dids/:
+    get:
+      tags: [DID Management]
+      summary: List my DIDs
+      responses:
+        '200':
+          description: List of DIDs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DID'
+
+  /identity/dids/{id}/:
+    get:
+      tags: [DID Management]
+      summary: Get DID details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: DID details
+
+  /credentials/requests/:
+    get:
+      tags: [Credential Requests]
+      summary: List my credential requests
+      responses:
+        '200':
+          description: List of requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CredentialRequest'
+    post:
+      tags: [Credential Requests]
+      summary: Request credential
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organization_id, credential_type_id, request_data]
+              properties:
+                organization_id:
+                  type: string
+                  format: uuid
+                credential_type_id:
+                  type: string
+                  format: uuid
+                request_data:
+                  type: object
+      responses:
+        '201':
+          description: Request created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CredentialRequest'
+
+  /credentials/requests/{id}/:
+    get:
+      tags: [Credential Requests]
+      summary: Get request details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Request details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CredentialRequest'
+
+  /credentials/:
+    get:
+      tags: [Credentials]
+      summary: List my credentials
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, revoked, expired]
+      responses:
+        '200':
+          description: List of credentials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Credential'
+
+  /credentials/{id}/:
+    get:
+      tags: [Credentials]
+      summary: Get credential details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Credential details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Credential'
+
+  /credentials/types/:
+    get:
+      tags: [Credentials]
+      summary: List available credential types
+      responses:
+        '200':
+          description: List of credential types
+
+  /verifications/presentations/:
+    get:
+      tags: [Presentations]
+      summary: List my presentations
+      responses:
+        '200':
+          description: List of presentations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Presentation'
+    post:
+      tags: [Presentations]
+      summary: Submit presentation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [credential_ids, verifier_org_id]
+              properties:
+                credential_ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                verifier_org_id:
+                  type: string
+                  format: uuid
+                verification_request_id:
+                  type: string
+                  format: uuid
+      responses:
+        '201':
+          description: Presentation submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Presentation'
+
+  /verifications/presentations/{id}/:
+    get:
+      tags: [Presentations]
+      summary: Get presentation details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Presentation details
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        full_name:
+          type: string
+        phone:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+
+    LoginResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        tokens:
+          type: object
+          properties:
+            access:
+              type: string
+            refresh:
+              type: string
+
+    Wallet:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        wallet_name:
+          type: string
+        device_id:
+          type: string
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+
+    DID:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        did:
+          type: string
+        method:
+          type: string
+        is_primary:
+          type: boolean
+        wallet_id:
+          type: string
+          format: uuid
+        wallet_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    CredentialRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        holder:
+          type: string
+          format: uuid
+        organization:
+          type: string
+          format: uuid
+        organization_name:
+          type: string
+        credential_type:
+          type: string
+          format: uuid
+        credential_type_name:
+          type: string
+        request_data:
+          type: object
+        status:
+          type: string
+          enum: [pending, approved, rejected, issued]
+        created_at:
+          type: string
+          format: date-time
+
+    Credential:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        credential_uuid:
+          type: string
+          format: uuid
+        holder_did:
+          type: string
+        organization:
+          type: string
+          format: uuid
+        organization_name:
+          type: string
+        credential_type:
+          type: string
+          format: uuid
+        credential_type_name:
+          type: string
+        credential_jwt:
+          type: string
+        status:
+          type: string
+          enum: [active, revoked, expired]
+        issued_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+
+    Presentation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        wallet:
+          type: string
+          format: uuid
+        holder_did:
+          type: string
+        verifier_org:
+          type: string
+          format: uuid
+        verifier_org_name:
+          type: string
+        presentation_jwt:
+          type: string
+        created_at:
+          type: string
+          format: date-time

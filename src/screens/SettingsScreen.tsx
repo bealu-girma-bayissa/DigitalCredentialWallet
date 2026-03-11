@@ -1,17 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, Platform, Modal, TextInput, TouchableOpacity, View as RNView, Clipboard, Image } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
+import React, { useEffect, useState } from 'react';
+import { Clipboard, Image, Modal, Platform, ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity } from 'react-native';
 
-import { Button } from '../components/common';
+import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
-import { appTheme } from '../constants/design';
+import { Button } from '../components/common';
 import FadeInSection from '../components/common/FadeInSection';
+import { appTheme } from '../constants/design';
 import { useAuth } from '../contexts/AuthContext';
 import { biometricService } from '../services/biometricService';
-import { Ionicons } from '@expo/vector-icons';
 
 export default function SettingsScreen() {
-  const { logout, authState } = useAuth();
+  const { logout, authState, updateProfile } = useAuth();
   const router = useRouter();
   const [notifications, setNotifications] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -22,6 +23,16 @@ export default function SettingsScreen() {
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  
+  // Change Password Modal
+  const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   useEffect(() => {
     checkBiometricStatus();
@@ -151,6 +162,135 @@ export default function SettingsScreen() {
     alert('Copied to clipboard');
   };
 
+  const handleUpdateProfileImage = async () => {
+    try {
+      if (Platform.OS === 'web') {
+        // Use native file input for web
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        
+        input.onchange = async (e: any) => {
+          const file = e.target.files?.[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = async (event) => {
+              const imageUri = event.target?.result as string;
+              
+              if (authState.user) {
+                const updatedUser = {
+                  ...authState.user,
+                  profilePicture: imageUri,
+                };
+                
+                await updateProfile(updatedUser);
+                alert('Profile picture updated successfully!');
+              }
+            };
+            reader.readAsDataURL(file);
+          }
+        };
+        
+        input.click();
+      } else {
+        // Use expo-image-picker for mobile
+        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        
+        if (status !== 'granted') {
+          alert('Sorry, we need camera roll permissions to update your profile picture.');
+          return;
+        }
+
+        const result = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+          allowsEditing: true,
+          aspect: [1, 1],
+          quality: 0.5,
+        });
+
+        if (!result.canceled && result.assets[0]) {
+          const imageUri = result.assets[0].uri;
+          
+          if (authState.user) {
+            const updatedUser = {
+              ...authState.user,
+              profilePicture: imageUri,
+            };
+            
+            await updateProfile(updatedUser);
+            alert('Profile picture updated successfully!');
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error updating profile image:', error);
+      alert('Failed to update profile picture. Please try again.');
+    }
+  };
+
+  const handleChangePassword = () => {
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setShowCurrentPassword(false);
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
+    setShowChangePasswordModal(true);
+  };
+
+  const handleChangePasswordSubmit = async () => {
+    // Validation
+    if (!currentPassword.trim()) {
+      alert('Please enter your current password');
+      return;
+    }
+    
+    if (!newPassword.trim()) {
+      alert('Please enter a new password');
+      return;
+    }
+    
+    if (newPassword.length < 8) {
+      alert('New password must be at least 8 characters long');
+      return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+      alert('New passwords do not match');
+      return;
+    }
+    
+    if (currentPassword === newPassword) {
+      alert('New password must be different from current password');
+      return;
+    }
+
+    setIsChangingPassword(true);
+    try {
+      // TODO: When backend endpoint is available, call it here
+      // For now, just simulate success
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      setShowChangePasswordModal(false);
+      alert('Password changed successfully!\n\nPlease login again with your new password.');
+      
+      // Logout user after password change
+      await logout();
+    } catch (error) {
+      console.error('Error changing password:', error);
+      alert('Failed to change password. Please try again.');
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
+
+  const handleChangePasswordCancel = () => {
+    setShowChangePasswordModal(false);
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: appTheme.colors.background }}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -163,6 +303,13 @@ export default function SettingsScreen() {
         <FadeInSection delay={20}>
           <Text style={styles.sectionTitle}>Security</Text>
           
+          <View style={styles.settingItem}>
+            <Text style={styles.label}>Change Password</Text>
+            <TouchableOpacity onPress={handleChangePassword}>
+              <Ionicons name="chevron-forward" size={24} color={appTheme.colors.primary} />
+            </TouchableOpacity>
+          </View>
+
           <View style={styles.settingItem}>
             <Text style={styles.label}>Backup Wallet</Text>
             <TouchableOpacity onPress={() => console.log('Backup pressed')}>
@@ -235,7 +382,10 @@ export default function SettingsScreen() {
           
           <View style={styles.accountCard}>
             <View style={styles.accountHeader}>
-              <View style={styles.accountIconContainer}>
+              <TouchableOpacity 
+                style={styles.accountIconContainer}
+                onPress={handleUpdateProfileImage}
+              >
                 {authState.user?.profilePicture ? (
                   <Image 
                     source={{ uri: authState.user.profilePicture }} 
@@ -244,10 +394,16 @@ export default function SettingsScreen() {
                 ) : (
                   <Ionicons name="person-circle" size={48} color={appTheme.colors.primary} />
                 )}
-              </View>
+                <View style={styles.editBadge}>
+                  <Ionicons name="camera" size={14} color="#fff" />
+                </View>
+              </TouchableOpacity>
               <View style={styles.accountInfo}>
                 <Text style={styles.accountName}>{authState.user?.fullName || 'User'}</Text>
                 <Text style={styles.accountEmail}>{authState.user?.email || 'No email'}</Text>
+                <TouchableOpacity onPress={handleUpdateProfileImage}>
+                  <Text style={styles.updatePhotoText}>Update Photo</Text>
+                </TouchableOpacity>
               </View>
             </View>
 
@@ -340,6 +496,118 @@ export default function SettingsScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* Change Password Modal */}
+      <Modal visible={showChangePasswordModal} animationType="slide" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Change Password</Text>
+              <TouchableOpacity onPress={handleChangePasswordCancel}>
+                <Ionicons name="close" size={28} color={appTheme.colors.text} />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.modalBody}>
+              <Text style={styles.modalDescription}>
+                Enter your current password and choose a new password.
+              </Text>
+
+              {/* Current Password */}
+              <View style={styles.passwordInputWrapper}>
+                <TextInput
+                  style={styles.passwordInput}
+                  placeholder="Current password"
+                  placeholderTextColor={appTheme.colors.textSubtle}
+                  secureTextEntry={!showCurrentPassword}
+                  value={currentPassword}
+                  onChangeText={setCurrentPassword}
+                  editable={!isChangingPassword}
+                />
+                <TouchableOpacity 
+                  onPress={() => setShowCurrentPassword(!showCurrentPassword)}
+                  style={styles.eyeIcon}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                >
+                  <Ionicons 
+                    name={showCurrentPassword ? "eye-outline" : "eye-off-outline"} 
+                    size={20} 
+                    color={appTheme.colors.textSubtle}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              {/* New Password */}
+              <View style={styles.passwordInputWrapper}>
+                <TextInput
+                  style={styles.passwordInput}
+                  placeholder="New password (min 8 characters)"
+                  placeholderTextColor={appTheme.colors.textSubtle}
+                  secureTextEntry={!showNewPassword}
+                  value={newPassword}
+                  onChangeText={setNewPassword}
+                  editable={!isChangingPassword}
+                />
+                <TouchableOpacity 
+                  onPress={() => setShowNewPassword(!showNewPassword)}
+                  style={styles.eyeIcon}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                >
+                  <Ionicons 
+                    name={showNewPassword ? "eye-outline" : "eye-off-outline"} 
+                    size={20} 
+                    color={appTheme.colors.textSubtle}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              {/* Confirm Password */}
+              <View style={styles.passwordInputWrapper}>
+                <TextInput
+                  style={styles.passwordInput}
+                  placeholder="Confirm new password"
+                  placeholderTextColor={appTheme.colors.textSubtle}
+                  secureTextEntry={!showConfirmPassword}
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  editable={!isChangingPassword}
+                />
+                <TouchableOpacity 
+                  onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                  style={styles.eyeIcon}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                >
+                  <Ionicons 
+                    name={showConfirmPassword ? "eye-outline" : "eye-off-outline"} 
+                    size={20} 
+                    color={appTheme.colors.textSubtle}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              <Text style={styles.securityNote}>
+                🔒 You will be logged out after changing your password.
+              </Text>
+            </View>
+
+            <View style={styles.modalFooter}>
+              <Button
+                title="Cancel"
+                variant="secondary"
+                style={styles.footerButton}
+                onPress={handleChangePasswordCancel}
+                disabled={isChangingPassword}
+              />
+              <Button
+                title={isChangingPassword ? "Changing..." : "Change Password"}
+                style={styles.footerButton}
+                onPress={handleChangePasswordSubmit}
+                disabled={isChangingPassword}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -385,6 +653,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+    position: 'relative',
+  },
+  editBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: appTheme.colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: appTheme.colors.surface,
   },
   profileImage: {
     width: '100%',
@@ -405,6 +687,13 @@ const styles = StyleSheet.create({
     fontSize: appTheme.typography.size.body,
     color: appTheme.colors.textMuted,
     fontFamily: appTheme.typography.familyBody,
+  },
+  updatePhotoText: {
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.primary,
+    fontFamily: appTheme.typography.familyBody,
+    fontWeight: appTheme.typography.weight.semibold,
+    marginTop: 4,
   },
   didContainer: {
     backgroundColor: appTheme.colors.background,

@@ -1,12 +1,13 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { authService, AuthState, User } from '../services/authService';
 import { activityService } from '../services/activityService';
+import { authService, AuthState, User } from '../services/authService';
 
 interface AuthContextType {
   authState: AuthState;
   login: (email: string, password: string) => Promise<User>;
   signup: (fullName: string, email: string, password: string) => Promise<User>;
   logout: () => Promise<void>;
+  updateProfile: (user: User) => Promise<void>;
   isLoading: boolean;
 }
 
@@ -108,8 +109,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const updateProfile = async (user: User): Promise<void> => {
+    try {
+      await authService.updateUserProfile(user);
+      setAuthState(prev => ({
+        ...prev,
+        user,
+      }));
+    } catch (error) {
+      console.error('AuthContext: updateProfile error', error);
+      throw error;
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ authState, login, signup, logout, isLoading }}>
+    <AuthContext.Provider value={{ authState, login, signup, logout, updateProfile, isLoading }}>
       {children}
     </AuthContext.Provider>
   );

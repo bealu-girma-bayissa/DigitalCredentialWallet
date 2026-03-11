@@ -1,19 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, TouchableOpacity } from 'react-native';
-import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { Badge, FadeInSection, ScreenBackground } from '../components/common';
 import { appTheme } from '../constants/design';
 import { useAuth } from '../contexts/AuthContext';
+import { Activity, activityService } from '../services/activityService';
 import { mockCredentialService } from '../services/mockCredentialService';
-import { activityService, Activity } from '../services/activityService';
 
 export default function HomeScreen() {
   const router = useRouter();
   const { authState } = useAuth();
   const [credentials, setCredentials] = useState<any[]>([]);
-  const [greeting, setGreeting] = useState('Good morning');
   const [recentActivities, setRecentActivities] = useState<Activity[]>([]);
 
   useFocusEffect(
@@ -22,24 +21,6 @@ export default function HomeScreen() {
       loadActivities();
     }, [])
   );
-
-  useEffect(() => {
-    updateGreeting();
-  }, []);
-
-  const updateGreeting = () => {
-    const hour = new Date().getHours();
-    
-    if (hour >= 5 && hour < 12) {
-      setGreeting('Good morning');
-    } else if (hour >= 12 && hour < 17) {
-      setGreeting('Good afternoon');
-    } else if (hour >= 17 && hour < 21) {
-      setGreeting('Good evening');
-    } else {
-      setGreeting('Good night');
-    }
-  };
 
   const loadCredentials = async () => {
     try {
@@ -58,8 +39,6 @@ export default function HomeScreen() {
       console.error('Failed to load activities:', error);
     }
   };
-
-  const userName = authState.user?.fullName?.split(' ')[0] || 'User';
 
   const getCredentialIcon = (type: string) => {
     const lowerType = type.toLowerCase();
@@ -137,9 +116,26 @@ export default function HomeScreen() {
   return (
     <ScreenBackground>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Greeting */}
+        {/* Profile Header */}
         <FadeInSection>
-          <Text style={styles.greeting}>{greeting}, {userName}</Text>
+          <View style={styles.profileHeader}>
+            <View style={styles.profileImageContainer}>
+              {authState.user?.profilePicture ? (
+                <Image 
+                  source={{ uri: authState.user.profilePicture }} 
+                  style={styles.profileImage}
+                />
+              ) : (
+                <View style={styles.profileImagePlaceholder}>
+                  <Ionicons name="person" size={40} color={appTheme.colors.primary} />
+                </View>
+              )}
+              <View style={styles.verifiedBadge}>
+                <Ionicons name="checkmark" size={16} color="#fff" />
+              </View>
+            </View>
+            <Text style={styles.userName}>{authState.user?.fullName || 'User'}</Text>
+          </View>
         </FadeInSection>
 
         {/* Wallet Status Card */}
@@ -237,11 +233,50 @@ const styles = StyleSheet.create({
     paddingBottom: 132,
     gap: appTheme.spacing.lg,
   },
-  greeting: {
-    fontSize: 28,
+  profileHeader: {
+    alignItems: 'center',
+    marginBottom: appTheme.spacing.md,
+  },
+  profileImageContainer: {
+    position: 'relative',
+    marginBottom: appTheme.spacing.md,
+  },
+  profileImage: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 3,
+    borderColor: appTheme.colors.primary,
+  },
+  profileImagePlaceholder: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: appTheme.colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: appTheme.colors.primary,
+  },
+  verifiedBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: appTheme.colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: appTheme.colors.background,
+  },
+  userName: {
+    fontSize: 24,
     fontWeight: appTheme.typography.weight.bold,
     fontFamily: appTheme.typography.familyHeading,
     color: appTheme.colors.text,
+    textAlign: 'center',
   },
   statusCard: {
     backgroundColor: appTheme.colors.surface,

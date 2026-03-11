@@ -41,3 +41,14 @@ app-example
 # generated native folders
 /ios
 /android
+
+# documents (keep README)
+*.md
+*.markdown
+*.mdx
+*.doc
+*.docx
+*.pdf
+*.rtf
+*.txt
+!README.md
