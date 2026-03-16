@@ -12,6 +12,19 @@ class WalletService {
   }
 
   /**
+   * Check if user has at least one wallet
+   */
+  async hasWallet(): Promise<boolean> {
+    try {
+      const wallets = await this.listWallets();
+      return Array.isArray(wallets) && wallets.length > 0;
+    } catch (error) {
+      console.error('WalletService: hasWallet check error:', error);
+      return false;
+    }
+  }
+
+  /**
    * List all wallets for the authenticated user
    */
   async listWallets(): Promise<Wallet[]> {
@@ -50,7 +63,7 @@ class WalletService {
       }
 
       return await this.apiClient.post<Wallet>(
-        '/identity/wallets/',
+        '/identity/wallets/create/',
         { wallet_name: walletName, device_id: deviceId },
         token
       );

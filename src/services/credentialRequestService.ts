@@ -21,7 +21,24 @@ class CredentialRequestService {
         throw new Error('Not authenticated. Please login first.');
       }
 
-      return await this.apiClient.get<CredentialRequest[]>('/credentials/requests/', token);
+      const response = await this.apiClient.get<CredentialRequest[] | { results?: CredentialRequest[]; data?: CredentialRequest[] }>('/credentials/requests/', token);
+      
+      // Defensive handling: backend might return array directly or wrapped in an object
+      if (Array.isArray(response)) {
+        return response;
+      } else if (response && typeof response === 'object') {
+        // Check for common pagination wrappers
+        if ('results' in response && Array.isArray(response.results)) {
+          return response.results;
+        } else if ('data' in response && Array.isArray(response.data)) {
+          return response.data;
+        } else {
+          console.warn('Unexpected response format from listRequests:', response);
+          return [];
+        }
+      }
+      
+      return [];
     } catch (error) {
       console.error('CredentialRequestService: List requests error:', error);
       

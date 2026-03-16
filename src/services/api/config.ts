@@ -2,7 +2,6 @@ import { Platform } from 'react-native';
 
 export interface ApiConfig {
   baseUrl: string;
-  useMock: boolean;
 }
 
 const DEFAULT_PORT = '8000';
@@ -26,23 +25,6 @@ function resolveBaseUrl(): string {
 }
 
 /**
- * Determines if mock mode should be enabled
- * Defaults to true if not explicitly set to allow offline development
- */
-function resolveMockMode(): boolean {
-  const useMock = process.env.EXPO_PUBLIC_USE_MOCK_API;
-  
-  // If explicitly set to 'false', disable mock mode
-  if (useMock === 'false') {
-    return false;
-  }
-  
-  // Default to true (mock mode enabled) for offline development
-  // Set EXPO_PUBLIC_USE_MOCK_API=false to use real backend
-  return true;
-}
-
-/**
  * Validates that the URL is properly formatted
  */
 function validateUrl(url: string): void {
@@ -58,17 +40,14 @@ function validateUrl(url: string): void {
  */
 export function getApiConfig(): ApiConfig {
   const baseUrl = resolveBaseUrl();
-  const useMock = resolveMockMode();
 
   // Validate URL format
   validateUrl(baseUrl);
 
   // Log configuration for debugging
   console.log(`[API Config] Base URL: ${baseUrl}`);
-  console.log(`[API Config] Mock Mode: ${useMock ? 'enabled' : 'disabled'}`);
 
   return {
     baseUrl,
-    useMock,
   };
 }

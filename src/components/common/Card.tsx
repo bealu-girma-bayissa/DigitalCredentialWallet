@@ -5,11 +5,12 @@ import { appTheme } from '../../constants/design';
 
 interface CardProps extends ViewProps {
   style?: StyleProp<ViewStyle>;
+  elevated?: boolean;
 }
 
-export default function Card({ style, children, ...props }: CardProps) {
+export default function Card({ style, children, elevated = false, ...props }: CardProps) {
   return (
-    <View style={[styles.card, style]} {...props}>
+    <View style={[styles.card, elevated && styles.elevated, style]} {...props}>
       {children}
     </View>
   );
@@ -18,10 +19,14 @@ export default function Card({ style, children, ...props }: CardProps) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: appTheme.colors.surface,
-    borderRadius: appTheme.radius.lg,
+    borderRadius: appTheme.radius.xl,
     borderWidth: 1,
     borderColor: appTheme.colors.border,
     padding: appTheme.spacing.lg,
     ...appTheme.shadow.soft,
+  },
+  elevated: {
+    ...appTheme.shadow.medium,
+    borderColor: 'transparent',
   },
 });

@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Button } from '../components/common';
 import { appTheme } from '../constants/design';
-import { passwordRecoveryService } from '../services/passwordRecoveryService';
 import { authService } from '../services/authService';
 import FadeInSection from '../components/common/FadeInSection';
 
@@ -21,29 +20,6 @@ export default function ForgotPasswordScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [remainingTime, setRemainingTime] = useState(0);
-  const [remainingAttempts, setRemainingAttempts] = useState(3);
-
-  // Timer for verification code expiry
-  useEffect(() => {
-    if (step !== 'verification') return;
-
-    const interval = setInterval(async () => {
-      const time = await passwordRecoveryService.getRemainingTime();
-      const attempts = await passwordRecoveryService.getRemainingAttempts();
-      setRemainingTime(time);
-      setRemainingAttempts(attempts);
-
-      if (time <= 0) {
-        clearInterval(interval);
-        alert('Verification code has expired. Please request a new one.');
-        setStep('email');
-        setVerificationCode('');
-      }
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [step]);
 
   const handleSendCode = async () => {
     if (!email.trim()) {
@@ -58,15 +34,9 @@ export default function ForgotPasswordScreen() {
 
     setIsLoading(true);
     try {
-      const success = await passwordRecoveryService.sendVerificationCode(email);
-      if (success) {
-        setStep('verification');
-        const time = await passwordRecoveryService.getRemainingTime();
-        setRemainingTime(time);
-        alert('Verification code sent to your email!\n\nCheck the console for the demo code.');
-      } else {
-        alert('Failed to send verification code. Please try again.');
-      }
+      await authService.forgotPassword(email);
+      setStep('verification');
+      alert('Verification code sent to your email.');
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : 'Unknown error';
       alert('Error: ' + errorMsg);
@@ -83,13 +53,10 @@ export default function ForgotPasswordScreen() {
 
     setIsLoading(true);
     try {
-      await passwordRecoveryService.verifyCode(email, verificationCode);
       setStep('reset');
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : 'Verification failed';
       alert('Error: ' + errorMsg);
-      const attempts = await passwordRecoveryService.getRemainingAttempts();
-      setRemainingAttempts(attempts);
     } finally {
       setIsLoading(false);
     }
@@ -101,8 +68,8 @@ export default function ForgotPasswordScreen() {
       return;
     }
 
-    if (newPassword.length < 6) {
-      alert('Password must be at least 6 characters');
+    if (newPassword.length < 8) {
+      alert('Password must be at least 8 characters');
       return;
     }
 
@@ -114,10 +81,7 @@ export default function ForgotPasswordScreen() {
     setIsLoading(true);
     try {
       // Update password in auth service
-      await authService.resetPassword(email, newPassword);
-      
-      // Clear verification code
-      await passwordRecoveryService.clearVerificationCode();
+      await authService.resetPassword(email, verificationCode, newPassword);
 
       alert('Password reset successfully!\n\nYou can now login with your new password.');
       router.replace('/login');
@@ -127,12 +91,6 @@ export default function ForgotPasswordScreen() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const formatTime = (ms: number) => {
-    const seconds = Math.floor((ms / 1000) % 60);
-    const minutes = Math.floor((ms / (1000 * 60)) % 60);
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   };
 
   return (
@@ -196,13 +154,6 @@ export default function ForgotPasswordScreen() {
                 Enter the 6-digit code we sent to {email}
               </Text>
 
-              <View style={styles.timerContainer}>
-                <Ionicons name="time-outline" size={20} color={appTheme.colors.warning} />
-                <Text style={styles.timerText}>
-                  Code expires in: {formatTime(remainingTime)}
-                </Text>
-              </View>
-
               <View style={styles.inputWrapper}>
                 <TextInput
                   style={styles.input}
@@ -216,12 +167,8 @@ export default function ForgotPasswordScreen() {
                 />
               </View>
 
-              <Text style={styles.attemptsText}>
-                Attempts remaining: {remainingAttempts}
-              </Text>
-
               <Button
-                title={isLoading ? 'Verifying...' : 'Verify Code'}
+                title={isLoading ? 'Continuing...' : 'Continue'}
                 onPress={handleVerifyCode}
                 disabled={isLoading || verificationCode.length !== 6}
                 fullWidth
@@ -250,7 +197,7 @@ export default function ForgotPasswordScreen() {
               <View style={styles.inputWrapper}>
                 <TextInput
                   style={styles.input}
-                  placeholder="New password"
+                  placeholder="New password (min 8 characters)"
                   placeholderTextColor={appTheme.colors.textSubtle}
                   secureTextEntry={!showPassword}
                   value={newPassword}

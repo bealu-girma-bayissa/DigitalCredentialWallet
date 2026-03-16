@@ -32,7 +32,22 @@ class CredentialService {
       }
 
       const path = status ? `/credentials/?status=${status}` : '/credentials/';
-      const credentials = await this.apiClient.get<Credential[]>(path, token);
+      const response = await this.apiClient.get<Credential[] | { results?: Credential[]; data?: Credential[] }>(path, token);
+      
+      // Defensive handling: backend might return array directly or wrapped in an object
+      let credentials: Credential[] = [];
+      if (Array.isArray(response)) {
+        credentials = response;
+      } else if (response && typeof response === 'object') {
+        // Check for common pagination wrappers
+        if ('results' in response && Array.isArray(response.results)) {
+          credentials = response.results;
+        } else if ('data' in response && Array.isArray(response.data)) {
+          credentials = response.data;
+        } else {
+          console.warn('Unexpected response format from listCredentials:', response);
+        }
+      }
       
       // Cache credentials for offline use
       await this.cacheCredentials(credentials);
@@ -89,16 +104,126 @@ class CredentialService {
   }
 
   /**
-   * List available credential types from backend API
+   * List organization types from backend API
    */
-  async listCredentialTypes(): Promise<unknown[]> {
+  async listOrganizationTypes(): Promise<unknown[]> {
     try {
       const token = await authService.getToken();
       if (!token) {
         throw new Error('Not authenticated. Please login first.');
       }
 
-      return await this.apiClient.get<unknown[]>('/credentials/types/', token);
+      const response = await this.apiClient.get<unknown[] | { results?: unknown[]; data?: unknown[] }>('/organizations/types/?is_active=true', token);
+      
+      // Defensive handling: backend might return array directly or wrapped in an object
+      if (Array.isArray(response)) {
+        return response;
+      } else if (response && typeof response === 'object') {
+        if ('results' in response && Array.isArray(response.results)) {
+          return response.results;
+        } else if ('data' in response && Array.isArray(response.data)) {
+          return response.data;
+        } else {
+          console.warn('Unexpected response format from listOrganizationTypes:', response);
+          return [];
+        }
+      }
+      
+      return [];
+    } catch (error) {
+      console.error('CredentialService: List organization types error:', error);
+      
+      if (error instanceof ApiError) {
+        if (error.status === 401) {
+          throw new Error('Authentication expired. Please login again.');
+        }
+        if (error.status === -1) {
+          throw new Error('Network error. Please check your connection.');
+        }
+        throw new Error(error.body?.detail || 'Failed to list organization types');
+      }
+      
+      throw error;
+    }
+  }
+
+  /**
+   * List organizations filtered by organization type
+   */
+  async listOrganizations(organizationTypeId?: string): Promise<unknown[]> {
+    try {
+      const token = await authService.getToken();
+      if (!token) {
+        throw new Error('Not authenticated. Please login first.');
+      }
+
+      const path = organizationTypeId 
+        ? `/organizations/?organization_type_id=${organizationTypeId}&is_active=true`
+        : '/organizations/?is_active=true';
+      const response = await this.apiClient.get<unknown[] | { results?: unknown[]; data?: unknown[] }>(path, token);
+      
+      // Defensive handling: backend might return array directly or wrapped in an object
+      if (Array.isArray(response)) {
+        return response;
+      } else if (response && typeof response === 'object') {
+        if ('results' in response && Array.isArray(response.results)) {
+          return response.results;
+        } else if ('data' in response && Array.isArray(response.data)) {
+          return response.data;
+        } else {
+          console.warn('Unexpected response format from listOrganizations:', response);
+          return [];
+        }
+      }
+      
+      return [];
+    } catch (error) {
+      console.error('CredentialService: List organizations error:', error);
+      
+      if (error instanceof ApiError) {
+        if (error.status === 401) {
+          throw new Error('Authentication expired. Please login again.');
+        }
+        if (error.status === -1) {
+          throw new Error('Network error. Please check your connection.');
+        }
+        throw new Error(error.body?.detail || 'Failed to list organizations');
+      }
+      
+      throw error;
+    }
+  }
+
+  /**
+   * List credential types filtered by organization type
+   */
+  async listCredentialTypes(organizationTypeId?: string): Promise<unknown[]> {
+    try {
+      const token = await authService.getToken();
+      if (!token) {
+        throw new Error('Not authenticated. Please login first.');
+      }
+
+      const path = organizationTypeId
+        ? `/credentials/types/?organization_type_id=${organizationTypeId}`
+        : '/credentials/types/';
+      const response = await this.apiClient.get<unknown[] | { results?: unknown[]; data?: unknown[] }>(path, token);
+      
+      // Defensive handling: backend might return array directly or wrapped in an object
+      if (Array.isArray(response)) {
+        return response;
+      } else if (response && typeof response === 'object') {
+        if ('results' in response && Array.isArray(response.results)) {
+          return response.results;
+        } else if ('data' in response && Array.isArray(response.data)) {
+          return response.data;
+        } else {
+          console.warn('Unexpected response format from listCredentialTypes:', response);
+          return [];
+        }
+      }
+      
+      return [];
     } catch (error) {
       console.error('CredentialService: List credential types error:', error);
       
@@ -119,7 +244,6 @@ class CredentialService {
   // ============================================================================
   // Caching Methods for Offline Support
   // ============================================================================
-
   private async cacheCredentials(credentials: Credential[]): Promise<void> {
     try {
       await storageService.storeData('cached_credentials', credentials);
@@ -142,136 +266,6 @@ class CredentialService {
       return [];
     }
   }
-
-  // ============================================================================
-  // Legacy Local Storage Methods (Backward Compatibility)
-  // ============================================================================
-
-  async addCredential(credential: VerifiableCredential): Promise<StoredCredential> {
-    const storedCredential: StoredCredential = {
-      id: credential.id || `urn:uuid:${Date.now()}`,
-      rawCredential: credential,
-      addedAt: Date.now(),
-      lastAccessed: Date.now(),
-      isFavorite: false,
-      tags: this.extractTags(credential),
-      status: this.checkStatus(credential),
-    };
-
-    const credentials = await this.getAllCredentials();
-    credentials.push(storedCredential);
-    await storageService.storeData(this.CREDENTIALS_KEY, credentials);
-
-    // Add to activity
-    await this.addActivity({
-      id: `activity-${Date.now()}`,
-      title: `${credential.type} Added`,
-      subtitle: this.getCredentialTitle(credential),
-      timestamp: 'Just now',
-      icon: 'add-circle',
-      iconColor: '#007AFF',
-      credentialId: storedCredential.id,
-    });
-
-    return storedCredential;
-  }
-
-  async getAllCredentials(): Promise<StoredCredential[]> {
-    const credentials = await storageService.retrieveData<StoredCredential[]>(this.CREDENTIALS_KEY);
-    return credentials || [];
-  }
-
-  async getCredentialById(id: string): Promise<StoredCredential | null> {
-    const credentials = await this.getAllCredentials();
-    const credential = credentials.find(c => c.id === id);
-    if (credential) {
-      credential.lastAccessed = Date.now();
-      await this.updateCredential(credential);
-    }
-    return credential || null;
-  }
-
-  async deleteCredential(id: string): Promise<void> {
-    const credentials = await this.getAllCredentials();
-    const filtered = credentials.filter(c => c.id !== id);
-    await storageService.storeData(this.CREDENTIALS_KEY, filtered);
-  }
-
-  async toggleFavorite(id: string): Promise<StoredCredential | null> {
-    const credentials = await this.getAllCredentials();
-    const index = credentials.findIndex(c => c.id === id);
-    
-    if (index !== -1) {
-      credentials[index].isFavorite = !credentials[index].isFavorite;
-      await storageService.storeData(this.CREDENTIALS_KEY, credentials);
-      return credentials[index];
-    }
-    return null;
-  }
-
-  async updateCredential(credential: StoredCredential): Promise<void> {
-    const credentials = await this.getAllCredentials();
-    const index = credentials.findIndex(c => c.id === credential.id);
-    if (index !== -1) {
-      credentials[index] = credential;
-      await storageService.storeData(this.CREDENTIALS_KEY, credentials);
-    }
-  }
-
-  async getAllActivities(): Promise<ActivityItem[]> {
-    const activities = await storageService.retrieveData<ActivityItem[]>(this.ACTIVITY_KEY);
-    return activities || this.getDefaultActivities();
-  }
-
-  async addActivity(activity: ActivityItem): Promise<void> {
-    const activities = await this.getAllActivities();
-    activities.unshift(activity);
-    await storageService.storeData(this.ACTIVITY_KEY, activities.slice(0, 20));
-  }
-
-  private extractTags(credential: VerifiableCredential): string[] {
-    const tags: string[] = [];
-    if (Array.isArray(credential.type)) {
-      tags.push(...credential.type.map(t => t.toString()));
-    } else {
-      tags.push(credential.type.toString());
-    }
-    return [...new Set(tags)];
-  }
-
-  private checkStatus(credential: VerifiableCredential): 'verified' | 'pending' | 'expired' {
-    if (!credential.expirationDate) return 'verified';
-    if (new Date(credential.expirationDate) < new Date()) return 'expired';
-    return 'verified';
-  }
-
-  private getCredentialTitle(credential: VerifiableCredential): string {
-    const subject = credential.credentialSubject;
-    if (subject['name']) return subject['name'] as string;
-    if (subject['firstName']) return `${subject['firstName']} ${subject['lastName'] || ''}`;
-    return Array.isArray(credential.type) ? credential.type[0] : credential.type;
-  }
-
-  private getDefaultActivities(): ActivityItem[] {
-    return [
-      {
-        id: '1',
-        title: 'Passport Verified',
-        subtitle: 'International Passport',
-        timestamp: '2 days ago',
-        icon: 'checkmark-circle',
-        iconColor: '#34C759',
-      },
-      {
-        id: '2',
-        title: 'License Added',
-        subtitle: 'Driver License',
-        timestamp: '5 days ago',
-        icon: 'add-circle',
-        iconColor: '#007AFF',
-      },
-    ];
-  }
 }
 
-export const credentialService = new CredentialService();
+export const credentialService = new CredentialService();

@@ -1,13 +1,135 @@
-import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Modal, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
-import { Badge, Button } from '../components/common';
+import { Badge, Button, EmptyState, SkeletonLoader } from '../components/common';
 import FadeInSection from '../components/common/FadeInSection';
 import { appTheme } from '../constants/design';
-import { mockCredentialService } from '../services/mockCredentialService';
 import { activityService } from '../services/activityService';
-import { Credential } from '../services/api/walletApi';
+import type { Credential, CredentialRequest } from '../services/api/types';
+import { credentialRequestService } from '../services/credentialRequestService';
+import { credentialService } from '../services/credentialService';
+import { presentationService } from '../services/presentationService';
+import { walletService } from '../services/walletService';
+import { getStatusAccentColor, humanizeKey, isShareable } from '../utils/uiHelpers';
+
+type OrganizationTypeOption = {
+  id: string;
+  name: string;
+  description?: string;
+};
+
+type OrganizationOption = {
+  id: string;
+  name: string;
+  organization_type?: string;
+  organization_type_name?: string;
+};
+
+type CredentialTypeOption = {
+  id: string;
+  name: string;
+  description?: string;
+  allowed_organization_type?: string;
+};
+
+const normalizeOrganizationType = (item: unknown, index: number): OrganizationTypeOption | null => {
+  if (typeof item === 'string') {
+    return { id: item, name: item };
+  }
+
+  if (!item || typeof item !== 'object') {
+    return null;
+  }
+
+  const record = item as Record<string, unknown>;
+  const id =
+    (typeof record.id === 'string' && record.id.trim()) ||
+    (typeof record.uuid === 'string' && record.uuid.trim()) ||
+    undefined;
+  const name =
+    (typeof record.name === 'string' && record.name.trim()) ||
+    (typeof record.title === 'string' && record.title.trim()) ||
+    id ||
+    `Type ${index + 1}`;
+  const description =
+    (typeof record.description === 'string' && record.description.trim()) ||
+    undefined;
+
+  if (!id) {
+    return null;
+  }
+
+  return { id, name, description };
+};
+
+const normalizeOrganization = (item: unknown, index: number): OrganizationOption | null => {
+  if (typeof item === 'string') {
+    return { id: item, name: item };
+  }
+
+  if (!item || typeof item !== 'object') {
+    return null;
+  }
+
+  const record = item as Record<string, unknown>;
+  const id =
+    (typeof record.id === 'string' && record.id.trim()) ||
+    (typeof record.uuid === 'string' && record.uuid.trim()) ||
+    undefined;
+  const name =
+    (typeof record.name === 'string' && record.name.trim()) ||
+    (typeof record.title === 'string' && record.title.trim()) ||
+    id ||
+    `Organization ${index + 1}`;
+  const organization_type =
+    (typeof record.organization_type === 'string' && record.organization_type.trim()) ||
+    undefined;
+  const organization_type_name =
+    (typeof record.organization_type_name === 'string' && record.organization_type_name.trim()) ||
+    undefined;
+
+  if (!id) {
+    return null;
+  }
+
+  return { id, name, organization_type, organization_type_name };
+};
+
+const normalizeCredentialType = (item: unknown, index: number): CredentialTypeOption | null => {
+  if (typeof item === 'string') {
+    return { id: item, name: item };
+  }
+
+  if (!item || typeof item !== 'object') {
+    return null;
+  }
+
+  const record = item as Record<string, unknown>;
+  const id =
+    (typeof record.id === 'string' && record.id.trim()) ||
+    (typeof record.credential_type_id === 'string' && record.credential_type_id.trim()) ||
+    (typeof record.uuid === 'string' && record.uuid.trim()) ||
+    undefined;
+  const name =
+    (typeof record.name === 'string' && record.name.trim()) ||
+    (typeof record.title === 'string' && record.title.trim()) ||
+    (typeof record.credential_type_name === 'string' && record.credential_type_name.trim()) ||
+    id ||
+    `Type ${index + 1}`;
+  const description =
+    (typeof record.description === 'string' && record.description.trim()) ||
+    undefined;
+  const allowed_organization_type =
+    (typeof record.allowed_organization_type === 'string' && record.allowed_organization_type.trim()) ||
+    undefined;
+
+  if (!id) {
+    return null;
+  }
+
+  return { id, name, description, allowed_organization_type };
+};
 
 export default function CredentialsScreen() {
   const [credentials, setCredentials] = useState<Credential[]>([]);
@@ -16,110 +138,79 @@ export default function CredentialsScreen() {
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [showRequestModal, setShowRequestModal] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
-  const [shareData, setShareData] = useState<{ shareUrl: string; qrCode: string } | null>(null);
-  const [selectedFields, setSelectedFields] = useState<string[]>([]);
+  const [shareData, setShareData] = useState<{ 
+    qrCode: string; 
+    value: string;
+    shareLink?: string;
+    shareCode?: string;
+  } | null>(null);
+  
+  // Selective Disclosure
+  const [selectedClaims, setSelectedClaims] = useState<string[]>([]);
   
   // Filter state
   const [activeFilter, setActiveFilter] = useState<'all' | 'active' | 'revoked' | 'requests'>('all');
-  const [pendingRequests, setPendingRequests] = useState<any[]>([]);
+  const [pendingRequests, setPendingRequests] = useState<CredentialRequest[]>([]);
   
-  // Request form state
+  // Request form state - 3-step flow
+  const [selectedOrganizationType, setSelectedOrganizationType] = useState('');
   const [selectedOrganization, setSelectedOrganization] = useState('');
-  const [selectedIssuer, setSelectedIssuer] = useState('');
   const [selectedCredentialType, setSelectedCredentialType] = useState('');
   const [requestNote, setRequestNote] = useState('');
   const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
+  
+  // Data options
+  const [organizationTypes, setOrganizationTypes] = useState<OrganizationTypeOption[]>([]);
+  const [organizations, setOrganizations] = useState<OrganizationOption[]>([]);
+  const [credentialTypes, setCredentialTypes] = useState<CredentialTypeOption[]>([]);
+  const [organizationTypesLoading, setOrganizationTypesLoading] = useState(false);
+  const [organizationsLoading, setOrganizationsLoading] = useState(false);
+  const [credentialTypesLoading, setCredentialTypesLoading] = useState(false);
 
-  // Available organization types
-  const organizations = [
-    { id: 'gov', name: 'Government Authority' },
-    { id: 'health', name: 'Health Authority' },
-    { id: 'edu', name: 'University' },
-    { id: 'bank', name: 'Financial Institution' },
-    { id: 'employer', name: 'Employer/Company' },
-    { id: 'professional', name: 'Professional Board' },
-  ];
+  // Share form state
+  const [verifierOrgId, setVerifierOrgId] = useState('');
+  const [verificationRequestId, setVerificationRequestId] = useState('');
 
-  // Specific issuers by organization type - Ethiopian Institutions
-  const issuersByOrg: Record<string, Array<{ id: string; name: string; did: string }>> = {
-    gov: [
-      { id: 'gov-1', name: 'Federal Ministry of Education', did: 'did:example:issuer-gov-moe' },
-      { id: 'gov-2', name: 'Addis Ababa City Administration', did: 'did:example:issuer-gov-aa' },
-      { id: 'gov-3', name: 'Oromia Regional Government', did: 'did:example:issuer-gov-oromia' },
-      { id: 'gov-4', name: 'SNNPR Regional Government', did: 'did:example:issuer-gov-snnpr' },
-      { id: 'gov-5', name: 'Amhara Regional Government', did: 'did:example:issuer-gov-amhara' },
-    ],
-    health: [
-      { id: 'health-1', name: 'Federal Ministry of Health', did: 'did:example:issuer-health-federal' },
-      { id: 'health-2', name: 'Addis Ababa Health Bureau', did: 'did:example:issuer-health-aa' },
-      { id: 'health-3', name: 'Ethiopian Red Cross Society', did: 'did:example:issuer-health-redcross' },
-      { id: 'health-4', name: 'Addis Ababa University Hospital', did: 'did:example:issuer-health-aau' },
-    ],
-    edu: [
-      // First Generation Universities
-      { id: 'edu-1', name: 'Addis Ababa University (4 Kilo Campus)', did: 'did:example:issuer-edu-aau-4kilo' },
-      { id: 'edu-2', name: 'Addis Ababa University (5 Kilo Campus)', did: 'did:example:issuer-edu-aau-5kilo' },
-      { id: 'edu-3', name: 'Addis Ababa University (6 Kilo Campus)', did: 'did:example:issuer-edu-aau-6kilo' },
-      { id: 'edu-4', name: 'Haramaya University', did: 'did:example:issuer-edu-haramaya' },
-      { id: 'edu-5', name: 'Hawassa University', did: 'did:example:issuer-edu-hawassa' },
-      { id: 'edu-6', name: 'Bahir Dar University', did: 'did:example:issuer-edu-bahirdar' },
-      // Second Generation Universities
-      { id: 'edu-7', name: 'Wolkite University', did: 'did:example:issuer-edu-wolkite' },
-      { id: 'edu-8', name: 'Dire Dawa University', did: 'did:example:issuer-edu-diredawa' },
-      { id: 'edu-9', name: 'Wolaita Sodo University', did: 'did:example:issuer-edu-wolaita' },
-      // Private Universities
-      { id: 'edu-10', name: 'Rift Valley University', did: 'did:example:issuer-edu-rift' },
-      { id: 'edu-11', name: 'Unity University', did: 'did:example:issuer-edu-unity' },
-      { id: 'edu-12', name: 'Admas University', did: 'did:example:issuer-edu-admas' },
-      { id: 'edu-13', name: 'Addis Ababa Science and Technology University', did: 'did:example:issuer-edu-aastec' },
-    ],
-    bank: [
-      { id: 'bank-1', name: 'National Bank of Ethiopia', did: 'did:example:issuer-bank-nbe' },
-      { id: 'bank-2', name: 'Commercial Bank of Ethiopia', did: 'did:example:issuer-bank-cbe' },
-      { id: 'bank-3', name: 'Dashen Bank', did: 'did:example:issuer-bank-dashen' },
-      { id: 'bank-4', name: 'Awash International Bank', did: 'did:example:issuer-bank-awash' },
-      { id: 'bank-5', name: 'United Bank', did: 'did:example:issuer-bank-united' },
-      { id: 'bank-6', name: 'Abyssinia Bank', did: 'did:example:issuer-bank-abyssinia' },
-    ],
-    employer: [
-      { id: 'emp-1', name: 'Ethiopian Airlines', did: 'did:example:issuer-emp-ethiopian-airlines' },
-      { id: 'emp-2', name: 'Ethio Telecom', did: 'did:example:issuer-emp-ethio-telecom' },
-      { id: 'emp-3', name: 'Ethiopian Electric Utility', did: 'did:example:issuer-emp-eeu' },
-      { id: 'emp-4', name: 'Ethiopian Shipping and Logistics Services', did: 'did:example:issuer-emp-eslse' },
-      { id: 'emp-5', name: 'Ministry of Finance', did: 'did:example:issuer-emp-mof' },
-      { id: 'emp-6', name: 'Ethiopian Revenue and Customs Authority', did: 'did:example:issuer-emp-erca' },
-    ],
-    professional: [
-      { id: 'prof-1', name: 'Ethiopian Bar Association', did: 'did:example:issuer-prof-bar' },
-      { id: 'prof-2', name: 'Ethiopian Medical Association', did: 'did:example:issuer-prof-medical' },
-      { id: 'prof-3', name: 'Ethiopian Engineers Association', did: 'did:example:issuer-prof-engineering' },
-      { id: 'prof-4', name: 'Ethiopian Accountants Association', did: 'did:example:issuer-prof-accounting' },
-      { id: 'prof-5', name: 'Ethiopian Architects Association', did: 'did:example:issuer-prof-architects' },
-    ],
-  };
-
-  // Credential types by organization
-  const credentialTypesByOrg: Record<string, string[]> = {
-    gov: ['National ID', 'Passport', 'Driver License', 'Birth Certificate'],
-    health: ['Health Insurance', 'Vaccination Certificate', 'Medical Record'],
-    edu: ['University Degree', 'Diploma', 'Certificate', 'Transcript'],
-    bank: ['Bank Account Verification', 'Credit Score', 'Loan Approval'],
-    employer: ['Employment Proof', 'Salary Certificate', 'Experience Letter'],
-    professional: ['Professional License', 'Certification', 'Membership Card'],
-  };
+  const filteredCredentialTypes = useMemo(() => {
+    if (credentialTypes.length === 0) {
+      return [];
+    }
+    if (!selectedOrganizationType) {
+      return credentialTypes;
+    }
+    // Filter credential types by selected organization type if provided
+    return credentialTypes.filter(
+      (type) => !type.allowed_organization_type || type.allowed_organization_type === selectedOrganizationType
+    );
+  }, [credentialTypes, selectedOrganizationType]);
 
   useEffect(() => {
     loadCredentials();
     loadPendingRequests();
+    loadOrganizationTypes();
   }, []);
+
+  // Load organizations when organization type changes
+  useEffect(() => {
+    if (selectedOrganizationType) {
+      loadOrganizations(selectedOrganizationType);
+      loadCredentialTypes(selectedOrganizationType);
+    } else {
+      setOrganizations([]);
+      setCredentialTypes([]);
+    }
+  }, [selectedOrganizationType]);
 
   const loadCredentials = async () => {
     setIsLoading(true);
     try {
-      const data = await mockCredentialService.getHolderCredentials('did:example:holder-001');
-      setCredentials(data);
+      const data = await credentialService.listCredentials();
+      // Defensive check: ensure data is an array before setting state
+      const dataArray = Array.isArray(data) ? data : [];
+      setCredentials(dataArray);
     } catch (error) {
       console.error('Failed to load credentials:', error);
+      setCredentials([]); // Set empty array on error
     } finally {
       setIsLoading(false);
     }
@@ -127,10 +218,64 @@ export default function CredentialsScreen() {
 
   const loadPendingRequests = async () => {
     try {
-      const requests = await mockCredentialService.getPendingRequests('did:example:holder-001');
-      setPendingRequests(requests);
+      const requests = await credentialRequestService.listRequests();
+      // Defensive check: ensure requests is an array before setting state
+      const requestsArray = Array.isArray(requests) ? requests : [];
+      setPendingRequests(requestsArray);
     } catch (error) {
       console.error('Failed to load requests:', error);
+      setPendingRequests([]); // Set empty array on error
+    }
+  };
+
+  const loadOrganizationTypes = async () => {
+    setOrganizationTypesLoading(true);
+    try {
+      const types = await credentialService.listOrganizationTypes();
+      const typesArray = Array.isArray(types) ? types : [];
+      const normalized = typesArray
+        .map((item, index) => normalizeOrganizationType(item, index))
+        .filter((item): item is OrganizationTypeOption => item !== null);
+      setOrganizationTypes(normalized);
+    } catch (error) {
+      console.error('Failed to load organization types:', error);
+      setOrganizationTypes([]);
+    } finally {
+      setOrganizationTypesLoading(false);
+    }
+  };
+
+  const loadOrganizations = async (organizationTypeId: string) => {
+    setOrganizationsLoading(true);
+    try {
+      const orgs = await credentialService.listOrganizations(organizationTypeId);
+      const orgsArray = Array.isArray(orgs) ? orgs : [];
+      const normalized = orgsArray
+        .map((item, index) => normalizeOrganization(item, index))
+        .filter((item): item is OrganizationOption => item !== null);
+      setOrganizations(normalized);
+    } catch (error) {
+      console.error('Failed to load organizations:', error);
+      setOrganizations([]);
+    } finally {
+      setOrganizationsLoading(false);
+    }
+  };
+
+  const loadCredentialTypes = async (organizationTypeId: string) => {
+    setCredentialTypesLoading(true);
+    try {
+      const types = await credentialService.listCredentialTypes(organizationTypeId);
+      const typesArray = Array.isArray(types) ? types : [];
+      const normalized = typesArray
+        .map((item, index) => normalizeCredentialType(item, index))
+        .filter((item): item is CredentialTypeOption => item !== null);
+      setCredentialTypes(normalized);
+    } catch (error) {
+      console.error('Failed to load credential types:', error);
+      setCredentialTypes([]);
+    } finally {
+      setCredentialTypesLoading(false);
     }
   };
 
@@ -207,127 +352,244 @@ export default function CredentialsScreen() {
     return 'document-text';
   };
 
-  const getIssuerName = (issuerDid: string, credentialData: Record<string, unknown>): string => {
-    // Check if issuer name is in credential data
-    if (credentialData.issuing_authority) {
-      return credentialData.issuing_authority as string;
+  const getOrganizationTypeIcon = (type: string) => {
+    const lowerType = type.toLowerCase();
+    
+    if (lowerType.includes('government') || lowerType.includes('public')) {
+      return 'shield-checkmark';
     }
-    if (credentialData.employer) {
-      return credentialData.employer as string;
+    if (lowerType.includes('education') || lowerType.includes('university') || lowerType.includes('school')) {
+      return 'school';
     }
-    if (credentialData.university) {
-      return credentialData.university as string;
+    if (lowerType.includes('health') || lowerType.includes('hospital') || lowerType.includes('medical')) {
+      return 'medical';
     }
-    if (credentialData.bank_name) {
-      return credentialData.bank_name as string;
+    if (lowerType.includes('bank') || lowerType.includes('financial')) {
+      return 'card';
+    }
+    if (lowerType.includes('employer') || lowerType.includes('company') || lowerType.includes('business')) {
+      return 'briefcase';
+    }
+    if (lowerType.includes('professional') || lowerType.includes('association')) {
+      return 'people';
     }
     
-    // Fallback to DID parsing
-    const didParts = issuerDid.split('-');
-    if (didParts.length > 0) {
-      const lastPart = didParts[didParts.length - 1];
-      return lastPart.charAt(0).toUpperCase() + lastPart.slice(1);
+    return 'business';
+  };
+
+  const getOrganizationIcon = (name: string, type?: string) => {
+    const lowerName = name.toLowerCase();
+    const lowerType = type?.toLowerCase() || '';
+    
+    // Check type first
+    if (lowerType.includes('government')) return 'shield-checkmark';
+    if (lowerType.includes('education')) return 'school';
+    if (lowerType.includes('health')) return 'medical';
+    if (lowerType.includes('bank')) return 'card';
+    if (lowerType.includes('employer')) return 'briefcase';
+    
+    // Check name
+    if (lowerName.includes('government') || lowerName.includes('ministry')) {
+      return 'shield-checkmark';
+    }
+    if (lowerName.includes('university') || lowerName.includes('college') || lowerName.includes('school')) {
+      return 'school';
+    }
+    if (lowerName.includes('hospital') || lowerName.includes('clinic') || lowerName.includes('health')) {
+      return 'medical';
+    }
+    if (lowerName.includes('bank')) {
+      return 'card';
+    }
+    if (lowerName.includes('company') || lowerName.includes('corp') || lowerName.includes('inc')) {
+      return 'briefcase';
     }
     
-    return issuerDid;
+    return 'business';
+  };
+
+  const formatCredentialTypeName = (name: string) => {
+    // If name is already formatted (has spaces and capital letters), return as is
+    if (name.includes(' ') && /[A-Z]/.test(name)) {
+      return name;
+    }
+
+    // Convert snake_case or kebab-case to Title Case
+    return name
+      .replace(/[_-]/g, ' ') // Replace underscores and hyphens with spaces
+      .split(' ')
+      .map(word => {
+        // Handle common abbreviations
+        const upper = word.toUpperCase();
+        if (['ID', 'DID', 'SSN', 'NID', 'QR', 'PIN', 'OTP', 'KYC', 'AML'].includes(upper)) {
+          return upper;
+        }
+        // Capitalize first letter of each word
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      })
+      .join(' ');
   };
 
   const handleViewDetails = (credential: Credential) => {
+    const typeLabel = credential.credential_type_name ?? credential.credential_type;
     setSelectedCredential(credential);
     setShowDetailModal(true);
     // Record activity
     activityService.recordActivity(
       'credential_viewed',
-      `Viewed ${credential.credential_type}`,
-      `Opened details for ${credential.credential_type}`,
+      `Viewed ${typeLabel}`,
+      `Opened details for ${typeLabel}`,
       credential.id,
-      credential.credential_type
+      typeLabel
     );
   };
 
   const handleShare = (credential: Credential) => {
     setSelectedCredential(credential);
-    setSelectedFields(Object.keys(credential.credential_data));
+    setVerifierOrgId('');
+    setVerificationRequestId('');
+    
+    // Default: select all claims
+    if (credential.credential_data) {
+      setSelectedClaims(Object.keys(credential.credential_data));
+    } else {
+      setSelectedClaims([]);
+    }
+    
     setShowShareModal(true);
   };
 
-  const handleOpenRequestModal = () => {
+  const toggleClaim = (claim: string) => {
+    setSelectedClaims(prev => 
+      prev.includes(claim) 
+        ? prev.filter(c => c !== claim) 
+        : [...prev, claim]
+    );
+  };
+
+  const handleSelectAllClaims = () => {
+    if (selectedCredential?.credential_data) {
+      setSelectedClaims(Object.keys(selectedCredential.credential_data));
+    }
+  };
+
+  const handleDeselectAllClaims = () => {
+    setSelectedClaims([]);
+  };
+
+  const handleOpenRequestModal = async () => {
+    // Check if user has a wallet first (following the workflow)
+    try {
+      const wallets = await walletService.listWallets();
+      if (!wallets || wallets.length === 0) {
+        alert('You need to create a wallet first before requesting credentials. Please create a wallet in Settings.');
+        return;
+      }
+    } catch (error) {
+      console.error('Failed to check wallet:', error);
+      alert('Unable to verify wallet. Please ensure you have created a wallet in Settings.');
+      return;
+    }
+
+    setSelectedOrganizationType('');
     setSelectedOrganization('');
-    setSelectedIssuer('');
     setSelectedCredentialType('');
     setRequestNote('');
     setShowRequestModal(true);
   };
 
   const handleSubmitRequest = async () => {
-    if (!selectedOrganization || !selectedIssuer || !selectedCredentialType) {
-      alert('Please select organization, issuer, and credential type');
+    if (!selectedOrganization || !selectedCredentialType) {
+      alert('Please select organization and credential type');
       return;
     }
 
     setIsSubmittingRequest(true);
     try {
-      const issuer = issuersByOrg[selectedOrganization]?.find(i => i.id === selectedIssuer);
-      if (!issuer) return;
+      const requestData: Record<string, unknown> = {
+        note: requestNote,
+        requested_at: new Date().toISOString(),
+      };
 
-      await mockCredentialService.requestCredential({
-        holder_did: 'did:example:holder-001',
-        issuer_did: issuer.did,
-        credential_type: selectedCredentialType,
-        request_data: {
-          note: requestNote,
-          requested_at: new Date().toISOString(),
-        },
-      });
+      await credentialRequestService.createRequest(
+        selectedOrganization,
+        selectedCredentialType,
+        requestData
+      );
 
       alert('Credential request submitted successfully!');
       setShowRequestModal(false);
       setSelectedOrganization('');
-      setSelectedIssuer('');
       setSelectedCredentialType('');
       setRequestNote('');
       loadPendingRequests(); // Reload requests
       
       // Record activity
+      const typeLabel =
+        credentialTypes.find((type) => type.id === selectedCredentialType)?.name ??
+        selectedCredentialType;
       activityService.recordActivity(
         'request',
-        `Requested ${selectedCredentialType}`,
-        `Sent credential request to ${issuer.name}`,
+        `Requested ${typeLabel}`,
+        `Sent credential request to ${selectedOrganization}`,
         undefined,
-        selectedCredentialType
+        typeLabel
       );
     } catch (error) {
-      alert('Failed to submit request');
+      const errorMsg = error instanceof Error ? error.message : 'Failed to submit request';
+      alert(errorMsg);
     } finally {
       setIsSubmittingRequest(false);
     }
   };
 
+  // Share modal inline validation error
+  const [shareValidationError, setShareValidationError] = useState<string | null>(null);
+
   const handleGenerateQR = async () => {
     if (!selectedCredential) return;
-    
+
+    if (selectedClaims.length === 0) {
+      setShareValidationError('Please select at least one field to disclose.');
+      return;
+    }
+    setShareValidationError(null);
+
     try {
-      const data = await mockCredentialService.shareCredential(selectedCredential.id);
-      setShareData(data);
+      const presentation = await presentationService.createPresentation(
+        [selectedCredential.id],
+        verifierOrgId.trim() || null,
+        verificationRequestId.trim() || null,
+        selectedClaims
+      );
+
+      const payload = presentation.presentation_jwt ?? presentation.id;
+      const qrCode = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(payload)}`;
+      
+      const shareLink = presentationService.generateShareLink(presentation.id);
+      const shareCode = presentationService.generateShareCode(presentation.id);
+
+      setShareData({ 
+        qrCode, 
+        value: payload,
+        shareLink,
+        shareCode
+      });
       setShowShareModal(false);
       
       // Record activity
+      const typeLabel = selectedCredential.credential_type_name ?? selectedCredential.credential_type;
       activityService.recordActivity(
         'share',
-        `Shared ${selectedCredential.credential_type}`,
-        `Generated QR code for ${selectedCredential.credential_type}`,
+        `Shared ${typeLabel}`,
+        `Generated QR code for ${typeLabel} with ${selectedClaims.length} disclosed claims`,
         selectedCredential.id,
-        selectedCredential.credential_type
+        typeLabel
       );
     } catch (error) {
-      alert('Failed to generate QR code');
+      const errorMsg = error instanceof Error ? error.message : 'Failed to generate QR code';
+      alert(errorMsg);
     }
-  };
-
-  const toggleFieldSelection = (field: string) => {
-    setSelectedFields(prev =>
-      prev.includes(field) ? prev.filter(f => f !== field) : [...prev, field]
-    );
   };
 
   // Filter credentials based on active filter
@@ -338,18 +600,23 @@ export default function CredentialsScreen() {
     
     let filtered = credentials;
     if (activeFilter === 'active') {
-      filtered = credentials.filter(c => c.status === 'ACTIVE');
+      filtered = credentials.filter(c => c.status === 'active');
     } else if (activeFilter === 'revoked') {
-      filtered = credentials.filter(c => c.status === 'REVOKED');
+      filtered = credentials.filter(c => c.status === 'revoked' || c.status === 'expired');
     }
     
     return { type: 'credentials', data: filtered };
   };
 
   const filteredData = getFilteredData();
-  const activeCount = credentials.filter(c => c.status === 'ACTIVE').length;
-  const revokedCount = credentials.filter(c => c.status === 'REVOKED').length;
+  const activeCount = credentials.filter(c => c.status === 'active').length;
+  const revokedCount = credentials.filter(c => c.status === 'revoked' || c.status === 'expired').length;
   const requestsCount = pendingRequests.length;
+  
+  const selectedCredentialData =
+    selectedCredential && 'credential_data' in selectedCredential
+      ? (selectedCredential as { credential_data?: Record<string, unknown> }).credential_data
+      : undefined;
 
   return (
     <View style={{ flex: 1, backgroundColor: appTheme.colors.background }}>
@@ -423,11 +690,19 @@ export default function CredentialsScreen() {
         </FadeInSection>
 
         {isLoading ? (
-          <Text style={styles.loadingText}>Loading...</Text>
+          <View style={styles.skeletonList}>
+            {[0, 1, 2, 3].map((i) => (
+              <SkeletonLoader key={i} width="100%" height={120} borderRadius={appTheme.radius.lg} />
+            ))}
+          </View>
         ) : filteredData.type === 'requests' ? (
           // Show pending requests
           pendingRequests.length === 0 ? (
-            <Text style={styles.emptyText}>No pending requests</Text>
+            <EmptyState
+              icon="time-outline"
+              title="No pending requests"
+              subtitle="Your credential requests will appear here"
+            />
           ) : (
             pendingRequests.map((request, index) => (
               <FadeInSection key={request.id} delay={80 + index * 40}>
@@ -435,20 +710,25 @@ export default function CredentialsScreen() {
                   <View style={styles.header}>
                     <View style={styles.headerLeft}>
                       <Ionicons name="hourglass" size={24} color={appTheme.colors.warning} />
-                      <Text style={styles.cardTitle}>{request.credential_type}</Text>
+                      <Text style={styles.cardTitle}>
+                        {formatCredentialTypeName(request.credential_type_name ?? request.credential_type)}
+                      </Text>
                     </View>
-                    <Badge label={request.status} tone="warning" />
+                    <Badge
+                      label={request.status.toUpperCase()}
+                      tone={request.status === 'approved' || request.status === 'issued' ? 'success' : 'warning'}
+                    />
                   </View>
                   <Text style={styles.issuer}>
-                    Requested from: {request.issuer_did.split(':').pop()}
+                    Organization: {request.organization_name ?? request.organization}
                   </Text>
                   <Text style={styles.date}>
                     Requested: {new Date(request.created_at).toLocaleDateString()}
                   </Text>
-                  {request.request_data?.note && (
+                  {'note' in (request.request_data ?? {}) && typeof (request.request_data as any).note === 'string' && (
                     <View style={styles.noteContainer}>
                       <Text style={styles.noteLabel}>Note:</Text>
-                      <Text style={styles.noteText}>{request.request_data.note}</Text>
+                      <Text style={styles.noteText}>{(request.request_data as { note: string }).note}</Text>
                     </View>
                   )}
                 </View>
@@ -456,53 +736,86 @@ export default function CredentialsScreen() {
             ))
           )
         ) : filteredData.data.length === 0 ? (
-          // Show empty state
-          <Text style={styles.emptyText}>
-            {activeFilter === 'active' ? 'No valid credentials' : 
-             activeFilter === 'revoked' ? 'No invalid credentials' : 
-             'No credentials found'}
-          </Text>
+          <EmptyState
+            icon={activeFilter === 'active' ? 'checkmark-circle-outline' : activeFilter === 'revoked' ? 'ban-outline' : 'id-card-outline'}
+            title={activeFilter === 'active' ? 'No valid credentials' : activeFilter === 'revoked' ? 'No invalid credentials' : 'No credentials found'}
+            subtitle="Your credentials will appear here once issued"
+          />
         ) : (
-          // Show credentials
-          filteredData.data.map((credential, index) => (
-            <FadeInSection key={credential.id} delay={80 + index * 40}>
-              <View style={styles.card}>
-                <View style={styles.header}>
-                  <View style={styles.headerLeft}>
-                    <Ionicons name={getCredentialIcon(credential.credential_type)} size={24} color={appTheme.colors.primary} />
-                    <Text style={styles.cardTitle}>{credential.credential_type}</Text>
+          // Show credentials with accent strip + conditional share button
+          filteredData.data.map((credential, index) => {
+            const typeName = credential.credential_type_name ?? credential.credential_type;
+            const accentColor = getStatusAccentColor(credential.status);
+            const shareable = isShareable(credential.status);
+            return (
+              <FadeInSection key={credential.id} delay={80 + index * 40}>
+                <View style={[styles.card, styles.cardWithAccent]}>
+                  {/* Status accent strip */}
+                  <View style={[styles.accentStrip, { backgroundColor: accentColor }]} />
+                  <View style={styles.cardBody}>
+                    <View style={styles.header}>
+                      <View style={styles.headerLeft}>
+                        <Ionicons
+                          name={getCredentialIcon(typeName)}
+                          size={24}
+                          color={appTheme.colors.primary}
+                        />
+                        <Text style={styles.cardTitle}>
+                          {formatCredentialTypeName(typeName)}
+                        </Text>
+                      </View>
+                      <Badge
+                        label={credential.status.toUpperCase()}
+                        tone={credential.status === 'active' ? 'success' : 'error'}
+                      />
+                    </View>
+                    <Text style={styles.issuer}>
+                      Issued by: {credential.organization_name ?? credential.organization}
+                    </Text>
+                    {'issued_at' in credential && (
+                      <Text style={styles.date}>
+                        Issued: {new Date(credential.issued_at).toLocaleDateString()}
+                      </Text>
+                    )}
+                    {'expires_at' in credential && credential.expires_at && (
+                      <Text style={styles.date}>
+                        Expires: {new Date(credential.expires_at).toLocaleDateString()}
+                      </Text>
+                    )}
+                    <View style={styles.actions}>
+                      <Button
+                        title="View Details"
+                        variant="outline"
+                        style={styles.actionButton}
+                        onPress={() => {
+                          if ('credential_jwt' in credential) {
+                            handleViewDetails(credential as Credential);
+                          }
+                        }}
+                      />
+                      {shareable ? (
+                        <Button
+                          title="Share"
+                          variant="secondary"
+                          style={styles.actionButton}
+                          onPress={() => {
+                            if ('credential_jwt' in credential) {
+                              handleShare(credential as Credential);
+                            }
+                          }}
+                        />
+                      ) : (
+                        <View style={styles.notShareable}>
+                          <Ionicons name="ban-outline" size={14} color={appTheme.colors.textSubtle} />
+                          <Text style={styles.notShareableText}>Not Shareable</Text>
+                        </View>
+                      )}
+                    </View>
                   </View>
-                  <Badge
-                    label={credential.status}
-                    tone={credential.status === 'ACTIVE' ? 'success' : 'warning'}
-                  />
                 </View>
-                <Text style={styles.issuer}>Issued by: {getIssuerName(credential.issuer_did, credential.credential_data)}</Text>
-                <Text style={styles.date}>
-                  Issued: {new Date(credential.issued_at).toLocaleDateString()}
-                </Text>
-                {credential.expires_at && (
-                  <Text style={styles.date}>
-                    Expires: {new Date(credential.expires_at).toLocaleDateString()}
-                  </Text>
-                )}
-                <View style={styles.actions}>
-                  <Button
-                    title="View Details"
-                    variant="outline"
-                    style={styles.actionButton}
-                    onPress={() => handleViewDetails(credential)}
-                  />
-                  <Button
-                    title="Share"
-                    variant="secondary"
-                    style={styles.actionButton}
-                    onPress={() => handleShare(credential)}
-                  />
-                </View>
-              </View>
-            </FadeInSection>
-          ))
+              </FadeInSection>
+            );
+          })
         )}
       </ScrollView>
 
@@ -521,25 +834,29 @@ export default function CredentialsScreen() {
               <ScrollView style={styles.modalBody}>
                 <View style={styles.detailSection}>
                   <Text style={styles.detailLabel}>Type</Text>
-                  <Text style={styles.detailValue}>{selectedCredential.credential_type}</Text>
+                  <Text style={styles.detailValue}>
+                    {formatCredentialTypeName(selectedCredential.credential_type_name ?? selectedCredential.credential_type)}
+                  </Text>
                 </View>
 
                 <View style={styles.detailSection}>
                   <Text style={styles.detailLabel}>Status</Text>
                   <Badge
-                    label={selectedCredential.status}
-                    tone={selectedCredential.status === 'ACTIVE' ? 'success' : 'warning'}
+                    label={selectedCredential.status.toUpperCase()}
+                    tone={selectedCredential.status === 'active' ? 'success' : 'warning'}
                   />
                 </View>
 
                 <View style={styles.detailSection}>
-                  <Text style={styles.detailLabel}>Issuer</Text>
-                  <Text style={styles.detailValue}>{getIssuerName(selectedCredential.issuer_did, selectedCredential.credential_data)}</Text>
+                  <Text style={styles.detailLabel}>Organization</Text>
+                  <Text style={styles.detailValue}>
+                    {selectedCredential.organization_name ?? selectedCredential.organization}
+                  </Text>
                 </View>
 
                 <View style={styles.detailSection}>
-                  <Text style={styles.detailLabel}>Issuer DID</Text>
-                  <Text style={styles.detailValue}>{selectedCredential.issuer_did}</Text>
+                  <Text style={styles.detailLabel}>Organization ID</Text>
+                  <Text style={styles.detailValue}>{selectedCredential.organization}</Text>
                 </View>
 
                 <View style={styles.detailSection}>
@@ -564,14 +881,23 @@ export default function CredentialsScreen() {
                 )}
 
                 <View style={styles.detailSection}>
-                  <Text style={styles.detailLabel}>Credential Data</Text>
-                  {Object.entries(selectedCredential.credential_data).map(([key, value]) => (
-                    <View key={key} style={styles.dataRow}>
-                      <Text style={styles.dataKey}>{key}:</Text>
-                      <Text style={styles.dataValue}>{String(value)}</Text>
-                    </View>
-                  ))}
+                  <Text style={styles.detailLabel}>Credential JWT</Text>
+                  <Text style={styles.detailValue} numberOfLines={4}>
+                    {selectedCredential.credential_jwt}
+                  </Text>
                 </View>
+
+                {selectedCredentialData && (
+                  <View style={styles.detailSection}>
+                    <Text style={styles.detailLabel}>Credential Data</Text>
+                    {Object.entries(selectedCredentialData).map(([key, value]) => (
+                      <View key={key} style={styles.claimRow}>
+                        <Text style={styles.claimKey}>{humanizeKey(key)}</Text>
+                        <Text style={styles.claimValue}>{String(value)}</Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
               </ScrollView>
             )}
 
@@ -592,88 +918,211 @@ export default function CredentialsScreen() {
             </View>
 
             <ScrollView style={styles.modalBody}>
+              {/* Step indicator */}
+              {(() => {
+                const currentStep = selectedOrganizationType
+                  ? selectedOrganization
+                    ? 3
+                    : 2
+                  : 1;
+                const steps = ['Org Type', 'Organization', 'Credential Type'];
+                return (
+                  <View style={styles.stepIndicator}>
+                    {steps.map((label, i) => {
+                      const stepNum = i + 1;
+                      const isCompleted = stepNum < currentStep;
+                      const isActive = stepNum === currentStep;
+                      return (
+                        <React.Fragment key={label}>
+                          <View style={styles.stepItem}>
+                            <View
+                              style={[
+                                styles.stepCircle,
+                                isCompleted && styles.stepCircleCompleted,
+                                isActive && styles.stepCircleActive,
+                              ]}
+                            >
+                              {isCompleted ? (
+                                <Ionicons name="checkmark" size={14} color="#fff" />
+                              ) : (
+                                <Text style={[styles.stepNumber, isActive && styles.stepNumberActive]}>
+                                  {stepNum}
+                                </Text>
+                              )}
+                            </View>
+                            <Text
+                              style={[
+                                styles.stepLabel,
+                                isActive && styles.stepLabelActive,
+                                isCompleted && styles.stepLabelCompleted,
+                              ]}
+                            >
+                              {label}
+                            </Text>
+                          </View>
+                          {i < steps.length - 1 && (
+                            <View
+                              style={[
+                                styles.stepConnector,
+                                isCompleted && styles.stepConnectorCompleted,
+                              ]}
+                            />
+                          )}
+                        </React.Fragment>
+                      );
+                    })}
+                  </View>
+                );
+              })()}
+
               <Text style={styles.infoText}>
-                Select an organization, issuer, and credential type to request
+                Select organization type, organization, and credential type to request
               </Text>
 
-              {/* Organization Selection */}
               <View style={styles.formSection}>
-                <Text style={styles.formLabel}>Select Organization Type *</Text>
-                {organizations.map(org => (
-                  <TouchableOpacity
-                    key={org.id}
-                    style={[
-                      styles.selectionOption,
-                      selectedOrganization === org.id && styles.selectionOptionActive,
-                    ]}
-                    onPress={() => {
-                      setSelectedOrganization(org.id);
-                      setSelectedIssuer(''); // Reset issuer when org changes
-                      setSelectedCredentialType(''); // Reset credential type when org changes
-                    }}>
-                    <View style={styles.radioButton}>
-                      {selectedOrganization === org.id && (
-                        <View style={styles.radioButtonInner} />
-                      )}
-                    </View>
-                    <Text style={styles.optionTitle}>{org.name}</Text>
-                  </TouchableOpacity>
-                ))}
+                <Text style={styles.formLabel}>1. Select Organization Type *</Text>
+                {organizationTypesLoading ? (
+                  <Text style={styles.emptyText}>Loading organization types...</Text>
+                ) : organizationTypes.length > 0 ? (
+                  <ScrollView style={styles.optionList} nestedScrollEnabled>
+                    {organizationTypes.map(item => (
+                      <TouchableOpacity
+                        key={item.id}
+                        style={[
+                          styles.optionItem,
+                          selectedOrganizationType === item.id && styles.optionItemSelected,
+                        ]}
+                        onPress={() => {
+                          setSelectedOrganizationType(item.id);
+                          setSelectedOrganization('');
+                          setSelectedCredentialType('');
+                        }}>
+                        <View style={styles.optionIconContainer}>
+                          <Ionicons 
+                            name={getOrganizationTypeIcon(item.name)} 
+                            size={28} 
+                            color={selectedOrganizationType === item.id ? appTheme.colors.primary : appTheme.colors.textSubtle}
+                          />
+                        </View>
+                        <Text
+                          style={[
+                            styles.optionItemText,
+                            selectedOrganizationType === item.id && styles.optionItemTextSelected,
+                          ]}>
+                          {item.name}
+                        </Text>
+                        {selectedOrganizationType === item.id && (
+                          <Ionicons name="checkmark-circle" size={24} color={appTheme.colors.primary} />
+                        )}
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                ) : (
+                  <Text style={styles.emptyText}>No organization types available</Text>
+                )}
               </View>
 
-              {/* Issuer Selection */}
-              {selectedOrganization && (
-                <View style={styles.formSection}>
-                  <Text style={styles.formLabel}>Select Specific Issuer *</Text>
-                  {issuersByOrg[selectedOrganization]?.map(issuer => (
-                    <TouchableOpacity
-                      key={issuer.id}
-                      style={[
-                        styles.selectionOption,
-                        selectedIssuer === issuer.id && styles.selectionOptionActive,
-                      ]}
-                      onPress={() => {
-                        setSelectedIssuer(issuer.id);
-                        setSelectedCredentialType(''); // Reset credential type when issuer changes
-                      }}>
-                      <View style={styles.radioButton}>
-                        {selectedIssuer === issuer.id && (
-                          <View style={styles.radioButtonInner} />
+              <View style={styles.formSection}>
+                <Text style={styles.formLabel}>2. Select Organization *</Text>
+                {organizationsLoading ? (
+                  <Text style={styles.emptyText}>Loading organizations...</Text>
+                ) : !selectedOrganizationType ? (
+                  <Text style={styles.emptyText}>Please select organization type first</Text>
+                ) : organizations.length > 0 ? (
+                  <ScrollView style={styles.optionList} nestedScrollEnabled>
+                    {organizations.map(item => (
+                      <TouchableOpacity
+                        key={item.id}
+                        style={[
+                          styles.optionItem,
+                          selectedOrganization === item.id && styles.optionItemSelected,
+                        ]}
+                        onPress={() => {
+                          setSelectedOrganization(item.id);
+                          setSelectedCredentialType('');
+                        }}>
+                        <View style={styles.optionIconContainer}>
+                          <Ionicons 
+                            name={getOrganizationIcon(item.name, item.organization_type_name)} 
+                            size={28} 
+                            color={selectedOrganization === item.id ? appTheme.colors.primary : appTheme.colors.textSubtle}
+                          />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text
+                            style={[
+                              styles.optionItemText,
+                              selectedOrganization === item.id && styles.optionItemTextSelected,
+                            ]}>
+                            {item.name}
+                          </Text>
+                          {item.organization_type_name && (
+                            <Text style={styles.optionItemSubtext}>
+                              {item.organization_type_name}
+                            </Text>
+                          )}
+                        </View>
+                        {selectedOrganization === item.id && (
+                          <Ionicons name="checkmark-circle" size={24} color={appTheme.colors.primary} />
                         )}
-                      </View>
-                      <View style={styles.optionContent}>
-                        <Text style={styles.optionTitle}>{issuer.name}</Text>
-                        <Text style={styles.optionSubtitle}>{issuer.did}</Text>
-                      </View>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                ) : (
+                  <Text style={styles.emptyText}>No organizations available for this type</Text>
+                )}
+              </View>
 
-              {/* Credential Type Selection */}
-              {selectedIssuer && (
-                <View style={styles.formSection}>
-                  <Text style={styles.formLabel}>Select Credential Type *</Text>
-                  {credentialTypesByOrg[selectedOrganization]?.map(type => (
-                    <TouchableOpacity
-                      key={type}
-                      style={[
-                        styles.selectionOption,
-                        selectedCredentialType === type && styles.selectionOptionActive,
-                      ]}
-                      onPress={() => setSelectedCredentialType(type)}>
-                      <View style={styles.radioButton}>
-                        {selectedCredentialType === type && (
-                          <View style={styles.radioButtonInner} />
+              <View style={styles.formSection}>
+                <Text style={styles.formLabel}>3. Select Credential Type *</Text>
+                {credentialTypesLoading ? (
+                  <Text style={styles.emptyText}>Loading credential types...</Text>
+                ) : !selectedOrganizationType ? (
+                  <Text style={styles.emptyText}>Please select organization type first</Text>
+                ) : !selectedOrganization ? (
+                  <Text style={styles.emptyText}>Please select organization first</Text>
+                ) : filteredCredentialTypes.length > 0 ? (
+                  <ScrollView style={styles.optionList} nestedScrollEnabled>
+                    {filteredCredentialTypes.map(item => (
+                      <TouchableOpacity
+                        key={item.id}
+                        style={[
+                          styles.optionItem,
+                          selectedCredentialType === item.id && styles.optionItemSelected,
+                        ]}
+                        onPress={() => setSelectedCredentialType(item.id)}>
+                        <View style={styles.optionIconContainer}>
+                          <Ionicons 
+                            name={getCredentialIcon(item.name)} 
+                            size={28} 
+                            color={selectedCredentialType === item.id ? appTheme.colors.primary : appTheme.colors.textSubtle}
+                          />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text
+                            style={[
+                              styles.optionItemText,
+                              selectedCredentialType === item.id && styles.optionItemTextSelected,
+                            ]}>
+                            {formatCredentialTypeName(item.name)}
+                          </Text>
+                          {item.description ? (
+                            <Text style={styles.optionItemSubtext}>{item.description}</Text>
+                          ) : item.allowed_organization_type ? (
+                            <Text style={styles.optionItemSubtext}>{item.allowed_organization_type}</Text>
+                          ) : null}
+                        </View>
+                        {selectedCredentialType === item.id && (
+                          <Ionicons name="checkmark-circle" size={24} color={appTheme.colors.primary} />
                         )}
-                      </View>
-                      <Text style={styles.optionTitle}>{type}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                ) : (
+                  <Text style={styles.emptyText}>No credential types available for this organization type</Text>
+                )}
+              </View>
 
-              {/* Additional Notes */}
               {selectedCredentialType && (
                 <View style={styles.formSection}>
                   <Text style={styles.formLabel}>Additional Notes (Optional)</Text>
@@ -704,7 +1153,7 @@ export default function CredentialsScreen() {
                 title={isSubmittingRequest ? 'Submitting...' : 'Submit Request'}
                 style={styles.footerButton}
                 onPress={handleSubmitRequest}
-                disabled={!selectedOrganization || !selectedIssuer || !selectedCredentialType || isSubmittingRequest}
+                disabled={!selectedOrganization || !selectedCredentialType || isSubmittingRequest}
               />
             </View>
           </View>
@@ -724,55 +1173,115 @@ export default function CredentialsScreen() {
 
             <ScrollView style={styles.modalBody}>
               <Text style={styles.infoText}>
-                Select which fields to share (Selective Disclosure)
+                Select the data you want to share to generate a QR code and shareable link
               </Text>
 
-              {selectedCredential &&
-                Object.keys(selectedCredential.credential_data).map(field => (
-                  <TouchableOpacity
-                    key={field}
-                    style={styles.fieldOption}
-                    onPress={() => toggleFieldSelection(field)}>
-                    <View style={styles.checkbox}>
-                      {selectedFields.includes(field) && (
-                        <Ionicons name="checkmark" size={18} color={appTheme.colors.primary} />
-                      )}
+              {selectedCredential && selectedCredential.credential_data && (
+                <View style={[styles.formSection, { marginBottom: 100 }]}>
+                  <View style={styles.disclosureHeader}>
+                    <View>
+                      <Text style={styles.formLabel}>Select Data to Disclose</Text>
+                      <Text style={styles.infoTextSubtle}>
+                        {selectedClaims.length} of {Object.keys(selectedCredential.credential_data).length} fields selected
+                      </Text>
                     </View>
-                    <Text style={styles.fieldLabel}>{field}</Text>
-                  </TouchableOpacity>
-                ))}
+                    <View style={styles.selectionHelpers}>
+                      <TouchableOpacity onPress={handleSelectAllClaims}>
+                        <Text style={styles.helperText}>All</Text>
+                      </TouchableOpacity>
+                      <Text style={styles.helperSeparator}>|</Text>
+                      <TouchableOpacity onPress={handleDeselectAllClaims}>
+                        <Text style={styles.helperText}>None</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+
+                  {Object.entries(selectedCredential.credential_data).map(([claim, value]) => {
+                    const checked = selectedClaims.includes(claim);
+                    return (
+                      <TouchableOpacity
+                        key={claim}
+                        style={[
+                          styles.fieldOption,
+                          checked
+                            ? { backgroundColor: appTheme.colors.primarySoft, borderColor: appTheme.colors.primary }
+                            : { backgroundColor: appTheme.colors.surface, borderColor: appTheme.colors.border },
+                        ]}
+                        activeOpacity={0.8}
+                        onPress={() => toggleClaim(claim)}
+                      >
+                        <View style={[styles.checkbox, checked && { backgroundColor: appTheme.colors.primary, borderColor: appTheme.colors.primary }]}>
+                          {checked && <Ionicons name="checkmark" size={14} color="#fff" />}
+                        </View>
+                        <Text style={styles.fieldLabel}>{humanizeKey(claim)}</Text>
+                        <Text style={styles.fieldValuePreview} numberOfLines={1}>
+                          {String(value)}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
+
             </ScrollView>
 
+            {shareValidationError && (
+              <Text style={styles.validationError}>{shareValidationError}</Text>
+            )}
             <Button
-              title="Generate QR Code"
+              title="Generate QR & Share Code"
               onPress={handleGenerateQR}
-              disabled={selectedFields.length === 0}
               fullWidth
             />
           </View>
         </View>
       </Modal>
 
-      {/* QR Code Modal */}
+      {/* QR Code Modal with Alternative Link */}
       <Modal visible={!!shareData} animationType="fade" transparent>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Share QR Code</Text>
+              <Text style={styles.modalTitle}>Share Presentation</Text>
               <TouchableOpacity onPress={() => setShareData(null)}>
                 <Ionicons name="close" size={28} color={appTheme.colors.text} />
               </TouchableOpacity>
             </View>
 
-            <View style={styles.qrContainer}>
-              {shareData && (
-                <>
-                  <Image source={{ uri: shareData.qrCode }} style={styles.qrImage} />
-                  <Text style={styles.qrText}>Scan to verify credential</Text>
-                  <Text style={styles.qrUrl}>{shareData.shareUrl}</Text>
-                </>
+            <ScrollView style={styles.modalBody}>
+              <View style={styles.qrContainer}>
+                {shareData && (
+                  <>
+                    <Image source={{ uri: shareData.qrCode }} style={styles.qrImage} />
+                    <Text style={styles.qrText}>Scan to verify credential</Text>
+                  </>
+                )}
+              </View>
+
+              {shareData?.shareCode && (
+                <View style={styles.shareOptionContainer}>
+                  <Text style={styles.shareLabel}>Alternative Share Code</Text>
+                  <View style={styles.codeContainer}>
+                    <Text style={styles.shareCodeText}>{shareData.shareCode}</Text>
+                    <TouchableOpacity onPress={() => alert('Code copied!')}>
+                      <Ionicons name="copy-outline" size={20} color={appTheme.colors.primary} />
+                    </TouchableOpacity>
+                  </View>
+                </View>
               )}
-            </View>
+
+              {shareData?.shareLink && (
+                <View style={styles.shareOptionContainer}>
+                  <Text style={styles.shareLabel}>Verification Link</Text>
+                  <View style={styles.linkContainer}>
+                    <Text style={styles.shareLinkText} numberOfLines={1}>{shareData.shareLink}</Text>
+                    <TouchableOpacity onPress={() => alert('Link copied!')}>
+                      <Ionicons name="link-outline" size={20} color={appTheme.colors.primary} />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              )}
+            </ScrollView>
 
             <Button title="Close" onPress={() => setShareData(null)} fullWidth />
           </View>
@@ -1090,9 +1599,90 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontSize: appTheme.typography.size.body,
+    fontWeight: appTheme.typography.weight.semibold,
     color: appTheme.colors.text,
     fontFamily: appTheme.typography.familyBody,
     textTransform: 'capitalize',
+    flex: 1,
+  },
+  fieldValuePreview: {
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.textMuted,
+    fontFamily: appTheme.typography.familyBody,
+  },
+  infoTextSubtle: {
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.textSubtle,
+    fontFamily: appTheme.typography.familyBody,
+    marginBottom: 8,
+  },
+  disclosureHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
+  selectionHelpers: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: appTheme.colors.primarySoft,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  helperText: {
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.primary,
+    fontWeight: appTheme.typography.weight.bold,
+  },
+  helperSeparator: {
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.primary,
+    opacity: 0.3,
+  },
+  shareOptionContainer: {
+    marginTop: 16,
+    padding: 12,
+    backgroundColor: appTheme.colors.surface,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: appTheme.colors.border,
+  },
+  shareLabel: {
+    fontSize: appTheme.typography.size.caption,
+    fontWeight: appTheme.typography.weight.bold,
+    color: appTheme.colors.textMuted,
+    marginBottom: 8,
+    textTransform: 'uppercase',
+  },
+  codeContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: appTheme.colors.background,
+    padding: 12,
+    borderRadius: 6,
+  },
+  shareCodeText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: appTheme.colors.primary,
+    letterSpacing: 2,
+  },
+  linkContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: appTheme.colors.background,
+    padding: 12,
+    borderRadius: 6,
+  },
+  shareLinkText: {
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.text,
+    flex: 1,
+    marginRight: 8,
   },
   qrContainer: {
     alignItems: 'center',
@@ -1115,5 +1705,182 @@ const styles = StyleSheet.create({
     color: appTheme.colors.textSubtle,
     fontFamily: appTheme.typography.familyBody,
     textAlign: 'center',
+  },
+  optionList: {
+    maxHeight: 200,
+    borderRadius: appTheme.radius.md,
+    borderWidth: 1,
+    borderColor: appTheme.colors.border,
+    backgroundColor: appTheme.colors.surface,
+  },
+  optionItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: appTheme.spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: appTheme.colors.border,
+    gap: appTheme.spacing.sm,
+  },
+  optionItemSelected: {
+    backgroundColor: appTheme.colors.primarySoft,
+  },
+  optionItemDisabled: {
+    opacity: 0.6,
+  },
+  optionIconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: appTheme.colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: appTheme.spacing.sm,
+  },
+  optionItemContent: {
+    flex: 1,
+  },
+  optionItemText: {
+    fontSize: appTheme.typography.size.body,
+    color: appTheme.colors.text,
+    fontFamily: appTheme.typography.familyBody,
+    fontWeight: appTheme.typography.weight.medium,
+  },
+  optionItemTextSelected: {
+    color: appTheme.colors.primary,
+    fontWeight: appTheme.typography.weight.bold,
+  },
+  optionItemTextDisabled: {
+    color: appTheme.colors.textSubtle,
+  },
+  optionItemSubtext: {
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.textSubtle,
+    fontFamily: appTheme.typography.familyBody,
+    marginTop: 2,
+  },
+  // Accent strip card layout
+  cardWithAccent: {
+    flexDirection: 'row',
+    padding: 0,
+    overflow: 'hidden',
+  },
+  accentStrip: {
+    width: 4,
+  },
+  cardBody: {
+    flex: 1,
+    padding: appTheme.spacing.lg,
+    gap: 8,
+  },
+  // Not shareable indicator
+  notShareable: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: appTheme.radius.md,
+    borderWidth: 1,
+    borderColor: appTheme.colors.border,
+    backgroundColor: appTheme.colors.surface,
+  },
+  notShareableText: {
+    fontSize: appTheme.typography.size.caption,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.textSubtle,
+  },
+  // Skeleton list
+  skeletonList: {
+    gap: appTheme.spacing.sm,
+  },
+  // Claim rows in Detail Modal
+  claimRow: {
+    flexDirection: 'row',
+    paddingVertical: appTheme.spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: appTheme.colors.border,
+    gap: appTheme.spacing.md,
+  },
+  claimKey: {
+    fontSize: appTheme.typography.size.body,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.textMuted,
+    width: 120,
+  },
+  claimValue: {
+    flex: 1,
+    fontSize: appTheme.typography.size.body,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.text,
+  },
+  // Inline validation error
+  validationError: {
+    fontSize: appTheme.typography.size.caption,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.danger,
+    textAlign: 'center',
+    marginBottom: appTheme.spacing.sm,
+  },
+  // Step indicator
+  stepIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: appTheme.spacing.lg,
+  },
+  stepItem: {
+    alignItems: 'center',
+    gap: 4,
+  },
+  stepCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: appTheme.colors.textSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepCircleActive: {
+    borderColor: appTheme.colors.primary,
+    backgroundColor: appTheme.colors.primary,
+  },
+  stepCircleCompleted: {
+    borderColor: appTheme.colors.success,
+    backgroundColor: appTheme.colors.success,
+  },
+  stepNumber: {
+    fontSize: appTheme.typography.size.caption,
+    fontFamily: appTheme.typography.familyBody,
+    fontWeight: appTheme.typography.weight.bold,
+    color: appTheme.colors.textSubtle,
+  },
+  stepNumberActive: {
+    color: '#fff',
+  },
+  stepLabel: {
+    fontSize: 10,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.textSubtle,
+  },
+  stepLabelActive: {
+    color: appTheme.colors.primary,
+    fontWeight: appTheme.typography.weight.semibold,
+  },
+  stepLabelCompleted: {
+    color: appTheme.colors.success,
+  },
+  stepConnector: {
+    flex: 1,
+    height: 2,
+    backgroundColor: appTheme.colors.border,
+    marginBottom: 16,
+    marginHorizontal: 4,
+  },
+  stepConnectorCompleted: {
+    backgroundColor: appTheme.colors.success,
   },
 });

@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, TouchableOpacity } from 'react-native';
-import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from 'expo-router';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { Badge, FadeInSection, ScreenBackground } from '../components/common';
+import { Badge, EmptyState, FadeInSection, ScreenBackground, SkeletonLoader } from '../components/common';
 import { appTheme } from '../constants/design';
-import { activityService, Activity } from '../services/activityService';
+import { Activity, activityService } from '../services/activityService';
 
 export default function ActivityScreen() {
   const [activities, setActivities] = useState<Activity[]>([]);
@@ -21,94 +21,73 @@ export default function ActivityScreen() {
   const loadActivities = async () => {
     setIsLoading(true);
     try {
-      const allActivities = await activityService.getActivities();
-      setActivities(allActivities);
+      const all = await activityService.getActivities();
+      setActivities(all);
     } catch (error) {
       console.error('Failed to load activities:', error);
+      setActivities([]);
     } finally {
       setIsLoading(false);
     }
   };
 
   const getActivityTypeLabel = (type: Activity['type']): string => {
-    switch (type) {
-      case 'share':
-        return 'Shared';
-      case 'verify':
-        return 'Verified';
-      case 'request':
-        return 'Requested';
-      case 'login':
-        return 'Login';
-      case 'logout':
-        return 'Logout';
-      case 'credential_added':
-        return 'Added';
-      case 'credential_viewed':
-        return 'Viewed';
-      default:
-        return 'Activity';
-    }
+    const labels: Record<Activity['type'], string> = {
+      share: 'Shared',
+      verify: 'Verified',
+      request: 'Requested',
+      login: 'Login',
+      logout: 'Logout',
+      credential_added: 'Added',
+      credential_viewed: 'Viewed',
+    };
+    return labels[type] ?? 'Activity';
   };
 
   const getActivityColor = (type: Activity['type']): string => {
     switch (type) {
-      case 'login':
-        return appTheme.colors.success;
-      case 'logout':
-        return appTheme.colors.warning;
+      case 'login': return appTheme.colors.success;
+      case 'logout': return appTheme.colors.warning;
       case 'share':
-        return appTheme.colors.primary;
       case 'request':
-        return appTheme.colors.primary;
-      case 'credential_viewed':
-        return appTheme.colors.primary;
-      default:
-        return appTheme.colors.textSubtle;
+      case 'credential_viewed': return appTheme.colors.primary;
+      default: return appTheme.colors.textSubtle;
     }
   };
 
-  const filteredActivities = selectedFilter === 'all' 
-    ? activities 
-    : activities.filter(a => a.type === selectedFilter);
+  const filteredActivities =
+    selectedFilter === 'all'
+      ? activities
+      : activities.filter((a) => a.type === selectedFilter);
 
   const activityTypes: Array<Activity['type'] | 'all'> = [
-    'all',
-    'login',
-    'logout',
-    'credential_viewed',
-    'share',
-    'request',
-    'credential_added',
-    'verify',
+    'all', 'login', 'logout', 'credential_viewed', 'share', 'request', 'credential_added', 'verify',
   ];
-
-  const getActivityTypeCount = (type: Activity['type']): number => {
-    return activities.filter(a => a.type === type).length;
-  };
 
   return (
     <ScreenBackground>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+
         {/* Header */}
         <FadeInSection>
           <Text style={styles.title}>Activity Log</Text>
           <Text style={styles.subtitle}>Complete audit trail of all wallet activities</Text>
         </FadeInSection>
 
-        {/* Filter Buttons */}
+        {/* Filter chips */}
         <FadeInSection delay={20}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterContainer}>
             {activityTypes.map((type) => {
-              const count = type === 'all' ? activities.length : getActivityTypeCount(type as Activity['type']);
+              const count =
+                type === 'all'
+                  ? activities.length
+                  : activities.filter((a) => a.type === type).length;
               return (
                 <TouchableOpacity
                   key={type}
-                  style={[
-                    styles.filterButton,
-                    selectedFilter === type && styles.filterButtonActive,
-                  ]}
-                  onPress={() => setSelectedFilter(type)}>
+                  style={[styles.filterButton, selectedFilter === type && styles.filterButtonActive]}
+                  onPress={() => setSelectedFilter(type)}
+                >
                   <Text style={[styles.filterText, selectedFilter === type && styles.filterTextActive]}>
                     {type === 'all' ? 'All' : getActivityTypeLabel(type as Activity['type'])} ({count})
                   </Text>
@@ -118,39 +97,57 @@ export default function ActivityScreen() {
           </ScrollView>
         </FadeInSection>
 
-        {/* Activities List */}
-        <FadeInSection delay={40}>
-          {isLoading ? (
-            <Text style={styles.loadingText}>Loading activities...</Text>
-          ) : filteredActivities.length === 0 ? (
-            <View style={styles.emptyContainer}>
-              <Ionicons name="document-text-outline" size={48} color={appTheme.colors.textSubtle} />
-              <Text style={styles.emptyTitle}>No activities yet</Text>
-              <Text style={styles.emptyText}>
-                {selectedFilter === 'all' 
-                  ? 'Your activity log will appear here' 
-                  : `No ${getActivityTypeLabel(selectedFilter as Activity['type']).toLowerCase()} activities`}
-              </Text>
-            </View>
-          ) : (
-            <View style={styles.activityList}>
-              {filteredActivities.map((activity, index) => (
+        {/* Content */}
+        {isLoading ? (
+          <View style={styles.skeletonList}>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <SkeletonLoader key={i} width="100%" height={80} borderRadius={appTheme.radius.lg} />
+            ))}
+          </View>
+        ) : filteredActivities.length === 0 ? (
+          <EmptyState
+            icon="document-text-outline"
+            title="No activities yet"
+            subtitle={
+              selectedFilter === 'all'
+                ? 'Your activity log will appear here'
+                : `No ${getActivityTypeLabel(selectedFilter as Activity['type']).toLowerCase()} activities`
+            }
+          />
+        ) : (
+          <View style={styles.timeline}>
+            {filteredActivities.map((activity, index) => {
+              const color = getActivityColor(activity.type);
+              const isLast = index === filteredActivities.length - 1;
+              return (
                 <FadeInSection key={activity.id} delay={60 + index * 20}>
-                  <View style={styles.activityCard}>
-                    <View style={[styles.activityIconContainer, { backgroundColor: getActivityColor(activity.type) + '20' }]}>
-                      <Ionicons 
-                        name={activityService.getActivityIcon(activity.type)} 
-                        size={24} 
-                        color={getActivityColor(activity.type)}
-                      />
+                  {/* Timeline row: connector + card */}
+                  <View style={styles.timelineRow}>
+                    {/* Left column: icon circle + vertical connector */}
+                    <View style={styles.timelineLeft}>
+                      <View style={[styles.iconCircle, { backgroundColor: color + '20' }]}>
+                        <Ionicons
+                          name={activityService.getActivityIcon(activity.type)}
+                          size={22}
+                          color={color}
+                        />
+                      </View>
+                      {!isLast && <View style={styles.connector} />}
                     </View>
-                    
-                    <View style={styles.activityContent}>
-                      <View style={styles.activityHeader}>
+
+                    {/* Card */}
+                    <View style={styles.activityCard}>
+                      <View style={styles.cardHeader}>
                         <Text style={styles.activityTitle}>{activity.title}</Text>
-                        <Badge 
-                          label={getActivityTypeLabel(activity.type)} 
-                          tone={activity.type === 'login' ? 'success' : activity.type === 'logout' ? 'warning' : 'default'}
+                        <Badge
+                          label={getActivityTypeLabel(activity.type)}
+                          tone={
+                            activity.type === 'login'
+                              ? 'success'
+                              : activity.type === 'logout'
+                              ? 'warning'
+                              : 'default'
+                          }
                         />
                       </View>
                       <Text style={styles.activityDescription}>{activity.description}</Text>
@@ -160,10 +157,10 @@ export default function ActivityScreen() {
                     </View>
                   </View>
                 </FadeInSection>
-              ))}
-            </View>
-          )}
-        </FadeInSection>
+              );
+            })}
+          </View>
+        )}
       </ScrollView>
     </ScreenBackground>
   );
@@ -179,18 +176,17 @@ const styles = StyleSheet.create({
   title: {
     fontSize: appTheme.typography.size.hero,
     fontWeight: appTheme.typography.weight.bold,
-    color: appTheme.colors.text,
     fontFamily: appTheme.typography.familyHeading,
+    color: appTheme.colors.text,
   },
   subtitle: {
     marginTop: 4,
     fontSize: appTheme.typography.size.body,
-    color: appTheme.colors.textMuted,
     fontFamily: appTheme.typography.familyBody,
-    marginBottom: appTheme.spacing.sm,
+    color: appTheme.colors.textMuted,
   },
   filterContainer: {
-    marginBottom: appTheme.spacing.md,
+    marginBottom: appTheme.spacing.sm,
   },
   filterButton: {
     paddingHorizontal: appTheme.spacing.lg,
@@ -208,81 +204,73 @@ const styles = StyleSheet.create({
   filterText: {
     fontSize: appTheme.typography.size.body,
     fontWeight: appTheme.typography.weight.semibold,
-    color: appTheme.colors.text,
     fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.text,
   },
   filterTextActive: {
     color: '#fff',
   },
-  loadingText: {
-    textAlign: 'center',
-    color: appTheme.colors.textMuted,
-    fontSize: appTheme.typography.size.body,
-    marginTop: 20,
+  skeletonList: {
+    gap: appTheme.spacing.sm,
   },
-  emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: appTheme.spacing.xl,
-    gap: appTheme.spacing.md,
+  // Timeline layout
+  timeline: {
+    gap: 0,
   },
-  emptyTitle: {
-    fontSize: appTheme.typography.size.title,
-    fontWeight: appTheme.typography.weight.bold,
-    color: appTheme.colors.text,
-    fontFamily: appTheme.typography.familyHeading,
-  },
-  emptyText: {
-    fontSize: appTheme.typography.size.body,
-    color: appTheme.colors.textMuted,
-    fontFamily: appTheme.typography.familyBody,
-    textAlign: 'center',
-  },
-  activityList: {
-    gap: appTheme.spacing.md,
-  },
-  activityCard: {
+  timelineRow: {
     flexDirection: 'row',
-    backgroundColor: appTheme.colors.surface,
-    borderRadius: appTheme.radius.lg,
-    borderWidth: 1,
-    borderColor: appTheme.colors.border,
-    padding: appTheme.spacing.lg,
-    gap: appTheme.spacing.lg,
-    ...appTheme.shadow.soft,
+    gap: appTheme.spacing.md,
   },
-  activityIconContainer: {
+  timelineLeft: {
+    alignItems: 'center',
+    width: 48,
+  },
+  iconCircle: {
     width: 48,
     height: 48,
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  activityContent: {
+  connector: {
+    width: 2,
     flex: 1,
-    gap: appTheme.spacing.sm,
+    minHeight: 16,
+    backgroundColor: appTheme.colors.border,
+    marginVertical: 4,
   },
-  activityHeader: {
+  activityCard: {
+    flex: 1,
+    backgroundColor: appTheme.colors.surface,
+    borderRadius: appTheme.radius.lg,
+    borderWidth: 1,
+    borderColor: appTheme.colors.border,
+    padding: appTheme.spacing.md,
+    marginBottom: appTheme.spacing.md,
+    gap: appTheme.spacing.xs,
+    ...appTheme.shadow.soft,
+  },
+  cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    gap: appTheme.spacing.md,
+    gap: appTheme.spacing.sm,
   },
   activityTitle: {
     flex: 1,
-    fontSize: appTheme.typography.size.bodyLg,
+    fontSize: appTheme.typography.size.body,
     fontWeight: appTheme.typography.weight.bold,
-    color: appTheme.colors.text,
     fontFamily: appTheme.typography.familyHeading,
+    color: appTheme.colors.text,
   },
   activityDescription: {
     fontSize: appTheme.typography.size.body,
-    color: appTheme.colors.textMuted,
     fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.textMuted,
   },
   activityTime: {
     fontSize: appTheme.typography.size.caption,
-    color: appTheme.colors.textSubtle,
     fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.textSubtle,
   },
 });

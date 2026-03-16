@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
+import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Clipboard, Image, Modal, Platform, ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity } from 'react-native';
 
@@ -9,6 +9,7 @@ import { Button } from '../components/common';
 import FadeInSection from '../components/common/FadeInSection';
 import { appTheme } from '../constants/design';
 import { useAuth } from '../contexts/AuthContext';
+import { authService } from '../services/authService';
 import { biometricService } from '../services/biometricService';
 
 export default function SettingsScreen() {
@@ -267,9 +268,8 @@ export default function SettingsScreen() {
 
     setIsChangingPassword(true);
     try {
-      // TODO: When backend endpoint is available, call it here
-      // For now, just simulate success
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Call backend API to change password
+      await authService.changePassword(currentPassword, newPassword);
       
       setShowChangePasswordModal(false);
       alert('Password changed successfully!\n\nPlease login again with your new password.');
@@ -278,7 +278,8 @@ export default function SettingsScreen() {
       await logout();
     } catch (error) {
       console.error('Error changing password:', error);
-      alert('Failed to change password. Please try again.');
+      const errorMsg = error instanceof Error ? error.message : 'Failed to change password';
+      alert(errorMsg);
     } finally {
       setIsChangingPassword(false);
     }

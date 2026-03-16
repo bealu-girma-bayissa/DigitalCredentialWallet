@@ -4,29 +4,33 @@ import { useRouter } from 'expo-router';
 
 import { Badge, Button } from '../components/common';
 import { appTheme } from '../constants/design';
-import { ApiError } from '../services/api/client';
-import { Credential, getHolderCredentials } from '../services/api/walletApi';
+import { credentialService } from '../services/credentialService';
+import type { Credential } from '../services/api/types';
 import FadeInSection from '../components/common/FadeInSection';
 
-const DEMO_HOLDER_DID = 'did:example:holder-001';
 const MAX_RECENT_ITEMS = 6;
 const QR_SIZE = 62;
 
 const statusTone: Record<Credential['status'], 'success' | 'warning'> = {
-  ACTIVE: 'success',
-  REVOKED: 'warning',
+  active: 'success',
+  revoked: 'warning',
+  expired: 'warning',
 };
 
-const buildIssuerBundlePayload = (issuerDid: string, issuerCredentials: Credential[]): string => {
+const buildOrganizationBundlePayload = (
+  organizationId: string,
+  holderDid: string,
+  organizationCredentials: Credential[]
+): string => {
   return JSON.stringify({
-    type: 'issuer_bundle_v1',
-    issuer: issuerDid,
-    holder: DEMO_HOLDER_DID,
+    type: 'organization_bundle_v1',
+    organization: organizationId,
+    holder: holderDid,
     issuedAt: new Date().toISOString(),
-    credentialCount: issuerCredentials.length,
-    credentials: issuerCredentials.map((credential) => ({
+    credentialCount: organizationCredentials.length,
+    credentials: organizationCredentials.map((credential) => ({
       id: credential.id,
-      type: credential.credential_type,
+      type: credential.credential_type_name ?? credential.credential_type,
       status: credential.status,
       issuedAt: credential.issued_at,
     })),
@@ -44,16 +48,11 @@ const WalletScreen: React.FC = () => {
     setErrorMessage(null);
 
     try {
-      const data = await getHolderCredentials(DEMO_HOLDER_DID);
+      const data = await credentialService.listCredentials();
       setCredentials(data);
     } catch (error) {
-      if (error instanceof ApiError) {
-        setErrorMessage(`API error (${error.status}). Check your mock backend URL.`);
-      } else if (error instanceof Error) {
-        setErrorMessage(error.message);
-      } else {
-        setErrorMessage('Failed to load credentials.');
-      }
+      const message = error instanceof Error ? error.message : 'Failed to load credentials.';
+      setErrorMessage(message);
     } finally {
       setIsLoading(false);
     }
@@ -66,27 +65,34 @@ const WalletScreen: React.FC = () => {
   const recentActivity = useMemo(() => {
     return credentials.slice(0, MAX_RECENT_ITEMS).map((item) => ({
       id: item.id,
-      title: item.credential_type,
+      title: item.credential_type_name ?? item.credential_type,
       date: new Date(item.issued_at).toLocaleDateString(),
       status: item.status,
-      issuer: item.issuer_did,
+      organization: item.organization_name ?? item.organization,
+      organizationId: item.organization,
     }));
   }, [credentials]);
 
-  const qrByIssuer = useMemo(() => {
+  const qrByOrganization = useMemo(() => {
     const groups = credentials.reduce<Record<string, Credential[]>>((acc, credential) => {
-      if (!acc[credential.issuer_did]) {
-        acc[credential.issuer_did] = [];
+      const key = credential.organization ?? credential.organization_name ?? 'unknown';
+      if (!acc[key]) {
+        acc[key] = [];
       }
-      acc[credential.issuer_did].push(credential);
+      acc[key].push(credential);
       return acc;
     }, {});
 
-    return Object.entries(groups).reduce<Record<string, string>>((acc, [issuerDid, issuerCredentials]) => {
-      const payload = buildIssuerBundlePayload(issuerDid, issuerCredentials);
-      acc[issuerDid] = `https://api.qrserver.com/v1/create-qr-code/?size=${QR_SIZE}x${QR_SIZE}&data=${encodeURIComponent(payload)}`;
+    return Object.entries(groups).reduce<Record<string, string>>((acc, [organizationId, orgCredentials]) => {
+      const holderDid = orgCredentials.find((credential) => credential.holder_did)?.holder_did ?? 'unknown';
+      const payload = buildOrganizationBundlePayload(organizationId, holderDid, orgCredentials);
+      acc[organizationId] = `https://api.qrserver.com/v1/create-qr-code/?size=${QR_SIZE}x${QR_SIZE}&data=${encodeURIComponent(payload)}`;
       return acc;
     }, {});
+  }, [credentials]);
+
+  const holderDid = useMemo(() => {
+    return credentials.find((credential) => credential.holder_did)?.holder_did ?? 'Not available';
   }, [credentials]);
 
   return (
@@ -94,7 +100,7 @@ const WalletScreen: React.FC = () => {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <FadeInSection>
           <Text style={styles.title}>Credential Wallet</Text>
-          <Text style={styles.subtitle}>Each document row includes an issuer QR bundle for verifier scan.</Text>
+          <Text style={styles.subtitle}>Each document row includes an organization QR bundle for verifier scan.</Text>
         </FadeInSection>
 
         <FadeInSection delay={40} style={styles.actions}>
@@ -115,7 +121,7 @@ const WalletScreen: React.FC = () => {
         <FadeInSection delay={80}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Recent Documents</Text>
-            <Text style={styles.sectionSubtitle}>Holder DID: {DEMO_HOLDER_DID}</Text>
+            <Text style={styles.sectionSubtitle}>Holder DID: {holderDid}</Text>
           </View>
           <View style={styles.listCard}>
             {errorMessage ? (
@@ -136,9 +142,9 @@ const WalletScreen: React.FC = () => {
                     <Text style={styles.activityDate}>{item.date}</Text>
                   </View>
                   <View style={styles.activityMeta}>
-                    <Badge label={item.status} tone={statusTone[item.status]} />
-                    {qrByIssuer[item.issuer] ? (
-                      <Image source={{ uri: qrByIssuer[item.issuer] }} style={styles.qrImage} />
+                    <Badge label={item.status.toUpperCase()} tone={statusTone[item.status]} />
+                    {qrByOrganization[item.organizationId] ? (
+                      <Image source={{ uri: qrByOrganization[item.organizationId] }} style={styles.qrImage} />
                     ) : null}
                   </View>
                 </View>

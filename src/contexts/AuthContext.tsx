@@ -1,11 +1,17 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { activityService } from '../services/activityService';
-import { authService, AuthState, User } from '../services/authService';
+import { authService, AuthState, ProfilePhotoUpload, User } from '../services/authService';
 
 interface AuthContextType {
   authState: AuthState;
   login: (email: string, password: string) => Promise<User>;
-  signup: (fullName: string, email: string, password: string) => Promise<User>;
+  signup: (
+    fullName: string,
+    email: string,
+    password: string,
+    phone?: string,
+    profilePhoto?: ProfilePhotoUpload
+  ) => Promise<User>;
   logout: () => Promise<void>;
   updateProfile: (user: User) => Promise<void>;
   isLoading: boolean;
@@ -25,17 +31,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const loadAuthState = async () => {
       try {
         console.log('Loading auth state...');
-        // For fresh start, clear any existing auth data
-        // Comment this out if you want to persist login between app restarts
-        await authService.logout();
-        console.log('Auth state cleared for fresh start');
-        
         const state = await authService.getAuthState();
         console.log('Auth state loaded:', state.isAuthenticated);
         setAuthState(state);
       } catch (error) {
         console.error('Failed to load auth state:', error);
-        // On error, ensure we're logged out
         setAuthState({
           isAuthenticated: false,
           user: null,
@@ -72,8 +72,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const signup = async (fullName: string, email: string, password: string): Promise<User> => {
-    const user = await authService.signup(fullName, email, password);
+  const signup = async (
+    fullName: string,
+    email: string,
+    password: string,
+    phone?: string,
+    profilePhoto?: ProfilePhotoUpload
+  ): Promise<User> => {
+    const user = await authService.signup(fullName, email, password, phone, profilePhoto);
     const newState = await authService.getAuthState();
     setAuthState(newState);
     return user;
@@ -91,16 +97,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       );
       
       await authService.logout();
-      console.log('AuthContext: authService.logout completed');
       setAuthState({
         isAuthenticated: false,
         user: null,
         token: null,
       });
-      console.log('AuthContext: auth state cleared');
     } catch (error) {
       console.error('AuthContext: logout error', error);
-      // Still clear state even if storage deletion fails
       setAuthState({
         isAuthenticated: false,
         user: null,
