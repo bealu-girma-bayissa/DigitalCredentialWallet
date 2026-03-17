@@ -300,103 +300,22 @@ export default function SettingsScreen() {
           <Text style={styles.subtitle}>Manage your wallet and account</Text>
         </FadeInSection>
 
-        {/* Security Section */}
+        {/* Account card at top */}
         <FadeInSection delay={20}>
-          <Text style={styles.sectionTitle}>Security</Text>
-          
-          <View style={styles.settingItem}>
-            <Text style={styles.label}>Change Password</Text>
-            <TouchableOpacity onPress={handleChangePassword}>
-              <Ionicons name="chevron-forward" size={24} color={appTheme.colors.primary} />
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.settingItem}>
-            <Text style={styles.label}>Backup Wallet</Text>
-            <TouchableOpacity onPress={() => console.log('Backup pressed')}>
-              <Ionicons name="chevron-forward" size={24} color={appTheme.colors.primary} />
-            </TouchableOpacity>
-          </View>
-
-          {biometricAvailable && (
-            <View style={styles.settingItem}>
-              <Text style={styles.label}>{biometricType} Login</Text>
-              <Switch
-                value={biometricEnabled}
-                onValueChange={handleBiometricToggle}
-                disabled={isTogglingBiometric}
-                trackColor={{ false: '#CBD7E6', true: '#7FC0E5' }}
-                thumbColor={biometricEnabled ? appTheme.colors.primary : '#EEF2F7'}
-              />
-            </View>
-          )}
-
-          {!biometricAvailable && (
-            <View style={[styles.settingItem, styles.disabledItem]}>
-              <View>
-                <Text style={[styles.label, styles.disabledLabel]}>
-                  Biometric Not Available
-                </Text>
-                <Text style={styles.disabledText}>
-                  Your device doesn't support biometric authentication
-                </Text>
-              </View>
-            </View>
-          )}
-        </FadeInSection>
-
-        {/* Notifications Section */}
-        <FadeInSection delay={40}>
-          <Text style={styles.sectionTitle}>Notifications</Text>
-          
-          <View style={styles.settingItem}>
-            <Text style={styles.label}>Push Notifications</Text>
-            <Switch
-              value={notifications}
-              onValueChange={setNotifications}
-              trackColor={{ false: '#CBD7E6', true: '#7FC0E5' }}
-              thumbColor={notifications ? appTheme.colors.primary : '#EEF2F7'}
-            />
-          </View>
-        </FadeInSection>
-
-        {/* App Info Section */}
-        <FadeInSection delay={60}>
-          <Text style={styles.sectionTitle}>App Info</Text>
-          
-          <View style={styles.settingItem}>
-            <Text style={styles.label}>Version</Text>
-            <Text style={styles.value}>1.0.0</Text>
-          </View>
-
-          <View style={styles.settingItem}>
-            <Text style={styles.label}>Help & Support</Text>
-            <TouchableOpacity onPress={() => console.log('Help pressed')}>
-              <Ionicons name="chevron-forward" size={24} color={appTheme.colors.primary} />
-            </TouchableOpacity>
-          </View>
-        </FadeInSection>
-
-        {/* Account Section - At Bottom */}
-        <FadeInSection delay={80}>
-          <Text style={styles.sectionTitle}>Account</Text>
-          
           <View style={styles.accountCard}>
             <View style={styles.accountHeader}>
-              <TouchableOpacity 
-                style={styles.accountIconContainer}
-                onPress={handleUpdateProfileImage}
-              >
+              <TouchableOpacity style={styles.accountIconContainer} onPress={handleUpdateProfileImage}>
                 {authState.user?.profilePicture ? (
-                  <Image 
-                    source={{ uri: authState.user.profilePicture }} 
-                    style={styles.profileImage}
-                  />
+                  <Image source={{ uri: authState.user.profilePicture }} style={styles.profileImage} />
                 ) : (
-                  <Ionicons name="person-circle" size={48} color={appTheme.colors.primary} />
+                  <View style={styles.avatarFallback}>
+                    <Text style={styles.avatarInitial}>
+                      {(authState.user?.fullName || 'U').charAt(0).toUpperCase()}
+                    </Text>
+                  </View>
                 )}
                 <View style={styles.editBadge}>
-                  <Ionicons name="camera" size={14} color="#fff" />
+                  <Ionicons name="camera" size={12} color="#fff" />
                 </View>
               </TouchableOpacity>
               <View style={styles.accountInfo}>
@@ -407,32 +326,113 @@ export default function SettingsScreen() {
                 </TouchableOpacity>
               </View>
             </View>
-
-            {/* DID Section */}
             <View style={styles.didContainer}>
               <Text style={styles.didLabel}>Wallet DID</Text>
               <View style={styles.didRow}>
                 <Text style={styles.didValue} numberOfLines={1}>
                   {authState.user?.walletDid || 'did:example:holder-001'}
                 </Text>
-                <TouchableOpacity 
-                  onPress={() => copyToClipboard(authState.user?.walletDid || 'did:example:holder-001')}
-                  style={styles.copyButton}
-                >
-                  <Ionicons name="copy" size={18} color={appTheme.colors.primary} />
+                <TouchableOpacity onPress={() => copyToClipboard(authState.user?.walletDid || 'did:example:holder-001')} style={styles.copyButton}>
+                  <Ionicons name="copy-outline" size={16} color={appTheme.colors.primary} />
                 </TouchableOpacity>
               </View>
             </View>
-
-            <Button 
-              title={isLoggingOut ? "Logging out..." : "Logout"}
-              variant="danger" 
-              onPress={handleLogout}
-              disabled={isLoggingOut}
-              fullWidth
-            />
           </View>
         </FadeInSection>
+
+        {/* Security */}
+        <FadeInSection delay={40}>
+          <Text style={styles.sectionTitle}>Security</Text>
+          <View style={styles.settingsGroup}>
+            <TouchableOpacity style={styles.settingRow} onPress={handleChangePassword} activeOpacity={0.7}>
+              <View style={[styles.settingIcon, { backgroundColor: appTheme.colors.primarySoft }]}>
+                <Ionicons name="key-outline" size={18} color={appTheme.colors.primary} />
+              </View>
+              <Text style={styles.settingLabel}>Change Password</Text>
+              <Ionicons name="chevron-forward" size={18} color={appTheme.colors.textSubtle} />
+            </TouchableOpacity>
+            <View style={styles.divider} />
+            <TouchableOpacity style={styles.settingRow} onPress={() => {}} activeOpacity={0.7}>
+              <View style={[styles.settingIcon, { backgroundColor: appTheme.colors.tealSoft }]}>
+                <Ionicons name="cloud-upload-outline" size={18} color={appTheme.colors.teal} />
+              </View>
+              <Text style={styles.settingLabel}>Backup Wallet</Text>
+              <Ionicons name="chevron-forward" size={18} color={appTheme.colors.textSubtle} />
+            </TouchableOpacity>
+            {biometricAvailable && (
+              <>
+                <View style={styles.divider} />
+                <View style={styles.settingRow}>
+                  <View style={[styles.settingIcon, { backgroundColor: appTheme.colors.successSoft }]}>
+                    <Ionicons name="finger-print" size={18} color={appTheme.colors.success} />
+                  </View>
+                  <Text style={styles.settingLabel}>{biometricType} Login</Text>
+                  <Switch
+                    value={biometricEnabled}
+                    onValueChange={handleBiometricToggle}
+                    disabled={isTogglingBiometric}
+                    trackColor={{ false: '#CBD7E6', true: appTheme.colors.primary + '80' }}
+                    thumbColor={biometricEnabled ? appTheme.colors.primary : '#EEF2F7'}
+                  />
+                </View>
+              </>
+            )}
+          </View>
+        </FadeInSection>
+
+        {/* Notifications */}
+        <FadeInSection delay={60}>
+          <Text style={styles.sectionTitle}>Notifications</Text>
+          <View style={styles.settingsGroup}>
+            <View style={styles.settingRow}>
+              <View style={[styles.settingIcon, { backgroundColor: appTheme.colors.warningSoft }]}>
+                <Ionicons name="notifications-outline" size={18} color={appTheme.colors.warning} />
+              </View>
+              <Text style={styles.settingLabel}>Push Notifications</Text>
+              <Switch
+                value={notifications}
+                onValueChange={setNotifications}
+                trackColor={{ false: '#CBD7E6', true: appTheme.colors.primary + '80' }}
+                thumbColor={notifications ? appTheme.colors.primary : '#EEF2F7'}
+              />
+            </View>
+          </View>
+        </FadeInSection>
+
+        {/* App Info */}
+        <FadeInSection delay={80}>
+          <Text style={styles.sectionTitle}>App Info</Text>
+          <View style={styles.settingsGroup}>
+            <View style={styles.settingRow}>
+              <View style={[styles.settingIcon, { backgroundColor: 'rgba(107,124,147,0.10)' }]}>
+                <Ionicons name="information-circle-outline" size={18} color={appTheme.colors.textMuted} />
+              </View>
+              <Text style={styles.settingLabel}>Version</Text>
+              <Text style={styles.settingValue}>1.0.0</Text>
+            </View>
+            <View style={styles.divider} />
+            <TouchableOpacity style={styles.settingRow} onPress={() => {}} activeOpacity={0.7}>
+              <View style={[styles.settingIcon, { backgroundColor: appTheme.colors.primarySoft }]}>
+                <Ionicons name="help-circle-outline" size={18} color={appTheme.colors.primary} />
+              </View>
+              <Text style={styles.settingLabel}>Help & Support</Text>
+              <Ionicons name="chevron-forward" size={18} color={appTheme.colors.textSubtle} />
+            </TouchableOpacity>
+          </View>
+        </FadeInSection>
+
+        {/* Logout */}
+        <FadeInSection delay={100}>
+          <Button
+            title={isLoggingOut ? 'Logging out…' : 'Sign Out'}
+            variant="danger"
+            onPress={handleLogout}
+            disabled={isLoggingOut}
+            fullWidth
+            size="lg"
+          />
+        </FadeInSection>
+
       </ScrollView>
 
       {/* Password Modal for Biometric Setup */}
@@ -618,13 +618,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: appTheme.spacing.screenH,
     paddingTop: appTheme.spacing.screenTop,
     paddingBottom: 132,
-    gap: 14,
+    gap: 20,
   },
   title: {
     fontSize: appTheme.typography.size.hero,
-    fontWeight: appTheme.typography.weight.bold,
+    fontWeight: appTheme.typography.weight.heavy,
     color: appTheme.colors.text,
     fontFamily: appTheme.typography.familyHeading,
+    letterSpacing: -0.5,
   },
   subtitle: {
     marginTop: 4,
@@ -632,52 +633,93 @@ const styles = StyleSheet.create({
     color: appTheme.colors.textMuted,
     fontFamily: appTheme.typography.familyBody,
   },
-  accountCard: {
+  sectionTitle: {
+    fontSize: appTheme.typography.size.captionMd,
+    fontWeight: appTheme.typography.weight.bold,
+    color: appTheme.colors.textSubtle,
+    fontFamily: appTheme.typography.familyBody,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+    marginBottom: 8,
+    marginLeft: 4,
+  },
+  settingsGroup: {
     backgroundColor: appTheme.colors.surface,
-    borderRadius: appTheme.radius.lg,
+    borderRadius: appTheme.radius.xl,
     borderWidth: 1,
     borderColor: appTheme.colors.border,
-    padding: appTheme.spacing.lg,
-    gap: appTheme.spacing.lg,
+    overflow: 'hidden',
     ...appTheme.shadow.soft,
+  },
+  settingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    gap: 14,
+  },
+  settingIcon: {
+    width: 36, height: 36, borderRadius: 10,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  settingLabel: {
+    flex: 1,
+    fontSize: appTheme.typography.size.bodyMd,
+    fontWeight: appTheme.typography.weight.medium,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.text,
+  },
+  settingValue: {
+    fontSize: appTheme.typography.size.body,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.textMuted,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: appTheme.colors.border,
+    marginLeft: 66,
+  },
+  // Account card
+  accountCard: {
+    backgroundColor: appTheme.colors.surface,
+    borderRadius: appTheme.radius.xxl,
+    borderWidth: 1,
+    borderColor: appTheme.colors.border,
+    padding: 20,
+    gap: 16,
+    ...appTheme.shadow.medium,
   },
   accountHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: appTheme.spacing.lg,
+    gap: 16,
   },
   accountIconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 64, height: 64, borderRadius: 32,
     backgroundColor: appTheme.colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center', justifyContent: 'center',
     overflow: 'hidden',
     position: 'relative',
   },
-  editBadge: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+  avatarFallback: {
+    width: 64, height: 64, borderRadius: 32,
     backgroundColor: appTheme.colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: appTheme.colors.surface,
+    alignItems: 'center', justifyContent: 'center',
   },
-  profileImage: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 28,
+  avatarInitial: {
+    fontSize: appTheme.typography.size.title,
+    fontWeight: appTheme.typography.weight.bold,
+    color: '#fff',
   },
-  accountInfo: {
-    flex: 1,
-    gap: 4,
+  editBadge: {
+    position: 'absolute', bottom: 0, right: 0,
+    width: 22, height: 22, borderRadius: 11,
+    backgroundColor: appTheme.colors.primary,
+    alignItems: 'center', justifyContent: 'center',
+    borderWidth: 2, borderColor: appTheme.colors.surface,
   },
+  profileImage: { width: '100%', height: '100%', borderRadius: 32 },
+  accountInfo: { flex: 1, gap: 3 },
   accountName: {
     fontSize: appTheme.typography.size.bodyLg,
     fontWeight: appTheme.typography.weight.bold,
@@ -690,120 +732,54 @@ const styles = StyleSheet.create({
     fontFamily: appTheme.typography.familyBody,
   },
   updatePhotoText: {
-    fontSize: appTheme.typography.size.caption,
+    fontSize: appTheme.typography.size.captionMd,
     color: appTheme.colors.primary,
     fontFamily: appTheme.typography.familyBody,
     fontWeight: appTheme.typography.weight.semibold,
-    marginTop: 4,
+    marginTop: 2,
   },
   didContainer: {
     backgroundColor: appTheme.colors.background,
-    borderRadius: appTheme.radius.md,
-    padding: appTheme.spacing.md,
+    borderRadius: appTheme.radius.lg,
+    padding: 12,
     gap: 6,
   },
   didLabel: {
     fontSize: appTheme.typography.size.caption,
-    fontWeight: appTheme.typography.weight.semibold,
+    fontWeight: appTheme.typography.weight.bold,
     color: appTheme.colors.textSubtle,
     fontFamily: appTheme.typography.familyBody,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
-  didRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: appTheme.spacing.sm,
-  },
+  didRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   didValue: {
     flex: 1,
-    fontSize: appTheme.typography.size.caption,
+    fontSize: appTheme.typography.size.captionMd,
     color: appTheme.colors.text,
     fontFamily: appTheme.typography.familyBody,
   },
   copyButton: {
-    padding: 8,
-    borderRadius: appTheme.radius.md,
+    padding: 8, borderRadius: appTheme.radius.md,
     backgroundColor: appTheme.colors.primarySoft,
   },
-  sectionTitle: {
-    fontSize: appTheme.typography.size.bodyLg,
-    fontWeight: appTheme.typography.weight.bold,
-    color: appTheme.colors.text,
-    fontFamily: appTheme.typography.familyHeading,
-    marginTop: appTheme.spacing.md,
-    marginBottom: appTheme.spacing.sm,
-  },
-  settingItem: {
-    backgroundColor: appTheme.colors.surface,
-    borderRadius: appTheme.radius.lg,
-    borderWidth: 1,
-    borderColor: appTheme.colors.border,
-    paddingHorizontal: appTheme.spacing.lg,
-    paddingVertical: appTheme.spacing.md,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: appTheme.spacing.sm,
-    ...appTheme.shadow.soft,
-  },
-  item: {
-    backgroundColor: appTheme.colors.surface,
-    borderRadius: appTheme.radius.lg,
-    borderWidth: 1,
-    borderColor: appTheme.colors.border,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    ...appTheme.shadow.soft,
-  },
-  label: {
-    fontSize: appTheme.typography.size.bodyLg,
-    color: appTheme.colors.text,
-    fontWeight: appTheme.typography.weight.semibold,
-    fontFamily: appTheme.typography.familyBody,
-  },
-  value: {
-    fontSize: appTheme.typography.size.body,
-    color: appTheme.colors.textMuted,
-    fontFamily: appTheme.typography.familyBody,
-  },
-  disabledItem: {
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: 6,
-  },
-  disabledLabel: {
-    color: appTheme.colors.textMuted,
-  },
-  disabledText: {
-    fontSize: appTheme.typography.size.caption,
-    color: appTheme.colors.textSubtle,
-    fontFamily: appTheme.typography.familyBody,
-  },
-  actions: {
-    marginTop: 6,
-    gap: 10,
-  },
+  // Modals
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(13, 27, 42, 0.55)',
     justifyContent: 'flex-end',
   },
   modalContent: {
     backgroundColor: appTheme.colors.background,
-    borderTopLeftRadius: appTheme.radius.xl,
-    borderTopRightRadius: appTheme.radius.xl,
+    borderTopLeftRadius: appTheme.radius.xxl,
+    borderTopRightRadius: appTheme.radius.xxl,
     padding: appTheme.spacing.xl,
     paddingBottom: 40,
+    ...appTheme.shadow.strong,
   },
   modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: appTheme.spacing.lg,
+    flexDirection: 'row', justifyContent: 'space-between',
+    alignItems: 'center', marginBottom: appTheme.spacing.lg,
   },
   modalTitle: {
     fontSize: appTheme.typography.size.title,
@@ -811,10 +787,7 @@ const styles = StyleSheet.create({
     color: appTheme.colors.text,
     fontFamily: appTheme.typography.familyHeading,
   },
-  modalBody: {
-    marginBottom: appTheme.spacing.xl,
-    gap: appTheme.spacing.lg,
-  },
+  modalBody: { marginBottom: appTheme.spacing.xl, gap: appTheme.spacing.lg },
   modalDescription: {
     fontSize: appTheme.typography.size.body,
     color: appTheme.colors.textMuted,
@@ -824,14 +797,14 @@ const styles = StyleSheet.create({
   passwordInputWrapper: {
     backgroundColor: appTheme.colors.surface,
     borderRadius: appTheme.radius.lg,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: appTheme.colors.border,
     paddingHorizontal: appTheme.spacing.lg,
-    minHeight: 56,
+    minHeight: 54,
     justifyContent: 'center',
     flexDirection: 'row',
     alignItems: 'center',
-    ...appTheme.shadow.soft,
+    ...appTheme.shadow.xs,
   },
   passwordInput: {
     flex: 1,
@@ -840,21 +813,22 @@ const styles = StyleSheet.create({
     fontFamily: appTheme.typography.familyBody,
     paddingVertical: appTheme.spacing.md,
   },
-  eyeIcon: {
-    padding: 8,
-    marginLeft: 8,
-  },
+  eyeIcon: { padding: 8, marginLeft: 8 },
   securityNote: {
     fontSize: appTheme.typography.size.caption,
     color: appTheme.colors.textSubtle,
     fontFamily: appTheme.typography.familyBody,
     fontStyle: 'italic',
   },
-  modalFooter: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  footerButton: {
-    flex: 1,
-  },
+  modalFooter: { flexDirection: 'row', gap: 10 },
+  footerButton: { flex: 1 },
+  // Legacy (unused but kept for safety)
+  item: {},
+  label: {},
+  value: {},
+  disabledItem: {},
+  disabledLabel: {},
+  disabledText: {},
+  actions: {},
+  settingItem: {},
 });

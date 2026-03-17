@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
     KeyboardAvoidingView, Platform, ScrollView,
-    Text, TextInput, TouchableOpacity, View
+    Text, TextInput, TouchableOpacity, View,StyleSheet
 } from 'react-native';
 
 import { Button, FadeInSection } from '../components/common';

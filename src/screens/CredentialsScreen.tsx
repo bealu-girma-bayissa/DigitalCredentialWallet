@@ -822,86 +822,133 @@ export default function CredentialsScreen() {
       {/* Detail Modal */}
       <Modal visible={showDetailModal} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Credential Details</Text>
-              <TouchableOpacity onPress={() => setShowDetailModal(false)}>
-                <Ionicons name="close" size={28} color={appTheme.colors.text} />
+          <View style={styles.detailModalSheet}>
+            {/* Sheet handle */}
+            <View style={styles.sheetHandle} />
+
+            {/* Header */}
+            <View style={styles.detailModalHeader}>
+              <View style={styles.detailModalHeaderLeft}>
+                {selectedCredential && (
+                  <View style={styles.detailModalIconWrap}>
+                    <Ionicons
+                      name={getCredentialIcon(selectedCredential.credential_type_name ?? selectedCredential.credential_type)}
+                      size={26}
+                      color={appTheme.colors.primary}
+                    />
+                  </View>
+                )}
+                <View>
+                  <Text style={styles.detailModalTitle}>
+                    {selectedCredential
+                      ? formatCredentialTypeName(selectedCredential.credential_type_name ?? selectedCredential.credential_type)
+                      : 'Credential Details'}
+                  </Text>
+                  <Text style={styles.detailModalSubtitle}>Credential Details</Text>
+                </View>
+              </View>
+              <TouchableOpacity style={styles.detailCloseBtn} onPress={() => setShowDetailModal(false)}>
+                <Ionicons name="close" size={20} color={appTheme.colors.textMuted} />
               </TouchableOpacity>
             </View>
 
             {selectedCredential && (
-              <ScrollView style={styles.modalBody}>
-                <View style={styles.detailSection}>
-                  <Text style={styles.detailLabel}>Type</Text>
-                  <Text style={styles.detailValue}>
-                    {formatCredentialTypeName(selectedCredential.credential_type_name ?? selectedCredential.credential_type)}
-                  </Text>
+              <ScrollView style={styles.detailScrollBody} showsVerticalScrollIndicator={false}>
+
+                {/* Status + Issuer hero card */}
+                <View style={styles.detailHeroCard}>
+                  <View style={styles.detailHeroRow}>
+                    <View style={styles.detailHeroItem}>
+                      <Text style={styles.detailHeroLabel}>Status</Text>
+                      <Badge
+                        label={selectedCredential.status.toUpperCase()}
+                        tone={selectedCredential.status === 'active' ? 'success' : 'error'}
+                      />
+                    </View>
+                    <View style={styles.detailHeroDivider} />
+                    <View style={styles.detailHeroItem}>
+                      <Text style={styles.detailHeroLabel}>Issued By</Text>
+                      <Text style={styles.detailHeroValue} numberOfLines={2}>
+                        {selectedCredential.organization_name ?? selectedCredential.organization}
+                      </Text>
+                    </View>
+                  </View>
                 </View>
 
-                <View style={styles.detailSection}>
-                  <Text style={styles.detailLabel}>Status</Text>
-                  <Badge
-                    label={selectedCredential.status.toUpperCase()}
-                    tone={selectedCredential.status === 'active' ? 'success' : 'warning'}
-                  />
-                </View>
-
-                <View style={styles.detailSection}>
-                  <Text style={styles.detailLabel}>Organization</Text>
-                  <Text style={styles.detailValue}>
-                    {selectedCredential.organization_name ?? selectedCredential.organization}
-                  </Text>
-                </View>
-
-                <View style={styles.detailSection}>
-                  <Text style={styles.detailLabel}>Organization ID</Text>
-                  <Text style={styles.detailValue}>{selectedCredential.organization}</Text>
-                </View>
-
-                <View style={styles.detailSection}>
-                  <Text style={styles.detailLabel}>Holder DID</Text>
-                  <Text style={styles.detailValue}>{selectedCredential.holder_did}</Text>
-                </View>
-
-                <View style={styles.detailSection}>
-                  <Text style={styles.detailLabel}>Issued At</Text>
-                  <Text style={styles.detailValue}>
-                    {new Date(selectedCredential.issued_at).toLocaleString()}
-                  </Text>
-                </View>
-
-                {selectedCredential.expires_at && (
-                  <View style={styles.detailSection}>
-                    <Text style={styles.detailLabel}>Expires At</Text>
-                    <Text style={styles.detailValue}>
-                      {new Date(selectedCredential.expires_at).toLocaleString()}
+                {/* Dates section */}
+                <View style={styles.detailSectionCard}>
+                  <View style={styles.detailSectionHeader}>
+                    <Ionicons name="calendar-outline" size={16} color={appTheme.colors.primary} />
+                    <Text style={styles.detailSectionTitle}>Validity Period</Text>
+                  </View>
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailRowLabel}>Issued At</Text>
+                    <Text style={styles.detailRowValue}>
+                      {new Date(selectedCredential.issued_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
                     </Text>
                   </View>
-                )}
-
-                <View style={styles.detailSection}>
-                  <Text style={styles.detailLabel}>Credential JWT</Text>
-                  <Text style={styles.detailValue} numberOfLines={4}>
-                    {selectedCredential.credential_jwt}
-                  </Text>
+                  {selectedCredential.expires_at && (
+                    <View style={[styles.detailRow, { borderBottomWidth: 0 }]}>
+                      <Text style={styles.detailRowLabel}>Expires At</Text>
+                      <Text style={[styles.detailRowValue, selectedCredential.status !== 'active' && { color: appTheme.colors.danger }]}>
+                        {new Date(selectedCredential.expires_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
+                      </Text>
+                    </View>
+                  )}
                 </View>
 
-                {selectedCredentialData && (
-                  <View style={styles.detailSection}>
-                    <Text style={styles.detailLabel}>Credential Data</Text>
-                    {Object.entries(selectedCredentialData).map(([key, value]) => (
-                      <View key={key} style={styles.claimRow}>
-                        <Text style={styles.claimKey}>{humanizeKey(key)}</Text>
-                        <Text style={styles.claimValue}>{String(value)}</Text>
+                {/* Identity section */}
+                <View style={styles.detailSectionCard}>
+                  <View style={styles.detailSectionHeader}>
+                    <Ionicons name="finger-print-outline" size={16} color={appTheme.colors.primary} />
+                    <Text style={styles.detailSectionTitle}>Identity</Text>
+                  </View>
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailRowLabel}>Organization ID</Text>
+                    <Text style={styles.detailRowValueMono} numberOfLines={1}>{selectedCredential.organization}</Text>
+                  </View>
+                  <View style={[styles.detailRow, { borderBottomWidth: 0 }]}>
+                    <Text style={styles.detailRowLabel}>Holder DID</Text>
+                    <Text style={styles.detailRowValueMono} numberOfLines={2}>{selectedCredential.holder_did}</Text>
+                  </View>
+                </View>
+
+                {/* Credential data */}
+                {selectedCredentialData && Object.keys(selectedCredentialData).length > 0 && (
+                  <View style={styles.detailSectionCard}>
+                    <View style={styles.detailSectionHeader}>
+                      <Ionicons name="list-outline" size={16} color={appTheme.colors.primary} />
+                      <Text style={styles.detailSectionTitle}>Credential Data</Text>
+                    </View>
+                    {Object.entries(selectedCredentialData).map(([key, value], idx, arr) => (
+                      <View key={key} style={[styles.detailRow, idx === arr.length - 1 && { borderBottomWidth: 0 }]}>
+                        <Text style={styles.detailRowLabel}>{humanizeKey(key)}</Text>
+                        <Text style={styles.detailRowValue}>{String(value)}</Text>
                       </View>
                     ))}
                   </View>
                 )}
+
+                {/* JWT section */}
+                {selectedCredential.credential_jwt && (
+                  <View style={styles.detailSectionCard}>
+                    <View style={styles.detailSectionHeader}>
+                      <Ionicons name="code-slash-outline" size={16} color={appTheme.colors.primary} />
+                      <Text style={styles.detailSectionTitle}>Credential JWT</Text>
+                    </View>
+                    <View style={styles.jwtBox}>
+                      <Text style={styles.jwtText} numberOfLines={5}>{selectedCredential.credential_jwt}</Text>
+                    </View>
+                  </View>
+                )}
+
+                <View style={{ height: 8 }} />
               </ScrollView>
             )}
 
-            <Button title="Close" onPress={() => setShowDetailModal(false)} fullWidth />
+            <View style={styles.detailModalFooter}>
+              <Button title="Close" variant="outline" onPress={() => setShowDetailModal(false)} fullWidth size="lg" />
+            </View>
           </View>
         </View>
       </Modal>
@@ -1416,10 +1463,8 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
+    backgroundColor: 'rgba(13, 27, 42, 0.55)',
+    justifyContent: 'flex-end',
   },
   modalContent: {
     backgroundColor: appTheme.colors.background,
@@ -1882,5 +1927,191 @@ const styles = StyleSheet.create({
   },
   stepConnectorCompleted: {
     backgroundColor: appTheme.colors.success,
+  },
+
+  // ── Detail Modal (document-style) ──────────────────────────────────────────
+  detailModalSheet: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: appTheme.colors.background,
+    borderTopLeftRadius: appTheme.radius.xxl,
+    borderTopRightRadius: appTheme.radius.xxl,
+    maxHeight: '92%',
+    paddingBottom: 32,
+    ...appTheme.shadow.strong,
+  },
+  sheetHandle: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: appTheme.colors.border,
+    alignSelf: 'center',
+    marginTop: 12,
+    marginBottom: 4,
+  },
+  detailModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: appTheme.colors.border,
+  },
+  detailModalHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  detailModalIconWrap: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: appTheme.colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  detailModalTitle: {
+    fontSize: appTheme.typography.size.bodyLg,
+    fontWeight: appTheme.typography.weight.bold,
+    fontFamily: appTheme.typography.familyHeading,
+    color: appTheme.colors.text,
+  },
+  detailModalSubtitle: {
+    fontSize: appTheme.typography.size.caption,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.textSubtle,
+    marginTop: 1,
+  },
+  detailCloseBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: appTheme.colors.background,
+    borderWidth: 1,
+    borderColor: appTheme.colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  detailScrollBody: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+  },
+  detailHeroCard: {
+    backgroundColor: appTheme.colors.primary,
+    borderRadius: appTheme.radius.xl,
+    padding: 18,
+    marginBottom: 12,
+    ...appTheme.shadow.colored,
+  },
+  detailHeroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  detailHeroItem: {
+    flex: 1,
+    gap: 6,
+  },
+  detailHeroDivider: {
+    width: 1,
+    height: 40,
+    backgroundColor: 'rgba(255,255,255,0.25)',
+    marginHorizontal: 16,
+  },
+  detailHeroLabel: {
+    fontSize: appTheme.typography.size.caption,
+    fontFamily: appTheme.typography.familyBody,
+    color: 'rgba(255,255,255,0.65)',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    fontWeight: appTheme.typography.weight.semibold,
+  },
+  detailHeroValue: {
+    fontSize: appTheme.typography.size.bodyMd,
+    fontFamily: appTheme.typography.familyBody,
+    fontWeight: appTheme.typography.weight.semibold,
+    color: '#fff',
+  },
+  detailSectionCard: {
+    backgroundColor: appTheme.colors.surface,
+    borderRadius: appTheme.radius.xl,
+    borderWidth: 1,
+    borderColor: appTheme.colors.border,
+    marginBottom: 12,
+    overflow: 'hidden',
+    ...appTheme.shadow.xs,
+  },
+  detailSectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: appTheme.colors.primarySoft,
+    borderBottomWidth: 1,
+    borderBottomColor: appTheme.colors.border,
+  },
+  detailSectionTitle: {
+    fontSize: appTheme.typography.size.captionMd,
+    fontWeight: appTheme.typography.weight.bold,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.primary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+  },
+  detailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    paddingHorizontal: 16,
+    paddingVertical: 13,
+    borderBottomWidth: 1,
+    borderBottomColor: appTheme.colors.border,
+    gap: 12,
+  },
+  detailRowLabel: {
+    fontSize: appTheme.typography.size.body,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.textMuted,
+    fontWeight: appTheme.typography.weight.medium,
+    flex: 1,
+  },
+  detailRowValue: {
+    fontSize: appTheme.typography.size.body,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.text,
+    fontWeight: appTheme.typography.weight.semibold,
+    flex: 1.4,
+    textAlign: 'right',
+  },
+  detailRowValueMono: {
+    fontSize: appTheme.typography.size.captionMd,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.text,
+    flex: 1.4,
+    textAlign: 'right',
+  },
+  jwtBox: {
+    margin: 12,
+    backgroundColor: appTheme.colors.background,
+    borderRadius: appTheme.radius.lg,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: appTheme.colors.border,
+  },
+  jwtText: {
+    fontSize: 11,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.textMuted,
+    lineHeight: 17,
+  },
+  detailModalFooter: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: appTheme.colors.border,
   },
 });

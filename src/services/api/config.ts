@@ -6,27 +6,41 @@ export interface ApiConfig {
 
 const DEFAULT_PORT = '8000';
 
+// ─── UPDATE THIS to your computer's LAN IP when testing on a physical device ──
+// Run `ipconfig` (Windows) or `ifconfig` (Mac/Linux) to find it.
+// Both your phone and PC must be on the same WiFi network.
+const LAN_IP = '192.168.1.105';
+
 /**
- * Resolves the API base URL from environment variables or platform defaults
+ * Resolves the API base URL.
+ *
+ * Priority:
+ *  1. EXPO_PUBLIC_API_BASE_URL env var  (set in .env)
+ *  2. Android emulator  → 10.0.2.2  (maps to host machine)
+ *  3. iOS simulator     → localhost
+ *  4. Physical device   → LAN_IP above
  */
 function resolveBaseUrl(): string {
   const configuredUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
-  
+
   if (configuredUrl && configuredUrl.trim().length > 0) {
     return configuredUrl.trim();
   }
 
-  // Android emulators cannot reach host machine via localhost
+  // Android emulator: 10.0.2.2 is the host machine alias
   if (Platform.OS === 'android') {
     return `http://10.0.2.2:${DEFAULT_PORT}/api`;
   }
 
-  return `http://localhost:${DEFAULT_PORT}/api`;
+  // iOS simulator can reach localhost directly
+  if (Platform.OS === 'ios') {
+    return `http://localhost:${DEFAULT_PORT}/api`;
+  }
+
+  // Physical device (web or unknown) — use LAN IP
+  return `http://${LAN_IP}:${DEFAULT_PORT}/api`;
 }
 
-/**
- * Validates that the URL is properly formatted
- */
 function validateUrl(url: string): void {
   if (!url.startsWith('http://') && !url.startsWith('https://')) {
     throw new Error(
@@ -35,19 +49,9 @@ function validateUrl(url: string): void {
   }
 }
 
-/**
- * Gets the API configuration
- */
 export function getApiConfig(): ApiConfig {
   const baseUrl = resolveBaseUrl();
-
-  // Validate URL format
   validateUrl(baseUrl);
-
-  // Log configuration for debugging
   console.log(`[API Config] Base URL: ${baseUrl}`);
-
-  return {
-    baseUrl,
-  };
+  return { baseUrl };
 }
