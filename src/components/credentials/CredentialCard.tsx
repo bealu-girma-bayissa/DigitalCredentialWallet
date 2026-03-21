@@ -13,14 +13,28 @@ interface CredentialCardProps {
 }
 
 export default function CredentialCard({ title, issuer, status, onView }: CredentialCardProps) {
+  const isNationalId = title.toLowerCase().includes('national id') || title.toLowerCase().includes('fayda');
+
   return (
     <View style={styles.card}>
-      <View style={styles.header}>
-        <Text style={styles.title}>{title}</Text>
-        <Badge label={status} tone={status === 'Verified' ? 'success' : 'warning'} />
+      {isNationalId && (
+        <View style={styles.flagStripes}>
+          <View style={[styles.flagStripe, { backgroundColor: '#009A44' }]} />
+          <View style={[styles.flagStripe, { backgroundColor: '#FEDD00' }]} />
+          <View style={[styles.flagStripe, { backgroundColor: '#EF3340' }]} />
+        </View>
+      )}
+      <View style={styles.cardContent}>
+        <View style={styles.header}>
+          <Text style={styles.title}>{title}</Text>
+          <Badge 
+            label={status === 'Verified' ? 'VERIFIED' : 'PENDING'} 
+            tone={status === 'Verified' ? 'success' : 'warning'} 
+          />
+        </View>
+        <Text style={styles.issuer}>Issued by: {issuer}</Text>
+        <Button title="View Details" variant="outline" size="sm" onPress={onView} />
       </View>
-      <Text style={styles.issuer}>Issued by: {issuer}</Text>
-      <Button title="View Details" variant="outline" onPress={onView} />
     </View>
   );
 }
@@ -28,12 +42,22 @@ export default function CredentialCard({ title, issuer, status, onView }: Creden
 const styles = StyleSheet.create({
   card: {
     backgroundColor: appTheme.colors.surface,
-    borderRadius: appTheme.radius.lg,
+    borderRadius: appTheme.radius.xl,
     borderWidth: 1,
     borderColor: appTheme.colors.border,
+    overflow: 'hidden',
+    ...appTheme.shadow.soft,
+  },
+  flagStripes: {
+    height: 4,
+    flexDirection: 'row',
+  },
+  flagStripe: {
+    flex: 1,
+  },
+  cardContent: {
     padding: appTheme.spacing.lg,
     gap: 12,
-    ...appTheme.shadow.soft,
   },
   header: {
     flexDirection: 'row',

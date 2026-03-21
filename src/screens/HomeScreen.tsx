@@ -10,11 +10,10 @@ import { Activity, activityService } from '../services/activityService';
 import type { Credential, CredentialRequest } from '../services/api/types';
 import { credentialRequestService } from '../services/credentialRequestService';
 import { credentialService } from '../services/credentialService';
-import { getStatusAccentColor, isShareable } from '../utils/uiHelpers';
 
 function getCredentialIcon(type: string): keyof typeof Ionicons.glyphMap {
   const t = type.toLowerCase();
-  if (t.includes('government') || t.includes('national id')) return 'shield-checkmark';
+  if (t.includes('government') || t.includes('national id') || t.includes('credential')) return 'shield-checkmark';
   if (t.includes('driver') || t.includes('license')) return 'car';
   if (t.includes('passport')) return 'document';
   if (t.includes('birth')) return 'person';
@@ -42,10 +41,12 @@ function StatCard({ label, value, iconName, iconColor, bgColor }: StatCardProps)
   return (
     <View style={statStyles.card}>
       <View style={[statStyles.iconWrap, { backgroundColor: bgColor }]}>
-        <Ionicons name={iconName} size={20} color={iconColor} />
+        <Ionicons name={iconName} size={18} color={iconColor} />
       </View>
-      <Text style={statStyles.value}>{value}</Text>
-      <Text style={statStyles.label}>{label}</Text>
+      <View style={statStyles.textWrap}>
+        <Text style={statStyles.value}>{value}</Text>
+        <Text style={statStyles.label} numberOfLines={1}>{label}</Text>
+      </View>
     </View>
   );
 }
@@ -54,30 +55,36 @@ const statStyles = StyleSheet.create({
   card: {
     flex: 1,
     backgroundColor: appTheme.colors.surface,
-    borderRadius: appTheme.radius.xl,
-    borderWidth: 1,
-    borderColor: appTheme.colors.border,
-    paddingVertical: 16,
-    paddingHorizontal: 10,
+    borderRadius: appTheme.radius.lg,
+    padding: 10,
+    flexDirection: 'column',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
     ...appTheme.shadow.soft,
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.02)',
+    minHeight: 80,
   },
   iconWrap: {
-    width: 40, height: 40, borderRadius: 20,
+    width: 32, height: 32, borderRadius: 10,
     alignItems: 'center', justifyContent: 'center',
   },
+  textWrap: { alignItems: 'center' },
   value: {
-    fontSize: appTheme.typography.size.titleLg,
+    fontSize: appTheme.typography.size.title,
     fontWeight: appTheme.typography.weight.heavy,
     fontFamily: appTheme.typography.familyHeading,
     color: appTheme.colors.text,
+    lineHeight: 22,
   },
   label: {
-    fontSize: appTheme.typography.size.caption,
+    fontSize: 9,
     fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.textSubtle,
-    textAlign: 'center',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginTop: 1,
   },
 });
 
@@ -112,96 +119,129 @@ export default function HomeScreen() {
   const activeCount = credentials.filter((c) => c.status === 'active').length;
   const userName = authState.user?.fullName || 'User';
   const firstName = userName.split(' ')[0];
+  const finNumber = authState.user?.walletDid?.slice(-12) || '1234 5678 9012';
 
   return (
     <ScreenBackground>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
 
-        {/* Hero banner */}
+        {/* Header Section */}
         <FadeInSection>
-          <View style={styles.heroBanner}>
-            <View style={styles.heroLeft}>
-              <Text style={styles.heroGreeting}>Good day,</Text>
-              <Text style={styles.heroName}>{firstName}</Text>
-              <Text style={styles.heroSub}>Your wallet is secure</Text>
+          <View style={styles.header}>
+            <View style={styles.headerTop}>
+              <View>
+                <Text style={styles.greetingText}>Good day,</Text>
+                <Text style={styles.userNameText}>{firstName}</Text>
+              </View>
+              <TouchableOpacity style={styles.profileBtn} onPress={() => router.push('/(tabs)/settings')}>
+                {authState.user?.profilePicture ? (
+                  <Image source={{ uri: authState.user.profilePicture }} style={styles.profileImg} />
+                ) : (
+                  <View style={styles.profilePlaceholder}>
+                    <Text style={styles.profileInitial}>{firstName.charAt(0).toUpperCase()}</Text>
+                  </View>
+                )}
+                <View style={styles.onlineDot} />
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity style={styles.avatarWrap} onPress={() => router.push('/(tabs)/settings')}>
-              {authState.user?.profilePicture ? (
-                <Image source={{ uri: authState.user.profilePicture }} style={styles.avatar} />
-              ) : (
-                <View style={styles.avatarPlaceholder}>
-                  <Text style={styles.avatarInitial}>{firstName.charAt(0).toUpperCase()}</Text>
+
+            <View style={styles.idCard}>
+              <View style={styles.idCardPattern} />
+              <View style={styles.idCardHeader}>
+                <Image source={require('../../assets/images/icon.png')} style={styles.idLogo} />
+                <View style={styles.verifiedBadge}>
+                  <Ionicons name="shield-checkmark" size={12} color="#fff" />
+                  <Text style={styles.verifiedText}>SECURE WALLET</Text>
                 </View>
-              )}
-              <View style={styles.verifiedDot} />
-            </TouchableOpacity>
+              </View>
+              <View style={styles.idCardBody}>
+                <Text style={styles.idLabel}>WALLET IDENTIFIER</Text>
+                <Text style={styles.idNumber}>{finNumber}</Text>
+              </View>
+              <View style={styles.idCardFooter}>
+                <View style={styles.flagStripesSmall}>
+                  <View style={[styles.flagStripeSmall, { backgroundColor: '#009A44' }]} />
+                  <View style={[styles.flagStripeSmall, { backgroundColor: '#FEDD00' }]} />
+                  <View style={[styles.flagStripeSmall, { backgroundColor: '#EF3340' }]} />
+                </View>
+                <Text style={styles.nationalText}>Federal Digital Identity</Text>
+              </View>
+            </View>
           </View>
         </FadeInSection>
 
-        {/* Stats */}
+        {/* Stats Grid */}
         <FadeInSection delay={60}>
           <View style={styles.statsRow}>
-            <StatCard label="Total" value={credentials.length} iconName="id-card-outline" iconColor={appTheme.colors.primary} bgColor={appTheme.colors.primarySoft} />
-            <StatCard label="Active" value={activeCount} iconName="checkmark-circle-outline" iconColor={appTheme.colors.success} bgColor={appTheme.colors.successSoft} />
-            <StatCard label="Pending" value={pendingRequests.length} iconName="time-outline" iconColor={appTheme.colors.warning} bgColor={appTheme.colors.warningSoft} />
+            <StatCard label="Total" value={credentials.length} iconName="id-card" iconColor={appTheme.colors.primary} bgColor={appTheme.colors.primarySoft} />
+            <StatCard label="Active" value={activeCount} iconName="checkmark-circle" iconColor={appTheme.colors.success} bgColor={appTheme.colors.successSoft} />
+            <StatCard label="Pending" value={pendingRequests.length} iconName="time" iconColor={appTheme.colors.warning} bgColor={appTheme.colors.warningSoft} />
           </View>
         </FadeInSection>
 
-        {/* CTA */}
-        <FadeInSection delay={80}>
-          <TouchableOpacity style={styles.ctaButton} activeOpacity={0.85} onPress={() => router.push('/(tabs)/credentials')}>
-            <View style={styles.ctaIconWrap}>
-              <Ionicons name="add" size={22} color={appTheme.colors.primary} />
+        {/* Action Button */}
+        <FadeInSection delay={100}>
+          <TouchableOpacity 
+            style={styles.actionBtn} 
+            activeOpacity={0.9} 
+            onPress={() => router.push('/(tabs)/credentials')}
+          >
+            <View style={styles.actionBtnContent}>
+              <View style={styles.actionIconWrap}>
+                <Ionicons name="add" size={28} color="#fff" />
+              </View>
+              <View style={styles.actionTextWrap}>
+                <Text style={styles.actionTitle}>New Credential</Text>
+                <Text style={styles.actionSub}>Request verified document</Text>
+              </View>
+              <View style={styles.actionArrow}>
+                <Ionicons name="chevron-forward" size={20} color="#fff" />
+              </View>
             </View>
-            <View style={styles.ctaText}>
-              <Text style={styles.ctaTitle}>Request New Credential</Text>
-              <Text style={styles.ctaSub}>Add to your wallet</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={appTheme.colors.primary} />
           </TouchableOpacity>
         </FadeInSection>
 
-        {/* Credentials */}
-        <FadeInSection delay={120}>
+        {/* Credentials Section */}
+        <FadeInSection delay={140}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>My Credentials</Text>
-            <TouchableOpacity onPress={() => router.push('/(tabs)/credentials')}>
-              <Text style={styles.sectionLink}>See all</Text>
+            <TouchableOpacity onPress={() => router.push('/(tabs)/credentials')} style={styles.seeAllBtn}>
+              <Text style={styles.seeAllText}>See all</Text>
+              <Ionicons name="arrow-forward" size={14} color={appTheme.colors.primary} />
             </TouchableOpacity>
           </View>
+          
           {isLoading ? (
             <View style={styles.list}>
-              {[0, 1, 2].map((i) => <SkeletonLoader key={i} width="100%" height={76} borderRadius={appTheme.radius.xl} />)}
+              {[0, 1].map((i) => <SkeletonLoader key={i} width="100%" height={90} borderRadius={appTheme.radius.lg} />)}
             </View>
           ) : credentials.length === 0 ? (
-            <EmptyState icon="id-card-outline" title="No credentials yet" subtitle="Request your first credential to get started" actionLabel="Request Credential" onAction={() => router.push('/(tabs)/credentials')} />
+            <EmptyState 
+              icon="id-card-outline" 
+              title="No credentials found" 
+              subtitle="Start by requesting your first digital identity" 
+              actionLabel="Request Now" 
+              onAction={() => router.push('/(tabs)/credentials')} 
+            />
           ) : (
             <View style={styles.list}>
               {credentials.map((credential) => {
                 const typeName = credential.credential_type_name ?? credential.credential_type;
-                const accentColor = getStatusAccentColor(credential.status);
-                const shareable = isShareable(credential.status);
+                const isNationalId = typeName.toLowerCase().includes('national id') || typeName.toLowerCase().includes('credential');
+                
                 return (
-                  <TouchableOpacity key={credential.id} style={styles.credCard} activeOpacity={0.82} onPress={() => router.push('/(tabs)/credentials')}>
-                    <View style={[styles.accentStrip, { backgroundColor: accentColor }]} />
+                  <TouchableOpacity key={credential.id} style={styles.credCard} activeOpacity={0.8} onPress={() => router.push('/(tabs)/credentials')}>
                     <View style={styles.credCardInner}>
-                      <View style={[styles.credIconWrap, { backgroundColor: appTheme.colors.primarySoft }]}>
+                      <View style={[styles.credIconContainer, { backgroundColor: appTheme.colors.background }]}>
                         <Ionicons name={getCredentialIcon(typeName)} size={24} color={appTheme.colors.primary} />
                       </View>
                       <View style={styles.credInfo}>
                         <Text style={styles.credType} numberOfLines={1}>{typeName}</Text>
-                        <Text style={styles.credIssuer} numberOfLines={1}>{credential.organization_name ?? 'Unknown issuer'}</Text>
+                        <Text style={styles.credIssuer} numberOfLines={1}>{credential.organization_name ?? 'National Authority'}</Text>
                       </View>
-                      <View style={styles.credRight}>
-                        <Badge label={credential.status.toUpperCase()} tone={credential.status === 'active' ? 'success' : 'error'} />
-                        {!shareable && (
-                          <View style={styles.notShareable}>
-                            <Ionicons name="ban-outline" size={11} color={appTheme.colors.textSubtle} />
-                            <Text style={styles.notShareableText}>Not shareable</Text>
-                          </View>
-                        )}
-                      </View>
+                      <Badge label={credential.status.toUpperCase()} tone={credential.status === 'active' ? 'success' : 'error'} />
                     </View>
+                    {isNationalId && <View style={styles.nationalIndicator} />}
                   </TouchableOpacity>
                 );
               })}
@@ -209,34 +249,34 @@ export default function HomeScreen() {
           )}
         </FadeInSection>
 
-        {/* Activity */}
-        <FadeInSection delay={160}>
+        {/* Recent Activity */}
+        <FadeInSection delay={180}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Recent Activity</Text>
-            <TouchableOpacity onPress={() => router.push('/(tabs)/activity')}>
-              <Text style={styles.sectionLink}>See all</Text>
+            <TouchableOpacity onPress={() => router.push('/(tabs)/activity')} style={styles.seeAllBtn}>
+              <Text style={styles.seeAllText}>View history</Text>
             </TouchableOpacity>
           </View>
-          {recentActivities.length === 0 ? (
-            <View style={styles.emptyActivity}>
-              <Ionicons name="pulse-outline" size={20} color={appTheme.colors.textSubtle} />
-              <Text style={styles.emptyActivityText}>No recent activity</Text>
-            </View>
-          ) : (
-            <View style={styles.activityList}>
-              {recentActivities.map((activity, idx) => (
+          
+          <View style={styles.activityContainer}>
+            {recentActivities.length === 0 ? (
+              <View style={styles.emptyActivity}>
+                <Text style={styles.emptyActivityText}>No recent activity found</Text>
+              </View>
+            ) : (
+              recentActivities.map((activity, idx) => (
                 <View key={activity.id} style={[styles.activityItem, idx === recentActivities.length - 1 && { borderBottomWidth: 0 }]}>
-                  <View style={styles.activityIcon}>
+                  <View style={[styles.activityIconWrap, { backgroundColor: appTheme.colors.background }]}>
                     <Ionicons name={activityService.getActivityIcon(activity.type)} size={16} color={appTheme.colors.primary} />
                   </View>
-                  <View style={styles.activityContent}>
-                    <Text style={styles.activityTitle} numberOfLines={1}>{activity.title}</Text>
-                    <Text style={styles.activityTime}>{activityService.formatTimeAgo(activity.timestamp)}</Text>
+                  <View style={styles.activityInfo}>
+                    <Text style={styles.activityText} numberOfLines={1}>{activity.description}</Text>
+                    <Text style={styles.activityTime}>{new Date(activity.timestamp).toLocaleDateString()}</Text>
                   </View>
                 </View>
-              ))}
-            </View>
-          )}
+              ))
+            )}
+          </View>
         </FadeInSection>
 
       </ScrollView>
@@ -246,190 +286,291 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    paddingHorizontal: appTheme.spacing.screenH,
+    paddingHorizontal: appTheme.spacing.xl,
     paddingTop: appTheme.spacing.screenTop,
-    paddingBottom: 132,
-    gap: appTheme.spacing.xl,
+    paddingBottom: 40,
   },
-
-  // Hero banner
-  heroBanner: {
+  header: {
+    marginBottom: 20,
+  },
+  headerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  greetingText: {
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.textSubtle,
+    fontFamily: appTheme.typography.familyBody,
+    lineHeight: 14,
+  },
+  userNameText: {
+    fontSize: appTheme.typography.size.title,
+    fontWeight: appTheme.typography.weight.heavy,
+    color: appTheme.colors.text,
+    fontFamily: appTheme.typography.familyHeading,
+    lineHeight: 28,
+  },
+  profileBtn: {
+    position: 'relative',
+  },
+  profileImg: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: appTheme.colors.primarySoft,
+  },
+  profilePlaceholder: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: appTheme.colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileInitial: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  onlineDot: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: appTheme.colors.success,
+    borderWidth: 2,
+    borderColor: '#fff',
+  },
+  idCard: {
+    backgroundColor: appTheme.colors.primaryDeep,
+    borderRadius: appTheme.radius.xl,
+    padding: 20,
+    height: 160,
+    justifyContent: 'space-between',
+    overflow: 'hidden',
+    ...appTheme.shadow.medium,
+  },
+  idCardPattern: {
+    position: 'absolute',
+    top: -50,
+    right: -50,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+  },
+  idCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  idLogo: {
+    width: 40,
+    height: 40,
+    tintColor: '#fff',
+  },
+  verifiedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: appTheme.colors.primary,
-    borderRadius: appTheme.radius.xxl,
-    padding: 22,
-    ...appTheme.shadow.colored,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: appTheme.radius.pill,
+    gap: 6,
   },
-  heroLeft: { gap: 2 },
-  heroGreeting: {
-    fontSize: appTheme.typography.size.body,
-    fontFamily: appTheme.typography.familyBody,
-    color: 'rgba(255,255,255,0.75)',
+  verifiedText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: 'bold',
+    letterSpacing: 0.5,
   },
-  heroName: {
-    fontSize: appTheme.typography.size.titleLg,
-    fontWeight: appTheme.typography.weight.heavy,
+  idCardBody: {
+    marginTop: 10,
+  },
+  idLabel: {
+    color: 'rgba(255, 255, 255, 0.6)',
+    fontSize: 10,
+    fontWeight: 'bold',
+    letterSpacing: 1,
+  },
+  idNumber: {
+    color: '#fff',
+    fontSize: 22,
+    fontWeight: 'bold',
     fontFamily: appTheme.typography.familyHeading,
-    color: '#fff',
-    letterSpacing: -0.3,
-  },
-  heroSub: {
-    fontSize: appTheme.typography.size.captionMd,
-    fontFamily: appTheme.typography.familyBody,
-    color: 'rgba(255,255,255,0.65)',
     marginTop: 4,
+    letterSpacing: 1,
   },
-  avatarWrap: { position: 'relative' },
-  avatar: {
-    width: 56, height: 56, borderRadius: 28,
-    borderWidth: 2.5, borderColor: 'rgba(255,255,255,0.6)',
+  idCardFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
-  avatarPlaceholder: {
-    width: 56, height: 56, borderRadius: 28,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    alignItems: 'center', justifyContent: 'center',
-    borderWidth: 2.5, borderColor: 'rgba(255,255,255,0.5)',
+  flagStripesSmall: {
+    flexDirection: 'row',
+    gap: 4,
   },
-  avatarInitial: {
-    fontSize: appTheme.typography.size.title,
-    fontWeight: appTheme.typography.weight.bold,
-    color: '#fff',
+  flagStripeSmall: {
+    width: 12,
+    height: 4,
+    borderRadius: 2,
   },
-  verifiedDot: {
-    position: 'absolute', bottom: 1, right: 1,
-    width: 14, height: 14, borderRadius: 7,
-    backgroundColor: appTheme.colors.success,
-    borderWidth: 2, borderColor: appTheme.colors.primary,
+  nationalText: {
+    color: 'rgba(255, 255, 255, 0.8)',
+    fontSize: 12,
+    fontWeight: '600',
   },
-
-  // Stats
-  statsRow: { flexDirection: 'row', gap: 10 },
-
-  // CTA
-  ctaButton: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: appTheme.colors.surface,
-    borderRadius: appTheme.radius.xl,
-    borderWidth: 1.5,
-    borderColor: appTheme.colors.primary,
+  statsRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 24,
+  },
+  actionBtn: {
+    backgroundColor: appTheme.colors.primary,
+    borderRadius: appTheme.radius.lg,
     padding: 16,
-    gap: 14,
+    marginBottom: 24,
     ...appTheme.shadow.soft,
   },
-  ctaIconWrap: {
-    width: 44, height: 44, borderRadius: 22,
-    backgroundColor: appTheme.colors.primarySoft,
-    alignItems: 'center', justifyContent: 'center',
+  actionBtnContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
-  ctaText: { flex: 1 },
-  ctaTitle: {
+  actionIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionTextWrap: {
+    flex: 1,
+  },
+  actionTitle: {
+    color: '#fff',
     fontSize: appTheme.typography.size.bodyMd,
-    fontWeight: appTheme.typography.weight.bold,
-    fontFamily: appTheme.typography.familyHeading,
-    color: appTheme.colors.primary,
+    fontWeight: 'bold',
   },
-  ctaSub: {
+  actionSub: {
+    color: 'rgba(255, 255, 255, 0.8)',
     fontSize: appTheme.typography.size.caption,
-    fontFamily: appTheme.typography.familyBody,
-    color: appTheme.colors.textSubtle,
-    marginTop: 2,
   },
-
-  // Section
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+  actionArrow: {
+    opacity: 0.8,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
   sectionTitle: {
     fontSize: appTheme.typography.size.bodyLg,
     fontWeight: appTheme.typography.weight.bold,
-    fontFamily: appTheme.typography.familyHeading,
     color: appTheme.colors.text,
   },
-  sectionLink: {
-    fontSize: appTheme.typography.size.body,
-    fontFamily: appTheme.typography.familyBody,
-    color: appTheme.colors.primary,
-    fontWeight: appTheme.typography.weight.semibold,
-  },
-  list: { gap: 10 },
-
-  // Credential card
-  credCard: {
+  seeAllBtn: {
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  seeAllText: {
+    fontSize: appTheme.typography.size.body,
+    color: appTheme.colors.primary,
+    fontWeight: 'bold',
+  },
+  list: {
+    gap: 12,
+    marginBottom: 28,
+  },
+  credCard: {
     backgroundColor: appTheme.colors.surface,
-    borderRadius: appTheme.radius.xl,
+    borderRadius: appTheme.radius.lg,
+    ...appTheme.shadow.soft,
     borderWidth: 1,
     borderColor: appTheme.colors.border,
     overflow: 'hidden',
-    ...appTheme.shadow.soft,
   },
-  accentStrip: { width: 4 },
   credCardInner: {
-    flex: 1, flexDirection: 'row', alignItems: 'center',
-    padding: 14, gap: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    gap: 16,
   },
-  credIconWrap: {
-    width: 46, height: 46, borderRadius: 23,
-    alignItems: 'center', justifyContent: 'center',
+  credIconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  credInfo: { flex: 1, gap: 3 },
+  credInfo: {
+    flex: 1,
+  },
   credType: {
     fontSize: appTheme.typography.size.bodyMd,
-    fontWeight: appTheme.typography.weight.semibold,
-    fontFamily: appTheme.typography.familyBody,
+    fontWeight: 'bold',
     color: appTheme.colors.text,
   },
   credIssuer: {
-    fontSize: appTheme.typography.size.caption,
-    fontFamily: appTheme.typography.familyBody,
+    fontSize: appTheme.typography.size.captionMd,
     color: appTheme.colors.textSubtle,
+    marginTop: 2,
   },
-  credRight: { alignItems: 'flex-end', gap: 4 },
-  notShareable: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  notShareableText: { fontSize: 10, fontFamily: appTheme.typography.familyBody, color: appTheme.colors.textSubtle },
-
-  // Activity
-  activityList: {
+  nationalIndicator: {
+    height: 3,
+    backgroundColor: appTheme.colors.accent,
+    width: '100%',
+  },
+  activityContainer: {
     backgroundColor: appTheme.colors.surface,
-    borderRadius: appTheme.radius.xl,
+    borderRadius: appTheme.radius.lg,
+    padding: 16,
+    ...appTheme.shadow.soft,
     borderWidth: 1,
     borderColor: appTheme.colors.border,
-    overflow: 'hidden',
-    ...appTheme.shadow.soft,
   },
   activityItem: {
-    flexDirection: 'row', alignItems: 'center',
-    gap: 12, paddingHorizontal: 16, paddingVertical: 13,
-    borderBottomWidth: 1, borderBottomColor: appTheme.colors.border,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: appTheme.colors.border,
+    gap: 12,
   },
-  activityIcon: {
-    width: 34, height: 34, borderRadius: 17,
-    backgroundColor: appTheme.colors.primarySoft,
-    alignItems: 'center', justifyContent: 'center',
+  activityIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  activityContent: { flex: 1 },
-  activityTitle: {
+  activityInfo: {
+    flex: 1,
+  },
+  activityText: {
     fontSize: appTheme.typography.size.body,
-    fontWeight: appTheme.typography.weight.semibold,
-    fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.text,
+    fontWeight: '500',
   },
   activityTime: {
-    fontSize: appTheme.typography.size.caption,
-    fontFamily: appTheme.typography.familyBody,
+    fontSize: 10,
     color: appTheme.colors.textSubtle,
     marginTop: 2,
   },
   emptyActivity: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 8, paddingVertical: 24,
-    backgroundColor: appTheme.colors.surface,
-    borderRadius: appTheme.radius.xl,
-    borderWidth: 1, borderColor: appTheme.colors.border,
+    padding: 20,
+    alignItems: 'center',
   },
   emptyActivityText: {
-    fontSize: appTheme.typography.size.body,
-    fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.textSubtle,
+    fontSize: appTheme.typography.size.body,
   },
 });

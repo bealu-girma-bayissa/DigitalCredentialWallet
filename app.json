@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "vc-wallet",
-    "slug": "vc-wallet",
+    "name": "National Credentials Wallet",
+    "slug": "national-credentials-wallet",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",

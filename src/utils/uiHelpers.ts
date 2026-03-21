@@ -1,4 +1,5 @@
 import { appTheme } from '../constants/design';
+import type { Credential, CredentialClaimAttribute } from '../services/api/types';
 
 /**
  * Returns the accent strip color for a credential based on its status.
@@ -16,6 +17,76 @@ export function getStatusAccentColor(status: string): string {
  */
 export function isShareable(status: string): boolean {
   return status === 'active';
+}
+
+type ClaimRecord = Record<string, unknown>;
+
+function isClaimRecord(value: unknown): value is ClaimRecord {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Returns a key/value claims object for quick lookup and disclosure selection.
+ * Priority: claims -> claim_attributes -> legacy credential_data.
+ */
+export function getCredentialClaims(
+  credential: Pick<Credential, 'claims' | 'claim_attributes' | 'credential_data'>
+): ClaimRecord {
+  if (isClaimRecord(credential.claims)) {
+    return credential.claims;
+  }
+
+  if (Array.isArray(credential.claim_attributes) && credential.claim_attributes.length > 0) {
+    return credential.claim_attributes.reduce<ClaimRecord>((acc, attribute) => {
+      if (attribute && typeof attribute.name === 'string' && attribute.name.trim()) {
+        acc[attribute.name] = attribute.value;
+      }
+      return acc;
+    }, {});
+  }
+
+  if (isClaimRecord(credential.credential_data)) {
+    return credential.credential_data;
+  }
+
+  return {};
+}
+
+/**
+ * Returns claim rows for table rendering.
+ * Priority: claim_attributes -> claims -> legacy credential_data.
+ */
+export function getCredentialClaimAttributes(
+  credential: Pick<Credential, 'claims' | 'claim_attributes' | 'credential_data'>
+): CredentialClaimAttribute[] {
+  if (Array.isArray(credential.claim_attributes) && credential.claim_attributes.length > 0) {
+    return credential.claim_attributes.filter(
+      (attribute): attribute is CredentialClaimAttribute =>
+        typeof attribute?.name === 'string' && attribute.name.trim().length > 0
+    );
+  }
+
+  return Object.entries(getCredentialClaims(credential)).map(([name, value]) => ({
+    name,
+    value,
+  }));
+}
+
+/**
+ * Formats a claim value for UI display.
+ */
+export function formatClaimValue(value: unknown): string {
+  if (value === null || value === undefined) {
+    return 'N/A';
+  }
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    return String(value);
+  }
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return String(value);
+  }
 }
 
 /**

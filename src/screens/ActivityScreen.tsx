@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { Badge, EmptyState, FadeInSection, ScreenBackground, SkeletonLoader } from '../components/common';
 import { appTheme } from '../constants/design';
@@ -59,15 +59,28 @@ export default function ActivityScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
 
         <FadeInSection>
-          <Text style={styles.title}>Activity Log</Text>
-          <Text style={styles.subtitle}>Complete audit trail of your wallet</Text>
+          <View style={styles.header}>
+            <View style={styles.headerContent}>
+              <View style={styles.headerIconWrap}>
+                <Ionicons name="time" size={28} color={appTheme.colors.primary} />
+              </View>
+              <View>
+                <Text style={styles.title}>Activity Log</Text>
+                <Text style={styles.subtitle}>Audit trail of your wallet actions</Text>
+              </View>
+            </View>
+          </View>
         </FadeInSection>
 
         {/* Filter chips */}
-        <FadeInSection delay={20}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll} contentContainerStyle={styles.filterContent}>
+        <FadeInSection delay={40}>
+          <ScrollView 
+            horizontal 
+            showsHorizontalScrollIndicator={false} 
+            style={styles.filterScroll} 
+            contentContainerStyle={styles.filterContent}
+          >
             {activityTypes.map((type) => {
-              const count = type === 'all' ? activities.length : activities.filter((a) => a.type === type).length;
               const active = selectedFilter === type;
               return (
                 <TouchableOpacity
@@ -78,7 +91,6 @@ export default function ActivityScreen() {
                 >
                   <Text style={[styles.chipText, active && styles.chipTextActive]}>
                     {type === 'all' ? 'All' : getTypeLabel(type as Activity['type'])}
-                    <Text style={[styles.chipCount, active && styles.chipCountActive]}> {count}</Text>
                   </Text>
                 </TouchableOpacity>
               );
@@ -89,7 +101,7 @@ export default function ActivityScreen() {
         {/* Content */}
         {isLoading ? (
           <View style={styles.skeletonList}>
-            {[0, 1, 2, 3, 4].map((i) => <SkeletonLoader key={i} width="100%" height={84} borderRadius={appTheme.radius.xl} />)}
+            {[0, 1, 2, 3, 4].map((i) => <SkeletonLoader key={i} width="100%" height={90} borderRadius={appTheme.radius.lg} />)}
           </View>
         ) : filtered.length === 0 ? (
           <EmptyState
@@ -106,7 +118,7 @@ export default function ActivityScreen() {
                 <FadeInSection key={activity.id} delay={60 + index * 20}>
                   <View style={styles.timelineRow}>
                     <View style={styles.timelineLeft}>
-                      <View style={[styles.iconCircle, { backgroundColor: color + '18' }]}>
+                      <View style={[styles.iconCircle, { backgroundColor: color + '15' }]}>
                         <Ionicons name={activityService.getActivityIcon(activity.type)} size={20} color={color} />
                       </View>
                       {!isLast && <View style={styles.connector} />}
@@ -114,10 +126,15 @@ export default function ActivityScreen() {
                     <View style={styles.activityCard}>
                       <View style={styles.cardTop}>
                         <Text style={styles.activityTitle} numberOfLines={1}>{activity.title}</Text>
-                        <Badge label={getTypeLabel(activity.type)} tone={getTypeTone(activity.type)} />
+                        <View style={[styles.typeBadge, { backgroundColor: color + '10' }]}>
+                          <Text style={[styles.typeBadgeText, { color: color }]}>{getTypeLabel(activity.type).toUpperCase()}</Text>
+                        </View>
                       </View>
                       <Text style={styles.activityDesc} numberOfLines={2}>{activity.description}</Text>
-                      <Text style={styles.activityTime}>{activityService.formatTimeAgo(activity.timestamp)}</Text>
+                      <View style={styles.cardFooter}>
+                        <Ionicons name="time-outline" size={12} color={appTheme.colors.textSubtle} />
+                        <Text style={styles.activityTime}>{activityService.formatTimeAgo(activity.timestamp)}</Text>
+                      </View>
                     </View>
                   </View>
                 </FadeInSection>
@@ -132,90 +149,132 @@ export default function ActivityScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    paddingHorizontal: appTheme.spacing.screenH,
-    paddingTop: appTheme.spacing.screenTop,
-    paddingBottom: 132,
-    gap: appTheme.spacing.xl,
+    paddingHorizontal: appTheme.spacing.xl,
+    paddingTop: Platform.OS === 'ios' ? 50 : 30,
+    paddingBottom: 40,
+  },
+  header: {
+    marginBottom: 20,
+  },
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  headerIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: appTheme.colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...appTheme.shadow.soft,
   },
   title: {
-    fontSize: appTheme.typography.size.hero,
+    fontSize: appTheme.typography.size.title,
     fontWeight: appTheme.typography.weight.heavy,
-    fontFamily: appTheme.typography.familyHeading,
     color: appTheme.colors.text,
-    letterSpacing: -0.5,
   },
   subtitle: {
-    marginTop: 4,
-    fontSize: appTheme.typography.size.body,
-    fontFamily: appTheme.typography.familyBody,
-    color: appTheme.colors.textMuted,
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.textSubtle,
+    marginTop: 1,
   },
-  filterScroll: { marginBottom: -4 },
-  filterContent: { gap: 8, paddingRight: 4 },
+  filterScroll: {
+    marginBottom: 16,
+  },
+  filterContent: {
+    gap: 8,
+    paddingRight: 16,
+  },
   chip: {
-    paddingHorizontal: 16, paddingVertical: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     borderRadius: appTheme.radius.pill,
     backgroundColor: appTheme.colors.surface,
     borderWidth: 1.5,
     borderColor: appTheme.colors.border,
+    ...appTheme.shadow.xs,
   },
   chipActive: {
     backgroundColor: appTheme.colors.primary,
     borderColor: appTheme.colors.primary,
   },
   chipText: {
-    fontSize: appTheme.typography.size.body,
-    fontWeight: appTheme.typography.weight.semibold,
-    fontFamily: appTheme.typography.familyBody,
-    color: appTheme.colors.text,
+    fontSize: appTheme.typography.size.captionMd,
+    fontWeight: 'bold',
+    color: appTheme.colors.textMuted,
   },
-  chipTextActive: { color: '#fff' },
-  chipCount: { color: appTheme.colors.textSubtle },
-  chipCountActive: { color: 'rgba(255,255,255,0.7)' },
-  skeletonList: { gap: 10 },
+  chipTextActive: {
+    color: '#fff',
+  },
+  skeletonList: { gap: 12 },
   timeline: { gap: 0 },
-  timelineRow: { flexDirection: 'row', gap: 12 },
+  timelineRow: { flexDirection: 'row', gap: 16 },
   timelineLeft: { alignItems: 'center', width: 48 },
   iconCircle: {
-    width: 48, height: 48, borderRadius: 24,
-    alignItems: 'center', justifyContent: 'center',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...appTheme.shadow.xs,
+    backgroundColor: appTheme.colors.surface,
   },
   connector: {
-    width: 2, flex: 1, minHeight: 12,
-    backgroundColor: appTheme.colors.border,
-    marginVertical: 4,
+    width: 2,
+    flex: 1,
+    minHeight: 20,
+    backgroundColor: appTheme.colors.borderStrong,
+    opacity: 0.5,
   },
   activityCard: {
     flex: 1,
     backgroundColor: appTheme.colors.surface,
-    borderRadius: appTheme.radius.xl,
+    borderRadius: appTheme.radius.lg,
     borderWidth: 1,
     borderColor: appTheme.colors.border,
-    padding: 14,
-    marginBottom: 12,
-    gap: 5,
+    padding: 16,
+    marginBottom: 20,
+    gap: 8,
     ...appTheme.shadow.soft,
   },
   cardTop: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    alignItems: 'center', gap: 8,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: 12,
   },
   activityTitle: {
     flex: 1,
     fontSize: appTheme.typography.size.bodyMd,
-    fontWeight: appTheme.typography.weight.bold,
-    fontFamily: appTheme.typography.familyHeading,
+    fontWeight: 'bold',
     color: appTheme.colors.text,
+  },
+  typeBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  typeBadgeText: {
+    fontSize: 9,
+    fontWeight: 'bold',
+    letterSpacing: 0.5,
   },
   activityDesc: {
     fontSize: appTheme.typography.size.body,
-    fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.textMuted,
     lineHeight: 20,
   },
+  cardFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 4,
+  },
   activityTime: {
-    fontSize: appTheme.typography.size.caption,
-    fontFamily: appTheme.typography.familyBody,
+    fontSize: 11,
     color: appTheme.colors.textSubtle,
+    fontWeight: '500',
   },
 });

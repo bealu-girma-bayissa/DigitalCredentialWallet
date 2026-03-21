@@ -2,14 +2,14 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useFocusEffect } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, Linking, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Linking, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { Badge, Button, EmptyState, FadeInSection, ScreenBackground, SkeletonLoader } from '../components/common';
 import { appTheme } from '../constants/design';
 import type { Credential } from '../services/api/types';
 import { credentialService } from '../services/credentialService';
 import { presentationService } from '../services/presentationService';
-import { humanizeKey, isShareable } from '../utils/uiHelpers';
+import { formatClaimValue, getCredentialClaims, humanizeKey, isShareable } from '../utils/uiHelpers';
 
 interface ShareResult {
   qrCodeUrl: string;
@@ -63,7 +63,7 @@ export default function ShareScreen() {
   const handleSelectCredential = (credential: Credential) => {
     if (!isShareable(credential.status)) return;
     setSelectedCredential(credential);
-    const keys = credential.credential_data ? Object.keys(credential.credential_data) : [];
+    const keys = Object.keys(getCredentialClaims(credential));
     setSelectedClaims(keys);
     setClaimsError(undefined);
     setGenerateError(undefined);
@@ -87,14 +87,26 @@ export default function ShareScreen() {
     setIsGenerating(true);
     setGenerateError(undefined);
     try {
+      const credentialClaims = getCredentialClaims(selectedCredential);
+      const selectedClaimValues = selectedClaims.reduce<Record<string, unknown>>((acc, claim) => {
+        if (Object.prototype.hasOwnProperty.call(credentialClaims, claim)) {
+          acc[claim] = credentialClaims[claim];
+        }
+        return acc;
+      }, {});
+
       const presentation = await presentationService.createPresentation(
         [selectedCredential.id],
         null,
         null,
-        selectedClaims
+        selectedClaims,
+        selectedClaimValues
       );
 
-      const payload = presentation.presentation_jwt ?? presentation.id;
+      // Fallback payload should include only disclosed claims.
+      const payload = presentation.presentation_jwt ?? JSON.stringify({
+        disclosed_claims: selectedClaimValues,
+      });
       const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=10&data=${encodeURIComponent(payload)}`;
       const shareLink = presentationService.generateShareLink(presentation.id);
       const shareCode = presentationService.generateShareCode(presentation.id);
@@ -238,9 +250,8 @@ export default function ShareScreen() {
   }
 
   // ── Main flow ──────────────────────────────────────────────────────────────
-  const claimKeys = selectedCredential?.credential_data
-    ? Object.keys(selectedCredential.credential_data)
-    : [];
+  const selectedCredentialClaims = selectedCredential ? getCredentialClaims(selectedCredential) : {};
+  const claimKeys = Object.keys(selectedCredentialClaims);
 
   return (
     <ScreenBackground>
@@ -316,7 +327,7 @@ export default function ShareScreen() {
               <View style={styles.claimList}>
                 {claimKeys.map((key) => {
                   const checked = selectedClaims.includes(key);
-                  const value = String(selectedCredential.credential_data![key]);
+                  const value = formatClaimValue(selectedCredentialClaims[key]);
                   return (
                     <TouchableOpacity
                       key={key}

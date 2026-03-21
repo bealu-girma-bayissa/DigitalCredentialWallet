@@ -28,5 +28,5 @@ export default function FadeInSection({ children, delay = 0, style }: FadeInSect
     ]).start();
   }, [delay, opacity, translateY]);
 
-  return <Animated.View style={[style, { opacity, transform: [{ translateY }] }]}>{children}</Animated.View>;
+  return <Animated.View pointerEvents="box-none" style={[style, { opacity, transform: [{ translateY }] }]}>{children}</Animated.View>;
 }

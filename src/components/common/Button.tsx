@@ -28,39 +28,32 @@ const variantConfig: Record<ButtonVariant, { bg: string; border: string; text: s
   primary: {
     bg: appTheme.colors.primary,
     border: appTheme.colors.primary,
-    text: '#ffffff',
-    pressedBg: appTheme.colors.primaryDeep,
+    text: '#ffffff',    pressedBg: appTheme.colors.primaryDeep,
   },
   secondary: {
-    bg: appTheme.colors.surface,
-    border: appTheme.colors.border,
+    bg: appTheme.colors.accent,
+    border: appTheme.colors.accent,
     text: appTheme.colors.text,
-    pressedBg: appTheme.colors.primarySoft,
+    pressedBg: appTheme.colors.accentBright,
   },
   outline: {
-    bg: 'transparent',
-    border: appTheme.colors.primary,
+    bg: 'transparent',    border: appTheme.colors.primary,
     text: appTheme.colors.primary,
     pressedBg: appTheme.colors.primarySoft,
   },
   danger: {
-    bg: appTheme.colors.danger,
-    border: appTheme.colors.danger,
-    text: '#ffffff',
-    pressedBg: appTheme.colors.dangerSoft,
+    bg: appTheme.colors.danger,    border: appTheme.colors.danger,    text: '#ffffff',    pressedBg: appTheme.colors.dangerSoft,
   },
   ghost: {
-    bg: 'transparent',
-    border: 'transparent',
-    text: appTheme.colors.primary,
+    bg: 'transparent',    border: 'transparent',    text: appTheme.colors.primary,
     pressedBg: appTheme.colors.primarySoft,
   },
 };
 
 const sizeConfig = {
-  sm: { height: 38, paddingH: 14, fontSize: appTheme.typography.size.body },
-  md: { height: 48, paddingH: 20, fontSize: appTheme.typography.size.bodyMd },
-  lg: { height: 56, paddingH: 28, fontSize: appTheme.typography.size.bodyLg },
+  sm: { height: 40, paddingH: 16, fontSize: appTheme.typography.size.body },
+  md: { height: 52, paddingH: 24, fontSize: appTheme.typography.size.bodyMd },
+  lg: { height: 60, paddingH: 32, fontSize: appTheme.typography.size.bodyLg },
 };
 
 export const Button: React.FC<ButtonProps> = ({
@@ -89,8 +82,8 @@ export const Button: React.FC<ButtonProps> = ({
           borderColor: cfg.border,
           height: sz.height,
           paddingHorizontal: sz.paddingH,
-          opacity: isDisabled ? 0.52 : 1,
-          transform: [{ scale: pressed ? 0.978 : 1 }],
+          opacity: isDisabled ? 0.6 : 1,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
         },
         variant === 'primary' && styles.primaryShadow,
         fullWidth && styles.fullWidth,
@@ -100,7 +93,16 @@ export const Button: React.FC<ButtonProps> = ({
       {loading ? (
         <ActivityIndicator color={cfg.text} size="small" />
       ) : (
-        <Text style={[styles.label, { color: cfg.text, fontSize: sz.fontSize }, textStyle]}>
+        <Text
+          style={[
+            styles.text,
+            {
+              color: cfg.text,
+              fontSize: sz.fontSize,
+              fontWeight: variant === 'primary' ? appTheme.typography.weight.bold : appTheme.typography.weight.semibold,
+            },
+            textStyle,
+          ]}>
           {title}
         </Text>
       )}
@@ -110,22 +112,20 @@ export const Button: React.FC<ButtonProps> = ({
 
 const styles = StyleSheet.create({
   base: {
-    minWidth: 100,
-    borderRadius: appTheme.radius.lg,
+    flexDirection: 'row',
+    alignItems: 'center',    justifyContent: 'center',
+    borderRadius: appTheme.radius.md,
     borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryShadow: {
-    ...appTheme.shadow.colored,
   },
   fullWidth: {
     width: '100%',
   },
-  label: {
-    fontWeight: appTheme.typography.weight.semibold,
+  text: {
     fontFamily: appTheme.typography.familyBody,
-    letterSpacing: 0.3,
+    textAlign: 'center',    letterSpacing: 0.2,
+  },
+  primaryShadow: {
+    ...appTheme.shadow.soft,
   },
 });
 

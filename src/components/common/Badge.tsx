@@ -13,11 +13,11 @@ export interface BadgeProps {
 }
 
 const toneMap: Record<BadgeTone, { bg: string; text: string; dot: string }> = {
-  default: { bg: 'rgba(44, 62, 80, 0.08)', text: '#2C3E50', dot: '#6B7C93' },
-  success: { bg: 'rgba(15, 157, 106, 0.10)', text: '#0A7A52', dot: '#0F9D6A' },
-  warning: { bg: 'rgba(224, 123, 0, 0.10)', text: '#B86500', dot: '#E07B00' },
-  error:   { bg: 'rgba(217, 48, 37, 0.10)', text: '#B02419', dot: '#D93025' },
-  info:    { bg: 'rgba(26, 111, 232, 0.10)', text: '#1258C4', dot: '#1A6FE8' },
+  default: { bg: 'rgba(51, 62, 80, 0.06)', text: appTheme.colors.textMuted, dot: appTheme.colors.textSubtle },
+  success: { bg: 'rgba(0, 154, 68, 0.08)', text: appTheme.colors.success, dot: appTheme.colors.success },
+  warning: { bg: 'rgba(255, 183, 3, 0.08)', text: appTheme.colors.warning, dot: appTheme.colors.warning },
+  error:   { bg: 'rgba(239, 51, 64, 0.08)', text: appTheme.colors.danger, dot: appTheme.colors.danger },
+  info:    { bg: 'rgba(0, 109, 119, 0.08)', text: appTheme.colors.primary, dot: appTheme.colors.primary },
 };
 
 export const Badge: React.FC<BadgeProps> = ({ label, tone = 'default', style, textStyle }) => {
@@ -33,23 +33,24 @@ export const Badge: React.FC<BadgeProps> = ({ label, tone = 'default', style, te
 const styles = StyleSheet.create({
   container: {
     alignSelf: 'flex-start',
-    borderRadius: appTheme.radius.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
   },
   dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
   },
   text: {
-    fontSize: appTheme.typography.size.caption,
-    fontWeight: appTheme.typography.weight.semibold,
+    fontSize: 10,
+    fontWeight: appTheme.typography.weight.bold,
     fontFamily: appTheme.typography.familyBody,
-    letterSpacing: 0.3,
+    letterSpacing: 0.2,
+    textTransform: 'uppercase',
   },
 });
 

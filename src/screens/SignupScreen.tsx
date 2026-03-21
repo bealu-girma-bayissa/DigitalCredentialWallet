@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import { Button, FadeInSection, ScreenBackground } from '../components/common';
 import { appTheme } from '../constants/design';
@@ -15,7 +15,13 @@ type FieldFocus = Record<string, boolean>;
 export default function SignupScreen() {
   const router = useRouter();
 
+  const nameRef = useRef<TextInput>(null);
+  const emailRef = useRef<TextInput>(null);
+  const phoneRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
+
   const [fullName, setFullName] = useState('');
+  // ... rest of state stays same
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -99,251 +105,356 @@ export default function SignupScreen() {
 
   return (
     <ScreenBackground>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <KeyboardAvoidingView 
+        style={{ flex: 1 }} 
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="always">
 
-        {/* Header */}
-        <FadeInSection>
-          <View style={styles.header}>
-            <Text style={styles.title}>Create Account</Text>
-            <Text style={styles.subtitle}>Sign up to start using your digital wallet</Text>
-          </View>
-        </FadeInSection>
+          {/* Header */}
+          <FadeInSection>
+            <View style={styles.header}>
+              <View style={styles.logoContainer}>
+                <Image 
+                  source={require('../../assets/images/icon.png')} 
+                  style={styles.logo} 
+                  resizeMode="contain"
+                />
+                <View style={styles.logoDecoration} />
+              </View>
+              <Text style={styles.title}>Create Account</Text>
+              <Text style={styles.subtitle}>Join the National Digital Identity network</Text>
+            </View>
+          </FadeInSection>
 
-        {/* Form */}
-        <FadeInSection delay={80}>
-          <View style={styles.form}>
+          {/* Form */}
+          <FadeInSection delay={80}>
+            <View style={styles.card}>
+              <View style={styles.form}>
 
-            {/* Profile picture picker */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Profile Picture (Optional)</Text>
-              <TouchableOpacity
-                style={styles.avatarPicker}
-                onPress={pickImage}
-                disabled={isLoading}
-                activeOpacity={0.82}
-              >
-                {profilePicture ? (
-                  <>
-                    <Image source={{ uri: profilePicture }} style={styles.avatarImage} />
-                    <View style={styles.cameraOverlay}>
-                      <Ionicons name="camera" size={22} color="#fff" />
-                    </View>
-                  </>
-                ) : (
-                  <View style={styles.avatarPlaceholder}>
-                    <Ionicons name="person-add" size={36} color={appTheme.colors.primary} />
-                    <Text style={styles.avatarPlaceholderText}>Add Photo</Text>
+                {/* Profile picture picker */}
+                <View style={styles.avatarSection}>
+                  <TouchableOpacity
+                    style={styles.avatarPicker}
+                    onPress={pickImage}
+                    disabled={isLoading}
+                    activeOpacity={0.8}
+                  >
+                    {profilePicture ? (
+                      <View style={styles.avatarWrapper}>
+                        <Image source={{ uri: profilePicture }} style={styles.avatarImage} />
+                        <View style={styles.cameraOverlay}>
+                          <Ionicons name="camera" size={18} color="#fff" />
+                        </View>
+                      </View>
+                    ) : (
+                      <View style={styles.avatarPlaceholder}>
+                        <Ionicons name="person-add" size={32} color={appTheme.colors.primary} />
+                        <Text style={styles.avatarPlaceholderText}>Photo</Text>
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                  <View style={styles.avatarInfo}>
+                    <Text style={styles.avatarTitle}>Identity Photo</Text>
+                    <Text style={styles.avatarSubtitle}>Recommended for verification</Text>
                   </View>
-                )}
-              </TouchableOpacity>
-            </View>
+                </View>
 
-            {/* Full name */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Full Name</Text>
-              <TextInput
-                style={[
-                  styles.input,
-                  focused.fullName && styles.inputFocused,
-                  errors.fullName ? styles.inputError : null,
-                ]}
-                placeholder="Your full name"
-                placeholderTextColor={appTheme.colors.textSubtle}
-                value={fullName}
-                onChangeText={(v) => { setFullName(v); setFieldError('fullName', undefined); }}
-                onFocus={() => setFieldFocus('fullName', true)}
-                onBlur={() => setFieldFocus('fullName', false)}
-                editable={!isLoading}
-              />
-              {errors.fullName && <Text style={styles.errorText}>{errors.fullName}</Text>}
-            </View>
+                {/* Full name */}
+                <View style={styles.fieldGroup}>
+                  <Text style={styles.label}>Full Name</Text>
+                  <Pressable 
+                    onPress={() => nameRef.current?.focus()}
+                    style={[styles.inputRow, focused.fullName && styles.inputFocused, errors.fullName ? styles.inputError : null]}
+                  >
+                    <Ionicons name="person" size={20} color={focused.fullName ? appTheme.colors.primary : appTheme.colors.textSubtle} />
+                    <TextInput
+                      ref={nameRef}
+                      style={styles.input}
+                      placeholder="Enter your full name"
+                      placeholderTextColor={appTheme.colors.textSubtle}
+                      value={fullName}
+                      onChangeText={(v) => { setFullName(v); setFieldError('fullName', undefined); }}
+                      onFocus={() => setFieldFocus('fullName', true)}
+                      onBlur={() => setFieldFocus('fullName', false)}
+                      editable={!isLoading}
+                    />
+                  </Pressable>
+                  {errors.fullName && <Text style={styles.errorText}>{errors.fullName}</Text>}
+                </View>
 
-            {/* Email */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Email</Text>
-              <TextInput
-                style={[
-                  styles.input,
-                  focused.email && styles.inputFocused,
-                  errors.email ? styles.inputError : null,
-                ]}
-                placeholder="you@example.com"
-                placeholderTextColor={appTheme.colors.textSubtle}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                value={email}
-                onChangeText={(v) => { setEmail(v); setFieldError('email', undefined); }}
-                onFocus={() => setFieldFocus('email', true)}
-                onBlur={() => setFieldFocus('email', false)}
-                editable={!isLoading}
-              />
-              {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
-            </View>
+                {/* Email */}
+                <View style={styles.fieldGroup}>
+                  <Text style={styles.label}>Email Address</Text>
+                  <Pressable 
+                    onPress={() => emailRef.current?.focus()}
+                    style={[styles.inputRow, focused.email && styles.inputFocused, errors.email ? styles.inputError : null]}
+                  >
+                    <Ionicons name="mail" size={20} color={focused.email ? appTheme.colors.primary : appTheme.colors.textSubtle} />
+                    <TextInput
+                      ref={emailRef}
+                      style={styles.input}
+                      placeholder="you@example.com"
+                      placeholderTextColor={appTheme.colors.textSubtle}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      value={email}
+                      onChangeText={(v) => { setEmail(v); setFieldError('email', undefined); }}
+                      onFocus={() => setFieldFocus('email', true)}
+                      onBlur={() => setFieldFocus('email', false)}
+                      editable={!isLoading}
+                    />
+                  </Pressable>
+                  {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
+                </View>
 
-            {/* Phone */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Phone (Optional)</Text>
-              <TextInput
-                style={[styles.input, focused.phone && styles.inputFocused]}
-                placeholder="0712345678"
-                placeholderTextColor={appTheme.colors.textSubtle}
-                keyboardType="phone-pad"
-                value={phone}
-                onChangeText={setPhone}
-                onFocus={() => setFieldFocus('phone', true)}
-                onBlur={() => setFieldFocus('phone', false)}
-                editable={!isLoading}
-              />
-            </View>
+                {/* Phone */}
+                <View style={styles.fieldGroup}>
+                  <Text style={styles.label}>Phone Number (Optional)</Text>
+                  <Pressable 
+                    onPress={() => phoneRef.current?.focus()}
+                    style={[styles.inputRow, focused.phone && styles.inputFocused]}
+                  >
+                    <Ionicons name="call" size={20} color={focused.phone ? appTheme.colors.primary : appTheme.colors.textSubtle} />
+                    <TextInput
+                      ref={phoneRef}
+                      style={styles.input}
+                      placeholder="0912345678"
+                      placeholderTextColor={appTheme.colors.textSubtle}
+                      keyboardType="phone-pad"
+                      value={phone}
+                      onChangeText={setPhone}
+                      onFocus={() => setFieldFocus('phone', true)}
+                      onBlur={() => setFieldFocus('phone', false)}
+                      editable={!isLoading}
+                    />
+                  </Pressable>
+                </View>
 
-            {/* Password */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Password</Text>
-              <TextInput
-                style={[
-                  styles.input,
-                  focused.password && styles.inputFocused,
-                  errors.password ? styles.inputError : null,
-                ]}
-                placeholder="Min 8 characters"
-                placeholderTextColor={appTheme.colors.textSubtle}
-                secureTextEntry
-                value={password}
-                onChangeText={(v) => { setPassword(v); setFieldError('password', undefined); }}
-                onFocus={() => setFieldFocus('password', true)}
-                onBlur={() => setFieldFocus('password', false)}
-                editable={!isLoading}
-              />
-              {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
-            </View>
+                {/* Password */}
+                <View style={styles.fieldGroup}>
+                  <Text style={styles.label}>Password</Text>
+                  <Pressable 
+                    onPress={() => passwordRef.current?.focus()}
+                    style={[styles.inputRow, focused.password && styles.inputFocused, errors.password ? styles.inputError : null]}
+                  >
+                    <Ionicons name="lock-closed" size={20} color={focused.password ? appTheme.colors.primary : appTheme.colors.textSubtle} />
+                    <TextInput
+                      ref={passwordRef}
+                      style={styles.input}
+                      placeholder="Minimum 8 characters"
+                      placeholderTextColor={appTheme.colors.textSubtle}
+                      secureTextEntry
+                      value={password}
+                      onChangeText={(v) => { setPassword(v); setFieldError('password', undefined); }}
+                      onFocus={() => setFieldFocus('password', true)}
+                      onBlur={() => setFieldFocus('password', false)}
+                      editable={!isLoading}
+                    />
+                  </Pressable>
+                  {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
+                </View>
 
-            <Button title="Create Account" onPress={handleSignup} loading={isLoading} fullWidth />
+                <Button 
+                  title="Create Secure Wallet" 
+                  onPress={handleSignup} 
+                  loading={isLoading} 
+                  variant="primary" 
+                  fullWidth 
+                  size="lg"
+                  style={styles.signupBtn}
+                />
 
-            <View style={styles.footer}>
-              <Text style={styles.footerText}>Already have an account? </Text>
-              <TouchableOpacity onPress={() => router.push('/login')} disabled={isLoading}>
-                <Text style={styles.link}>Login</Text>
-              </TouchableOpacity>
+                <View style={styles.footer}>
+                  <Text style={styles.footerText}>Already have an account?</Text>
+                  <TouchableOpacity onPress={() => router.push('/login')} disabled={isLoading}>
+                    <Text style={styles.link}>Sign In</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
             </View>
-          </View>
-        </FadeInSection>
-      </ScrollView>
+          </FadeInSection>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   content: {
-    paddingHorizontal: appTheme.spacing.screenH,
+    paddingHorizontal: appTheme.spacing.xl,
     paddingTop: 60,
     paddingBottom: 40,
-    gap: appTheme.spacing.xxxl,
   },
   header: {
-    gap: 6,
+    alignItems: 'center',
+    marginBottom: 32,
+  },
+  logoContainer: {
+    position: 'relative',
+    marginBottom: 20,
+  },
+  logo: {
+    width: 100,
+    height: 100,
+    zIndex: 1,
+  },
+  logoDecoration: {
+    position: 'absolute',
+    width: 130,
+    height: 130,
+    borderRadius: 65,
+    backgroundColor: appTheme.colors.primarySoft,
+    top: -15,
+    left: -15,
+    opacity: 0.5,
   },
   title: {
-    fontSize: appTheme.typography.size.hero,
-    fontWeight: appTheme.typography.weight.bold,
+    fontSize: appTheme.typography.size.titleLg,
+    fontWeight: appTheme.typography.weight.heavy,
     fontFamily: appTheme.typography.familyHeading,
-    color: appTheme.colors.text,
+    color: appTheme.colors.primaryDeep,
+    textAlign: 'center',
   },
   subtitle: {
     fontSize: appTheme.typography.size.body,
     fontFamily: appTheme.typography.familyBody,
-    color: appTheme.colors.textMuted,
+    color: appTheme.colors.textSubtle,
+    textAlign: 'center',
+    marginTop: 6,
+    maxWidth: '80%',
   },
-  form: {
-    gap: appTheme.spacing.lg,
-  },
-  fieldGroup: {
-    gap: 4,
-  },
-  label: {
-    fontSize: appTheme.typography.size.caption,
-    fontWeight: appTheme.typography.weight.semibold,
-    fontFamily: appTheme.typography.familyBody,
-    color: appTheme.colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  // Circular avatar picker
-  avatarPicker: {
-    width: 100,
-    height: 100,
-    borderRadius: appTheme.radius.pill,
-    borderWidth: 2,
-    borderColor: appTheme.colors.border,
-    overflow: 'hidden',
+  card: {
     backgroundColor: appTheme.colors.surface,
-    alignSelf: 'center',
+    borderRadius: appTheme.radius.xxl,
+    padding: 24,
+    ...appTheme.shadow.medium,
+    borderWidth: 1,
+    borderColor: appTheme.colors.border,
+  },
+  form: { gap: 16 },
+  avatarSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    marginBottom: 8,
+    backgroundColor: appTheme.colors.background,
+    padding: 12,
+    borderRadius: appTheme.radius.lg,
+  },
+  avatarPicker: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: appTheme.colors.surface,
+    ...appTheme.shadow.xs,
+  },
+  avatarWrapper: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 40,
+    overflow: 'hidden',
   },
   avatarImage: {
     width: '100%',
     height: '100%',
   },
+  avatarPlaceholder: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarPlaceholderText: {
+    fontSize: 10,
+    fontWeight: appTheme.typography.weight.bold,
+    color: appTheme.colors.primary,
+    marginTop: 2,
+  },
   cameraOverlay: {
     position: 'absolute',
     bottom: 0,
     right: 0,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
     backgroundColor: appTheme.colors.primary,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: '#fff',
   },
-  avatarPlaceholder: {
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
+  avatarInfo: {
+    flex: 1,
   },
-  avatarPlaceholderText: {
-    fontSize: appTheme.typography.size.caption,
-    fontFamily: appTheme.typography.familyBody,
-    color: appTheme.colors.primary,
-    fontWeight: appTheme.typography.weight.semibold,
-  },
-  input: {
-    backgroundColor: appTheme.colors.surfaceStrong,
-    borderRadius: appTheme.radius.md,
-    borderWidth: 1,
-    borderColor: appTheme.colors.border,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    fontSize: appTheme.typography.size.bodyLg,
-    fontFamily: appTheme.typography.familyBody,
+  avatarTitle: {
+    fontSize: appTheme.typography.size.body,
+    fontWeight: appTheme.typography.weight.bold,
     color: appTheme.colors.text,
+  },
+  avatarSubtitle: {
+    fontSize: appTheme.typography.size.caption,
+    color: appTheme.colors.textSubtle,
+    marginTop: 2,
+  },
+  fieldGroup: { gap: 6 },
+  label: {
+    fontSize: appTheme.typography.size.captionMd,
+    fontWeight: appTheme.typography.weight.semibold,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.textMuted,
+    marginLeft: 4,
+  },
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: appTheme.colors.background,
+    borderRadius: appTheme.radius.md,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    paddingHorizontal: 16,
+    height: 52,
+    gap: 12,
   },
   inputFocused: {
     borderColor: appTheme.colors.primary,
+    backgroundColor: appTheme.colors.surface,
+    ...appTheme.shadow.xs,
   },
   inputError: {
     borderColor: appTheme.colors.danger,
+    backgroundColor: appTheme.colors.dangerSoft,
+  },
+  input: {
+    flex: 1,
+    height: '100%',
+    fontSize: appTheme.typography.size.bodyMd,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.text,
+    paddingVertical: 0,
+  },
+  signupBtn: {
+    marginTop: 8,
   },
   errorText: {
     fontSize: appTheme.typography.size.caption,
-    fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.danger,
     marginLeft: 4,
+    fontWeight: appTheme.typography.weight.medium,
   },
   footer: {
-    flexDirection: 'row',
+    flexDirection: 'row', 
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: appTheme.spacing.md,
+    marginTop: 8,
+    gap: 6,
   },
   footerText: {
     fontSize: appTheme.typography.size.body,
-    fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.textMuted,
   },
   link: {
     fontSize: appTheme.typography.size.body,
-    fontFamily: appTheme.typography.familyBody,
+    fontWeight: appTheme.typography.weight.bold,
     color: appTheme.colors.primary,
-    fontWeight: appTheme.typography.weight.semibold,
   },
 });

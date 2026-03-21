@@ -123,10 +123,10 @@ class AuthService {
         formData.append('profile_photo', photoValue);
 
         // Call backend API with FormData
-        response = await this.apiClient.postFormData('/auth/register/', formData);
+        response = await this.apiClient.postFormData('/users/register/', formData);
       } else {
         // Call backend API with JSON body when no file upload is included
-        response = await this.apiClient.post('/auth/register/', {
+        response = await this.apiClient.post('/users/register/', {
           email: normalizedEmail,
           password,
           full_name: fullName,

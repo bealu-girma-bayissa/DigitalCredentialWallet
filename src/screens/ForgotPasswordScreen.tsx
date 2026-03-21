@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import { Button } from '../components/common';
+import FadeInSection from '../components/common/FadeInSection';
 import { appTheme } from '../constants/design';
 import { authService } from '../services/authService';
-import FadeInSection from '../components/common/FadeInSection';
 
 type Step = 'email' | 'verification' | 'reset';
 
@@ -100,14 +100,25 @@ export default function ForgotPasswordScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <Ionicons name="chevron-back" size={28} color={appTheme.colors.primary} />
-          </TouchableOpacity>
-          <Text style={styles.title}>Reset Password</Text>
-          <View style={styles.placeholder} />
-        </View>
+        <FadeInSection>
+          <View style={styles.hero}>
+            <Image 
+              source={require('../../assets/images/icon.png')} 
+              style={styles.logo} 
+              resizeMode="contain"
+            />
+            <Text style={styles.title}>
+              {step === 'email' ? 'Forgot Password?' : step === 'verification' ? 'Verify Code' : 'Reset Password'}
+            </Text>
+            <Text style={styles.subtitle}>
+              {step === 'email' 
+                ? 'Enter your email to receive a password reset code.' 
+                : step === 'verification' 
+                ? 'Enter the verification code sent to your email.' 
+                : 'Choose a new password for your account.'}
+            </Text>
+          </View>
+        </FadeInSection>
 
         {/* Step 1: Email */}
         {step === 'email' && (
@@ -262,26 +273,32 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     paddingHorizontal: appTheme.spacing.xl,
-    paddingTop: appTheme.spacing.screenTop,
+    paddingTop: 60,
     paddingBottom: 40,
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  hero: {
     alignItems: 'center',
-    marginBottom: appTheme.spacing.xl,
+    marginBottom: 40,
   },
-  backButton: {
-    padding: 8,
-  },
-  placeholder: {
-    width: 44,
+  logo: {
+    width: 120,
+    height: 120,
+    marginBottom: 20,
   },
   title: {
-    fontSize: appTheme.typography.size.title,
+    fontSize: appTheme.typography.size.titleLg,
     fontWeight: appTheme.typography.weight.bold,
     color: appTheme.colors.text,
     fontFamily: appTheme.typography.familyHeading,
+    textAlign: 'center',
+  },
+  subtitle: {
+    marginTop: 8,
+    fontSize: appTheme.typography.size.body,
+    color: appTheme.colors.textMuted,
+    fontFamily: appTheme.typography.familyBody,
+    textAlign: 'center',
+    lineHeight: 22,
   },
   stepContainer: {
     gap: appTheme.spacing.lg,

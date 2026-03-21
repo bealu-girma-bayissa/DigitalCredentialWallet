@@ -194,17 +194,35 @@ export interface CreateCredentialRequestRequest {
 
 export type CredentialStatus = 'active' | 'revoked' | 'expired';
 
+export interface CredentialHolder {
+  did: string;
+  email: string;
+  full_name: string;
+  phone?: string | null;
+}
+
+export interface CredentialClaimAttribute {
+  name: string;
+  value: unknown;
+}
+
 export interface Credential {
   id: string;              // UUID format
   credential_uuid: string; // UUID format
   holder_did: string;
+  holder?: CredentialHolder;
   organization: string;    // UUID format
   organization_name: string;
   issued_by_user: string;
   issued_by_email: string;
   credential_type: string; // UUID format
   credential_type_name: string;
+  claims?: Record<string, unknown>;
+  claim_attributes?: CredentialClaimAttribute[];
   credential_jwt: string;
+  /**
+   * @deprecated Use `claims` and `claim_attributes` from the latest credential APIs.
+   */
   credential_data?: Record<string, unknown>;
   status: CredentialStatus;
   issued_at: string;       // ISO 8601 date-time
@@ -227,10 +245,11 @@ export interface Presentation {
 }
 
 export interface CreatePresentationRequest {
-  credential_ids: string[];
+  credential_ids?: string[];
+  credential_id?: string;
   verifier_org_id?: string | null; // Optional based on user request "not required organisation"
   verification_request_id?: string | null;
-  disclosed_claims?: string[]; // Selective disclosure
+  disclosed_claims?: Record<string, unknown> | string[]; // Selective disclosure
 }
 
 // ============================================================================

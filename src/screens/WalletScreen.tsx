@@ -1,12 +1,12 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
 
-import { Badge, Button } from '../components/common';
+import { Badge, Button, FadeInSection, ScreenBackground } from '../components/common';
 import { appTheme } from '../constants/design';
-import { credentialService } from '../services/credentialService';
 import type { Credential } from '../services/api/types';
-import FadeInSection from '../components/common/FadeInSection';
+import { credentialService } from '../services/credentialService';
 
 const MAX_RECENT_ITEMS = 6;
 const QR_SIZE = 62;
@@ -96,11 +96,20 @@ const WalletScreen: React.FC = () => {
   }, [credentials]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: appTheme.colors.background }}>
+    <ScreenBackground>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <FadeInSection>
-          <Text style={styles.title}>Credential Wallet</Text>
-          <Text style={styles.subtitle}>Each document row includes an organization QR bundle for verifier scan.</Text>
+          <View style={styles.headerRow}>
+            <Image 
+              source={require('../../assets/images/icon.png')} 
+              style={styles.headerLogo} 
+              resizeMode="contain"
+            />
+            <View>
+              <Text style={styles.title}>My Digital Wallet</Text>
+              <Text style={styles.subtitle}>Secure identity management</Text>
+            </View>
+          </View>
         </FadeInSection>
 
         <FadeInSection delay={40} style={styles.actions}>
@@ -162,7 +171,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: appTheme.spacing.screenH,
     paddingTop: appTheme.spacing.screenTop,
     paddingBottom: 132,
-    gap: appTheme.spacing.lg,
+    gap: appTheme.spacing.xl,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  headerLogo: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: appTheme.colors.primarySoft,
   },
   title: {
     fontSize: appTheme.typography.size.hero,

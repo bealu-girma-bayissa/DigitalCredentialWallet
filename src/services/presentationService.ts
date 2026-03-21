@@ -46,7 +46,8 @@ class PresentationService {
     credentialIds: string[],
     verifierOrgId?: string | null,
     verificationRequestId?: string | null,
-    disclosedClaims?: string[]
+    disclosedClaims?: string[],
+    disclosedClaimValues?: Record<string, unknown>
   ): Promise<Presentation> {
     try {
       const token = await authService.getToken();
@@ -54,18 +55,88 @@ class PresentationService {
         throw new Error('Not authenticated. Please login first.');
       }
 
-      const requestBody: CreatePresentationRequest = {
-        credential_ids: credentialIds,
-        verifier_org_id: verifierOrgId,
-        verification_request_id: verificationRequestId,
-        disclosed_claims: disclosedClaims,
-      };
+      if (!credentialIds.length) {
+        throw new Error('No credential selected for presentation.');
+      }
 
-      return await this.apiClient.post<Presentation>(
-        '/verifications/presentations/',
-        requestBody,
-        token
-      );
+      const selectedValues =
+        disclosedClaimValues && Object.keys(disclosedClaimValues).length > 0
+          ? disclosedClaimValues
+          : null;
+      const disclosedClaimsList = Array.isArray(disclosedClaims) ? disclosedClaims : [];
+      const disclosedClaimsObject: Record<string, unknown> = selectedValues
+        ?? disclosedClaimsList.reduce<Record<string, unknown>>((acc, claim) => {
+          acc[claim] = true;
+          return acc;
+        }, {});
+
+      const optionalFields: Partial<CreatePresentationRequest> = {};
+      // Avoid sending explicit nulls because many serializers reject null for optional UUID fields.
+      if (verifierOrgId) {
+        optionalFields.verifier_org_id = verifierOrgId;
+      }
+      if (verificationRequestId) {
+        optionalFields.verification_request_id = verificationRequestId;
+      }
+
+      const credentialId = credentialIds[0];
+      const payloadCandidates: CreatePresentationRequest[] = [
+        // Most strict shape from holder swagger: credential_id + object disclosed_claims
+        {
+          credential_id: credentialId,
+          disclosed_claims: disclosedClaimsObject,
+          ...optionalFields,
+        },
+        // Some backends still expect disclosed claims as a string array
+        {
+          credential_id: credentialId,
+          disclosed_claims: disclosedClaimsList.length ? disclosedClaimsList : disclosedClaimsObject,
+          ...optionalFields,
+        },
+        // Compatibility with plural credential field
+        {
+          credential_ids: credentialIds,
+          disclosed_claims: disclosedClaimsList.length ? disclosedClaimsList : disclosedClaimsObject,
+          ...optionalFields,
+        },
+        {
+          credential_ids: credentialIds,
+          disclosed_claims: disclosedClaimsObject,
+          ...optionalFields,
+        },
+      ];
+
+      const seen = new Set<string>();
+      const uniquePayloads = payloadCandidates.filter((payload) => {
+        const key = JSON.stringify(payload);
+        if (seen.has(key)) {
+          return false;
+        }
+        seen.add(key);
+        return true;
+      });
+
+      let lastBadRequest: ApiError | undefined;
+      for (const requestBody of uniquePayloads) {
+        try {
+          return await this.apiClient.post<Presentation>(
+            '/verifications/presentations/',
+            requestBody,
+            token
+          );
+        } catch (error) {
+          if (error instanceof ApiError && error.status === 400) {
+            lastBadRequest = error;
+            continue;
+          }
+          throw error;
+        }
+      }
+
+      if (lastBadRequest) {
+        throw lastBadRequest;
+      }
+      throw new Error('Unable to create presentation with supported request formats.');
     } catch (error) {
       console.error('PresentationService: Create presentation error:', error);
       
@@ -76,7 +147,10 @@ class PresentationService {
         if (error.status === 400 && (error.body?.errors || error.body?.error)) {
           if (error.body.errors) {
             const messages = Object.entries(error.body.errors)
-              .map(([field, errors]) => `${field}: ${errors.join(', ')}`)
+              .map(([field, errors]) => {
+                const list = Array.isArray(errors) ? errors : [String(errors)];
+                return `${field}: ${list.join(', ')}`;
+              })
               .join('; ');
             throw new Error(`Validation failed: ${messages}`);
           }

@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-    KeyboardAvoidingView, Platform, ScrollView,
-    Text, TextInput, TouchableOpacity, View,StyleSheet
+    Image,
+    KeyboardAvoidingView, Platform, Pressable, ScrollView,
+    StyleSheet,
+    Text, TextInput, TouchableOpacity, View
 } from 'react-native';
 
 import { Button, FadeInSection } from '../components/common';
@@ -15,6 +17,10 @@ import { validateEmail, validateRequiredField } from '../utils/uiHelpers';
 export default function LoginScreen() {
   const router = useRouter();
   const { login } = useAuth();
+  
+  const emailRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -76,90 +82,124 @@ export default function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="always">
         <FadeInSection>
           <View style={styles.hero}>
-            <View style={styles.logoRing}>
-              <View style={styles.logoInner}>
-                <Ionicons name="shield-checkmark" size={44} color="#fff" />
-              </View>
+            <View style={styles.logoContainer}>
+              <Image 
+                source={require('../../assets/images/icon.png')} 
+                style={styles.logo} 
+                resizeMode="contain"
+              />
+              <View style={styles.logoDecoration} />
             </View>
-            <Text style={styles.appName}>TrustVault</Text>
-            <Text style={styles.tagline}>Your digital identity, secured</Text>
+            <Text style={styles.appName}>National Credentials Wallet</Text>
+            <View style={styles.taglineRow}>
+              <View style={styles.taglineLine} />
+              <Text style={styles.tagline}>Secure Digital Identity</Text>
+              <View style={styles.taglineLine} />
+            </View>
           </View>
         </FadeInSection>
 
         <FadeInSection delay={80}>
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Sign In</Text>
-            <Text style={styles.cardSubtitle}>Access your credential wallet</Text>
-
-            <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Email</Text>
-              <View style={[styles.inputRow, focused.email && styles.inputFocused, errors.email ? styles.inputError : null]}>
-                <Ionicons name="mail-outline" size={18} color={focused.email ? appTheme.colors.primary : appTheme.colors.textSubtle} />
-                <TextInput
-                  style={styles.input}
-                  placeholder="you@example.com"
-                  placeholderTextColor={appTheme.colors.textSubtle}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoComplete="email"
-                  value={email}
-                  onChangeText={(v) => { setEmail(v); setErrors((e) => ({ ...e, email: undefined })); }}
-                  onFocus={() => setFocused((f) => ({ ...f, email: true }))}
-                  onBlur={() => setFocused((f) => ({ ...f, email: false }))}
-                  editable={!isLoading}
-                />
-              </View>
-              {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
+            <View style={styles.cardHeader}>
+              <Text style={styles.cardTitle}>Sign In</Text>
+              <Text style={styles.cardSubtitle}>Access your secure vault</Text>
             </View>
 
-            <View style={styles.fieldGroup}>
-              <View style={styles.fieldLabelRow}>
-                <Text style={styles.fieldLabel}>Password</Text>
-                <TouchableOpacity onPress={() => router.push('/forgot-password')} disabled={isLoading}>
-                  <Text style={styles.forgotLink}>Forgot?</Text>
-                </TouchableOpacity>
+            <View style={styles.form}>
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Email Address</Text>
+                <Pressable 
+                  onPress={() => emailRef.current?.focus()}
+                  style={[styles.inputRow, focused.email && styles.inputFocused, errors.email ? styles.inputError : null]}
+                >
+                  <Ionicons name="mail" size={20} color={focused.email ? appTheme.colors.primary : appTheme.colors.textSubtle} />
+                  <TextInput
+                    ref={emailRef}
+                    style={styles.input}
+                    placeholder="Enter your email"
+                    placeholderTextColor={appTheme.colors.textSubtle}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoComplete="email"
+                    value={email}
+                    onChangeText={(v) => { setEmail(v); setErrors((e) => ({ ...e, email: undefined })); }}
+                    onFocus={() => setFocused((f) => ({ ...f, email: true }))}
+                    onBlur={() => setFocused((f) => ({ ...f, email: false }))}
+                    editable={!isLoading}
+                  />
+                </Pressable>
+                {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
               </View>
-              <View style={[styles.inputRow, focused.password && styles.inputFocused, errors.password ? styles.inputError : null]}>
-                <Ionicons name="lock-closed-outline" size={18} color={focused.password ? appTheme.colors.primary : appTheme.colors.textSubtle} />
-                <TextInput
-                  style={styles.input}
-                  placeholder="••••••••"
-                  placeholderTextColor={appTheme.colors.textSubtle}
-                  secureTextEntry={!showPassword}
-                  autoComplete="password"
-                  value={password}
-                  onChangeText={(v) => { setPassword(v); setErrors((e) => ({ ...e, password: undefined })); }}
-                  onFocus={() => setFocused((f) => ({ ...f, password: true }))}
-                  onBlur={() => setFocused((f) => ({ ...f, password: false }))}
-                  editable={!isLoading}
-                />
-                <TouchableOpacity onPress={() => setShowPassword(!showPassword)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                  <Ionicons name={showPassword ? 'eye-outline' : 'eye-off-outline'} size={18} color={appTheme.colors.textSubtle} />
-                </TouchableOpacity>
+
+              <View style={styles.fieldGroup}>
+                <View style={styles.fieldLabelRow}>
+                  <Text style={styles.fieldLabel}>Password</Text>
+                  <TouchableOpacity onPress={() => router.push('/forgot-password')} disabled={isLoading}>
+                    <Text style={styles.forgotLink}>Forgot Password?</Text>
+                  </TouchableOpacity>
+                </View>
+                <Pressable 
+                  onPress={() => passwordRef.current?.focus()}
+                  style={[styles.inputRow, focused.password && styles.inputFocused, errors.password ? styles.inputError : null]}
+                >
+                  <Ionicons name="lock-closed" size={20} color={focused.password ? appTheme.colors.primary : appTheme.colors.textSubtle} />
+                  <TextInput
+                    ref={passwordRef}
+                    style={styles.input}
+                    placeholder="••••••••"
+                    placeholderTextColor={appTheme.colors.textSubtle}
+                    secureTextEntry={!showPassword}
+                    autoComplete="password"
+                    value={password}
+                    onChangeText={(v) => { setPassword(v); setErrors((e) => ({ ...e, password: undefined })); }}
+                    onFocus={() => setFocused((f) => ({ ...f, password: true }))}
+                    onBlur={() => setFocused((f) => ({ ...f, password: false }))}
+                    editable={!isLoading}
+                  />
+                  <TouchableOpacity onPress={() => setShowPassword(!showPassword)} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
+                    <Ionicons name={showPassword ? 'eye' : 'eye-off'} size={20} color={appTheme.colors.textSubtle} />
+                  </TouchableOpacity>
+                </Pressable>
+                {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
               </View>
-              {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
+
+              <Button 
+                title={isLoading ? 'Signing in...' : 'Sign In'} 
+                onPress={handleLogin} 
+                disabled={isLoading} 
+                variant="primary" 
+                fullWidth 
+                size="lg" 
+                style={styles.loginBtn}
+              />
+
+              {biometricAvailable && isBiometricEnabled && (
+                <TouchableOpacity 
+                  style={styles.biometricBtn} 
+                  onPress={handleBiometricLogin} 
+                  disabled={isLoading} 
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.biometricIconWrap}>
+                    <Ionicons name="finger-print" size={24} color={appTheme.colors.primary} />
+                  </View>
+                  <Text style={styles.biometricText}>Quick Sign-in with {biometricType}</Text>
+                </TouchableOpacity>
+              )}
             </View>
-
-            <Button title={isLoading ? 'Signing in…' : 'Sign In'} onPress={handleLogin} disabled={isLoading} fullWidth size="lg" />
-
-            {biometricAvailable && isBiometricEnabled && (
-              <TouchableOpacity style={styles.biometricBtn} onPress={handleBiometricLogin} disabled={isLoading} activeOpacity={0.8}>
-                <Ionicons name="finger-print" size={20} color={appTheme.colors.primary} />
-                <Text style={styles.biometricText}>Use {biometricType}</Text>
-              </TouchableOpacity>
-            )}
           </View>
         </FadeInSection>
 
         <FadeInSection delay={140}>
           <View style={styles.footer}>
-            <Text style={styles.footerText}>Don't have an account?</Text>
+            <Text style={styles.footerText}>New to the platform?</Text>
             <TouchableOpacity onPress={() => router.push('/signup')} disabled={isLoading}>
-              <Text style={styles.footerLink}>Create Wallet</Text>
+              <Text style={styles.footerLink}>Create your Wallet</Text>
             </TouchableOpacity>
           </View>
         </FadeInSection>
@@ -170,109 +210,162 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: appTheme.colors.background },
-  content: { flexGrow: 1, paddingHorizontal: appTheme.spacing.screenH, paddingTop: 72, paddingBottom: 48 },
-  hero: { alignItems: 'center', marginBottom: 36 },
-  logoRing: {
-    width: 104, height: 104, borderRadius: 52,
-    backgroundColor: appTheme.colors.primarySoft,
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: 20,
-    ...appTheme.shadow.colored,
+  content: { flexGrow: 1, paddingHorizontal: appTheme.spacing.xl, paddingTop: 60, paddingBottom: 40 },
+  hero: { alignItems: 'center', marginBottom: 40 },
+  logoContainer: {
+    position: 'relative',
+    marginBottom: 24,
   },
-  logoInner: {
-    width: 78, height: 78, borderRadius: 39,
-    backgroundColor: appTheme.colors.primary,
-    alignItems: 'center', justifyContent: 'center',
+  logo: {
+    width: 120,
+    height: 120,
+    zIndex: 1,
+  },
+  logoDecoration: {
+    position: 'absolute',
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    backgroundColor: appTheme.colors.primarySoft,
+    top: -20,
+    left: -20,
+    opacity: 0.5,
   },
   appName: {
     fontSize: appTheme.typography.size.titleLg,
     fontWeight: appTheme.typography.weight.heavy,
     fontFamily: appTheme.typography.familyHeading,
-    color: appTheme.colors.text,
+    color: appTheme.colors.primaryDeep,
+    textAlign: 'center',
     letterSpacing: -0.5,
+  },
+  taglineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+    gap: 12,
+  },
+  taglineLine: {
+    height: 1,
+    width: 20,
+    backgroundColor: appTheme.colors.borderStrong,
   },
   tagline: {
     fontSize: appTheme.typography.size.body,
     fontFamily: appTheme.typography.familyBody,
-    color: appTheme.colors.textMuted,
-    marginTop: 4,
+    color: appTheme.colors.textSubtle,
+    fontWeight: appTheme.typography.weight.medium,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
   },
   card: {
     backgroundColor: appTheme.colors.surface,
     borderRadius: appTheme.radius.xxl,
+    padding: 28,
+    ...appTheme.shadow.medium,
     borderWidth: 1,
     borderColor: appTheme.colors.border,
-    padding: 24,
-    gap: 18,
-    ...appTheme.shadow.medium,
+  },
+  cardHeader: {
+    marginBottom: 24,
   },
   cardTitle: {
-    fontSize: appTheme.typography.size.title,
+    fontSize: appTheme.typography.size.titleMd,
     fontWeight: appTheme.typography.weight.bold,
     fontFamily: appTheme.typography.familyHeading,
     color: appTheme.colors.text,
   },
   cardSubtitle: {
-    fontSize: appTheme.typography.size.body,
+    fontSize: appTheme.typography.size.bodyMd,
     fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.textMuted,
-    marginTop: -10,
+    marginTop: 4,
   },
-  fieldGroup: { gap: 6 },
+  form: { gap: 20 },
+  fieldGroup: { gap: 8 },
   fieldLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   fieldLabel: {
     fontSize: appTheme.typography.size.captionMd,
     fontWeight: appTheme.typography.weight.semibold,
     fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    marginLeft: 4,
   },
   forgotLink: {
     fontSize: appTheme.typography.size.captionMd,
     fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.primary,
-    fontWeight: appTheme.typography.weight.semibold,
+    fontWeight: appTheme.typography.weight.bold,
   },
   inputRow: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: appTheme.colors.background,
-    borderRadius: appTheme.radius.lg,
+    borderRadius: appTheme.radius.md,
     borderWidth: 1.5,
-    borderColor: appTheme.colors.border,
-    paddingHorizontal: 14,
-    height: 52,
-    gap: 10,
+    borderColor: 'transparent',
+    paddingHorizontal: 16,
+    height: 56,
+    gap: 12,
   },
-  inputFocused: { borderColor: appTheme.colors.primary, backgroundColor: appTheme.colors.surface },
-  inputError: { borderColor: appTheme.colors.danger },
+  inputFocused: { 
+    borderColor: appTheme.colors.primary, 
+    backgroundColor: appTheme.colors.surface,
+    ...appTheme.shadow.xs,
+  },
+  inputError: { borderColor: appTheme.colors.danger, backgroundColor: appTheme.colors.dangerSoft },
   input: {
     flex: 1,
+    height: '100%',
     fontSize: appTheme.typography.size.bodyMd,
     fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.text,
+    paddingVertical: 0, // Helps with vertical centering on Android
+  },
+  loginBtn: {
+    marginTop: 10,
+  },
+  biometricBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    paddingVertical: 12,
+  },
+  biometricIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: appTheme.colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  biometricText: {
+    fontSize: appTheme.typography.size.body,
+    fontWeight: appTheme.typography.weight.semibold,
+    color: appTheme.colors.primary,
   },
   errorText: {
     fontSize: appTheme.typography.size.caption,
-    fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.danger,
-    marginLeft: 2,
+    marginLeft: 4,
+    fontWeight: appTheme.typography.weight.medium,
   },
-  biometricBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 8, paddingVertical: 13,
-    borderRadius: appTheme.radius.lg,
-    borderWidth: 1.5,
-    borderColor: appTheme.colors.primary,
-    backgroundColor: appTheme.colors.primarySoft,
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 32,
+    gap: 8,
   },
-  biometricText: {
-    fontSize: appTheme.typography.size.bodyMd,
-    fontWeight: appTheme.typography.weight.semibold,
+  footerText: {
+    fontSize: appTheme.typography.size.body,
+    fontFamily: appTheme.typography.familyBody,
+    color: appTheme.colors.textMuted,
+  },
+  footerLink: {
+    fontSize: appTheme.typography.size.body,
     fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.primary,
+    fontWeight: appTheme.typography.weight.bold,
   },
-  footer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 28 },
-  footerText: { fontSize: appTheme.typography.size.body, fontFamily: appTheme.typography.familyBody, color: appTheme.colors.textMuted },
-  footerLink: { fontSize: appTheme.typography.size.body, fontFamily: appTheme.typography.familyBody, color: appTheme.colors.primary, fontWeight: appTheme.typography.weight.bold },
 });

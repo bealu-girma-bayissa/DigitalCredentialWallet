@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { appTheme, palette } from '../../constants/design';
+import { appTheme } from '../../constants/design';
 
 interface ScreenBackgroundProps {
   children: React.ReactNode;
@@ -27,29 +27,29 @@ const styles = StyleSheet.create({
   },
   layerTop: {
     position: 'absolute',
-    width: 280,
-    height: 280,
-    borderRadius: 999,
-    backgroundColor: palette.auraBlue,
-    top: -130,
-    right: -110,
+    width: 320,
+    height: 320,
+    borderRadius: 160,
+    backgroundColor: 'rgba(0, 109, 119, 0.04)',
+    top: -120,
+    right: -100,
   },
   layerMid: {
     position: 'absolute',
-    width: 240,
-    height: 240,
-    borderRadius: 999,
-    backgroundColor: palette.auraTeal,
-    top: 100,
+    width: 280,
+    height: 280,
+    borderRadius: 140,
+    backgroundColor: 'rgba(17, 138, 178, 0.03)',
+    top: 200,
     left: -120,
   },
   layerBottom: {
     position: 'absolute',
-    width: 260,
-    height: 260,
-    borderRadius: 999,
-    backgroundColor: palette.auraSlate,
-    bottom: 80,
-    right: -130,
+    width: 340,
+    height: 340,
+    borderRadius: 170,
+    backgroundColor: 'rgba(255, 183, 3, 0.02)',
+    bottom: 40,
+    right: -140,
   },
 });

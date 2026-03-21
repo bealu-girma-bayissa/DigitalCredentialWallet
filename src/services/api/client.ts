@@ -127,7 +127,11 @@ export class ApiClient {
       }
       
       // Network or other errors
-      throw new ApiError('Network request failed', -1);
+      console.error(`[ApiClient] Network request failed for ${method} ${path}:`, error);
+      throw new ApiError(
+        `Connection failed. Please ensure your phone is on the same Wi-Fi as your PC and the mock server is running at ${this.config.baseUrl}`,
+        -1
+      );
     }
   }
 
@@ -184,7 +188,11 @@ export class ApiClient {
       }
       
       // Network or other errors
-      throw new ApiError('Network request failed', -1);
+      console.error(`[ApiClient] Network request failed for ${method} ${path}:`, error);
+      throw new ApiError(
+        `Connection failed. Please ensure your phone is on the same Wi-Fi as your PC and the mock server is running at ${this.config.baseUrl}`,
+        -1
+      );
     }
   }
 }
