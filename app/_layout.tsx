@@ -28,13 +28,12 @@ function RootLayoutNav() {
 
     if (!authState.isAuthenticated && !inPublicAuthRoute) {
       // Unauthenticated users can only access login/signup/forgot-password.
-      console.log('Redirecting to login - not authenticated');
       router.replace('/login');
-    } else if (authState.isAuthenticated && !inTabsGroup) {
-      // Authenticated users should stay inside tabs.
-      console.log('Redirecting to tabs - authenticated');
+    } else if (authState.isAuthenticated && inPublicAuthRoute) {
+      // Authenticated users should go to tabs if they hit an auth route.
       router.replace('/(tabs)');
     }
+    // Access to /scan, /share, /modal is allowed for authenticated users.
   }, [authState.isAuthenticated, segments, isLoading, router]);
 
   if (isLoading) {

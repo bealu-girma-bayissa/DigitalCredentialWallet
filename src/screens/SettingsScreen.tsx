@@ -40,6 +40,9 @@ export default function SettingsScreen() {
   }, []);
 
   const checkBiometricStatus = async () => {
+    if (Platform.OS === 'web') {
+      return;
+    }
     try {
       const available = await biometricService.isBiometricAvailable();
       setBiometricAvailable(available);
@@ -332,23 +335,27 @@ export default function SettingsScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Security & Access</Text>
             <View style={styles.settingsCard}>
-              <View style={styles.settingItem}>
-                <View style={[styles.settingIcon, { backgroundColor: appTheme.colors.primarySoft }]}>
-                  <Ionicons name="finger-print" size={20} color={appTheme.colors.primary} />
-                </View>
-                <View style={styles.settingText}>
-                  <Text style={styles.settingLabel}>Biometric Login</Text>
-                  <Text style={styles.settingSub}>Unlock with face or fingerprint</Text>
-                </View>
-                <Switch
-                  value={biometricEnabled}
-                  onValueChange={handleBiometricToggle}
-                  trackColor={{ false: '#D1D5DB', true: appTheme.colors.primary }}
-                  thumbColor={Platform.OS === 'ios' ? '#fff' : biometricEnabled ? '#fff' : '#F3F4F6'}
-                />
-              </View>
-              
-              <View style={styles.divider} />
+              {Platform.OS !== 'web' && (
+                <>
+                  <View style={styles.settingItem}>
+                    <View style={[styles.settingIcon, { backgroundColor: appTheme.colors.primarySoft }]}>
+                      <Ionicons name="finger-print" size={20} color={appTheme.colors.primary} />
+                    </View>
+                    <View style={styles.settingText}>
+                      <Text style={styles.settingLabel}>Biometric Login</Text>
+                      <Text style={styles.settingSub}>Unlock with face or fingerprint</Text>
+                    </View>
+                    <Switch
+                      value={biometricEnabled}
+                      onValueChange={handleBiometricToggle}
+                      trackColor={{ false: '#D1D5DB', true: appTheme.colors.primary }}
+                      thumbColor={Platform.OS === 'ios' ? '#fff' : biometricEnabled ? '#fff' : '#F3F4F6'}
+                    />
+                  </View>
+                  
+                  <View style={styles.divider} />
+                </>
+              )}
 
               <TouchableOpacity style={styles.settingItem} onPress={handleChangePassword}>
                 <View style={[styles.settingIcon, { backgroundColor: appTheme.colors.successSoft }]}>

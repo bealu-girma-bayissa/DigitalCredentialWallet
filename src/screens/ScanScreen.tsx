@@ -1,103 +1,114 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { Button, FadeInSection, ScreenBackground } from '../components/common';
-import { appTheme } from '../constants/design';
+import { appTheme, normalize } from '../constants/design';
 
 export default function ScanScreen() {
+  const { width } = useWindowDimensions();
+  const isLargeScreen = width >= 768;
+  const contentWidth = isLargeScreen ? appTheme.layout.maxWidth : '100%';
+
   return (
     <ScreenBackground>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <FadeInSection>
-          <View style={styles.headerRow}>
-            <Image 
-              source={require('../../assets/images/icon.png')} 
-              style={styles.headerLogo} 
-              resizeMode="contain"
-            />
-            <View>
-              <Text style={styles.title}>Scan to Verify</Text>
-              <Text style={styles.subtitle}>Present or scan credentials</Text>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={[styles.responsiveWrapper, { width: contentWidth }]}>
+          <FadeInSection>
+            <View style={styles.headerRow}>
+              <Image 
+                source={require('../../assets/images/icon.png')} 
+                style={styles.headerLogo} 
+                resizeMode="contain"
+              />
+              <View>
+                <Text style={styles.title}>Scan to Verify</Text>
+                <Text style={styles.subtitle}>Present or scan credentials</Text>
+              </View>
             </View>
-          </View>
-        </FadeInSection>
+          </FadeInSection>
 
-        <FadeInSection delay={40}>
-          <View style={styles.scannerContainer}>
-            <View style={styles.scannerBox}>
-              <View style={styles.scannerCornerTopLeft} />
-              <View style={styles.scannerCornerTopRight} />
-              <View style={styles.scannerCornerBottomLeft} />
-              <View style={styles.scannerCornerBottomRight} />
-              
-              <Ionicons name="qr-code-outline" size={80} color={appTheme.colors.primary + '40'} />
-              <Text style={styles.scannerText}>Align QR Code</Text>
+          <FadeInSection delay={40}>
+            <View style={styles.scannerContainer}>
+              <View style={styles.scannerBox}>
+                <View style={styles.scannerCornerTopLeft} />
+                <View style={styles.scannerCornerTopRight} />
+                <View style={styles.scannerCornerBottomLeft} />
+                <View style={styles.scannerCornerBottomRight} />
+                
+                <Ionicons name="qr-code-outline" size={normalize(80)} color={appTheme.colors.primary + '40'} />
+                <Text style={styles.scannerText}>Align QR Code</Text>
+              </View>
             </View>
-          </View>
-        </FadeInSection>
+          </FadeInSection>
 
-        <FadeInSection delay={80}>
-          <View style={styles.actions}>
-            <Button title="Open Camera" icon="camera-outline" fullWidth />
-            <Button title="Import from Gallery" variant="outline" icon="image-outline" fullWidth />
-          </View>
-        </FadeInSection>
+          <FadeInSection delay={80}>
+            <View style={styles.actions}>
+              <Button title="Open Camera" icon="camera-outline" fullWidth />
+              <Button title="Import from Gallery" variant="outline" icon="image-outline" fullWidth />
+            </View>
+          </FadeInSection>
 
-        <FadeInSection delay={120}>
-          <View style={styles.helpCard}>
-            <Ionicons name="information-circle-outline" size={20} color={appTheme.colors.primary} />
-            <Text style={styles.helpText}>
-              Point your camera at a National Credentials Wallet QR code to verify or import digital identity.
-            </Text>
-          </View>
-        </FadeInSection>
+          <FadeInSection delay={120}>
+            <View style={styles.helpCard}>
+              <Ionicons name="information-circle-outline" size={normalize(20)} color={appTheme.colors.primary} />
+              <Text style={styles.helpText}>
+                Point your camera at a National Credentials Wallet QR code to verify or import digital identity.
+              </Text>
+            </View>
+          </FadeInSection>
+        </View>
       </ScrollView>
     </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
+  scrollContent: {
+    paddingBottom: normalize(132),
+    alignItems: 'center',
+  },
+  responsiveWrapper: {
+    maxWidth: '100%',
+    width: '100%',
     paddingHorizontal: appTheme.spacing.screenH,
     paddingTop: appTheme.spacing.screenTop,
-    paddingBottom: 132,
-    gap: appTheme.spacing.xl,
+    gap: normalize(24),
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: normalize(12),
   },
   headerLogo: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
+    width: normalize(48),
+    height: normalize(48),
+    borderRadius: normalize(12),
     backgroundColor: appTheme.colors.primarySoft,
   },
   title: {
-    fontSize: appTheme.typography.size.hero,
+    fontSize: normalize(28),
     fontWeight: appTheme.typography.weight.heavy,
     fontFamily: appTheme.typography.familyHeading,
     color: appTheme.colors.text,
     letterSpacing: -0.5,
   },
   subtitle: {
-    marginTop: 4,
-    fontSize: appTheme.typography.size.body,
+    marginTop: normalize(4),
+    fontSize: normalize(14),
     fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.textMuted,
   },
   scannerContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 20,
+    paddingVertical: normalize(20),
   },
   scannerBox: {
-    width: 280,
-    height: 280,
+    width: normalize(280),
+    height: normalize(280),
     backgroundColor: appTheme.colors.surface,
-    borderRadius: 24,
+    borderRadius: normalize(24),
     borderWidth: 1,
     borderColor: appTheme.colors.border,
     alignItems: 'center',
@@ -106,8 +117,8 @@ const styles = StyleSheet.create({
     ...appTheme.shadow.medium,
   },
   scannerText: {
-    marginTop: 16,
-    fontSize: appTheme.typography.size.body,
+    marginTop: normalize(16),
+    fontSize: normalize(14),
     fontWeight: appTheme.typography.weight.semibold,
     color: appTheme.colors.textSubtle,
     fontFamily: appTheme.typography.familyBody,
@@ -133,21 +144,21 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 8,
   },
   actions: {
-    gap: 12,
+    gap: normalize(12),
   },
   helpCard: {
     flexDirection: 'row',
     backgroundColor: appTheme.colors.primarySoft,
-    padding: 16,
+    padding: normalize(16),
     borderRadius: 16,
-    gap: 12,
+    gap: normalize(12),
     alignItems: 'center',
   },
   helpText: {
     flex: 1,
-    fontSize: appTheme.typography.size.captionMd,
+    fontSize: normalize(13),
+    lineHeight: normalize(18),
     color: appTheme.colors.primary,
     fontFamily: appTheme.typography.familyBody,
-    lineHeight: 18,
   },
 });

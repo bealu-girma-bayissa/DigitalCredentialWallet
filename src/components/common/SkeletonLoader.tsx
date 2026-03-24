@@ -44,6 +44,6 @@ export default function SkeletonLoader({
 
 const styles = StyleSheet.create({
   base: {
-    backgroundColor: appTheme.colors.frost ?? '#E4ECF5',
+    backgroundColor: '#E4ECF5',
   },
 });

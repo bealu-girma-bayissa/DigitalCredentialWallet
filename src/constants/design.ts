@@ -1,4 +1,16 @@
-import { Platform } from 'react-native';
+import { Dimensions, Platform } from 'react-native';
+
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+
+// Responsive scaling helpers
+const scale = SCREEN_WIDTH / 375; // Based on standard iPhone width
+export const normalize = (size: number) => {
+  const newSize = size * scale;
+  if (Platform.OS === 'ios') {
+    return Math.round(newSize);
+  }
+  return Math.round(newSize) - 2;
+};
 
 export const palette = {
   // National Credentials Wallet - Premium Palette
@@ -40,6 +52,7 @@ export const palette = {
 
 export const appTheme = {
   colors: {
+    // ... rest of colors stay same
     background: '#F1F4F8',
     surface: palette.white,
     surfaceElevated: palette.white,
@@ -66,6 +79,12 @@ export const appTheme = {
     tabInactive: '#A5AAB5',
     // Modern Gradient
     gradient: [palette.brandPrimary, palette.brandSecondary],
+  },
+  layout: {
+    window: { width: SCREEN_WIDTH, height: SCREEN_HEIGHT },
+    isSmallDevice: SCREEN_WIDTH < 375,
+    isTablet: SCREEN_WIDTH >= 768,
+    maxWidth: 500, // For web/tablet centering
   },
   spacing: {
     xs: 4,

@@ -93,7 +93,9 @@ export class ApiClient {
         headers['Authorization'] = `Bearer ${token}`;
       }
 
-      const url = `${this.config.baseUrl}${path}`;
+      const baseUrl = this.config.baseUrl.endsWith('/') ? this.config.baseUrl.slice(0, -1) : this.config.baseUrl;
+      const cleanPath = path.startsWith('/') ? path : `/${path}`;
+      const url = `${baseUrl}${cleanPath}`;
       
       const response = await fetch(url, {
         method,
@@ -129,7 +131,7 @@ export class ApiClient {
       // Network or other errors
       console.error(`[ApiClient] Network request failed for ${method} ${path}:`, error);
       throw new ApiError(
-        `Connection failed. Please ensure your phone is on the same Wi-Fi as your PC and the mock server is running at ${this.config.baseUrl}`,
+        `Connection failed. Please ensure the backend server is running at ${this.config.baseUrl}`,
         -1
       );
     }
@@ -154,7 +156,9 @@ export class ApiClient {
         headers['Authorization'] = `Bearer ${token}`;
       }
 
-      const url = `${this.config.baseUrl}${path}`;
+      const baseUrl = this.config.baseUrl.endsWith('/') ? this.config.baseUrl.slice(0, -1) : this.config.baseUrl;
+      const cleanPath = path.startsWith('/') ? path : `/${path}`;
+      const url = `${baseUrl}${cleanPath}`;
       
       const response = await fetch(url, {
         method,
@@ -190,7 +194,7 @@ export class ApiClient {
       // Network or other errors
       console.error(`[ApiClient] Network request failed for ${method} ${path}:`, error);
       throw new ApiError(
-        `Connection failed. Please ensure your phone is on the same Wi-Fi as your PC and the mock server is running at ${this.config.baseUrl}`,
+        `Connection failed. Please ensure the backend server is running at ${this.config.baseUrl}`,
         -1
       );
     }

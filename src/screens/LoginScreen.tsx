@@ -2,14 +2,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-    Image,
-    KeyboardAvoidingView, Platform, Pressable, ScrollView,
-    StyleSheet,
-    Text, TextInput, TouchableOpacity, View
+  Image,
+  KeyboardAvoidingView, Platform, Pressable, ScrollView,
+  StyleSheet,
+  Text, TextInput, TouchableOpacity, View,
+  useWindowDimensions
 } from 'react-native';
 
 import { Button, FadeInSection } from '../components/common';
-import { appTheme } from '../constants/design';
+import { appTheme, normalize } from '../constants/design';
 import { useAuth } from '../contexts/AuthContext';
 import { biometricService } from '../services/biometricService';
 import { validateEmail, validateRequiredField } from '../utils/uiHelpers';
@@ -17,7 +18,11 @@ import { validateEmail, validateRequiredField } from '../utils/uiHelpers';
 export default function LoginScreen() {
   const router = useRouter();
   const { login } = useAuth();
+  const { width } = useWindowDimensions();
   
+  const isLargeScreen = width >= 768;
+  const contentWidth = isLargeScreen ? appTheme.layout.maxWidth : '100%';
+
   const emailRef = useRef<TextInput>(null);
   const passwordRef = useRef<TextInput>(null);
 
@@ -84,7 +89,8 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="always">
-        <FadeInSection>
+        <View style={[styles.responsiveWrapper, { width: contentWidth }]}>
+          <FadeInSection>
           <View style={styles.hero}>
             <View style={styles.logoContainer}>
               <Image 
@@ -203,6 +209,7 @@ export default function LoginScreen() {
             </TouchableOpacity>
           </View>
         </FadeInSection>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -210,29 +217,33 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: appTheme.colors.background },
-  content: { flexGrow: 1, paddingHorizontal: appTheme.spacing.xl, paddingTop: 60, paddingBottom: 40 },
-  hero: { alignItems: 'center', marginBottom: 40 },
+  content: { flexGrow: 1, paddingHorizontal: appTheme.spacing.xl, paddingTop: 60, paddingBottom: 40, alignItems: 'center' },
+  responsiveWrapper: {
+    maxWidth: '100%',
+    width: '100%',
+  },
+  hero: { alignItems: 'center', marginBottom: normalize(40) },
   logoContainer: {
     position: 'relative',
-    marginBottom: 24,
+    marginBottom: normalize(24),
   },
   logo: {
-    width: 120,
-    height: 120,
+    width: normalize(100),
+    height: normalize(100),
     zIndex: 1,
   },
   logoDecoration: {
     position: 'absolute',
-    width: 160,
-    height: 160,
-    borderRadius: 80,
+    width: normalize(140),
+    height: normalize(140),
+    borderRadius: normalize(70),
     backgroundColor: appTheme.colors.primarySoft,
-    top: -20,
-    left: -20,
+    top: normalize(-20),
+    left: normalize(-20),
     opacity: 0.5,
   },
   appName: {
-    fontSize: appTheme.typography.size.titleLg,
+    fontSize: normalize(26),
     fontWeight: appTheme.typography.weight.heavy,
     fontFamily: appTheme.typography.familyHeading,
     color: appTheme.colors.primaryDeep,
@@ -242,16 +253,16 @@ const styles = StyleSheet.create({
   taglineRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 8,
-    gap: 12,
+    marginTop: normalize(8),
+    gap: normalize(12),
   },
   taglineLine: {
     height: 1,
-    width: 20,
+    width: normalize(20),
     backgroundColor: appTheme.colors.borderStrong,
   },
   tagline: {
-    fontSize: appTheme.typography.size.body,
+    fontSize: normalize(14),
     fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.textSubtle,
     fontWeight: appTheme.typography.weight.medium,
@@ -261,38 +272,38 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: appTheme.colors.surface,
     borderRadius: appTheme.radius.xxl,
-    padding: 28,
+    padding: normalize(24),
     ...appTheme.shadow.medium,
     borderWidth: 1,
     borderColor: appTheme.colors.border,
   },
   cardHeader: {
-    marginBottom: 24,
+    marginBottom: normalize(20),
   },
   cardTitle: {
-    fontSize: appTheme.typography.size.titleMd,
+    fontSize: normalize(22),
     fontWeight: appTheme.typography.weight.bold,
     fontFamily: appTheme.typography.familyHeading,
     color: appTheme.colors.text,
   },
   cardSubtitle: {
-    fontSize: appTheme.typography.size.bodyMd,
+    fontSize: normalize(14),
     fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.textMuted,
     marginTop: 4,
   },
-  form: { gap: 20 },
-  fieldGroup: { gap: 8 },
+  form: { gap: normalize(16) },
+  fieldGroup: { gap: normalize(6) },
   fieldLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   fieldLabel: {
-    fontSize: appTheme.typography.size.captionMd,
+    fontSize: normalize(12),
     fontWeight: appTheme.typography.weight.semibold,
     fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.textMuted,
     marginLeft: 4,
   },
   forgotLink: {
-    fontSize: appTheme.typography.size.captionMd,
+    fontSize: normalize(12),
     fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.primary,
     fontWeight: appTheme.typography.weight.bold,
@@ -303,9 +314,9 @@ const styles = StyleSheet.create({
     borderRadius: appTheme.radius.md,
     borderWidth: 1.5,
     borderColor: 'transparent',
-    paddingHorizontal: 16,
-    height: 56,
-    gap: 12,
+    paddingHorizontal: normalize(16),
+    height: normalize(52),
+    gap: normalize(12),
   },
   inputFocused: { 
     borderColor: appTheme.colors.primary, 
@@ -316,36 +327,36 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     height: '100%',
-    fontSize: appTheme.typography.size.bodyMd,
+    fontSize: normalize(14),
     fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.text,
-    paddingVertical: 0, // Helps with vertical centering on Android
+    paddingVertical: 0,
   },
   loginBtn: {
-    marginTop: 10,
+    marginTop: normalize(10),
   },
   biometricBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
-    paddingVertical: 12,
+    gap: normalize(12),
+    paddingVertical: normalize(12),
   },
   biometricIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: normalize(44),
+    height: normalize(44),
+    borderRadius: normalize(22),
     backgroundColor: appTheme.colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   biometricText: {
-    fontSize: appTheme.typography.size.body,
+    fontSize: normalize(14),
     fontWeight: appTheme.typography.weight.semibold,
     color: appTheme.colors.primary,
   },
   errorText: {
-    fontSize: appTheme.typography.size.caption,
+    fontSize: normalize(12),
     color: appTheme.colors.danger,
     marginLeft: 4,
     fontWeight: appTheme.typography.weight.medium,
@@ -354,16 +365,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 32,
-    gap: 8,
+    marginTop: normalize(24),
+    gap: normalize(8),
   },
   footerText: {
-    fontSize: appTheme.typography.size.body,
+    fontSize: normalize(14),
     fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.textMuted,
   },
   footerLink: {
-    fontSize: appTheme.typography.size.body,
+    fontSize: normalize(14),
     fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.primary,
     fontWeight: appTheme.typography.weight.bold,

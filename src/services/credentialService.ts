@@ -1,4 +1,3 @@
-import { ActivityItem, StoredCredential, VerifiableCredential } from '../types/credential';
 import { ApiClient, ApiError } from './api/client';
 import { getApiConfig } from './api/config';
 import type { Credential, CredentialStatus } from './api/types';
@@ -7,7 +6,6 @@ import { storageService } from './storageService';
 
 class CredentialService {
   private readonly CREDENTIALS_KEY = 'stored_credentials';
-  private readonly ACTIVITY_KEY = 'activity_items';
   private apiClient: ApiClient;
 
   constructor() {

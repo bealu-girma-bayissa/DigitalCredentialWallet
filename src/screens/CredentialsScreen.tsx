@@ -571,6 +571,8 @@ const styles = StyleSheet.create({
   badgeCount: { backgroundColor: appTheme.colors.warning, width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   badgeCountText: { color: '#fff', fontSize: 10, fontWeight: 'bold' },
   content: { padding: appTheme.spacing.xl, paddingBottom: 40 },
+  loadingContainer: { gap: 12 },
+  shareContent: { paddingVertical: 8 },
   credList: { gap: 16 },
   credCard: { backgroundColor: appTheme.colors.surface, borderRadius: appTheme.radius.lg, ...appTheme.shadow.soft, borderWidth: 1, borderColor: appTheme.colors.border, overflow: 'hidden' },
   credCardContent: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 16 },

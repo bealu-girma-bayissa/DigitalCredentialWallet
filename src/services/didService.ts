@@ -1,6 +1,6 @@
 import { ApiClient, ApiError } from './api/client';
 import { getApiConfig } from './api/config';
-import type { DID } from './api/types';
+import type { DIDSummary as DID } from './api/types';
 import { authService } from './authService';
 
 class DIDService {

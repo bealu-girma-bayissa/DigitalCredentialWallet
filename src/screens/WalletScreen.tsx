@@ -162,7 +162,7 @@ const WalletScreen: React.FC = () => {
           </View>
         </FadeInSection>
       </ScrollView>
-    </View>
+    </ScreenBackground>
   );
 };
 

@@ -9,6 +9,9 @@ class BiometricService {
    * Check if device supports biometric authentication
    */
   async isBiometricAvailable(): Promise<boolean> {
+    if (Platform.OS === 'web') {
+      return false;
+    }
     try {
       const compatible = await LocalAuthentication.hasHardwareAsync();
       return compatible;
@@ -22,6 +25,9 @@ class BiometricService {
    * Get available biometric types (fingerprint, face, iris)
    */
   async getAvailableBiometrics(): Promise<LocalAuthentication.AuthenticationType[]> {
+    if (Platform.OS === 'web') {
+      return [];
+    }
     try {
       const biometrics = await LocalAuthentication.supportedAuthenticationTypesAsync();
       return biometrics;
@@ -61,6 +67,9 @@ class BiometricService {
    * Authenticate using biometric
    */
   async authenticate(): Promise<boolean> {
+    if (Platform.OS === 'web') {
+      return false;
+    }
     try {
       const available = await this.isBiometricAvailable();
       if (!available) {
@@ -86,6 +95,9 @@ class BiometricService {
    * Enable biometric login for an email
    */
   async enableBiometric(email: string, password: string): Promise<boolean> {
+    if (Platform.OS === 'web') {
+      return false;
+    }
     try {
       const available = await this.isBiometricAvailable();
       if (!available) {

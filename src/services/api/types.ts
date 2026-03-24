@@ -22,6 +22,16 @@ export interface LoginResponse {
     access: string;
     refresh: string;
   };
+  roles: string[];
+  primary_role: string;
+  redirect_to: string;
+  organizations: Array<{
+    id: string;
+    name: string;
+    type: string;
+    role_in_org: string;
+    organization_did?: string;
+  }>;
 }
 
 export interface RegisterRequest {

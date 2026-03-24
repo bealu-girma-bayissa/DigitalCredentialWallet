@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 
 import { Badge, EmptyState, FadeInSection, ScreenBackground, SkeletonLoader } from '../components/common';
-import { appTheme } from '../constants/design';
+import { appTheme, normalize } from '../constants/design';
 import { useAuth } from '../contexts/AuthContext';
 import { Activity, activityService } from '../services/activityService';
 import type { Credential, CredentialRequest } from '../services/api/types';
@@ -41,7 +41,7 @@ function StatCard({ label, value, iconName, iconColor, bgColor }: StatCardProps)
   return (
     <View style={statStyles.card}>
       <View style={[statStyles.iconWrap, { backgroundColor: bgColor }]}>
-        <Ionicons name={iconName} size={18} color={iconColor} />
+        <Ionicons name={iconName} size={normalize(18)} color={iconColor} />
       </View>
       <View style={statStyles.textWrap}>
         <Text style={statStyles.value}>{value}</Text>
@@ -56,30 +56,30 @@ const statStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: appTheme.colors.surface,
     borderRadius: appTheme.radius.lg,
-    padding: 10,
+    padding: normalize(10),
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: normalize(6),
     ...appTheme.shadow.soft,
     borderWidth: 1,
     borderColor: 'rgba(0,0,0,0.02)',
-    minHeight: 80,
+    minHeight: normalize(80),
   },
   iconWrap: {
-    width: 32, height: 32, borderRadius: 10,
+    width: normalize(32), height: normalize(32), borderRadius: normalize(10),
     alignItems: 'center', justifyContent: 'center',
   },
   textWrap: { alignItems: 'center' },
   value: {
-    fontSize: appTheme.typography.size.title,
+    fontSize: normalize(18),
     fontWeight: appTheme.typography.weight.heavy,
     fontFamily: appTheme.typography.familyHeading,
     color: appTheme.colors.text,
-    lineHeight: 22,
+    lineHeight: normalize(22),
   },
   label: {
-    fontSize: 9,
+    fontSize: normalize(9),
     fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.textSubtle,
     textTransform: 'uppercase',
@@ -91,6 +91,11 @@ const statStyles = StyleSheet.create({
 export default function HomeScreen() {
   const router = useRouter();
   const { authState } = useAuth();
+  const { width } = useWindowDimensions();
+
+  const isLargeScreen = width >= 768;
+  const contentWidth = isLargeScreen ? appTheme.layout.maxWidth : '100%';
+
   const [credentials, setCredentials] = useState<Credential[]>([]);
   const [pendingRequests, setPendingRequests] = useState<CredentialRequest[]>([]);
   const [recentActivities, setRecentActivities] = useState<Activity[]>([]);
@@ -123,15 +128,22 @@ export default function HomeScreen() {
 
   return (
     <ScreenBackground>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-
-        {/* Header Section */}
-        <FadeInSection>
-          <View style={styles.header}>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={[styles.responsiveWrapper, { width: isLargeScreen ? appTheme.layout.maxWidth : '100%' }]}>
+          {/* Header Section */}
+          <FadeInSection>
+            <View style={styles.header}>
             <View style={styles.headerTop}>
-              <View>
-                <Text style={styles.greetingText}>Good day,</Text>
-                <Text style={styles.userNameText}>{firstName}</Text>
+              <View style={styles.greetingRow}>
+                <Image 
+                  source={require('../../assets/images/icon.png')} 
+                  style={styles.headerLogo} 
+                  resizeMode="contain"
+                />
+                <View>
+                  <Text style={styles.greetingText}>Good day,</Text>
+                  <Text style={styles.userNameText}>{firstName}</Text>
+                </View>
               </View>
               <TouchableOpacity style={styles.profileBtn} onPress={() => router.push('/(tabs)/settings')}>
                 {authState.user?.profilePicture ? (
@@ -148,7 +160,11 @@ export default function HomeScreen() {
             <View style={styles.idCard}>
               <View style={styles.idCardPattern} />
               <View style={styles.idCardHeader}>
-                <Image source={require('../../assets/images/icon.png')} style={styles.idLogo} />
+                <Image 
+                  source={require('../../assets/images/icon.png')} 
+                  style={styles.idLogo} 
+                  resizeMode="contain"
+                />
                 <View style={styles.verifiedBadge}>
                   <Ionicons name="shield-checkmark" size={12} color="#fff" />
                   <Text style={styles.verifiedText}>SECURE WALLET</Text>
@@ -279,69 +295,85 @@ export default function HomeScreen() {
           </View>
         </FadeInSection>
 
+        </View>
       </ScrollView>
     </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
+  scrollContent: {
+    paddingBottom: normalize(40),
+    alignItems: 'center',
+  },
+  responsiveWrapper: {
+    maxWidth: '100%',
+    width: '100%',
     paddingHorizontal: appTheme.spacing.xl,
     paddingTop: appTheme.spacing.screenTop,
-    paddingBottom: 40,
   },
   header: {
-    marginBottom: 20,
+    marginBottom: normalize(20),
   },
   headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: normalize(16),
+  },
+  greetingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(12),
+  },
+  headerLogo: {
+    width: normalize(40),
+    height: normalize(40),
+    borderRadius: normalize(8),
   },
   greetingText: {
-    fontSize: appTheme.typography.size.caption,
+    fontSize: normalize(12),
     color: appTheme.colors.textSubtle,
     fontFamily: appTheme.typography.familyBody,
-    lineHeight: 14,
+    lineHeight: normalize(14),
   },
   userNameText: {
-    fontSize: appTheme.typography.size.title,
+    fontSize: normalize(24),
     fontWeight: appTheme.typography.weight.heavy,
     color: appTheme.colors.text,
     fontFamily: appTheme.typography.familyHeading,
-    lineHeight: 28,
+    lineHeight: normalize(28),
   },
   profileBtn: {
     position: 'relative',
   },
   profileImg: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: normalize(44),
+    height: normalize(44),
+    borderRadius: normalize(22),
     borderWidth: 2,
     borderColor: appTheme.colors.primarySoft,
   },
   profilePlaceholder: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: normalize(44),
+    height: normalize(44),
+    borderRadius: normalize(22),
     backgroundColor: appTheme.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   profileInitial: {
     color: '#fff',
-    fontSize: 18,
+    fontSize: normalize(18),
     fontWeight: 'bold',
   },
   onlineDot: {
     position: 'absolute',
     bottom: 0,
     right: 0,
-    width: 12,
-    height: 12,
-    borderRadius: 6,
+    width: normalize(12),
+    height: normalize(12),
+    borderRadius: normalize(6),
     backgroundColor: appTheme.colors.success,
     borderWidth: 2,
     borderColor: '#fff',
@@ -349,19 +381,19 @@ const styles = StyleSheet.create({
   idCard: {
     backgroundColor: appTheme.colors.primaryDeep,
     borderRadius: appTheme.radius.xl,
-    padding: 20,
-    height: 160,
+    padding: normalize(20),
+    height: normalize(160),
     justifyContent: 'space-between',
     overflow: 'hidden',
     ...appTheme.shadow.medium,
   },
   idCardPattern: {
     position: 'absolute',
-    top: -50,
-    right: -50,
-    width: 200,
-    height: 200,
-    borderRadius: 100,
+    top: normalize(-50),
+    right: normalize(-50),
+    width: normalize(200),
+    height: normalize(200),
+    borderRadius: normalize(100),
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
   },
   idCardHeader: {
@@ -370,40 +402,39 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   idLogo: {
-    width: 40,
-    height: 40,
-    tintColor: '#fff',
+    width: normalize(32),
+    height: normalize(32),
   },
   verifiedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingHorizontal: normalize(10),
+    paddingVertical: normalize(4),
     borderRadius: appTheme.radius.pill,
-    gap: 6,
+    gap: normalize(6),
   },
   verifiedText: {
     color: '#fff',
-    fontSize: 10,
+    fontSize: normalize(10),
     fontWeight: 'bold',
     letterSpacing: 0.5,
   },
   idCardBody: {
-    marginTop: 10,
+    marginTop: normalize(10),
   },
   idLabel: {
     color: 'rgba(255, 255, 255, 0.6)',
-    fontSize: 10,
+    fontSize: normalize(10),
     fontWeight: 'bold',
     letterSpacing: 1,
   },
   idNumber: {
     color: '#fff',
-    fontSize: 22,
+    fontSize: normalize(22),
     fontWeight: 'bold',
     fontFamily: appTheme.typography.familyHeading,
-    marginTop: 4,
+    marginTop: normalize(4),
     letterSpacing: 1,
   },
   idCardFooter: {
@@ -413,39 +444,39 @@ const styles = StyleSheet.create({
   },
   flagStripesSmall: {
     flexDirection: 'row',
-    gap: 4,
+    gap: normalize(4),
   },
   flagStripeSmall: {
-    width: 12,
-    height: 4,
-    borderRadius: 2,
+    width: normalize(12),
+    height: normalize(4),
+    borderRadius: normalize(2),
   },
   nationalText: {
     color: 'rgba(255, 255, 255, 0.8)',
-    fontSize: 12,
+    fontSize: normalize(12),
     fontWeight: '600',
   },
   statsRow: {
     flexDirection: 'row',
-    gap: 12,
-    marginBottom: 24,
+    gap: normalize(12),
+    marginBottom: normalize(24),
   },
   actionBtn: {
     backgroundColor: appTheme.colors.primary,
     borderRadius: appTheme.radius.lg,
-    padding: 16,
-    marginBottom: 24,
+    padding: normalize(16),
+    marginBottom: normalize(24),
     ...appTheme.shadow.soft,
   },
   actionBtnContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: normalize(12),
   },
   actionIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: normalize(40),
+    height: normalize(40),
+    borderRadius: normalize(20),
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -455,12 +486,12 @@ const styles = StyleSheet.create({
   },
   actionTitle: {
     color: '#fff',
-    fontSize: appTheme.typography.size.bodyMd,
+    fontSize: normalize(16),
     fontWeight: 'bold',
   },
   actionSub: {
     color: 'rgba(255, 255, 255, 0.8)',
-    fontSize: appTheme.typography.size.caption,
+    fontSize: normalize(12),
   },
   actionArrow: {
     opacity: 0.8,
@@ -469,10 +500,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: normalize(12),
   },
   sectionTitle: {
-    fontSize: appTheme.typography.size.bodyLg,
+    fontSize: normalize(18),
     fontWeight: appTheme.typography.weight.bold,
     color: appTheme.colors.text,
   },
@@ -482,13 +513,13 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   seeAllText: {
-    fontSize: appTheme.typography.size.body,
+    fontSize: normalize(14),
     color: appTheme.colors.primary,
     fontWeight: 'bold',
   },
   list: {
-    gap: 12,
-    marginBottom: 28,
+    gap: normalize(12),
+    marginBottom: normalize(28),
   },
   credCard: {
     backgroundColor: appTheme.colors.surface,
@@ -501,13 +532,13 @@ const styles = StyleSheet.create({
   credCardInner: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
-    gap: 16,
+    padding: normalize(16),
+    gap: normalize(16),
   },
   credIconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
+    width: normalize(48),
+    height: normalize(48),
+    borderRadius: normalize(12),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -515,12 +546,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   credType: {
-    fontSize: appTheme.typography.size.bodyMd,
+    fontSize: normalize(16),
     fontWeight: 'bold',
     color: appTheme.colors.text,
   },
   credIssuer: {
-    fontSize: appTheme.typography.size.captionMd,
+    fontSize: normalize(12),
     color: appTheme.colors.textSubtle,
     marginTop: 2,
   },
@@ -532,7 +563,7 @@ const styles = StyleSheet.create({
   activityContainer: {
     backgroundColor: appTheme.colors.surface,
     borderRadius: appTheme.radius.lg,
-    padding: 16,
+    padding: normalize(16),
     ...appTheme.shadow.soft,
     borderWidth: 1,
     borderColor: appTheme.colors.border,
@@ -540,15 +571,15 @@ const styles = StyleSheet.create({
   activityItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: normalize(12),
     borderBottomWidth: 1,
     borderBottomColor: appTheme.colors.border,
-    gap: 12,
+    gap: normalize(12),
   },
   activityIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: normalize(36),
+    height: normalize(36),
+    borderRadius: normalize(18),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -556,21 +587,21 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   activityText: {
-    fontSize: appTheme.typography.size.body,
+    fontSize: normalize(14),
     color: appTheme.colors.text,
     fontWeight: '500',
   },
   activityTime: {
-    fontSize: 10,
+    fontSize: normalize(10),
     color: appTheme.colors.textSubtle,
     marginTop: 2,
   },
   emptyActivity: {
-    padding: 20,
+    padding: normalize(20),
     alignItems: 'center',
   },
   emptyActivityText: {
     color: appTheme.colors.textSubtle,
-    fontSize: appTheme.typography.size.body,
+    fontSize: normalize(14),
   },
 });

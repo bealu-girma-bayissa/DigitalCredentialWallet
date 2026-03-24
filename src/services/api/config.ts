@@ -15,28 +15,32 @@ const DEFAULT_PORT = '8000';
  *  3. Default fallback for local dev
  */
 function resolveBaseUrl(): string {
-  // 1. Try env variable first
+  // 1. Web always uses localhost for development to avoid CORS issues
+  if (Platform.OS === 'web') {
+    return `http://localhost:${DEFAULT_PORT}/api`;
+  }
+
+  // 2. Mobile first tries environment variable (for physical devices)
   const configuredUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
   if (configuredUrl && configuredUrl.trim().length > 0) {
     return configuredUrl.trim();
   }
 
-  // 2. Try to get LAN IP automatically from Expo debugger host
-  const debuggerHost = Constants.expoConfig?.hostUri;
-  if (debuggerHost) {
-    const lanIp = debuggerHost.split(':').shift();
+  // 3. Mobile fails to find env, try automatic LAN detection
+  const hostUri = Constants.expoConfig?.hostUri;
+  if (hostUri) {
+    const lanIp = hostUri.split(':').shift();
     if (lanIp) {
-      console.log(`[API Config] Detected LAN IP: ${lanIp}`);
-      return `http://${lanIp}:${DEFAULT_PORT}`;
+      return `http://${lanIp}:${DEFAULT_PORT}/api`;
     }
   }
 
-  // 3. Platform-specific defaults
+  // 4. Final fallbacks
   if (Platform.OS === 'android') {
-    return `http://10.0.2.2:${DEFAULT_PORT}`;
+    return `http://10.0.2.2:${DEFAULT_PORT}/api`; // Android Emulator
   }
 
-  return `http://localhost:${DEFAULT_PORT}`;
+  return `http://localhost:${DEFAULT_PORT}/api`;
 }
 
 function validateUrl(url: string): void {

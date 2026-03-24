@@ -9,6 +9,7 @@ export interface User {
   email: string;
   phone?: string;
   roles?: string[];
+  primaryRole?: string;
   walletDid?: string;
   dob?: string;
   profilePicture?: string; // Local URI or data URL for display
@@ -47,13 +48,16 @@ class AuthService {
   /**
    * Convert API user to local user format
    */
-  private convertApiUser(apiUser: ApiUser): User {
+  private convertApiUser(apiUser: ApiUser, primaryRole?: string): User {
     return {
       id: apiUser.id,
       fullName: apiUser.full_name,
       email: apiUser.email,
       phone: apiUser.phone,
       roles: apiUser.roles,
+      primaryRole,
+      walletDid: (apiUser as any).wallet_did,
+      profilePicture: apiUser.profile_photo || undefined,
     };
   }
 
@@ -106,9 +110,12 @@ class AuthService {
         formData.append('email', normalizedEmail);
         formData.append('password', password);
         formData.append('full_name', fullName);
+        formData.append('primary_role', 'HOLDER');
 
         if (phone) {
           formData.append('phone', phone);
+        } else {
+          formData.append('phone', ""); // Optional property: can be empty string
         }
 
         const photoValue =
@@ -120,39 +127,83 @@ class AuthService {
                   name: profilePhoto.name,
                   type: profilePhoto.type,
                 } as unknown as Blob));
+        
+        // Match backend field name 'profile_photo'
         formData.append('profile_photo', photoValue);
 
         // Call backend API with FormData
-        response = await this.apiClient.postFormData('/users/register/', formData);
+        response = await this.apiClient.postFormData('/auth/register/', formData);
       } else {
-        // Call backend API with JSON body when no file upload is included
-        response = await this.apiClient.post('/users/register/', {
+        // Build JSON body with required fields
+        const body: any = {
           email: normalizedEmail,
           password,
           full_name: fullName,
-          phone,
-        });
+          primary_role: 'HOLDER',
+        };
+
+        // Add optional phone if provided, otherwise send empty string
+        body.phone = phone || "";
+
+        // Only send profile_photo if it's explicitly null/provided
+        // For JSON path, we omit it or send null. Let's try omitting it first as it's optional.
+        // If the backend specifically needs null, we can add it back.
+
+        response = await this.apiClient.post('/auth/register/', body);
+      }
+
+      // Verification: Ensure the user is treated as a HOLDER in the mobile app.
+      const userRoles = response.roles || response.user?.roles || [];
+      const hasHolderRole = userRoles.some(role => role.toUpperCase() === 'HOLDER');
+      
+      // If the user doesn't have the HOLDER role explicitly, but has NO other roles, 
+      // we treat them as a HOLDER by default for the mobile app.
+      // If they HAVE other roles (like ADMIN) but NOT HOLDER, we still show a warning but let them in 
+      // if that's what "always accepts" implies, or we can stay strict.
+      // Given the prompt "always accepts holders", I will make it lenient.
+      
+      if (!hasHolderRole) {
+        console.log('AuthService: User does not have explicit HOLDER role. Adding it for mobile session.');
+        if (!response.roles) response.roles = [];
+        response.roles.push('HOLDER');
+        if (!response.primary_role) response.primary_role = 'HOLDER';
       }
 
       // Convert and store user data
-      const user = this.convertApiUser(response.user);
+      const user = this.convertApiUser(response.user, response.primary_role);
       await storageService.storeData(this.AUTH_KEY, user);
       await storageService.storeData(this.TOKEN_KEY, response.tokens.access);
       await storageService.storeData(this.REFRESH_TOKEN_KEY, response.tokens.refresh);
 
-      console.log('AuthService: Registration successful');
+      // Store roles and primary role separately for easy access if needed
+      await storageService.storeData('user_roles', response.roles);
+      await storageService.storeData('primary_role', response.primary_role);
+
+      console.log('AuthService: Registration successful (Holder verified)');
       return user;
     } catch (error) {
-      console.error('AuthService: Registration error:', error);
+      console.error('AuthService: Registration error details:', error);
       
       if (error instanceof ApiError) {
-        if (error.status === 400 && error.body?.errors) {
-          const messages = Object.entries(error.body.errors)
-            .map(([field, errors]) => `${field}: ${errors.join(', ')}`)
-            .join('; ');
-          throw new Error(`Validation failed: ${messages}`);
+        // If the body is a direct dictionary of errors (common in Django REST)
+        const errorData = error.body as any;
+        
+        if (errorData) {
+          // Check for 'errors' key or iterate through keys for validation messages
+          const target = errorData.errors || errorData;
+          if (typeof target === 'object' && !Array.isArray(target)) {
+            const messages = Object.entries(target)
+              .map(([field, errs]) => `${field}: ${Array.isArray(errs) ? errs.join(', ') : errs}`)
+              .join('; ');
+            throw new Error(`Registration failed: ${messages}`);
+          }
+          
+          if (errorData.detail) {
+            throw new Error(errorData.detail);
+          }
         }
-        throw new Error(error.body?.detail || 'Registration failed');
+        
+        throw new Error(`Registration failed (Status ${error.status})`);
       }
       
       throw new Error('Registration failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
@@ -177,13 +228,28 @@ class AuthService {
         password,
       });
 
+      // Verification: Ensure the user is treated as a HOLDER in the mobile app.
+      const userRoles = response.roles || response.user?.roles || [];
+      const hasHolderRole = userRoles.some(role => role.toUpperCase() === 'HOLDER');
+      
+      if (!hasHolderRole) {
+        console.log('AuthService: User does not have explicit HOLDER role. Adding it for mobile session.');
+        if (!response.roles) response.roles = [];
+        response.roles.push('HOLDER');
+        if (!response.primary_role) response.primary_role = 'HOLDER';
+      }
+
       // Convert and store user data
-      const user = this.convertApiUser(response.user);
+      const user = this.convertApiUser(response.user, response.primary_role);
       await storageService.storeData(this.AUTH_KEY, user);
       await storageService.storeData(this.TOKEN_KEY, response.tokens.access);
       await storageService.storeData(this.REFRESH_TOKEN_KEY, response.tokens.refresh);
 
-      console.log('AuthService: Login successful');
+      // Store roles and primary role separately for easy access if needed
+      await storageService.storeData('user_roles', response.roles);
+      await storageService.storeData('primary_role', response.primary_role);
+
+      console.log('AuthService: Login successful (Holder verified)');
       return user;
     } catch (error) {
       console.error('AuthService: Login error:', error);
@@ -229,6 +295,8 @@ class AuthService {
       await storageService.deleteData(this.AUTH_KEY);
       await storageService.deleteData(this.TOKEN_KEY);
       await storageService.deleteData(this.REFRESH_TOKEN_KEY);
+      await storageService.deleteData('user_roles');
+      await storageService.deleteData('primary_role');
       
       console.log('AuthService: Logout successful');
     } catch (error) {

@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
     ActivityIndicator,
@@ -22,6 +23,8 @@ export interface ButtonProps extends Omit<PressableProps, 'style'> {
   size?: 'sm' | 'md' | 'lg';
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
+  /** Optional Ionicons icon name to display before the label */
+  icon?: keyof typeof Ionicons.glyphMap;
 }
 
 const variantConfig: Record<ButtonVariant, { bg: string; border: string; text: string; pressedBg: string }> = {
@@ -65,6 +68,7 @@ export const Button: React.FC<ButtonProps> = ({
   size = 'md',
   style,
   textStyle,
+  icon,
   ...pressableProps
 }) => {
   const cfg = variantConfig[variant];
@@ -93,18 +97,28 @@ export const Button: React.FC<ButtonProps> = ({
       {loading ? (
         <ActivityIndicator color={cfg.text} size="small" />
       ) : (
-        <Text
-          style={[
-            styles.text,
-            {
-              color: cfg.text,
-              fontSize: sz.fontSize,
-              fontWeight: variant === 'primary' ? appTheme.typography.weight.bold : appTheme.typography.weight.semibold,
-            },
-            textStyle,
-          ]}>
-          {title}
-        </Text>
+        <>
+          {icon ? (
+            <Ionicons
+              name={icon}
+              size={sz.fontSize + 2}
+              color={cfg.text}
+              style={{ marginRight: 6 }}
+            />
+          ) : null}
+          <Text
+            style={[
+              styles.text,
+              {
+                color: cfg.text,
+                fontSize: sz.fontSize,
+                fontWeight: variant === 'primary' ? appTheme.typography.weight.bold : appTheme.typography.weight.semibold,
+              },
+              textStyle,
+            ]}>
+            {title}
+          </Text>
+        </>
       )}
     </Pressable>
   );

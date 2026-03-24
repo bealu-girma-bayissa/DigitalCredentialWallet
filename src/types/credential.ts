@@ -3,7 +3,8 @@ export interface CredentialSubject {
   [key: string]: unknown;
 }
 
-export interface CredentialStatus {
+/** Local status shape returned inline in a W3C VC credentialStatus field */
+export interface LocalCredentialStatus {
   id: string;
   type: string;
 }
@@ -16,7 +17,7 @@ export interface VerifiableCredential {
   issuanceDate: string;
   expirationDate?: string;
   credentialSubject: CredentialSubject;
-  credentialStatus?: CredentialStatus;
+  credentialStatus?: LocalCredentialStatus;
   proof?: CredentialProof;
   [key: string]: unknown;
 }
@@ -48,4 +49,4 @@ export interface ActivityItem {
   icon: string;
   iconColor: string;
   credentialId?: string;
-}
+}
