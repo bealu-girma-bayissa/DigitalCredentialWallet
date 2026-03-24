@@ -21,7 +21,7 @@ export default function LoginScreen() {
   const { width } = useWindowDimensions();
   
   const isLargeScreen = width >= 768;
-  const contentWidth = isLargeScreen ? appTheme.layout.maxWidth : '100%';
+  const contentWidth = isLargeScreen ? appTheme.layout.authMaxWidth : '100%';
 
   const emailRef = useRef<TextInput>(null);
   const passwordRef = useRef<TextInput>(null);
@@ -217,7 +217,14 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: appTheme.colors.background },
-  content: { flexGrow: 1, paddingHorizontal: appTheme.spacing.xl, paddingTop: 60, paddingBottom: 40, alignItems: 'center' },
+  content: {
+    flexGrow: 1,
+    paddingHorizontal: appTheme.spacing.xl,
+    paddingTop: 60,
+    paddingBottom: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   responsiveWrapper: {
     maxWidth: '100%',
     width: '100%',
@@ -276,6 +283,7 @@ const styles = StyleSheet.create({
     ...appTheme.shadow.medium,
     borderWidth: 1,
     borderColor: appTheme.colors.border,
+    width: '100%',
   },
   cardHeader: {
     marginBottom: normalize(20),

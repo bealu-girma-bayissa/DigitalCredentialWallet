@@ -5,11 +5,17 @@ const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 // Responsive scaling helpers
 const scale = SCREEN_WIDTH / 375; // Based on standard iPhone width
 export const normalize = (size: number) => {
+  if (Platform.OS === 'web') {
+    const clampedScale = Math.min(Math.max(scale, 0.95), 1.1);
+    return Math.round(size * clampedScale);
+  }
+
   const newSize = size * scale;
   if (Platform.OS === 'ios') {
     return Math.round(newSize);
   }
-  return Math.round(newSize) - 2;
+
+  return Math.max(Math.round(newSize) - 2, size - 1);
 };
 
 export const palette = {
@@ -84,7 +90,8 @@ export const appTheme = {
     window: { width: SCREEN_WIDTH, height: SCREEN_HEIGHT },
     isSmallDevice: SCREEN_WIDTH < 375,
     isTablet: SCREEN_WIDTH >= 768,
-    maxWidth: 500, // For web/tablet centering
+    maxWidth: 1100,
+    authMaxWidth: 520,
   },
   spacing: {
     xs: 4,
@@ -110,11 +117,13 @@ export const appTheme = {
     familyBody: Platform.select({
       ios: 'System',
       android: 'System',
+      web: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
       default: 'System',
     }),
     familyHeading: Platform.select({
-      ios: 'System',
-      android: 'System',
+      ios: 'Georgia',
+      android: 'serif',
+      web: '"Georgia", "Times New Roman", serif',
       default: 'System',
     }),
     size: {

@@ -129,7 +129,7 @@ export default function HomeScreen() {
   return (
     <ScreenBackground>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={[styles.responsiveWrapper, { width: isLargeScreen ? appTheme.layout.maxWidth : '100%' }]}>
+        <View style={[styles.responsiveWrapper, { width: contentWidth }]}>
           {/* Header Section */}
           <FadeInSection>
             <View style={styles.header}>
@@ -319,6 +319,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: normalize(16),
+    flexWrap: 'wrap',
     marginBottom: normalize(16),
   },
   greetingRow: {
@@ -458,6 +460,7 @@ const styles = StyleSheet.create({
   },
   statsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: normalize(12),
     marginBottom: normalize(24),
   },
@@ -467,6 +470,7 @@ const styles = StyleSheet.create({
     padding: normalize(16),
     marginBottom: normalize(24),
     ...appTheme.shadow.soft,
+    width: '100%',
   },
   actionBtnContent: {
     flexDirection: 'row',

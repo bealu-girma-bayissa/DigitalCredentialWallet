@@ -29,7 +29,7 @@ export default function SignupScreen() {
   const { width } = useWindowDimensions();
 
   const isLargeScreen = width >= 768;
-  const contentWidth = isLargeScreen ? appTheme.layout.maxWidth : '100%';
+  const contentWidth = isLargeScreen ? appTheme.layout.authMaxWidth : '100%';
 
   const nameRef = useRef<TextInput>(null);
   const emailRef = useRef<TextInput>(null);
@@ -298,10 +298,12 @@ export default function SignupScreen() {
 
 const styles = StyleSheet.create({
   content: {
+    flexGrow: 1,
     paddingHorizontal: appTheme.spacing.xl,
     paddingTop: 60,
     paddingBottom: 40,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   responsiveWrapper: {
     maxWidth: '100%',
@@ -352,11 +354,13 @@ const styles = StyleSheet.create({
     ...appTheme.shadow.medium,
     borderWidth: 1,
     borderColor: appTheme.colors.border,
+    width: '100%',
   },
   form: { gap: normalize(16) },
   avatarSection: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: normalize(16),
     marginBottom: normalize(8),
     backgroundColor: appTheme.colors.background,
@@ -479,4 +483,3 @@ const styles = StyleSheet.create({
     color: appTheme.colors.primary,
   },
 });
-

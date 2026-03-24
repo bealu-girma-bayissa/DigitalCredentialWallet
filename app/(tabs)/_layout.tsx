@@ -6,6 +6,8 @@ import React from 'react';
 import { appTheme } from '@/src/constants/design';
 
 export default function TabLayout() {
+  const isWeb = Platform.OS === 'web';
+
   return (
     <Tabs
       screenOptions={{
@@ -13,10 +15,10 @@ export default function TabLayout() {
         tabBarActiveTintColor: appTheme.colors.primary,
         tabBarInactiveTintColor: appTheme.colors.tabInactive,
         tabBarStyle: {
-          position: 'absolute',
-          left: 16,
-          right: 16,
-          bottom: Platform.OS === 'android' ? 32 : 20,
+          position: isWeb ? 'relative' : 'absolute',
+          left: isWeb ? undefined : 16,
+          right: isWeb ? undefined : 16,
+          bottom: isWeb ? undefined : Platform.OS === 'android' ? 32 : 20,
           height: 62,
           paddingTop: 6,
           paddingBottom: 8,
@@ -30,6 +32,11 @@ export default function TabLayout() {
           shadowRadius: 14,
           shadowOffset: { width: 0, height: 6 },
           elevation: 10,
+          width: isWeb ? '100%' : undefined,
+          maxWidth: isWeb ? 960 : undefined,
+          alignSelf: isWeb ? 'center' : undefined,
+          marginTop: isWeb ? 12 : undefined,
+          marginHorizontal: isWeb ? 16 : undefined,
         },
         tabBarLabelStyle: {
           fontSize: 12,
