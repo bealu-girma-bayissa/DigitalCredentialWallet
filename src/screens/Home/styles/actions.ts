@@ -40,9 +40,10 @@ export const actionStyles = StyleSheet.create({
 export const statStyles = StyleSheet.create({
     statsRow: {
         flexDirection: 'row',
-        flexWrap: 'wrap',
+        flexWrap: 'nowrap',
         gap: normalize(12),
         marginBottom: normalize(24),
+        paddingRight: normalize(8),
     },
     card: {
         flex: 1,

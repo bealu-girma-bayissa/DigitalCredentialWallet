@@ -1,16 +1,16 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { appTheme, normalize } from '@/src/constants/design';
 
 export const baseStyles = StyleSheet.create({
     scrollContent: {
+        paddingHorizontal: appTheme.spacing.xl,
+        paddingTop: Platform.OS === 'ios' ? 50 : 30,
         paddingBottom: normalize(40),
         alignItems: 'center',
     },
     responsiveWrapper: {
         maxWidth: '100%',
         width: '100%',
-        paddingHorizontal: appTheme.spacing.xl,
-        paddingTop: appTheme.spacing.screenTop,
     },
     header: {
         marginBottom: normalize(20),

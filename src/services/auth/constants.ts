@@ -1,7 +1,13 @@
+/**
+ * Secure storage keys for the auth service.
+ * All offline wallet data lives under these keys.
+ */
 export const AUTH_KEYS = {
-    STATE: 'auth_state',
-    TOKEN: 'auth_token',
-    REFRESH_TOKEN: 'refresh_token',
-    ROLES: 'user_roles',
-    PRIMARY_ROLE: 'primary_role',
+  // JWT tokens
+  TOKEN: 'auth_access_token',
+  REFRESH_TOKEN: 'auth_refresh_token',
+  // Serialised User object (includes identity)
+  USER: 'auth_user',
+  // Raw FIN number (needed for re-login flows)
+  FIN: 'auth_fin',
 } as const;

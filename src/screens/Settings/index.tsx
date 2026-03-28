@@ -24,7 +24,7 @@ export default function SettingsScreen() {
         <View style={{ flex: 1, backgroundColor: appTheme.colors.background }}>
             <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
                 <FadeInSection>
-                    <ProfileHeader profile={authState.profile} />
+                    <ProfileHeader user={authState.user} />
                 </FadeInSection>
 
                 <FadeInSection delay={80}>

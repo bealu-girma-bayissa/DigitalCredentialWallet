@@ -1,120 +1,157 @@
+/**
+ * authApi.ts
+ *
+ * Low-level HTTP calls to the backend auth + user endpoints.
+ * Each method maps 1-to-1 to a backend route so it is easy to find
+ * which endpoint a call corresponds to.
+ */
 import { ApiClient } from '../api/client';
 import { getApiConfig } from '../api/config';
-import type { User as ApiUser, LoginResponse } from '../api/types';
-import type { ProfilePhotoInput } from './types';
+
+// ── Raw backend response shapes ──────────────────────────────────────────────
+
+/** Shape returned by POST /api/auth/register-holder/ */
+export interface RegisterHolderResponse {
+  user: {
+    id: string;
+    email: string;
+    national_id_verified: boolean;
+    identity: {
+      full_name: string;
+      dob: string;
+      gender: string;
+      address: string;
+    };
+    profile_photo?: string | null;
+  };
+  tokens: {
+    access: string;
+    refresh: string;
+  };
+}
+
+/** Shape returned by POST /api/auth/login/ */
+export interface LoginResponse {
+  user: {
+    id: string;
+    email: string;
+    national_id_verified: boolean;
+    identity?: {
+      full_name: string;
+      dob: string;
+      gender: string;
+      address: string;
+    };
+    profile_photo?: string | null;
+  };
+  tokens: {
+    access: string;
+    refresh: string;
+  };
+}
+
+/** Shape returned by POST /api/auth/refresh/ */
+export interface TokenRefreshResponse {
+  access: string;
+  refresh?: string; // some backends rotate refresh too
+}
+
+/** Shape returned by GET /api/users/profile/ */
+export interface UserProfileResponse {
+  user: {
+    id: string;
+    email: string;
+    national_id_verified: boolean;
+    identity: {
+      full_name: string;
+      dob: string;
+      gender: string;
+      address: string;
+    };
+    profile_photo?: string | null;
+  };
+}
+
+// ── API class ────────────────────────────────────────────────────────────────
 
 class AuthApi {
-    private apiClient: ApiClient;
+  private readonly client: ApiClient;
 
-    constructor() {
-        const config = getApiConfig();
-        this.apiClient = new ApiClient(config);
-    }
+  constructor() {
+    this.client = new ApiClient(getApiConfig());
+  }
 
-    async register(
-        fullName: string,
-        email: string,
-        password: string,
-        phone?: string,
-        profilePhoto?: ProfilePhotoInput
-    ): Promise<LoginResponse> {
-        if (profilePhoto) {
-            const formData = new FormData();
-            formData.append('email', email);
-            formData.append('password', password);
-            formData.append('full_name', fullName);
-            formData.append('primary_role', 'HOLDER');
-            if (phone) {
-                formData.append('phone', phone);
-            } else {
-                formData.append('phone', "");
-            }
+  /**
+   * Register a new holder.
+   * POST /api/auth/register-holder/
+   * Requires an internet connection — this is the ONLY mandatory online step.
+   */
+  async registerHolder(
+    email: string,
+    password: string,
+    fin: string,
+    otp: string,
+  ): Promise<RegisterHolderResponse> {
+    return this.client.post<RegisterHolderResponse>('/auth/register-holder/', {
+      email,
+      password,
+      fin,
+      otp,
+    });
+  }
 
-            const photoValue =
-                typeof profilePhoto === 'string'
-                    ? profilePhoto
-                    : (profilePhoto.file ??
-                        ({
-                            uri: profilePhoto.uri,
-                            name: profilePhoto.name,
-                            type: profilePhoto.type,
-                        } as unknown as Blob));
+  /**
+   * Standard email+password login.
+   * POST /api/auth/login/
+   * Used when the wallet is online and needs a fresh token.
+   */
+  async login(email: string, password: string): Promise<LoginResponse> {
+    return this.client.post<LoginResponse>('/auth/login/', { email, password });
+  }
 
-            formData.append('profile_photo', photoValue);
-            return await this.apiClient.postFormData('/auth/register/', formData);
-        } else {
-            const body: any = {
-                email,
-                password,
-                full_name: fullName,
-                primary_role: 'HOLDER',
-            };
-            body.phone = phone || "";
-            return await this.apiClient.post('/auth/register/', body);
-        }
-    }
+  /**
+   * Exchange a refresh token for a new access token.
+   * POST /api/auth/refresh/
+   */
+  async refreshToken(refreshToken: string): Promise<TokenRefreshResponse> {
+    return this.client.post<TokenRefreshResponse>('/auth/refresh/', {
+      refresh: refreshToken,
+    });
+  }
 
-    async login(email: string, password: string): Promise<LoginResponse> {
-        return await this.apiClient.post('/auth/login/', {
-            email,
-            password,
-        });
-    }
+  /**
+   * Fetch the latest profile for the authenticated user.
+   * GET /api/users/profile/
+   * Used during the online-sync step after the wallet reconnects.
+   */
+  async getProfile(accessToken: string): Promise<UserProfileResponse> {
+    return this.client.get<UserProfileResponse>('/users/profile/', accessToken);
+  }
 
-    async logout(token: string): Promise<void> {
-        await this.apiClient.post('/auth/logout/', undefined, token);
-    }
+  /**
+   * Logout on the server (invalidates refresh token).
+   * POST /api/auth/logout/
+   * Fire-and-forget: if offline, we still clear local data.
+   */
+  async logout(accessToken: string): Promise<void> {
+    await this.client.post('/auth/logout/', undefined, accessToken);
+  }
 
-    async refreshToken(refreshToken: string): Promise<{ access: string; refresh: string }> {
-        return await this.apiClient.post<{ access: string; refresh: string }>(
-            '/token/refresh/',
-            { refresh: refreshToken }
-        );
-    }
-
-    async updateProfile(userId: string, data: { full_name?: string; phone?: string }, token: string): Promise<{ user: ApiUser }> {
-        return await this.apiClient.put<{ user: ApiUser }>(
-            `/identity/users/${userId}/`,
-            data,
-            token
-        );
-    }
-
-    async updateProfilePhoto(userId: string, photoFile: string, token: string): Promise<{ user: ApiUser }> {
-        const formData = new FormData();
-        formData.append('profile_photo', photoFile);
-
-        return await this.apiClient.postFormData<{ user: ApiUser }>(
-            `/identity/users/${userId}/profile-photo/`,
-            formData,
-            token
-        );
-    }
-
-    async changePassword(oldPassword: string, newPassword: string, token: string): Promise<void> {
-        await this.apiClient.post(
-            '/auth/change-password/',
-            {
-                old_password: oldPassword,
-                new_password: newPassword,
-            },
-            token
-        );
-    }
-
-    async forgotPassword(email: string): Promise<void> {
-        await this.apiClient.post('/auth/forgot-password/', {
-            email,
-        });
-    }
-
-    async resetPassword(email: string, resetCode: string, newPassword: string): Promise<void> {
-        await this.apiClient.post('/auth/reset-password/', {
-            email,
-            reset_code: resetCode,
-            new_password: newPassword,
-        });
-    }
+  /**
+   * Change password for current user.
+   * POST /api/auth/change-password/
+   */
+  async changePassword(
+    oldPassword: string,
+    newPassword: string,
+    accessToken: string,
+  ): Promise<void> {
+    await this.client.post(
+      '/auth/change-password/',
+      { old_password: oldPassword, new_password: newPassword },
+      accessToken,
+    );
+  }
 }
 
 export const authApi = new AuthApi();

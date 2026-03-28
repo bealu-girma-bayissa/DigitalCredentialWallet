@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { useAuth } from '../../../contexts/AuthContext';
 import { biometricService } from '../../../services/biometrics';
-import { holderService } from '../../../services/holder';
 
 export function useSettings() {
     const { logout, authState } = useAuth();
@@ -58,16 +57,11 @@ export function useSettings() {
     const handleVerifyPinSubmit = async (pin: string) => {
         setIsLoading(true);
         try {
-            const isValid = await holderService.verifyPin(pin);
-            if (!isValid) {
-                alert('Incorrect PIN');
-                return;
-            }
+            // Use the user's email as the biometric identifier (replacing old FIN/PIN approach).
+            const userEmail = authState.user?.email;
+            if (!userEmail) throw new Error('User profile not found');
 
-            const fin = authState.profile?.fin;
-            if (!fin) throw new Error('User profile not found');
-
-            const success = await biometricService.enableBiometric(fin, pin);
+            const success = await biometricService.enableBiometric(userEmail, pin);
             if (success) {
                 setBiometricEnabled(true);
                 setShowVerifyPinModal(false);

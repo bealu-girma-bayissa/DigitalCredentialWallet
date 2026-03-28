@@ -1,5 +1,5 @@
-import { ApiError } from './api/client';
-import type { CreatePresentationRequest, Presentation } from './api/types';
+import { ApiError } from '../api/client';
+import type { CreatePresentationRequest, Presentation } from '../api/types';
 import { presentationApi } from './presentationApi';
 import { generateShareCode, generateShareLink } from './presentationUtils';
 

@@ -1,5 +1,5 @@
-import { ApiError } from './api/client';
-import type { Credential, CredentialStatus } from './api/types';
+import { ApiError } from '../api/client';
+import type { Credential, CredentialStatus } from '../api/types';
 import { credentialApi } from './credentialApi';
 import { cacheCredentials, getCachedCredentials } from './credentialCache';
 

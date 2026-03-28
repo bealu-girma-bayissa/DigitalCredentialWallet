@@ -11,7 +11,7 @@ import { CredentialItem } from './components/CredentialItem';
 import { IDCard } from './components/IDCard';
 import { StatCard } from './components/StatCard';
 import { useHome } from './hooks/useHome';
-import { styles } from './styles';
+import { styles, statStyles } from './styles';
 
 export default function HomeScreen() {
     const router = useRouter();
@@ -27,9 +27,10 @@ export default function HomeScreen() {
 
     const isLargeScreen = width >= 768;
     const contentWidth = isLargeScreen ? appTheme.layout.maxWidth : '100%';
-    const userName = authState.user?.fullName || 'User';
+    const userName = authState.user?.identity?.full_name || 'User';
     const firstName = userName.split(' ')[0];
-    const finNumber = authState.user?.walletDid?.slice(-12) || '1234 5678 9012';
+    // FIN is stored in secure storage; we show a placeholder until loaded.
+    const finNumber = '•••• •••• ••••';
 
     return (
         <ScreenBackground>
@@ -68,11 +69,23 @@ export default function HomeScreen() {
 
                     {/* Stats Grid */}
                     <FadeInSection delay={60}>
-                        <View style={styles.statsRow}>
-                            <StatCard label="Total" value={credentials.length} iconName="id-card" iconColor={appTheme.colors.primary} bgColor={appTheme.colors.primarySoft} />
-                            <StatCard label="Active" value={activeCount} iconName="checkmark-circle" iconColor={appTheme.colors.success} bgColor={appTheme.colors.successSoft} />
-                            <StatCard label="Pending" value={pendingRequests.length} iconName="time" iconColor={appTheme.colors.warning} bgColor={appTheme.colors.warningSoft} />
-                        </View>
+                        {isLargeScreen ? (
+                            <View style={styles.startRow}>
+                                <StatCard label="Total" value={credentials.length} iconName="id-card" iconColor={appTheme.colors.primary} bgColor={appTheme.colors.primarySoft} />
+                                <StatCard label="Active" value={activeCount} iconName="checkmark-circle" iconColor={appTheme.colors.success} bgColor={appTheme.colors.successSoft} />
+                                <StatCard label="Pending" value={pendingRequests.length} iconName="time" iconColor={appTheme.colors.warning} bgColor={appTheme.colors.warningSoft} />
+                            </View>
+                        ) : (
+                            <ScrollView
+                                horizontal
+                                showsHorizontalScrollIndicator={false}
+                                contentContainerStyle={statStyles.statsRow}
+                            >
+                                <StatCard label="Total" value={credentials.length} iconName="id-card" iconColor={appTheme.colors.primary} bgColor={appTheme.colors.primarySoft} />
+                                <StatCard label="Active" value={activeCount} iconName="checkmark-circle" iconColor={appTheme.colors.success} bgColor={appTheme.colors.successSoft} />
+                                <StatCard label="Pending" value={pendingRequests.length} iconName="time" iconColor={appTheme.colors.warning} bgColor={appTheme.colors.warningSoft} />
+                            </ScrollView>
+                        )}
                     </FadeInSection>
 
                     {/* Action Button */}
