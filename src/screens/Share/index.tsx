@@ -1,0 +1,137 @@
+import { useFocusEffect } from 'expo-router';
+import React from 'react';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+
+import { getCredentialClaims } from '../../utils/uiHelpers';
+import { Button, EmptyState, FadeInSection, ScreenBackground, SkeletonLoader } from '../../components/common';
+import { appTheme } from '@/src/constants/design';
+import { ShareClaimItem } from './components/ShareClaimItem';
+import { ShareCredentialItem } from './components/ShareCredentialItem';
+import { ShareResultContent } from './components/ShareResultContent';
+import { useShare } from './hooks/useShare';
+import { styles } from './styles';
+
+export default function ShareScreen() {
+    const {
+        credentials, isLoading, selectedCredential, selectedClaims, setSelectedClaims, claimsError,
+        isGenerating, generateError, result, copiedLink, copiedCode,
+        loadCredentials, resetState, handleSelectCredential, toggleClaim, handleGenerate,
+        handleCopyLink, handleCopyCode, handleNativeShare, handleOpenLink
+    } = useShare();
+
+    useFocusEffect(
+        React.useCallback(() => {
+            loadCredentials();
+            resetState();
+        }, [])
+    );
+
+    if (result) {
+        return (
+            <ScreenBackground>
+                <ShareResultContent
+                    result={result}
+                    copiedLink={copiedLink}
+                    copiedCode={copiedCode}
+                    onCopyLink={handleCopyLink}
+                    onCopyCode={handleCopyCode}
+                    onNativeShare={handleNativeShare}
+                    onOpenLink={handleOpenLink}
+                    onReset={resetState}
+                />
+            </ScreenBackground>
+        );
+    }
+
+    const selectedCredentialClaims = selectedCredential ? getCredentialClaims(selectedCredential) : {};
+    const claimKeys = Object.keys(selectedCredentialClaims);
+
+    return (
+        <ScreenBackground>
+            <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+                <FadeInSection>
+                    <Text style={styles.title}>Share Credential</Text>
+                    <Text style={styles.subtitle}>Choose what to disclose, then generate a QR code and share link.</Text>
+                </FadeInSection>
+
+                <FadeInSection delay={40}>
+                    <View style={styles.stepBadgeRow}>
+                        <View style={styles.stepBadge}><Text style={styles.stepBadgeText}>1</Text></View>
+                        <Text style={styles.stepLabel}>Select Credential</Text>
+                    </View>
+                    {isLoading ? (
+                        <View style={styles.skeletonList}>
+                            {[0, 1, 2].map((i) => <SkeletonLoader key={i} width="100%" height={72} borderRadius={appTheme.radius.xl} />)}
+                        </View>
+                    ) : credentials.length === 0 ? (
+                        <EmptyState icon="id-card-outline" title="No credentials" subtitle="You have no credentials to share yet" />
+                    ) : (
+                        <View style={styles.credentialList}>
+                            {credentials.map((cred) => (
+                                <ShareCredentialItem
+                                    key={cred.id}
+                                    credential={cred}
+                                    isSelected={selectedCredential?.id === cred.id}
+                                    onSelect={handleSelectCredential}
+                                />
+                            ))}
+                        </View>
+                    )}
+                </FadeInSection>
+
+                {selectedCredential && (
+                    <FadeInSection delay={60}>
+                        <View style={styles.stepBadgeRow}>
+                            <View style={styles.stepBadge}><Text style={styles.stepBadgeText}>2</Text></View>
+                            <Text style={styles.stepLabel}>Choose Fields to Disclose</Text>
+                            <View style={styles.selectionHelpers}>
+                                <TouchableOpacity onPress={() => setSelectedClaims(claimKeys)}>
+                                    <Text style={styles.helperText}>All</Text>
+                                </TouchableOpacity>
+                                <Text style={styles.helperSep}>|</Text>
+                                <TouchableOpacity onPress={() => setSelectedClaims([])}>
+                                    <Text style={styles.helperText}>None</Text>
+                                </TouchableOpacity>
+                            </View>
+                        </View>
+                        <Text style={styles.claimCount}>{selectedClaims.length} of {claimKeys.length} fields selected</Text>
+                        {claimKeys.length === 0 ? (
+                            <EmptyState icon="list-outline" title="No fields" subtitle="This credential has no data fields" />
+                        ) : (
+                            <View style={styles.claimList}>
+                                {claimKeys.map((key) => (
+                                    <ShareClaimItem
+                                        key={key}
+                                        claimKey={key}
+                                        value={selectedCredentialClaims[key]}
+                                        isChecked={selectedClaims.includes(key)}
+                                        onToggle={toggleClaim}
+                                    />
+                                ))}
+                            </View>
+                        )}
+                        {claimsError && <Text style={styles.errorText}>{claimsError}</Text>}
+                    </FadeInSection>
+                )}
+
+                {selectedCredential && (
+                    <FadeInSection delay={80}>
+                        {generateError && (
+                            <View style={styles.errorBox}>
+                                <Text style={styles.errorBoxText}>{generateError}</Text>
+                            </View>
+                        )}
+                        <Button
+                            title={isGenerating ? 'Generating…' : 'Generate QR Code & Link'}
+                            onPress={handleGenerate}
+                            disabled={isGenerating}
+                            loading={isGenerating}
+                            fullWidth
+                            size="lg"
+                        />
+                    </FadeInSection>
+                )}
+            </ScrollView>
+        </ScreenBackground>
+    );
+}

@@ -1,3 +1,3 @@
-import ActivityScreen from '@/src/screens/ActivityScreen';
+import ActivityScreen from '@/src/screens/Activity';
 
 export default ActivityScreen;

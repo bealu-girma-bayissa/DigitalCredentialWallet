@@ -1,5 +1,5 @@
 import type { Credential, CredentialStatus } from '../api/types';
-import { storageService } from '../storageService';
+import { storageService } from '../storage';
 
 export const cacheCredentials = async (credentials: Credential[]): Promise<void> => {
     try {

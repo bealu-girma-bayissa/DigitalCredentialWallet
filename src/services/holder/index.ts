@@ -1,7 +1,7 @@
 import * as Crypto from 'expo-crypto';
-import { ApiClient, ApiError } from './api/client';
-import { getApiConfig } from './api/config';
-import { storageService } from './storageService';
+import { ApiClient, ApiError } from '../api/client';
+import { getApiConfig } from '../api/config';
+import { storageService } from '../storage';
 
 export interface HolderProfile {
   fullName: string;
@@ -16,7 +16,13 @@ export interface HolderSession {
   profile: HolderProfile;
 }
 
-interface HolderProfileResponse {
+export interface HolderAuthState {
+  isAuthenticated: boolean;
+  profile: HolderProfile | null;
+  accessToken: string | null;
+}
+
+export interface HolderProfileResponse {
   full_name: string;
   dob: string;
   gender: string;
@@ -90,7 +96,7 @@ async function hashPin(pin: string): Promise<string> {
   return Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, pin);
 }
 
-export const holderFlowService = {
+const holderFlowService = {
   async isOnline(): Promise<boolean> {
     if (typeof navigator !== 'undefined' && 'onLine' in navigator) {
       return navigator.onLine;
@@ -98,7 +104,7 @@ export const holderFlowService = {
     return true;
   },
 
-  async register(fin: string): Promise<HolderSession> {
+  async register(fin: string, pin: string): Promise<HolderProfileResponse> {
     if (!(await this.isOnline())) {
       throw new Error('Internet required for first-time setup');
     }
@@ -121,7 +127,11 @@ export const holderFlowService = {
       await storageService.storeData(STORAGE.profile, session.profile);
       await storageService.storeData(STORAGE.token, session.sessionToken);
       await storageService.storeData(STORAGE.fin, fin);
-      return session;
+
+      const pinHash = await hashPin(pin);
+      await storageService.storeData(STORAGE.pinHash, pinHash);
+
+      return response.holder_profile;
     } catch (error) {
       if (error instanceof ApiError) {
         throw new Error(error.body?.detail || 'Failed to register holder');
@@ -130,8 +140,25 @@ export const holderFlowService = {
     }
   },
 
-  async login(fin: string): Promise<HolderSession> {
+  async login(fin: string, pin: string): Promise<HolderProfileResponse> {
+    // Verify PIN first
+    const storedHash = await storageService.retrieveData<string>(STORAGE.pinHash);
+    if (!storedHash) throw new Error('No PIN set. Please register first.');
+    const inputHash = await hashPin(pin);
+    if (storedHash !== inputHash) throw new Error('Invalid PIN.');
+
     if (!(await this.isOnline())) {
+      const storedProfile = await this.getStoredProfile();
+      if (storedProfile && storedProfile.fin === fin) {
+        // Mock a response for offline PIN verification
+        return {
+          full_name: storedProfile.fullName,
+          dob: storedProfile.dob,
+          gender: storedProfile.gender,
+          fin: storedProfile.fin,
+          address: storedProfile.address
+        };
+      }
       throw new Error('Internet required to restore session');
     }
 
@@ -151,7 +178,7 @@ export const holderFlowService = {
       await storageService.storeData(STORAGE.profile, session.profile);
       await storageService.storeData(STORAGE.token, session.sessionToken);
       await storageService.storeData(STORAGE.fin, fin);
-      return session;
+      return response.holder_profile;
     } catch (error) {
       if (error instanceof ApiError) {
         throw new Error(error.body?.detail || 'Failed to restore session');
@@ -216,4 +243,17 @@ export const holderFlowService = {
     const storedHash = await storageService.retrieveData<string>(STORAGE.pinHash);
     return Boolean(storedHash);
   },
+};
+
+export const holderService = {
+  ...holderFlowService,
+  async getAuthState(): Promise<HolderAuthState> {
+    const profile = await this.getStoredProfile();
+    const token = await this.getSessionToken();
+    return {
+      isAuthenticated: !!token && !!profile,
+      profile,
+      accessToken: token,
+    };
+  }
 };

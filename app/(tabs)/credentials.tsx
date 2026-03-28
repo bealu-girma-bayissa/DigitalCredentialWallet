@@ -1,3 +1,3 @@
-import CredentialsScreen from '@/src/screens/CredentialsScreen';
+import CredentialsScreen from '@/src/screens/Credentials';
 
 export default CredentialsScreen;

@@ -1,0 +1,140 @@
+import { StyleSheet } from 'react-native';
+import { appTheme, normalize } from '@/src/constants/design';
+
+export const cardStyles = StyleSheet.create({
+    idCard: {
+        backgroundColor: appTheme.colors.primaryDeep,
+        borderRadius: appTheme.radius.xl,
+        padding: normalize(20),
+        height: normalize(160),
+        justifyContent: 'space-between',
+        overflow: 'hidden',
+        ...appTheme.shadow.medium,
+        marginBottom: normalize(24),
+    },
+    idCardPattern: {
+        position: 'absolute',
+        top: normalize(-50),
+        right: normalize(-50),
+        width: normalize(200),
+        height: normalize(200),
+        borderRadius: normalize(100),
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    },
+    idCardHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'flex-start',
+    },
+    idLogo: {
+        width: normalize(32),
+        height: normalize(32),
+    },
+    verifiedBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: 'rgba(255, 255, 255, 0.15)',
+        paddingHorizontal: normalize(10),
+        paddingVertical: normalize(4),
+        borderRadius: appTheme.radius.pill,
+        gap: normalize(6),
+    },
+    verifiedText: {
+        color: '#fff',
+        fontSize: normalize(10),
+        fontWeight: 'bold',
+        letterSpacing: 0.5,
+    },
+    idCardBody: {
+        marginTop: normalize(10),
+    },
+    idLabel: {
+        color: 'rgba(255, 255, 255, 0.6)',
+        fontSize: normalize(10),
+        fontWeight: 'bold',
+        letterSpacing: 1,
+    },
+    idNumber: {
+        color: '#fff',
+        fontSize: normalize(22),
+        fontWeight: 'bold',
+        fontFamily: appTheme.typography.familyHeading,
+        marginTop: normalize(4),
+        letterSpacing: 1,
+    },
+    idCardFooter: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    nationalText: {
+        color: 'rgba(255, 255, 255, 0.8)',
+        fontSize: normalize(12),
+        fontWeight: '600',
+    },
+    credCard: {
+        backgroundColor: appTheme.colors.surface,
+        borderRadius: appTheme.radius.lg,
+        ...appTheme.shadow.soft,
+        borderWidth: 1,
+        borderColor: appTheme.colors.border,
+        overflow: 'hidden',
+        marginBottom: normalize(12),
+    },
+    credCardInner: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        padding: normalize(16),
+        gap: normalize(16),
+    },
+    credIconContainer: {
+        width: normalize(48),
+        height: normalize(48),
+        borderRadius: normalize(12),
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    credInfo: {
+        flex: 1,
+    },
+    credType: {
+        fontSize: normalize(16),
+        fontWeight: 'bold',
+        color: appTheme.colors.text,
+    },
+    credIssuer: {
+        fontSize: normalize(12),
+        color: appTheme.colors.textSubtle,
+        marginTop: 2,
+    },
+    activityContainer: {
+        backgroundColor: appTheme.colors.surface,
+        borderRadius: appTheme.radius.lg,
+        padding: normalize(16),
+        ...appTheme.shadow.soft,
+        borderWidth: 1,
+        borderColor: appTheme.colors.border,
+        marginBottom: normalize(28),
+    },
+    activityItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: normalize(12),
+        borderBottomWidth: 1,
+        borderBottomColor: appTheme.colors.border,
+        gap: normalize(12),
+    },
+    activityInfo: {
+        flex: 1,
+    },
+    activityText: {
+        fontSize: normalize(14),
+        color: appTheme.colors.text,
+        fontWeight: '500',
+    },
+    activityTime: {
+        fontSize: normalize(10),
+        color: appTheme.colors.textSubtle,
+        marginTop: 2,
+    },
+});

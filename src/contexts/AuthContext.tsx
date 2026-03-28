@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { activityService } from '../services/activityService';
-import { holderService, HolderAuthState, HolderProfileResponse } from '../services/holder';
+import { activityService } from '../services/activity';
+import { HolderAuthState, HolderProfileResponse, holderService } from '../services/holder';
 
 interface AuthContextType {
   authState: HolderAuthState;
@@ -49,13 +49,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const response = await holderService.login(fin, pin);
       const newState = await holderService.getAuthState();
       setAuthState(newState);
-      
+
       await activityService.recordActivity(
         'login',
         'Logged in',
         `User ${fin} logged in (PIN verified)`,
       );
-      
+
       return response;
     } catch (error) {
       console.error('AuthContext: login error', error);
@@ -96,7 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         'Logged out',
         `User ${fin} logged out`,
       );
-      
+
       await holderService.logout();
       setAuthState({
         isAuthenticated: false,

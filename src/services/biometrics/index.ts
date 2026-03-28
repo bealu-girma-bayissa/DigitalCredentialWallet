@@ -1,6 +1,6 @@
 import * as LocalAuthentication from 'expo-local-authentication';
 import { Platform } from 'react-native';
-import { storageService } from '../storageService';
+import { storageService } from '../storage';
 import {
     getAvailableBiometrics,
     getBiometricTypeName,

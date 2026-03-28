@@ -1,5 +1,5 @@
 import { ApiError } from '../api/client';
-import { storageService } from '../storageService';
+import { storageService } from '../storage';
 import { authApi } from './authApi';
 import { AUTH_KEYS } from './constants';
 import type { AuthState, ProfilePhotoInput, User } from './types';
