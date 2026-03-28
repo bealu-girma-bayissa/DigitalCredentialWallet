@@ -1,4 +1,3 @@
-import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Clipboard, Image, Modal, Platform, ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity } from 'react-native';
@@ -9,11 +8,11 @@ import { Button } from '../components/common';
 import FadeInSection from '../components/common/FadeInSection';
 import { appTheme } from '../constants/design';
 import { useAuth } from '../contexts/AuthContext';
-import { authService } from '../services/authService';
 import { biometricService } from '../services/biometricService';
+import { pinService } from '../services/pinService';
 
 export default function SettingsScreen() {
-  const { logout, authState, updateProfile } = useAuth();
+  const { logout, authState } = useAuth();
   const router = useRouter();
   const [notifications, setNotifications] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -21,19 +20,13 @@ export default function SettingsScreen() {
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [biometricType, setBiometricType] = useState('Biometric');
   const [isTogglingBiometric, setIsTogglingBiometric] = useState(false);
-  const [showPasswordModal, setShowPasswordModal] = useState(false);
-  const [passwordInput, setPasswordInput] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  
-  // Change Password Modal
-  const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+  // Change PIN Modal
+  const [showChangePinModal, setShowChangePinModal] = useState(false);
+  const [currentPin, setCurrentPin] = useState('');
+  const [newPin, setNewPin] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
+  const [isChangingPin, setIsChangingPin] = useState(false);
 
   useEffect(() => {
     checkBiometricStatus();
@@ -63,73 +56,26 @@ export default function SettingsScreen() {
     setIsTogglingBiometric(true);
     try {
       if (value) {
-        // Enable biometric - show password modal
-        if (!authState.user?.email) {
-          alert('User email not found');
-          setIsTogglingBiometric(false);
-          return;
+        const success = await biometricService.enableBiometric();
+        if (success) {
+          setBiometricEnabled(true);
+          alert(`${biometricType} unlock enabled`);
+        } else {
+          alert(`Failed to enable ${biometricType}`);
         }
-
-        // Show password modal
-        setPasswordInput('');
-        setShowPasswordModal(true);
-        setIsTogglingBiometric(false);
       } else {
         // Disable biometric
         console.log('Disabling biometric');
         await biometricService.disableBiometric();
         setBiometricEnabled(false);
         alert(`${biometricType} login disabled`);
-        setIsTogglingBiometric(false);
       }
     } catch (error) {
       console.error('Error toggling biometric:', error);
       const errorMsg = error instanceof Error ? error.message : 'Unknown error';
       alert(`Error updating ${biometricType} settings:\n${errorMsg}`);
-      setIsTogglingBiometric(false);
     }
-  };
-
-  const handlePasswordSubmit = async () => {
-    if (!passwordInput.trim()) {
-      alert('Please enter your password');
-      return;
-    }
-
-    setIsTogglingBiometric(true);
-    try {
-      if (!authState.user?.email) {
-        alert('User email not found');
-        setShowPasswordModal(false);
-        setIsTogglingBiometric(false);
-        return;
-      }
-
-      console.log('Enabling biometric for:', authState.user.email);
-      const success = await biometricService.enableBiometric(authState.user.email, passwordInput);
-      
-      setShowPasswordModal(false);
-      setPasswordInput('');
-      
-      if (success) {
-        setBiometricEnabled(true);
-        alert(`${biometricType} login enabled successfully!\n\nYou can now login using your ${biometricType.toLowerCase()}.`);
-      } else {
-        alert(`Failed to enable ${biometricType} login.\n\nPlease try again or use email and password.`);
-      }
-    } catch (error) {
-      console.error('Error enabling biometric:', error);
-      const errorMsg = error instanceof Error ? error.message : 'Unknown error';
-      alert(`Error: ${errorMsg}`);
-    } finally {
-      setIsTogglingBiometric(false);
-    }
-  };
-
-  const handlePasswordCancel = () => {
-    setShowPasswordModal(false);
-    setPasswordInput('');
-    setShowPassword(false);
+    setIsTogglingBiometric(false);
   };
 
   const handleLogout = async () => {
@@ -166,133 +112,54 @@ export default function SettingsScreen() {
     alert('Copied to clipboard');
   };
 
-  const handleUpdateProfileImage = async () => {
+  const handleChangePin = () => {
+    setCurrentPin('');
+    setNewPin('');
+    setConfirmPin('');
+    setShowChangePinModal(true);
+  };
+
+  const handleChangePinSubmit = async () => {
+    if (!currentPin.trim()) {
+      alert('Please enter your current PIN');
+      return;
+    }
+
+    if (!newPin.trim() || newPin.length < 4) {
+      alert('New PIN must be at least 4 digits');
+      return;
+    }
+
+    if (newPin !== confirmPin) {
+      alert('PINs do not match');
+      return;
+    }
+
+    setIsChangingPin(true);
     try {
-      if (Platform.OS === 'web') {
-        // Use native file input for web
-        const input = document.createElement('input');
-        input.type = 'file';
-        input.accept = 'image/*';
-        
-        input.onchange = async (e: any) => {
-          const file = e.target.files?.[0];
-          if (file) {
-            const reader = new FileReader();
-            reader.onload = async (event) => {
-              const imageUri = event.target?.result as string;
-              
-              if (authState.user) {
-                const updatedUser = {
-                  ...authState.user,
-                  profilePicture: imageUri,
-                };
-                
-                await updateProfile(updatedUser);
-                alert('Profile picture updated successfully!');
-              }
-            };
-            reader.readAsDataURL(file);
-          }
-        };
-        
-        input.click();
-      } else {
-        // Use expo-image-picker for mobile
-        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        
-        if (status !== 'granted') {
-          alert('Sorry, we need camera roll permissions to update your profile picture.');
-          return;
-        }
-
-        const result = await ImagePicker.launchImageLibraryAsync({
-          mediaTypes: ImagePicker.MediaTypeOptions.Images,
-          allowsEditing: true,
-          aspect: [1, 1],
-          quality: 0.5,
-        });
-
-        if (!result.canceled && result.assets[0]) {
-          const imageUri = result.assets[0].uri;
-          
-          if (authState.user) {
-            const updatedUser = {
-              ...authState.user,
-              profilePicture: imageUri,
-            };
-            
-            await updateProfile(updatedUser);
-            alert('Profile picture updated successfully!');
-          }
-        }
+      const valid = await pinService.verifyPin(currentPin.trim());
+      if (!valid) {
+        alert('Current PIN is incorrect');
+        return;
       }
+
+      await pinService.setPin(newPin.trim());
+      setShowChangePinModal(false);
+      alert('PIN updated successfully');
     } catch (error) {
-      console.error('Error updating profile image:', error);
-      alert('Failed to update profile picture. Please try again.');
-    }
-  };
-
-  const handleChangePassword = () => {
-    setCurrentPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
-    setShowCurrentPassword(false);
-    setShowNewPassword(false);
-    setShowConfirmPassword(false);
-    setShowChangePasswordModal(true);
-  };
-
-  const handleChangePasswordSubmit = async () => {
-    // Validation
-    if (!currentPassword.trim()) {
-      alert('Please enter your current password');
-      return;
-    }
-    
-    if (!newPassword.trim()) {
-      alert('Please enter a new password');
-      return;
-    }
-    
-    if (newPassword.length < 8) {
-      alert('New password must be at least 8 characters long');
-      return;
-    }
-    
-    if (newPassword !== confirmPassword) {
-      alert('New passwords do not match');
-      return;
-    }
-    
-    if (currentPassword === newPassword) {
-      alert('New password must be different from current password');
-      return;
-    }
-
-    setIsChangingPassword(true);
-    try {
-      // Call backend API to change password
-      await authService.changePassword(currentPassword, newPassword);
-      
-      setShowChangePasswordModal(false);
-      alert('Password changed successfully!\n\nPlease login again with your new password.');
-      
-      // Logout user after password change
-      await logout();
-    } catch (error) {
-      console.error('Error changing password:', error);
-      const errorMsg = error instanceof Error ? error.message : 'Failed to change password';
+      console.error('Error changing PIN:', error);
+      const errorMsg = error instanceof Error ? error.message : 'Failed to change PIN';
       alert(errorMsg);
     } finally {
-      setIsChangingPassword(false);
+      setIsChangingPin(false);
     }
   };
 
-  const handleChangePasswordCancel = () => {
-    setShowChangePasswordModal(false);
-    setCurrentPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
+  const handleChangePinCancel = () => {
+    setShowChangePinModal(false);
+    setCurrentPin('');
+    setNewPin('');
+    setConfirmPin('');
   };
 
   return (
@@ -302,29 +169,24 @@ export default function SettingsScreen() {
         {/* Profile Header */}
         <FadeInSection>
           <View style={styles.profileHeader}>
-            <TouchableOpacity 
-              style={styles.avatarContainer} 
-              onPress={handleUpdateProfileImage}
-              activeOpacity={0.8}
-            >
-              {authState.user?.profilePicture ? (
-                <Image source={{ uri: authState.user.profilePicture }} style={styles.avatar} />
+            <View style={styles.avatarContainer}>
+              {authState.profile?.photo ? (
+                <Image source={{ uri: authState.profile.photo }} style={styles.avatar} />
               ) : (
                 <View style={styles.avatarPlaceholder}>
-                  <Text style={styles.avatarInitial}>{authState.user?.fullName?.charAt(0).toUpperCase()}</Text>
+                  <Text style={styles.avatarInitial}>
+                    {authState.profile?.fullName?.charAt(0).toUpperCase() ?? 'U'}
+                  </Text>
                 </View>
               )}
-              <View style={styles.cameraBtn}>
-                <Ionicons name="camera" size={16} color="#fff" />
-              </View>
-            </TouchableOpacity>
+            </View>
             
             <View style={styles.profileInfo}>
-              <Text style={styles.profileName}>{authState.user?.fullName}</Text>
-              <Text style={styles.profileEmail}>{authState.user?.email}</Text>
+              <Text style={styles.profileName}>{authState.profile?.fullName ?? 'Holder'}</Text>
+              <Text style={styles.profileEmail}>FIN: {authState.profile?.fin ?? 'Not available'}</Text>
               <View style={styles.didBadge}>
-                <Ionicons name="finger-print" size={12} color={appTheme.colors.primary} />
-                <Text style={styles.didText} numberOfLines={1}>{authState.user?.walletDid || 'DID Not Generated'}</Text>
+                <Ionicons name="card" size={12} color={appTheme.colors.primary} />
+                <Text style={styles.didText} numberOfLines={1}>{authState.profile?.address ?? 'Address unavailable'}</Text>
               </View>
             </View>
           </View>

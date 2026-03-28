@@ -1,45 +1,39 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { activityService } from '../services/activityService';
-import { authService, AuthState, ProfilePhotoUpload, User } from '../services/authService';
+import { holderService, HolderAuthState, HolderProfileResponse } from '../services/holder';
 
 interface AuthContextType {
-  authState: AuthState;
-  login: (email: string, password: string) => Promise<User>;
-  signup: (
-    fullName: string,
-    email: string,
-    password: string,
-    phone?: string,
-    profilePhoto?: ProfilePhotoUpload
-  ) => Promise<User>;
+  authState: HolderAuthState;
+  login: (fin: string, pin: string) => Promise<HolderProfileResponse>;
+  signup: (fin: string, pin: string) => Promise<HolderProfileResponse>;
   logout: () => Promise<void>;
-  updateProfile: (user: User) => Promise<void>;
+  syncProfile: () => Promise<void>;
   isLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [authState, setAuthState] = useState<AuthState>({
+  const [authState, setAuthState] = useState<HolderAuthState>({
     isAuthenticated: false,
-    user: null,
-    token: null,
+    profile: null,
+    accessToken: null,
   });
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const loadAuthState = async () => {
       try {
-        console.log('Loading auth state...');
-        const state = await authService.getAuthState();
+        console.log('Loading holder auth state...');
+        const state = await holderService.getAuthState();
         console.log('Auth state loaded:', state.isAuthenticated);
         setAuthState(state);
       } catch (error) {
         console.error('Failed to load auth state:', error);
         setAuthState({
           isAuthenticated: false,
-          user: null,
-          token: null,
+          profile: null,
+          accessToken: null,
         });
       } finally {
         setIsLoading(false);
@@ -49,84 +43,73 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void loadAuthState();
   }, []);
 
-  const login = async (email: string, password: string): Promise<User> => {
-    console.log('AuthContext: login called for', email);
+  const login = async (fin: string, pin: string): Promise<HolderProfileResponse> => {
+    console.log('AuthContext: login (Verify PIN) called for', fin);
     try {
-      const user = await authService.login(email, password);
-      console.log('AuthContext: authService.login successful', user);
-      const newState = await authService.getAuthState();
-      console.log('AuthContext: new auth state', newState);
+      const response = await holderService.login(fin, pin);
+      const newState = await holderService.getAuthState();
       setAuthState(newState);
       
-      // Record login activity
       await activityService.recordActivity(
         'login',
         'Logged in',
-        `User ${email} logged in successfully`,
+        `User ${fin} logged in (PIN verified)`,
       );
       
-      return user;
+      return response;
     } catch (error) {
       console.error('AuthContext: login error', error);
       throw error;
     }
   };
 
-  const signup = async (
-    fullName: string,
-    email: string,
-    password: string,
-    phone?: string,
-    profilePhoto?: ProfilePhotoUpload
-  ): Promise<User> => {
-    const user = await authService.signup(fullName, email, password, phone, profilePhoto);
-    const newState = await authService.getAuthState();
-    setAuthState(newState);
-    return user;
+  const signup = async (fin: string, pin: string): Promise<HolderProfileResponse> => {
+    console.log('AuthContext: signup (Register) called for', fin);
+    try {
+      const response = await holderService.register(fin, pin);
+      const newState = await holderService.getAuthState();
+      setAuthState(newState);
+      return response;
+    } catch (error) {
+      console.error('AuthContext: signup error', error);
+      throw error;
+    }
+  };
+
+  const syncProfile = async (): Promise<void> => {
+    try {
+      await holderService.syncProfile();
+      const newState = await holderService.getAuthState();
+      setAuthState(newState);
+    } catch (error) {
+      console.error('AuthContext: sync error', error);
+      throw error;
+    }
   };
 
   const logout = async (): Promise<void> => {
     console.log('AuthContext: logout called');
     try {
-      // Record logout activity before clearing auth state
-      const currentUser = authState.user?.email || 'User';
+      const fin = authState.profile?.fin || 'User';
       await activityService.recordActivity(
         'logout',
         'Logged out',
-        `User ${currentUser} logged out`,
+        `User ${fin} logged out`,
       );
       
-      await authService.logout();
+      await holderService.logout();
       setAuthState({
         isAuthenticated: false,
-        user: null,
-        token: null,
+        profile: null,
+        accessToken: null,
       });
     } catch (error) {
       console.error('AuthContext: logout error', error);
-      setAuthState({
-        isAuthenticated: false,
-        user: null,
-        token: null,
-      });
-    }
-  };
-
-  const updateProfile = async (user: User): Promise<void> => {
-    try {
-      await authService.updateUserProfile(user);
-      setAuthState(prev => ({
-        ...prev,
-        user,
-      }));
-    } catch (error) {
-      console.error('AuthContext: updateProfile error', error);
-      throw error;
     }
   };
 
   return (
-    <AuthContext.Provider value={{ authState, login, signup, logout, updateProfile, isLoading }}>
+    <AuthContext.Provider value={{ authState, login, signup, logout, syncProfile, isLoading }}>
       {children}
     </AuthContext.Provider>
   );

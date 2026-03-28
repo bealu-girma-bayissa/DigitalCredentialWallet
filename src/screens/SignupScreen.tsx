@@ -1,47 +1,31 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import {
-    Image,
     KeyboardAvoidingView,
     Platform,
-    Pressable,
     ScrollView,
     StyleSheet,
     Text,
     TextInput,
-    TouchableOpacity,
-    useWindowDimensions,
     View
 } from 'react-native';
 
 import { Button, FadeInSection, ScreenBackground } from '../components/common';
 import { appTheme, normalize } from '../constants/design';
-import { authService, ProfilePhotoUpload } from '../services/authService';
-import { validateEmail, validateRequiredField } from '../utils/uiHelpers';
+import { holderService } from '../services/holder';
 
 type FieldErrors = Record<string, string | undefined>;
 type FieldFocus = Record<string, boolean>;
 
 export default function SignupScreen() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
 
-  const isLargeScreen = width >= 768;
-  const contentWidth = isLargeScreen ? appTheme.layout.authMaxWidth : '100%';
+  const finRef = useRef<TextInput>(null);
+  const pinRef = useRef<TextInput>(null);
 
-  const nameRef = useRef<TextInput>(null);
-  const emailRef = useRef<TextInput>(null);
-  const phoneRef = useRef<TextInput>(null);
-  const passwordRef = useRef<TextInput>(null);
-
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
-  const [profilePicture, setProfilePicture] = useState<string | null>(null);
-  const [profilePhotoUpload, setProfilePhotoUpload] = useState<ProfilePhotoUpload | null>(null);
+  const [fin, setFin] = useState('');
+  const [pin, setPin] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -53,66 +37,34 @@ export default function SignupScreen() {
   const setFieldFocus = (field: string, value: boolean) =>
     setFocused((prev) => ({ ...prev, [field]: value }));
 
-  const pickImage = async () => {
-    try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.8,
-        base64: true,
-      });
-      if (!result.canceled && result.assets?.[0]) {
-        const asset = result.assets[0];
-        const mimeType = asset.mimeType ?? 'image/jpeg';
-        const extension = mimeType.split('/')[1] ?? 'jpg';
-        const name = asset.fileName ?? `profile_photo.${extension}`;
-        const previewUri = asset.base64
-          ? `data:${mimeType};base64,${asset.base64}`
-          : asset.uri;
-        setProfilePicture(previewUri);
-        setProfilePhotoUpload({ uri: asset.uri, name, type: mimeType, file: asset.file });
-      }
-    } catch (error) {
-      console.error('Error picking image:', error);
-    }
-  };
-
   const validate = (): boolean => {
-    const nameErr = validateRequiredField(fullName, 'Full name');
-    const emailErr = validateEmail(email);
-    const passwordErr =
-      !password || !password.trim()
-        ? 'Password is required'
-        : password.length < 8
-        ? 'Password must be at least 8 characters'
-        : undefined;
-    setErrors({ fullName: nameErr, email: emailErr, password: passwordErr });
-    return !nameErr && !emailErr && !passwordErr;
+    let isValid = true;
+    const newErrors: FieldErrors = {};
+
+    if (!fin || fin.trim().length < 5) {
+      newErrors.fin = 'National ID (FIN) is required';
+      isValid = false;
+    }
+
+    if (!pin || pin.length < 4) {
+      newErrors.pin = 'PIN must be at least 4 digits';
+      isValid = false;
+    }
+
+    setErrors(newErrors);
+    return isValid;
   };
 
   const handleSignup = async () => {
     if (!validate()) return;
     setIsLoading(true);
     try {
-      const sanitizedPhone = phone.trim() || undefined;
-      const user = await authService.signup(
-        fullName,
-        email,
-        password,
-        sanitizedPhone,
-        profilePhotoUpload ?? undefined
-      );
-      if (profilePicture) {
-        user.profilePicture = profilePicture;
-        await authService.updateUserProfile(user);
-      }
-      await authService.logout();
-      alert('Account created successfully! Please login with your credentials.');
+      await holderService.register(fin, pin);
+      alert('Wallet registered successfully! Please login with your PIN.');
       router.replace('/login');
     } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Could not create account. Please try again.';
-      setErrors((prev) => ({ ...prev, password: msg }));
+      const msg = error instanceof Error ? error.message : 'Registration failed. Please try again.';
+      setErrors((prev) => ({ ...prev, pin: msg }));
     } finally {
       setIsLoading(false);
     }
@@ -125,7 +77,176 @@ export default function SignupScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="always">
-          <View style={[styles.responsiveWrapper, { width: contentWidth }]}>
+          <View style={[styles.responsiveWrapper]}>
+            <FadeInSection>
+              <View style={styles.header}>
+                <Text style={styles.title}>Register Wallet</Text>
+                <Text style={styles.subtitle}>Enter your National ID (FIN) and a secure PIN</Text>
+              </View>
+            </FadeInSection>
+
+            <FadeInSection delay={80}>
+              <View style={styles.card}>
+                <View style={styles.form}>
+                  <View style={styles.inputContainer}>
+                    <Text style={styles.label}>National ID (FIN)</Text>
+                    <View style={[
+                      styles.inputWrapper, 
+                      focused.fin && styles.inputWrapperFocused,
+                      errors.fin && styles.inputWrapperError
+                    ]}>
+                      <Ionicons name="card-outline" size={20} color={focused.fin ? appTheme.colors.primary : appTheme.colors.textSecondary} />
+                      <TextInput
+                        ref={finRef}
+                        style={styles.input}
+                        placeholder="e.g. 12345678"
+                        value={fin}
+                        onChangeText={setFin}
+                        onFocus={() => setFieldFocus('fin', true)}
+                        onBlur={() => setFieldFocus('fin', false)}
+                        keyboardType="default"
+                        autoCapitalize="characters"
+                      />
+                    </View>
+                    {errors.fin && <Text style={styles.errorText}>{errors.fin}</Text>}
+                  </View>
+
+                  <View style={styles.inputContainer}>
+                    <Text style={styles.label}>Secure PIN</Text>
+                    <View style={[
+                      styles.inputWrapper, 
+                      focused.pin && styles.inputWrapperFocused,
+                      errors.pin && styles.inputWrapperError
+                    ]}>
+                      <Ionicons name="lock-closed-outline" size={20} color={focused.pin ? appTheme.colors.primary : appTheme.colors.textSecondary} />
+                      <TextInput
+                        ref={pinRef}
+                        style={styles.input}
+                        placeholder="minimum 4 digits"
+                        value={pin}
+                        onChangeText={setPin}
+                        onFocus={() => setFieldFocus('pin', true)}
+                        onBlur={() => setFieldFocus('pin', false)}
+                        keyboardType="numeric"
+                        secureTextEntry
+                        maxLength={8}
+                      />
+                    </View>
+                    {errors.pin && <Text style={styles.errorText}>{errors.pin}</Text>}
+                  </View>
+
+                  <Button
+                    title="Register Wallet"
+                    onPress={handleSignup}
+                    loading={isLoading}
+                    style={styles.button}
+                    size="large"
+                  />
+                  
+                  <View style={styles.footer}>
+                    <Text style={styles.footerText}>Already have a wallet?</Text>
+                    <Button 
+                      title="Login" 
+                      variant="text" 
+                      onPress={() => router.push('/login')} 
+                    />
+                  </View>
+                </View>
+              </View>
+            </FadeInSection>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </ScreenBackground>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: {
+    padding: appTheme.spacing.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: '100%',
+  },
+  responsiveWrapper: {
+    width: '100%',
+    maxWidth: 400,
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: appTheme.spacing.xl,
+  },
+  title: {
+    fontSize: normalize(28),
+    fontWeight: 'bold',
+    color: appTheme.colors.text,
+    marginBottom: appTheme.spacing.xs,
+  },
+  subtitle: {
+    fontSize: normalize(16),
+    color: appTheme.colors.textSecondary,
+    textAlign: 'center',
+  },
+  card: {
+    backgroundColor: appTheme.colors.card,
+    borderRadius: appTheme.borderRadius.xl,
+    padding: appTheme.spacing.lg,
+    ...appTheme.shadows.medium,
+  },
+  form: {
+    gap: appTheme.spacing.md,
+  },
+  inputContainer: {
+    marginBottom: appTheme.spacing.sm,
+  },
+  label: {
+    fontSize: normalize(14),
+    fontWeight: '600',
+    color: appTheme.colors.text,
+    marginBottom: appTheme.spacing.xs,
+  },
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: appTheme.colors.border,
+    borderRadius: appTheme.borderRadius.md,
+    paddingHorizontal: appTheme.spacing.md,
+    height: 54,
+    backgroundColor: appTheme.colors.background,
+  },
+  inputWrapperFocused: {
+    borderColor: appTheme.colors.primary,
+    borderWidth: 2,
+  },
+  inputWrapperError: {
+    borderColor: appTheme.colors.error,
+  },
+  input: {
+    flex: 1,
+    marginLeft: appTheme.spacing.sm,
+    fontSize: normalize(16),
+    color: appTheme.colors.text,
+  },
+  errorText: {
+    color: appTheme.colors.error,
+    fontSize: normalize(12),
+    marginTop: 4,
+  },
+  button: {
+    marginTop: appTheme.spacing.sm,
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: appTheme.spacing.md,
+  },
+  footerText: {
+    color: appTheme.colors.textSecondary,
+    fontSize: normalize(14),
+  },
+});
             {/* Header */}
             <FadeInSection>
               <View style={styles.header}>
