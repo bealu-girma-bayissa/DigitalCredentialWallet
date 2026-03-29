@@ -5,9 +5,10 @@ import { styles } from '../styles';
 
 interface IDCardProps {
     finNumber: string;
+    fullName: string;
 }
 
-export function IDCard({ finNumber }: IDCardProps) {
+export function IDCard({ finNumber, fullName }: IDCardProps) {
     return (
         <View style={styles.idCard}>
             <View style={styles.idCardPattern} />
@@ -23,8 +24,14 @@ export function IDCard({ finNumber }: IDCardProps) {
                 </View>
             </View>
             <View style={styles.idCardBody}>
-                <Text style={styles.idLabel}>WALLET IDENTIFIER</Text>
-                <Text style={styles.idNumber}>{finNumber}</Text>
+                <View style={{ marginBottom: 12 }}>
+                    <Text style={styles.idLabel}>HOLDER NAME</Text>
+                    <Text style={[styles.idNumber, { fontSize: 18, letterSpacing: 0.5 }]}>{fullName.toUpperCase()}</Text>
+                </View>
+                <View>
+                    <Text style={styles.idLabel}>WALLET IDENTIFIER</Text>
+                    <Text style={styles.idNumber}>{finNumber}</Text>
+                </View>
             </View>
             <View style={styles.idCardFooter}>
                 <View style={styles.flagStripesSmall}>

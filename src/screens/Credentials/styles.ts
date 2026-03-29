@@ -133,6 +133,25 @@ export const styles = StyleSheet.create({
     listOptionActive: { borderColor: appTheme.colors.primary, backgroundColor: appTheme.colors.primarySoft },
     listOptionLabel: { fontSize: appTheme.typography.size.bodyMd, color: appTheme.colors.text },
     listOptionLabelActive: { fontWeight: 'bold', color: appTheme.colors.primary },
+    dynamicForm: { gap: 16 },
+    formGroup: { gap: 8 },
+    fieldLabel: { fontSize: appTheme.typography.size.captionMd, fontWeight: 'bold', color: appTheme.colors.textMuted },
+    textInput: {
+        backgroundColor: appTheme.colors.background,
+        borderRadius: appTheme.radius.md,
+        padding: 14,
+        borderWidth: 1,
+        borderColor: appTheme.colors.borderStrong,
+        fontSize: appTheme.typography.size.bodyMd,
+        color: appTheme.colors.text,
+    },
+    emptySchema: {
+        fontSize: appTheme.typography.size.captionMd,
+        color: appTheme.colors.textSubtle,
+        fontStyle: 'italic',
+        textAlign: 'center',
+        paddingVertical: 12,
+    },
 });
 
 function normalize(size: number) {

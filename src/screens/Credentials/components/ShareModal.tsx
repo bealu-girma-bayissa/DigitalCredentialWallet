@@ -4,13 +4,14 @@ import { Alert, Image, Modal, ScrollView, Text, TouchableOpacity, View } from 'r
 import { Button } from '../../../components/common';
 import { appTheme } from '@/src/constants/design';
 import type { Credential } from '../../../services/api/types';
+import type { DecentralizedCredential } from '@/src/types/credential';
 import { presentationService } from '../../../services/presentation';
 import { formatClaimValue, getCredentialClaims, humanizeKey } from '../../../utils/uiHelpers';
 import { styles } from '../styles';
 
 interface ShareModalProps {
     visible: boolean;
-    credential: Credential | null;
+    credential: Credential | DecentralizedCredential | null;
     onClose: () => void;
 }
 

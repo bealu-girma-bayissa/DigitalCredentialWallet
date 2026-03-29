@@ -5,4 +5,4 @@ export { default as EmptyState } from './EmptyState';
 export { default as FadeInSection } from './FadeInSection';
 export { default as ScreenBackground } from './ScreenBackground';
 export { default as SkeletonLoader } from './SkeletonLoader';
-
+export { default as SyncIndicator } from './SyncIndicator';

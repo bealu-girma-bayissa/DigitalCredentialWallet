@@ -72,6 +72,40 @@ class CredentialApi {
         }
         return [];
     }
+
+    /**
+     * Accepts a credential offer from the issuer.
+     * Returns the signed JWT and rendering metadata.
+     */
+    async acceptOffer(offerId: string, holderDid: string): Promise<any> {
+        const token = await authService.getToken();
+        if (!token) throw new Error('Not authenticated.');
+        
+        return await this.apiClient.post<any>(
+            `/credentials/requests/${offerId}/approve/`, // Aligning with the request lifecycle logic
+            { holder_did: holderDid },
+            token
+        );
+    }
+
+    /**
+     * Discovery - Gets fields for a specific credential type.
+     */
+    async getCredentialSchemaFields(typeId: string): Promise<any> {
+        const token = await authService.getToken();
+        if (!token) throw new Error('Not authenticated.');
+        return await this.apiClient.get<any>(`/credentials/schemas/${typeId}/fields/`, token);
+    }
+
+    /**
+     * Retrieval - Gets a holder-friendly display representation of a credential.
+     */
+    async getHolderFriendlyDisplay(credentialId: string): Promise<any> {
+        const token = await authService.getToken();
+        if (!token) throw new Error('Not authenticated.');
+        return await this.apiClient.get<any>(`/credentials/display/${credentialId}/`, token);
+    }
 }
 
 export const credentialApi = new CredentialApi();
+

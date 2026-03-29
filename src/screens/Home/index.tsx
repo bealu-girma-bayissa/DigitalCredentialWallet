@@ -22,15 +22,21 @@ export default function HomeScreen() {
         pendingRequests,
         recentActivities,
         isLoading,
-        activeCount
+        activeCount,
+        finNumber
     } = useHome();
 
     const isLargeScreen = width >= 768;
     const contentWidth = isLargeScreen ? appTheme.layout.maxWidth : '100%';
     const userName = authState.user?.identity?.full_name || 'User';
+    // Use the actual full name for the primary welcome message
+    const welcomeName = userName;
+    // For the initial in profile placeholder, keep firstName
     const firstName = userName.split(' ')[0];
-    // FIN is stored in secure storage; we show a placeholder until loaded.
-    const finNumber = '•••• •••• ••••';
+    // Use the dynamic FIN number from useHome, formatted
+    const formattedFin = finNumber 
+        ? finNumber.replace(/(.{4})/g, '$1 ').trim() 
+        : '•••• •••• ••••';
 
     return (
         <ScreenBackground>
@@ -47,8 +53,8 @@ export default function HomeScreen() {
                                         resizeMode="contain"
                                     />
                                     <View>
-                                        <Text style={styles.greetingText}>Good day,</Text>
-                                        <Text style={styles.userNameText}>{firstName}</Text>
+                                        <Text style={styles.greetingText}>Welcome back,</Text>
+                                        <Text style={[styles.userNameText, { fontSize: welcomeName.length > 15 ? 18 : 24 }]} numberOfLines={1}>{welcomeName}</Text>
                                     </View>
                                 </View>
                                 <TouchableOpacity style={styles.profileBtn} onPress={() => router.push('/(tabs)/settings')}>
@@ -63,7 +69,7 @@ export default function HomeScreen() {
                                 </TouchableOpacity>
                             </View>
 
-                            <IDCard finNumber={finNumber} />
+                            <IDCard finNumber={formattedFin} fullName={welcomeName} />
                         </View>
                     </FadeInSection>
 

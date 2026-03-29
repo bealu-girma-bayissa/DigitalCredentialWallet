@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import type { Credential, CredentialRequest } from '../../../services/api/types';
+import type { CredentialRequest } from '../../../services/api/types';
 import { credentialRequestService } from '../../../services/credentialRequest';
 import { credentialService } from '../../../services/credentials';
+import { DecentralizedCredential } from '@/src/types/credential';
 import { CredentialTypeOption, OrganizationOption, OrganizationTypeOption } from '../types';
 import { normalizeCredentialType, normalizeOrganization, normalizeOrganizationType } from '../utils';
 
 export function useCredentials() {
-    const [credentials, setCredentials] = useState<Credential[]>([]);
+    const [credentials, setCredentials] = useState<DecentralizedCredential[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [pendingRequests, setPendingRequests] = useState<CredentialRequest[]>([]);
 
@@ -21,7 +22,7 @@ export function useCredentials() {
     const loadCredentials = async () => {
         setIsLoading(true);
         try {
-            const data = await credentialService.listCredentials();
+            const data = await credentialService.getStoredCredentials();
             setCredentials(Array.isArray(data) ? data : []);
         } catch (error) {
             console.error('Failed to load credentials:', error);

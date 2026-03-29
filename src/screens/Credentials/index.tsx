@@ -6,6 +6,7 @@ import { Badge, EmptyState, ScreenBackground, SkeletonLoader } from '../../compo
 import { appTheme } from '@/src/constants/design';
 import { activityService } from '../../services/activity';
 import type { Credential } from '../../services/api/types';
+import { credentialService } from '../../services/credentials';
 import { walletService } from '../../services/wallet';
 
 import { CredentialCard } from './components/CredentialCard';
@@ -14,6 +15,8 @@ import { RequestModal } from './components/RequestModal';
 import { ShareModal } from './components/ShareModal';
 import { useCredentials } from './hooks/useCredentials';
 import { styles } from './styles';
+
+import { DecentralizedCredential } from '@/src/types/credential';
 
 export default function CredentialsScreen() {
     const {
@@ -29,25 +32,25 @@ export default function CredentialsScreen() {
         loadCredentialTypes
     } = useCredentials();
 
-    const [selectedCredential, setSelectedCredential] = useState<Credential | null>(null);
+    const [selectedCredential, setSelectedCredential] = useState<DecentralizedCredential | null>(null);
     const [showDetailModal, setShowDetailModal] = useState(false);
     const [showRequestModal, setShowRequestModal] = useState(false);
     const [showShareModal, setShowShareModal] = useState(false);
-    const [activeFilter, setActiveFilter] = useState<'all' | 'active' | 'revoked' | 'requests'>('all');
+    const [activeFilter, setActiveFilter] = useState<'all' | 'ACTIVE' | 'REVOKED' | 'requests'>('all');
 
-    const handleViewDetails = (credential: Credential) => {
+    const handleViewDetails = (credential: DecentralizedCredential) => {
         setSelectedCredential(credential);
         setShowDetailModal(true);
         activityService.recordActivity(
             'credential_viewed',
-            `Viewed ${credential.credential_type_name ?? credential.credential_type}`,
+            `Viewed ${credential.render_metadata.title}`,
             `Opened details`,
             credential.id,
-            credential.credential_type
+            'VC'
         );
     };
 
-    const handleShare = (credential: Credential) => {
+    const handleShare = (credential: DecentralizedCredential) => {
         setSelectedCredential(credential);
         setShowShareModal(true);
     };
@@ -71,20 +74,32 @@ export default function CredentialsScreen() {
             <View style={styles.header}>
                 <View style={styles.headerTop}>
                     <Text style={styles.title}>My Vault</Text>
-                    <TouchableOpacity style={styles.addBtn} onPress={handleOpenRequestModal}>
-                        <Ionicons name="add" size={20} color="#fff" />
-                        <Text style={styles.addBtnText}>Request</Text>
-                    </TouchableOpacity>
+                    <View style={{ flexDirection: 'row', gap: 8 }}>
+                        <TouchableOpacity 
+                            style={[styles.addBtn, { backgroundColor: appTheme.colors.success }]} 
+                            onPress={async () => {
+                                await credentialService.createSampleCredential('ID');
+                                loadCredentials();
+                                alert('Sample Digital ID issued to local vault!');
+                            }}
+                        >
+                            <Ionicons name="flask" size={16} color="#fff" />
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.addBtn} onPress={handleOpenRequestModal}>
+                            <Ionicons name="add" size={20} color="#fff" />
+                            <Text style={styles.addBtnText}>Request</Text>
+                        </TouchableOpacity>
+                    </View>
                 </View>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterBar}>
-                    {(['all', 'active', 'revoked', 'requests'] as const).map((filter) => (
+                    {(['all', 'ACTIVE', 'REVOKED', 'requests'] as const).map((filter) => (
                         <TouchableOpacity
                             key={filter}
                             style={[styles.filterChip, activeFilter === filter && styles.filterChipActive]}
                             onPress={() => setActiveFilter(filter)}
                         >
                             <Text style={[styles.filterText, activeFilter === filter && styles.filterTextActive]}>
-                                {filter.charAt(0).toUpperCase() + filter.slice(1)}
+                                {filter === 'all' ? 'All' : filter === 'requests' ? 'Requests' : filter}
                             </Text>
                             {filter === 'requests' && pendingRequests.length > 0 && (
                                 <View style={styles.badgeCount}>
@@ -138,7 +153,7 @@ export default function CredentialsScreen() {
                 ) : (
                     <View style={styles.credList}>
                         {credentials
-                            .filter(c => activeFilter === 'all' || c.status.toLowerCase() === activeFilter)
+                            .filter(c => activeFilter === 'all' || (c.status?.toUpperCase() === activeFilter) || (c.status?.toLowerCase() === activeFilter))
                             .map(c => (
                                 <CredentialCard
                                     key={c.id}

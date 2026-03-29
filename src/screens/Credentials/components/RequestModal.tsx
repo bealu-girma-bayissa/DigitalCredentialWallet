@@ -3,9 +3,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { Button } from '../../../components/common';
 import { appTheme } from '@/src/constants/design';
-import { credentialRequestService } from '../../../services/credentialRequest';
+import { credentialService } from '../../../services/credentials';
 import { styles } from '../styles';
-import { CredentialTypeOption, OrganizationOption, OrganizationTypeOption } from '../types';
+import { CredentialTypeOption, OrganizationOption, OrganizationTypeOption, SchemaField } from '../types';
+import { TextInput } from 'react-native';
 
 interface RequestModalProps {
     visible: boolean;
@@ -25,7 +26,9 @@ export function RequestModal({
     const [selectedOrganizationType, setSelectedOrganizationType] = useState('');
     const [selectedOrganization, setSelectedOrganization] = useState('');
     const [selectedCredentialType, setSelectedCredentialType] = useState('');
-    const [requestNote, setRequestNote] = useState('');
+    const [schemaFields, setSchemaFields] = useState<SchemaField[]>([]);
+    const [formData, setFormData] = useState<Record<string, string>>({});
+    const [isLoadingSchema, setIsLoadingSchema] = useState(false);
     const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
 
     useEffect(() => {
@@ -34,6 +37,37 @@ export function RequestModal({
             loadCredentialTypes(selectedOrganizationType);
         }
     }, [selectedOrganizationType]);
+
+    useEffect(() => {
+        if (selectedCredentialType) {
+            fetchSchema(selectedCredentialType);
+        } else {
+            setSchemaFields([]);
+            setFormData({});
+        }
+    }, [selectedCredentialType]);
+
+    const fetchSchema = async (typeId: string) => {
+        setIsLoadingSchema(true);
+        try {
+            const response = await credentialService.getSchemaFields(typeId);
+            const fields = (response?.fields || []) as SchemaField[];
+            setSchemaFields(fields.sort((a, b) => a.display_order - b.display_order));
+            
+            // Initialize form data
+            const initial: Record<string, string> = {};
+            fields.forEach(f => initial[f.field_name] = '');
+            setFormData(initial);
+        } catch (error) {
+            console.error('Failed to load schema:', error);
+        } finally {
+            setIsLoadingSchema(false);
+        }
+    };
+
+    const handleInputChange = (field: string, value: string) => {
+        setFormData(prev => ({ ...prev, [field]: value }));
+    };
 
     const filteredCredentialTypes = useMemo(() => {
         if (credentialTypes.length === 0) return [];
@@ -46,12 +80,17 @@ export function RequestModal({
             Alert.alert('Missing Info', 'Please select organization and credential type');
             return;
         }
+
+        // Validate required fields
+        const missing = schemaFields.filter(f => f.is_required && !formData[f.field_name]);
+        if (missing.length > 0) {
+            Alert.alert('Missing Data', `The following fields are required: ${missing.map(f => f.label).join(', ')}`);
+            return;
+        }
+
         setIsSubmittingRequest(true);
         try {
-            await credentialRequestService.createRequest(selectedOrganization, selectedCredentialType, {
-                note: requestNote,
-                requested_at: new Date().toISOString()
-            });
+            await credentialRequestService.createRequest(selectedOrganization, selectedCredentialType, formData);
             Alert.alert('Success', 'Credential request submitted successfully!');
             onSuccess();
             onClose();
@@ -121,10 +160,39 @@ export function RequestModal({
                                     </View>
                                 </>
                             )}
+                            {selectedCredentialType && (
+                                <>
+                                    <Text style={styles.formLabel}>4. Required Information</Text>
+                                    {isLoadingSchema ? (
+                                        <SkeletonLoader width="100%" height={100} borderRadius={12} />
+                                    ) : (
+                                        <View style={styles.dynamicForm}>
+                                            {schemaFields.map(field => (
+                                                <View key={field.field_name} style={styles.formGroup}>
+                                                    <Text style={styles.fieldLabel}>
+                                                        {field.label} {field.is_required && <Text style={{ color: appTheme.colors.error }}>*</Text>}
+                                                    </Text>
+                                                    <TextInput
+                                                        style={styles.textInput}
+                                                        placeholder={`Enter ${field.label.toLowerCase()}`}
+                                                        value={formData[field.field_name]}
+                                                        onChangeText={(val) => handleInputChange(field.field_name, val)}
+                                                        placeholderTextColor={appTheme.colors.textSubtle}
+                                                        keyboardType={field.type === 'number' ? 'numeric' : 'default'}
+                                                    />
+                                                </View>
+                                            ))}
+                                            {schemaFields.length === 0 && (
+                                                <Text style={styles.emptySchema}>No additional information required for this type.</Text>
+                                            )}
+                                        </View>
+                                    )}
+                                </>
+                            )}
                             <Button
                                 title="Submit Request"
                                 onPress={handleSubmitRequest}
-                                disabled={!selectedCredentialType || isSubmittingRequest}
+                                disabled={!selectedCredentialType || isSubmittingRequest || isLoadingSchema}
                                 loading={isSubmittingRequest}
                                 variant="primary"
                                 fullWidth

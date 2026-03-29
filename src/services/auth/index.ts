@@ -279,6 +279,11 @@ class AuthService {
     return storageService.retrieveData<User>(AUTH_KEYS.USER);
   }
 
+  /** Return the stored FIN identifier, or null. */
+  async getFin(): Promise<string | null> {
+    return storageService.retrieveData<string>(AUTH_KEYS.FIN);
+  }
+
   // ── Password management ──────────────────────────────────────────────────
 
   /**

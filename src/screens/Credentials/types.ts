@@ -17,3 +17,11 @@ export type CredentialTypeOption = {
     description?: string;
     allowed_organization_type?: string;
 };
+
+export type SchemaField = {
+    field_name: string;
+    label: string;
+    type: 'text' | 'number' | 'date';
+    is_required: boolean;
+    display_order: number;
+};

@@ -35,6 +35,17 @@ export const actionStyles = StyleSheet.create({
         color: 'rgba(255, 255, 255, 0.8)',
         fontSize: normalize(12),
     },
+    actionArrow: {
+        width: normalize(32),
+        height: normalize(32),
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    startRow: {
+        flexDirection: 'row',
+        gap: normalize(12),
+        marginBottom: normalize(24),
+    },
 });
 
 export const statStyles = StyleSheet.create({

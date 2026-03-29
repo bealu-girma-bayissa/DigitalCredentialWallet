@@ -4,30 +4,36 @@ import { Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { Button } from '../../../components/common';
 import { appTheme } from '@/src/constants/design';
 import type { Credential } from '../../../services/api/types';
+import { DecentralizedCredential } from '@/src/types/credential';
 import { formatClaimValue, getCredentialClaims, humanizeKey } from '../../../utils/uiHelpers';
 import { styles } from '../styles';
 
 interface CredentialDetailsModalProps {
     visible: boolean;
-    credential: Credential | null;
+    credential: Credential | DecentralizedCredential | null;
     onClose: () => void;
-    onShare: (credential: Credential) => void;
+    onShare: (credential: Credential | DecentralizedCredential) => void;
 }
 
 export function CredentialDetailsModal({ visible, credential, onClose, onShare }: CredentialDetailsModalProps) {
     if (!credential) return null;
 
-    const typeLabel = credential.credential_type_name ?? credential.credential_type;
+    const isDecentralized = 'render_metadata' in credential;
+    const typeLabel = (isDecentralized 
+        ? (credential as DecentralizedCredential).render_metadata.title 
+        : (credential as Credential).credential_type_name ?? (credential as Credential).credential_type) || 'Credential';
+    
+    const status = credential.status || 'ACTIVE';
 
     const getCredentialIcon = (type: string): keyof typeof Ionicons.glyphMap => {
-        const lowerType = type.toLowerCase();
+        const lowerType = type?.toLowerCase() || '';
         if (lowerType.includes('government') || lowerType.includes('national id')) return 'shield-checkmark';
         if (lowerType.includes('driver') || lowerType.includes('license')) return 'car';
         return 'document-text';
     };
 
     const getStatusColor = (status: string) => {
-        switch (status.toLowerCase()) {
+        switch (status?.toLowerCase() || '') {
             case 'active': return appTheme.colors.success;
             case 'revoked': return appTheme.colors.danger;
             default: return appTheme.colors.textSubtle;
@@ -50,10 +56,14 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                                 <Ionicons name={getCredentialIcon(typeLabel)} size={40} color={appTheme.colors.primary} />
                             </View>
                             <Text style={styles.detailType}>{typeLabel}</Text>
-                            <Text style={styles.detailIssuer}>{credential.organization_name ?? 'National Authority'}</Text>
-                            <View style={[styles.detailBadge, { backgroundColor: getStatusColor(credential.status) + '15' }]}>
-                                <Text style={[styles.detailBadgeText, { color: getStatusColor(credential.status) }]}>
-                                    {credential.status.toUpperCase()}
+                            <Text style={styles.detailIssuer}>
+                                {isDecentralized 
+                                    ? (credential as DecentralizedCredential).render_metadata.issuer_name 
+                                    : (credential as Credential).organization_name ?? 'National Authority'}
+                            </Text>
+                            <View style={[styles.detailBadge, { backgroundColor: getStatusColor(status) + '15' }]}>
+                                <Text style={[styles.detailBadgeText, { color: getStatusColor(status) }]}>
+                                    {status.toUpperCase()}
                                 </Text>
                             </View>
                         </View>

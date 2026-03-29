@@ -137,4 +137,24 @@ export const cardStyles = StyleSheet.create({
         color: appTheme.colors.textSubtle,
         marginTop: 2,
     },
+    list: {
+        width: '100%',
+    },
+    emptyActivity: {
+        paddingVertical: normalize(20),
+        alignItems: 'center',
+    },
+    emptyActivityText: {
+        fontSize: normalize(13),
+        color: appTheme.colors.textSubtle,
+        fontFamily: appTheme.typography.familyBody,
+    },
+    nationalIndicator: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        bottom: 0,
+        width: normalize(4),
+        backgroundColor: appTheme.colors.primary,
+    },
 });

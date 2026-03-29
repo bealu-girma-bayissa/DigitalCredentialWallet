@@ -3,20 +3,20 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Badge } from '../../../components/common';
 import { appTheme } from '@/src/constants/design';
-import type { Credential } from '../../../services/api/types';
+import { DecentralizedCredential } from '@/src/types/credential';
 import { styles } from '../styles';
 
 interface CredentialItemProps {
-    credential: Credential;
+    credential: DecentralizedCredential;
     onPress: () => void;
 }
 
 export function CredentialItem({ credential, onPress }: CredentialItemProps) {
-    const typeName = credential.credential_type_name ?? credential.credential_type;
-    const isNationalId = typeName.toLowerCase().includes('national id') || typeName.toLowerCase().includes('credential');
+    const typeName = credential.render_metadata.title;
+    const isNationalId = typeName?.toLowerCase()?.includes('national id') || typeName?.toLowerCase()?.includes('fayda');
 
     const getCredentialIcon = (type: string): keyof typeof Ionicons.glyphMap => {
-        const t = type.toLowerCase();
+        const t = type?.toLowerCase() || '';
         if (t.includes('government') || t.includes('national id') || t.includes('credential')) return 'shield-checkmark';
         if (t.includes('driver') || t.includes('license')) return 'car';
         if (t.includes('passport')) return 'document';
@@ -41,9 +41,9 @@ export function CredentialItem({ credential, onPress }: CredentialItemProps) {
                 </View>
                 <View style={styles.credInfo}>
                     <Text style={styles.credType} numberOfLines={1}>{typeName}</Text>
-                    <Text style={styles.credIssuer} numberOfLines={1}>{credential.organization_name ?? 'National Authority'}</Text>
+                    <Text style={styles.credIssuer} numberOfLines={1}>{credential.render_metadata.issuer_name}</Text>
                 </View>
-                <Badge label={credential.status.toUpperCase()} tone={credential.status === 'active' ? 'success' : 'error'} />
+                <Badge label={credential.status} tone={credential.status === 'ACTIVE' ? 'success' : 'error'} />
             </View>
             {isNationalId && <View style={styles.nationalIndicator} />}
         </TouchableOpacity>

@@ -1,5 +1,6 @@
 import { appTheme } from '../constants/design';
 import type { Credential, CredentialClaimAttribute } from '../services/api/types';
+import type { DecentralizedCredential } from '../types/credential';
 
 /**
  * Returns the accent strip color for a credential based on its status.
@@ -30,14 +31,25 @@ function isClaimRecord(value: unknown): value is ClaimRecord {
  * Priority: claims -> claim_attributes -> legacy credential_data.
  */
 export function getCredentialClaims(
-  credential: Pick<Credential, 'claims' | 'claim_attributes' | 'credential_data'>
+  credential: Pick<Credential, 'claims' | 'claim_attributes' | 'credential_data'> | DecentralizedCredential
 ): ClaimRecord {
-  if (isClaimRecord(credential.claims)) {
-    return credential.claims;
+  // Handle DecentralizedCredential
+  if ('fields' in credential && Array.isArray(credential.fields)) {
+    return credential.fields.reduce<ClaimRecord>((acc, field) => {
+      acc[field.label] = field.value;
+      return acc;
+    }, {});
+  }
+  
+  // Handle legacy Credential
+  const legacyCred = credential as Credential;
+
+  if (isClaimRecord(legacyCred.claims)) {
+    return legacyCred.claims;
   }
 
-  if (Array.isArray(credential.claim_attributes) && credential.claim_attributes.length > 0) {
-    return credential.claim_attributes.reduce<ClaimRecord>((acc, attribute) => {
+  if (Array.isArray(legacyCred.claim_attributes) && legacyCred.claim_attributes.length > 0) {
+    return legacyCred.claim_attributes.reduce<ClaimRecord>((acc, attribute) => {
       if (attribute && typeof attribute.name === 'string' && attribute.name.trim()) {
         acc[attribute.name] = attribute.value;
       }
@@ -45,8 +57,8 @@ export function getCredentialClaims(
     }, {});
   }
 
-  if (isClaimRecord(credential.credential_data)) {
-    return credential.credential_data;
+  if (isClaimRecord(legacyCred.credential_data)) {
+    return legacyCred.credential_data;
   }
 
   return {};
@@ -57,10 +69,21 @@ export function getCredentialClaims(
  * Priority: claim_attributes -> claims -> legacy credential_data.
  */
 export function getCredentialClaimAttributes(
-  credential: Pick<Credential, 'claims' | 'claim_attributes' | 'credential_data'>
+  credential: Pick<Credential, 'claims' | 'claim_attributes' | 'credential_data'> | DecentralizedCredential
 ): CredentialClaimAttribute[] {
-  if (Array.isArray(credential.claim_attributes) && credential.claim_attributes.length > 0) {
-    return credential.claim_attributes.filter(
+  // Handle DecentralizedCredential
+  if ('fields' in credential && Array.isArray(credential.fields)) {
+    return credential.fields.map(field => ({
+      name: field.label,
+      value: field.value
+    }));
+  }
+
+  // Handle legacy Credential
+  const legacyCred = credential as Credential;
+
+  if (Array.isArray(legacyCred.claim_attributes) && legacyCred.claim_attributes.length > 0) {
+    return legacyCred.claim_attributes.filter(
       (attribute): attribute is CredentialClaimAttribute =>
         typeof attribute?.name === 'string' && attribute.name.trim().length > 0
     );
