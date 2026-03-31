@@ -4,14 +4,14 @@ import { appTheme } from '@/src/constants/design';
 export const baseStyles = StyleSheet.create({
     content: {
         paddingHorizontal: appTheme.spacing.screenH,
-        paddingTop: appTheme.spacing.screenTop,
+        paddingTop: appTheme.spacing.xl,
         paddingBottom: 132,
         gap: appTheme.spacing.xl,
     },
     title: {
-        fontSize: appTheme.typography.size.hero,
+        fontSize: appTheme.typography.size.titleLg,
         fontWeight: appTheme.typography.weight.heavy,
-        fontFamily: appTheme.typography.familyHeading,
+        fontFamily: appTheme.typography.familyBody,
         color: appTheme.colors.text,
         letterSpacing: -0.5,
     },
@@ -20,6 +20,12 @@ export const baseStyles = StyleSheet.create({
         fontSize: appTheme.typography.size.body,
         fontFamily: appTheme.typography.familyBody,
         color: appTheme.colors.textMuted,
+    },
+    sectionTitle: {
+        fontSize: appTheme.typography.size.bodyLg,
+        fontWeight: appTheme.typography.weight.bold,
+        color: appTheme.colors.text,
+        marginBottom: 8,
     },
     stepBadgeRow: {
         flexDirection: 'row',
@@ -33,7 +39,7 @@ export const baseStyles = StyleSheet.create({
         alignItems: 'center', justifyContent: 'center',
     },
     stepBadgeText: {
-        fontSize: appTheme.typography.size.captionMd,
+        fontSize: appTheme.typography.size.caption,
         fontWeight: appTheme.typography.weight.bold,
         color: '#fff',
     },
@@ -41,7 +47,7 @@ export const baseStyles = StyleSheet.create({
         flex: 1,
         fontSize: appTheme.typography.size.bodyLg,
         fontWeight: appTheme.typography.weight.bold,
-        fontFamily: appTheme.typography.familyHeading,
+        fontFamily: appTheme.typography.familyBody,
         color: appTheme.colors.text,
     },
     selectionHelpers: {

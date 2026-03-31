@@ -4,7 +4,7 @@ import { appTheme } from '@/src/constants/design';
 export const styles = StyleSheet.create({
     content: {
         paddingHorizontal: appTheme.spacing.screenH,
-        paddingTop: appTheme.spacing.screenTop,
+        paddingTop: appTheme.spacing.xl,
         paddingBottom: 132,
         gap: appTheme.spacing.xl,
     },
@@ -20,10 +20,10 @@ export const styles = StyleSheet.create({
         backgroundColor: appTheme.colors.primarySoft,
     },
     title: {
-        fontSize: appTheme.typography.size.hero,
+        fontSize: appTheme.typography.size.titleLg,
         fontWeight: appTheme.typography.weight.bold,
         color: appTheme.colors.text,
-        fontFamily: appTheme.typography.familyHeading,
+        fontFamily: appTheme.typography.familyBody,
     },
     subtitle: {
         marginTop: 4,
@@ -38,7 +38,7 @@ export const styles = StyleSheet.create({
         fontSize: appTheme.typography.size.title,
         fontWeight: appTheme.typography.weight.bold,
         color: appTheme.colors.text,
-        fontFamily: appTheme.typography.familyHeading,
+        fontFamily: appTheme.typography.familyBody,
     },
     sectionSubtitle: {
         marginTop: 4,
@@ -52,7 +52,7 @@ export const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: appTheme.colors.border,
         overflow: 'hidden',
-        ...appTheme.shadow.soft,
+        ...appTheme.shadows.soft,
     },
     rowBorder: {
         borderBottomWidth: 1,

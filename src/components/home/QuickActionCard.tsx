@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     borderColor: appTheme.colors.border,
     padding: appTheme.spacing.lg,
     gap: 6,
-    ...appTheme.shadow.soft,
+    ...appTheme.shadows.soft,
   },
   pressed: {
     opacity: 0.9,
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: appTheme.typography.size.bodyLg,
     fontWeight: appTheme.typography.weight.semibold,
-    fontFamily: appTheme.typography.familyHeading,
+    fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.text,
   },
   subtitle: {

@@ -22,7 +22,7 @@ export const styles = StyleSheet.create({
         backgroundColor: appTheme.colors.primarySoft,
         alignItems: 'center',
         justifyContent: 'center',
-        ...appTheme.shadow.soft,
+        ...appTheme.shadows.soft,
     },
     title: {
         fontSize: appTheme.typography.size.title,
@@ -48,14 +48,14 @@ export const styles = StyleSheet.create({
         backgroundColor: appTheme.colors.surface,
         borderWidth: 1.5,
         borderColor: appTheme.colors.border,
-        ...appTheme.shadow.xs,
+        ...appTheme.shadows.soft,
     },
     chipActive: {
         backgroundColor: appTheme.colors.primary,
         borderColor: appTheme.colors.primary,
     },
     chipText: {
-        fontSize: appTheme.typography.size.captionMd,
+        fontSize: appTheme.typography.size.caption,
         fontWeight: 'bold',
         color: appTheme.colors.textMuted,
     },
@@ -72,7 +72,7 @@ export const styles = StyleSheet.create({
         borderRadius: 24,
         alignItems: 'center',
         justifyContent: 'center',
-        ...appTheme.shadow.xs,
+        ...appTheme.shadows.soft,
         backgroundColor: appTheme.colors.surface,
     },
     connector: {
@@ -91,7 +91,7 @@ export const styles = StyleSheet.create({
         padding: 16,
         marginBottom: 20,
         gap: 8,
-        ...appTheme.shadow.soft,
+        ...appTheme.shadows.soft,
     },
     cardTop: {
         flexDirection: 'row',

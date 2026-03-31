@@ -37,7 +37,7 @@ const variantConfig: Record<ButtonVariant, { bg: string; border: string; text: s
     bg: appTheme.colors.accent,
     border: appTheme.colors.accent,
     text: appTheme.colors.text,
-    pressedBg: appTheme.colors.accentBright,
+    pressedBg: appTheme.colors.accentSoft,
   },
   outline: {
     bg: 'transparent',    border: appTheme.colors.primary,
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',    letterSpacing: 0.2,
   },
   primaryShadow: {
-    ...appTheme.shadow.soft,
+    ...appTheme.shadows.soft,
   },
 });
 

@@ -2,7 +2,7 @@ import { appTheme } from './design';
 
 export const typography = {
   fontFamily: appTheme.typography.familyBody,
-  headingFamily: appTheme.typography.familyHeading,
+  headingFamily: appTheme.typography.familyBody,
 
   fontSize: {
     xs: appTheme.typography.size.caption,
@@ -12,7 +12,7 @@ export const typography = {
     xl: appTheme.typography.size.bodyLg,
     xxl: appTheme.typography.size.title,
     xxxl: 24,
-    display: appTheme.typography.size.hero,
+    display: appTheme.typography.size.titleLg,
   },
 
   fontWeight: {

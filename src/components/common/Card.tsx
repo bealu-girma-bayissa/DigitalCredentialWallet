@@ -23,10 +23,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: appTheme.colors.border,
     padding: appTheme.spacing.lg,
-    ...appTheme.shadow.soft,
+    ...appTheme.shadows.soft,
   },
   elevated: {
-    ...appTheme.shadow.medium,
+    ...appTheme.shadows.premium,
     borderColor: 'transparent',
   },
 });

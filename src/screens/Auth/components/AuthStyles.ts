@@ -1,13 +1,16 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Platform } from 'react-native';
 import { appTheme, normalize } from '@/src/constants/design';
 
+const isIOS = Platform.OS === 'ios';
+const isAndroid = Platform.OS === 'android';
+
 export const authStyles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: appTheme.colors.background },
+    container: { flex: 1, backgroundColor: '#04091A' },
     content: {
         flexGrow: 1,
         paddingHorizontal: appTheme.spacing.xl,
-        paddingTop: 60,
-        paddingBottom: 40,
+        paddingTop: normalize(50),
+        paddingBottom: normalize(40),
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -36,12 +39,15 @@ export const authStyles = StyleSheet.create({
         opacity: 0.5,
     },
     appName: {
-        fontSize: normalize(26),
+        fontSize: normalize(28),
         fontWeight: appTheme.typography.weight.heavy,
-        fontFamily: appTheme.typography.familyHeading,
-        color: appTheme.colors.primaryDeep,
+        fontFamily: appTheme.typography.familyBody,
+        color: '#fff',
         textAlign: 'center',
         letterSpacing: -0.5,
+        textShadowColor: 'rgba(0,0,0,0.5)',
+        textShadowOffset: { width: 0, height: 2 },
+        textShadowRadius: 8,
     },
     taglineRow: {
         flexDirection: 'row',
@@ -55,36 +61,47 @@ export const authStyles = StyleSheet.create({
         backgroundColor: appTheme.colors.borderStrong,
     },
     tagline: {
-        fontSize: normalize(14),
+        fontSize: normalize(13),
         fontFamily: appTheme.typography.familyBody,
-        color: appTheme.colors.textSubtle,
+        color: 'rgba(255,255,255,0.7)',
         fontWeight: appTheme.typography.weight.medium,
         textTransform: 'uppercase',
-        letterSpacing: 1,
+        letterSpacing: 2,
     },
     card: {
-        backgroundColor: appTheme.colors.surface,
-        borderRadius: appTheme.radius.xxl,
-        padding: normalize(24),
-        ...appTheme.shadow.medium,
+        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+        borderRadius: normalize(32),
+        padding: normalize(28),
         borderWidth: 1,
-        borderColor: appTheme.colors.border,
+        borderColor: 'rgba(255, 255, 255, 0.15)',
         width: '100%',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 20 },
+                shadowOpacity: 0.3,
+                shadowRadius: 40,
+            },
+            android: {
+                elevation: 10,
+            },
+            default: {}
+        }),
     },
     cardHeader: {
         marginBottom: normalize(20),
     },
     cardTitle: {
-        fontSize: normalize(22),
+        fontSize: normalize(24),
         fontWeight: appTheme.typography.weight.bold,
-        fontFamily: appTheme.typography.familyHeading,
-        color: appTheme.colors.text,
+        fontFamily: appTheme.typography.familyBody,
+        color: '#fff',
     },
     cardSubtitle: {
-        fontSize: normalize(14),
+        fontSize: normalize(15),
         fontFamily: appTheme.typography.familyBody,
-        color: appTheme.colors.textMuted,
-        marginTop: 4,
+        color: 'rgba(255,255,255,0.6)',
+        marginTop: normalize(4),
     },
     form: { gap: normalize(16) },
     fieldGroup: { gap: normalize(6) },
@@ -98,26 +115,25 @@ export const authStyles = StyleSheet.create({
     },
     inputRow: {
         flexDirection: 'row', alignItems: 'center',
-        backgroundColor: appTheme.colors.background,
-        borderRadius: appTheme.radius.md,
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+        borderRadius: appTheme.radius.lg,
         borderWidth: 1.5,
-        borderColor: 'transparent',
+        borderColor: 'rgba(255, 255, 255, 0.1)',
         paddingHorizontal: normalize(16),
-        height: normalize(52),
+        height: normalize(56),
         gap: normalize(12),
     },
     inputFocused: {
-        borderColor: appTheme.colors.primary,
-        backgroundColor: appTheme.colors.surface,
-        ...appTheme.shadow.xs,
+        borderColor: appTheme.colors.accent,
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
     },
-    inputError: { borderColor: appTheme.colors.danger, backgroundColor: appTheme.colors.dangerSoft },
+    inputError: { borderColor: appTheme.colors.danger, backgroundColor: 'rgba(225, 29, 72, 0.1)' },
     input: {
         flex: 1,
         height: '100%',
-        fontSize: normalize(14),
+        fontSize: normalize(15),
         fontFamily: appTheme.typography.familyBody,
-        color: appTheme.colors.text,
+        color: '#fff',
         paddingVertical: 0,
     },
     errorText: {
@@ -134,14 +150,14 @@ export const authStyles = StyleSheet.create({
         gap: normalize(8),
     },
     footerText: {
-        fontSize: normalize(14),
+        fontSize: normalize(15),
         fontFamily: appTheme.typography.familyBody,
-        color: appTheme.colors.textMuted,
+        color: 'rgba(255,255,255,0.6)',
     },
     footerLink: {
-        fontSize: normalize(14),
+        fontSize: normalize(15),
         fontFamily: appTheme.typography.familyBody,
-        color: appTheme.colors.primary,
+        color: appTheme.colors.accent,
         fontWeight: appTheme.typography.weight.bold,
     },
 });

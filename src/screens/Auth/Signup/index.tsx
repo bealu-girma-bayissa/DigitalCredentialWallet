@@ -18,8 +18,8 @@ import {
   View,
 } from 'react-native';
 
-import { appTheme } from '@/src/constants/design';
-import { Button } from '../../../components/common';
+import { appTheme, normalize } from '@/src/constants/design';
+import { Button, ProgressIndicator } from '../../../components/common';
 import { AuthLayout } from '../components/AuthLayout';
 import { authStyles as styles } from '../components/AuthStyles';
 import { useSignup } from './useSignup';
@@ -98,13 +98,13 @@ export default function SignupScreen() {
           <Ionicons
             name="id-card"
             size={20}
-            color={focused.fin ? appTheme.colors.primary : appTheme.colors.textSubtle}
+            color={focused.fin ? appTheme.colors.accent : 'rgba(255,255,255,0.4)'}
           />
           <TextInput
             ref={finRef}
             style={styles.input}
             placeholder="Enter your FIN"
-            placeholderTextColor={appTheme.colors.textSubtle}
+            placeholderTextColor="rgba(255,255,255,0.3)"
             autoCapitalize="characters"
             autoCorrect={false}
             value={fin}
@@ -149,13 +149,13 @@ export default function SignupScreen() {
           <Ionicons
             name="keypad"
             size={20}
-            color={focused.otp ? appTheme.colors.primary : appTheme.colors.textSubtle}
+            color={focused.otp ? appTheme.colors.accent : 'rgba(255,255,255,0.4)'}
           />
           <TextInput
             ref={otpRef}
             style={styles.input}
             placeholder="Enter OTP"
-            placeholderTextColor={appTheme.colors.textSubtle}
+            placeholderTextColor="rgba(255,255,255,0.3)"
             keyboardType="number-pad"
             value={otp}
             onChangeText={(v) => {
@@ -208,13 +208,13 @@ export default function SignupScreen() {
           <Ionicons
             name="mail"
             size={20}
-            color={focused.email ? appTheme.colors.primary : appTheme.colors.textSubtle}
+            color={focused.email ? appTheme.colors.accent : 'rgba(255,255,255,0.4)'}
           />
           <TextInput
             ref={emailRef}
             style={styles.input}
             placeholder="you@example.com"
-            placeholderTextColor={appTheme.colors.textSubtle}
+            placeholderTextColor="rgba(255,255,255,0.3)"
             keyboardType="email-address"
             autoCapitalize="none"
             value={email}
@@ -244,13 +244,13 @@ export default function SignupScreen() {
           <Ionicons
             name="lock-closed"
             size={20}
-            color={focused.password ? appTheme.colors.primary : appTheme.colors.textSubtle}
+            color={focused.password ? appTheme.colors.accent : 'rgba(255,255,255,0.4)'}
           />
           <TextInput
             ref={passwordRef}
             style={styles.input}
             placeholder="Minimum 8 characters"
-            placeholderTextColor={appTheme.colors.textSubtle}
+            placeholderTextColor="rgba(255,255,255,0.3)"
             secureTextEntry={!showPassword}
             value={password}
             onChangeText={(v) => {
@@ -265,7 +265,7 @@ export default function SignupScreen() {
             <Ionicons
               name={showPassword ? 'eye-off' : 'eye'}
               size={20}
-              color={appTheme.colors.textSubtle}
+              color="rgba(255,255,255,0.4)"
             />
           </TouchableOpacity>
         </Pressable>
@@ -300,6 +300,13 @@ export default function SignupScreen() {
       subtitle={stepSubtitles[step]}
       footer={footer}
     >
+      <ProgressIndicator 
+        steps={['FIN Check', 'OTP Verify', 'Security']} 
+        currentStep={step === 'fin' ? 1 : step === 'otp' ? 2 : 3} 
+        theme="dark"
+        style={{ marginBottom: normalize(40) }}
+      />
+
       {step === 'fin' && renderFinStep()}
       {step === 'otp' && renderOtpStep()}
       {step === 'credentials' && renderCredentialsStep()}

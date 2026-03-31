@@ -3,7 +3,7 @@ import React from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { getCredentialClaims } from '../../utils/uiHelpers';
-import { Button, EmptyState, FadeInSection, ScreenBackground, SkeletonLoader } from '../../components/common';
+import { Button, EmptyState, FadeInSection, ScreenBackground, SkeletonLoader, ProgressIndicator } from '../../components/common';
 import { appTheme } from '@/src/constants/design';
 import { ShareClaimItem } from './components/ShareClaimItem';
 import { ShareCredentialItem } from './components/ShareCredentialItem';
@@ -54,11 +54,16 @@ export default function ShareScreen() {
                     <Text style={styles.subtitle}>Choose what to disclose, then generate a QR code and share link.</Text>
                 </FadeInSection>
 
+                <FadeInSection delay={30} style={{ paddingHorizontal: 20 }}>
+                    <ProgressIndicator 
+                        steps={['Select', 'Disclose', 'Finalize']} 
+                        currentStep={!selectedCredential ? 1 : result ? 3 : 2} 
+                        style={{ marginBottom: 40 }}
+                    />
+                </FadeInSection>
+
                 <FadeInSection delay={40}>
-                    <View style={styles.stepBadgeRow}>
-                        <View style={styles.stepBadge}><Text style={styles.stepBadgeText}>1</Text></View>
-                        <Text style={styles.stepLabel}>Select Credential</Text>
-                    </View>
+                    <Text style={styles.sectionTitle}>1. Select Credential</Text>
                     {isLoading ? (
                         <View style={styles.skeletonList}>
                             {[0, 1, 2].map((i) => <SkeletonLoader key={i} width="100%" height={72} borderRadius={appTheme.radius.xl} />)}
@@ -82,8 +87,7 @@ export default function ShareScreen() {
                 {selectedCredential && (
                     <FadeInSection delay={60}>
                         <View style={styles.stepBadgeRow}>
-                            <View style={styles.stepBadge}><Text style={styles.stepBadgeText}>2</Text></View>
-                            <Text style={styles.stepLabel}>Choose Fields to Disclose</Text>
+                            <Text style={styles.sectionTitle}>2. Choose Fields to Disclose</Text>
                             <View style={styles.selectionHelpers}>
                                 <TouchableOpacity onPress={() => setSelectedClaims(claimKeys)}>
                                     <Text style={styles.helperText}>All</Text>

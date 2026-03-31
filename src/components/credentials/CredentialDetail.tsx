@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     padding: appTheme.spacing.xl,
     justifyContent: 'space-between',
     marginBottom: appTheme.spacing.xl,
-    ...appTheme.shadow.medium,
+    ...appTheme.shadows.premium,
   },
   headerTop: {
     flexDirection: 'row',
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: appTheme.typography.size.titleLg,
     fontWeight: appTheme.typography.weight.bold,
-    fontFamily: appTheme.typography.familyHeading,
+    fontFamily: appTheme.typography.familyBody,
   },
   headerFooter: {
     flexDirection: 'row',

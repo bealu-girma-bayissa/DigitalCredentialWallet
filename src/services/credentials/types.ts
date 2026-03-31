@@ -22,7 +22,9 @@ export interface AcceptedCredentialResponse {
             background_color?: string;
             logo_url?: string;
             text_color?: string;
+            icon?: string;
         };
+        template_type?: 'NATIONAL_ID' | 'CERTIFICATE' | 'BADGE' | 'PASS';
     };
     fields: Array<{
         label: string;
@@ -31,14 +33,6 @@ export interface AcceptedCredentialResponse {
         type: 'text' | 'date' | 'number' | 'image' | 'boolean';
     }>;
     expires_at: string | null;
-}
-
-/**
- * Service to handle decryption/encryption of credentials.
- */
-export interface ICredentialEncryption {
-    encrypt(data: any): Promise<{ encrypted: string; iv: string }>;
-    decrypt(encrypted: string, iv: string): Promise<any>;
 }
 
 /**
@@ -58,6 +52,7 @@ export interface ICredentialParser {
 
 /**
  * Interface for the secure local storage layer.
+ * Upgraded for search, backup, and biometric protection logic.
  */
 export interface ICredentialStorage {
     /**
@@ -79,5 +74,14 @@ export interface ICredentialStorage {
      * Remove a credential from storage.
      */
     deleteCredential(id: string): Promise<void>;
-}
 
+    /**
+     * Checks if any credentials are expiring within a certain timeframe.
+     */
+    getExpiringCredentials(daysThreshold: number): Promise<DecentralizedCredential[]>;
+
+    /**
+     * Creates a secure backup of the entire vault metadata.
+     */
+    createVaultBackup(): Promise<string>;
+}

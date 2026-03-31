@@ -46,7 +46,7 @@ export default function LoginScreen() {
                         onPress={() => emailRef.current?.focus()}
                         style={[styles.inputRow, focused.email && styles.inputFocused, errors.email ? styles.inputError : null]}
                     >
-                        <Ionicons name="mail" size={20} color={focused.email ? appTheme.colors.primary : appTheme.colors.textSubtle} />
+                        <Ionicons name="mail" size={20} color={focused.email ? appTheme.colors.accent : 'rgba(255,255,255,0.4)'} />
                         <TextInput
                             ref={emailRef}
                             style={styles.input}
@@ -76,7 +76,7 @@ export default function LoginScreen() {
                         onPress={() => passwordRef.current?.focus()}
                         style={[styles.inputRow, focused.password && styles.inputFocused, errors.password ? styles.inputError : null]}
                     >
-                        <Ionicons name="lock-closed" size={20} color={focused.password ? appTheme.colors.primary : appTheme.colors.textSubtle} />
+                        <Ionicons name="lock-closed" size={20} color={focused.password ? appTheme.colors.accent : 'rgba(255,255,255,0.4)'} />
                         <TextInput
                             ref={passwordRef}
                             style={styles.input}
@@ -110,18 +110,27 @@ export default function LoginScreen() {
                 {biometricAvailable && isBiometricEnabled && (
                     <TouchableOpacity
                         style={{
-                            flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, paddingVertical: 12
+                            flexDirection: 'row', 
+                            alignItems: 'center', 
+                            justifyContent: 'center', 
+                            gap: 12, 
+                            marginTop: 24,
+                            padding: 16,
+                            borderRadius: appTheme.radius.lg,
+                            backgroundColor: 'rgba(255,255,255,0.05)',
+                            borderWidth: 1,
+                            borderColor: 'rgba(255,255,255,0.1)',
                         }}
                         onPress={handleBiometricLogin}
                         disabled={isLoading}
                         activeOpacity={0.7}
                     >
                         <View style={{
-                            width: 44, height: 44, borderRadius: 22, backgroundColor: appTheme.colors.primarySoft, alignItems: 'center', justifyContent: 'center'
+                            width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center'
                         }}>
-                            <Ionicons name="finger-print" size={24} color={appTheme.colors.primary} />
+                            <Ionicons name="finger-print" size={22} color={appTheme.colors.accent} />
                         </View>
-                        <Text style={{ fontSize: 14, fontWeight: '600', color: appTheme.colors.primary }}>Quick Sign-in with {biometricType}</Text>
+                        <Text style={{ fontSize: 15, fontWeight: '600', color: '#fff' }}>Quick Sign-in with {biometricType}</Text>
                     </TouchableOpacity>
                 )}
             </View>

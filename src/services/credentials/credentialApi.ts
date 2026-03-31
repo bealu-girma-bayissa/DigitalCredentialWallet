@@ -1,7 +1,8 @@
 import { ApiClient } from '../api/client';
 import { getApiConfig } from '../api/config';
-import type { Credential, CredentialStatus } from '../api/types';
+import type { CredentialStatus, OrganizationType, OrganizationSummary } from '../api/types';
 import { authService } from '../auth';
+import { CredentialType, CredentialSchema } from '@/src/types/credential';
 
 class CredentialApi {
     private apiClient: ApiClient;
@@ -11,44 +12,11 @@ class CredentialApi {
         this.apiClient = new ApiClient(config);
     }
 
-    async listCredentials(status?: CredentialStatus): Promise<Credential[]> {
+    async listCredentials(status?: CredentialStatus): Promise<any[]> {
         const token = await authService.getToken();
         if (!token) return [];
 
         const path = status ? `/credentials/?status=${status}` : '/credentials/';
-        const response = await this.apiClient.get<Credential[] | { results?: Credential[]; data?: Credential[] }>(path, token);
-
-        if (Array.isArray(response)) return response;
-        if (response && typeof response === 'object') {
-            if ('results' in response && Array.isArray(response.results)) return response.results;
-            if ('data' in response && Array.isArray(response.data)) return response.data;
-        }
-        return [];
-    }
-
-    async getCredential(id: string): Promise<Credential> {
-        const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
-        return await this.apiClient.get<Credential>(`/credentials/${id}/`, token);
-    }
-
-    async listOrganizationTypes(): Promise<any[]> {
-        const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
-        const response = await this.apiClient.get<any>('/organizations/types/?is_active=true', token);
-
-        if (Array.isArray(response)) return response;
-        if (response && typeof response === 'object') {
-            if ('results' in response && Array.isArray(response.results)) return response.results;
-            if ('data' in response && Array.isArray(response.data)) return response.data;
-        }
-        return [];
-    }
-
-    async listOrganizations(typeId?: string): Promise<any[]> {
-        const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
-        const path = typeId ? `/organizations/?organization_type_id=${typeId}&is_active=true` : '/organizations/?is_active=true';
         const response = await this.apiClient.get<any>(path, token);
 
         if (Array.isArray(response)) return response;
@@ -59,53 +27,121 @@ class CredentialApi {
         return [];
     }
 
-    async listCredentialTypes(typeId?: string): Promise<any[]> {
+    async getCredential(id: string): Promise<any> {
         const token = await authService.getToken();
         if (!token) throw new Error('Not authenticated.');
-        const path = typeId ? `/credentials/types/?organization_type_id=${typeId}` : '/credentials/types/';
-        const response = await this.apiClient.get<any>(path, token);
+        return await this.apiClient.get(`/credentials/${id}/`, token);
+    }
 
-        if (Array.isArray(response)) return response;
-        if (response && typeof response === 'object') {
-            if ('results' in response && Array.isArray(response.results)) return response.results;
-            if ('data' in response && Array.isArray(response.data)) return response.data;
-        }
-        return [];
+    async listCredentialTypes(): Promise<CredentialType[]> {
+        const token = await authService.getToken();
+        if (!token) throw new Error('Not authenticated.');
+        
+        const response = await this.apiClient.get<any>('/credentials/types/', token);
+        return Array.isArray(response) ? response : (response.results || []);
     }
 
     /**
-     * Accepts a credential offer from the issuer.
-     * Returns the signed JWT and rendering metadata.
+     * Discovery - Gets fields for dynamic form pre-filling.
+     */
+    async getActiveSchema(typeId: string, optionId?: string): Promise<CredentialSchema> {
+        const token = await authService.getToken();
+        if (!token) throw new Error('Not authenticated.');
+        
+        let path = `/credentials/schemas/active/?type_id=${typeId}`;
+        if (optionId) path += `&option_id=${optionId}`;
+        
+        return await this.apiClient.get<CredentialSchema>(path, token);
+    }
+
+    async createCredentialRequest(data: {
+        type_id: string;
+        option_id?: string;
+        additional_claims: Record<string, any>;
+        holder_did: string;
+    }): Promise<any> {
+        const token = await authService.getToken();
+        if (!token) throw new Error('Not authenticated.');
+        
+        return await this.apiClient.post('/credentials/requests/', data, token);
+    }
+
+    /**
+     * Retrieval - Gets a holder-friendly display representation.
+     */
+    async getCredentialDisplay(credentialId: string): Promise<any> {
+        const token = await authService.getToken();
+        if (!token) throw new Error('Not authenticated.');
+        return await this.apiClient.get(`/credentials/display/${credentialId}/`, token);
+    }
+
+    /**
+     * Accepts a credential from a verified offer.
      */
     async acceptOffer(offerId: string, holderDid: string): Promise<any> {
         const token = await authService.getToken();
         if (!token) throw new Error('Not authenticated.');
         
-        return await this.apiClient.post<any>(
-            `/credentials/requests/${offerId}/approve/`, // Aligning with the request lifecycle logic
+        return await this.apiClient.post(
+            `/credentials/offers/${offerId}/accept/`, 
             { holder_did: holderDid },
             token
         );
     }
 
     /**
-     * Discovery - Gets fields for a specific credential type.
+     * Fetches all organization types (sectors) from the backend.
+     * Used to drive the first step of the credential request flow.
      */
-    async getCredentialSchemaFields(typeId: string): Promise<any> {
+    async listOrganizationTypes(): Promise<OrganizationType[]> {
         const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
-        return await this.apiClient.get<any>(`/credentials/schemas/${typeId}/fields/`, token);
+        if (!token) return [];
+
+        const response = await this.apiClient.get<any>('/organizations/types/', token);
+        if (Array.isArray(response)) return response;
+        if (response && typeof response === 'object') {
+            if ('results' in response && Array.isArray(response.results)) return response.results;
+        }
+        return [];
     }
 
     /**
-     * Retrieval - Gets a holder-friendly display representation of a credential.
+     * Fetches organizations filtered by their type.
+     * Used to drive the second step of the credential request flow.
      */
-    async getHolderFriendlyDisplay(credentialId: string): Promise<any> {
+    async listOrganizations(organizationTypeId: string): Promise<OrganizationSummary[]> {
         const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
-        return await this.apiClient.get<any>(`/credentials/display/${credentialId}/`, token);
+        if (!token) return [];
+
+        const response = await this.apiClient.get<any>(
+            `/organizations/?organization_type_id=${organizationTypeId}`,
+            token
+        );
+        if (Array.isArray(response)) return response;
+        if (response && typeof response === 'object') {
+            if ('results' in response && Array.isArray(response.results)) return response.results;
+        }
+        return [];
+    }
+
+    /**
+     * Fetches credential types allowed for a given organization type.
+     * Used to drive the third step of the credential request flow.
+     */
+    async listCredentialTypesByOrgType(organizationTypeId: string): Promise<any[]> {
+        const token = await authService.getToken();
+        if (!token) return [];
+
+        const response = await this.apiClient.get<any>(
+            `/credentials/types/?organization_type_id=${organizationTypeId}`,
+            token
+        );
+        if (Array.isArray(response)) return response;
+        if (response && typeof response === 'object') {
+            if ('results' in response && Array.isArray(response.results)) return response.results;
+        }
+        return [];
     }
 }
 
 export const credentialApi = new CredentialApi();
-

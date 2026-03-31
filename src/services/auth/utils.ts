@@ -13,33 +13,36 @@ export function normalizeEmail(email: string): string {
  * Why this mapper exists: we keep the backend shape isolated from the rest of
  * the app, so a backend field rename only requires a change here.
  */
-export function mapApiResponseToUser(raw: {
-  user: {
-    id: string;
-    email: string;
-    national_id_verified?: boolean;
-    identity?: {
-      full_name?: string;
-      dob?: string;
-      gender?: string;
-      address?: string;
-    };
-    profile_photo?: string | null;
-  };
-}): User {
-  const apiUser = raw.user;
+export function mapApiResponseToUser(raw: any): User {
+  if (!raw) throw new Error('Cannot map empty API response');
+  // Handle both nested { user: { ... } } and flat { id, ... } responses
+  const apiUser = raw.user ? raw.user : raw;
+  
+  // Defensive extraction: check both nested identity object and root level for fields.
+  // This handles varying backend response shapes across login/register/profile calls.
+  const identityObj = apiUser.identity || {};
+  
   const identity: HolderIdentity = {
-    full_name: apiUser.identity?.full_name ?? '',
-    dob: apiUser.identity?.dob ?? '',
-    gender: apiUser.identity?.gender ?? '',
-    address: apiUser.identity?.address ?? '',
+    fayda_sub: identityObj.fayda_sub ?? apiUser.fayda_sub ?? '',
+    full_name: identityObj.full_name ?? apiUser.full_name ?? apiUser.fullname ?? apiUser.fullName ?? '',
+    dob: identityObj.dob ?? apiUser.dob ?? '',
+    gender: identityObj.gender ?? apiUser.gender ?? '',
+    address: identityObj.address ?? apiUser.address ?? '',
+    photo: identityObj.photo ?? apiUser.photo ?? apiUser.profile_picture ?? apiUser.profilePicture,
+    ekyc_timestamp: identityObj.ekyc_timestamp ?? apiUser.ekyc_timestamp ?? undefined,
   };
 
   return {
     id: apiUser.id,
     email: apiUser.email,
+    username: apiUser.username,
+    role: apiUser.role,
+    fin: apiUser.fin || apiUser.identity?.fin,
+    did: apiUser.did,
+    is_active: apiUser.is_active,
     national_id_verified: apiUser.national_id_verified ?? false,
     identity,
-    profilePicture: apiUser.profile_photo ?? undefined,
+    profilePicture: identity.photo,
+    created_at: apiUser.created_at,
   };
 }

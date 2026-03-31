@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: appTheme.typography.size.bodyLg,
     fontWeight: appTheme.typography.weight.bold,
-    fontFamily: appTheme.typography.familyHeading,
+    fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.text,
     textAlign: 'center',
   },

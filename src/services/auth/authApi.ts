@@ -10,19 +10,27 @@ import { getApiConfig } from '../api/config';
 
 // ── Raw backend response shapes ──────────────────────────────────────────────
 
-/** Shape returned by POST /api/auth/register-holder/ */
+/** Shape returned by POST /api/identity/auth/register-holder/ */
 export interface RegisterHolderResponse {
   user: {
     id: string;
     email: string;
+    username?: string;
+    role?: string;
+    fin?: string;
+    did?: string;
     national_id_verified: boolean;
+    is_active?: boolean;
+    created_at?: string;
     identity: {
+      fayda_sub: string;
       full_name: string;
       dob: string;
       gender: string;
       address: string;
+      photo?: string;
+      ekyc_timestamp?: string;
     };
-    profile_photo?: string | null;
   };
   tokens: {
     access: string;
@@ -30,19 +38,27 @@ export interface RegisterHolderResponse {
   };
 }
 
-/** Shape returned by POST /api/auth/login/ */
+/** Shape returned by POST /api/identity/auth/login/ */
 export interface LoginResponse {
   user: {
     id: string;
     email: string;
+    username?: string;
+    role?: string;
+    fin?: string;
+    did?: string;
     national_id_verified: boolean;
+    is_active?: boolean;
+    created_at?: string;
     identity?: {
+      fayda_sub: string;
       full_name: string;
       dob: string;
       gender: string;
       address: string;
+      photo?: string;
+      ekyc_timestamp?: string;
     };
-    profile_photo?: string | null;
   };
   tokens: {
     access: string;
@@ -50,25 +66,31 @@ export interface LoginResponse {
   };
 }
 
-/** Shape returned by POST /api/auth/refresh/ */
+/** Shape returned by POST /api/identity/auth/refresh/ */
 export interface TokenRefreshResponse {
   access: string;
   refresh?: string; // some backends rotate refresh too
 }
 
-/** Shape returned by GET /api/users/profile/ */
+/** Shape returned by GET /api/identity/users/profile/ */
 export interface UserProfileResponse {
-  user: {
-    id: string;
-    email: string;
-    national_id_verified: boolean;
-    identity: {
-      full_name: string;
-      dob: string;
-      gender: string;
-      address: string;
-    };
-    profile_photo?: string | null;
+  id: string;
+  email: string;
+  username?: string;
+  role?: string;
+  fin?: string;
+  did?: string;
+  national_id_verified: boolean;
+  is_active?: boolean;
+  created_at?: string;
+  identity: {
+    fayda_sub: string;
+    full_name: string;
+    dob: string;
+    gender: string;
+    address: string;
+    photo?: string;
+    ekyc_timestamp?: string;
   };
 }
 
@@ -83,7 +105,7 @@ class AuthApi {
 
   /**
    * Register a new holder.
-   * POST /api/auth/register-holder/
+   * POST /api/identity/auth/register-holder/
    * Requires an internet connection — this is the ONLY mandatory online step.
    */
   async registerHolder(
@@ -102,7 +124,7 @@ class AuthApi {
 
   /**
    * Standard email+password login.
-   * POST /api/auth/login/
+   * POST /api/identity/auth/login/
    * Used when the wallet is online and needs a fresh token.
    */
   async login(email: string, password: string): Promise<LoginResponse> {
@@ -111,7 +133,7 @@ class AuthApi {
 
   /**
    * Exchange a refresh token for a new access token.
-   * POST /api/auth/refresh/
+   * POST /api/identity/auth/refresh/
    */
   async refreshToken(refreshToken: string): Promise<TokenRefreshResponse> {
     return this.client.post<TokenRefreshResponse>('/auth/refresh/', {
@@ -121,7 +143,7 @@ class AuthApi {
 
   /**
    * Fetch the latest profile for the authenticated user.
-   * GET /api/users/profile/
+   * GET /api/identity/users/profile/
    * Used during the online-sync step after the wallet reconnects.
    */
   async getProfile(accessToken: string): Promise<UserProfileResponse> {
@@ -130,7 +152,7 @@ class AuthApi {
 
   /**
    * Logout on the server (invalidates refresh token).
-   * POST /api/auth/logout/
+   * POST /api/identity/auth/logout/
    * Fire-and-forget: if offline, we still clear local data.
    */
   async logout(accessToken: string): Promise<void> {
@@ -139,7 +161,7 @@ class AuthApi {
 
   /**
    * Change password for current user.
-   * POST /api/auth/change-password/
+   * POST /api/identity/auth/change-password/
    */
   async changePassword(
     oldPassword: string,

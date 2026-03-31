@@ -7,10 +7,13 @@
  * register-holder. Stored offline so the wallet works without internet.
  */
 export interface HolderIdentity {
+  fayda_sub: string;
   full_name: string;
-  dob: string;       // ISO date e.g. "1990-01-01"
-  gender: string;    // e.g. "M" | "F"
+  dob: string;            // ISO date e.g. "1990-01-01"
+  gender?: string;        // e.g. "Male" | "Female"
   address: string;
+  photo?: string;         // Base64 or URL
+  ekyc_timestamp?: string;
 }
 
 /**
@@ -20,10 +23,15 @@ export interface HolderIdentity {
 export interface User {
   id: string;
   email: string;
+  username?: string;
+  role?: string;
+  fin?: string;
+  did?: string;
   national_id_verified: boolean;
+  is_active?: boolean;
   identity: HolderIdentity;
-  // Profile photo URL (optional, not critical for offline mode)
   profilePicture?: string;
+  created_at?: string;
 }
 
 /** Profile photo input accepted by the upload helpers */

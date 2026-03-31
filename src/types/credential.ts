@@ -1,72 +1,108 @@
 /**
- * Visual metadata for premium rendering of the credential card.
+ * Advanced Credential Logic interfaces.
+ * Supports selective disclosure, dynamic rendering, and local sync state.
  */
+
 export interface CredentialVisualMetadata {
     background_color?: string;
     text_color?: string;
     logo_url?: string;
     hero_image_url?: string;
     icon?: string;
+    secondary_color?: string; 
 }
 
-/**
- * Metadata provided by the issuer for local rendering.
- */
+export type CredentialTemplateType = 
+    | 'NATIONAL_ID'         // Standard wallet card (top-half focus)
+    | 'CERTIFICATE'         // Document-style (more fields visible)
+    | 'BADGE'               // Visual-heavy (for achievements)
+    | 'PASS'                // QR-heavy (for events/boarding)
+
 export interface CredentialRenderMetadata {
     title: string;
     issuer_name: string;
     visual: CredentialVisualMetadata;
+    template_type?: CredentialTemplateType;
     description?: string;
+    issuer_did?: string;
+    issuer_verified_status?: string;
 }
 
-/**
- * A "Friendly" representation of a claim field for non-technical users.
- */
+export type DisclosureState = 'disclosed' | 'hidden' | 'masked';
+
 export interface CredentialField {
-    label: string,
+    key: string;
+    label: string;
     value: string | number | boolean;
     type: 'text' | 'date' | 'number' | 'image' | 'boolean';
-    is_protected?: boolean; // If true, requires biometrics to show value
+    is_protected?: boolean;
+    disclosure_state?: DisclosureState;
+}
+
+/** 
+ * High-level category (e.g., "University Degree")
+ */
+export interface CredentialType {
+    id: string;
+    name: string;
+    description: string;
+    icon?: string;
+    has_options: boolean;
 }
 
 /**
- * Status of the credential in the local vault.
+ * Specific variant (e.g., "Masters Degree")
  */
-export type LocalCredentialStatus = 'ACTIVE' | 'REVOKED' | 'EXPIRED' | 'PENDING';
+export interface CredentialOption {
+    id: string;
+    type_id: string;
+    name: string;
+    description: string;
+}
 
 /**
- * The Core Decentralized Credential Object stored locally.
- * This is "Owned" by the holder and exists offline.
+ * Dynamic schema field for the issuance form
  */
-export interface DecentralizedCredential {
-    /** Unique local identifier */
-    id: string;
+export interface SchemaField {
+    name: string;
+    label: string;
+    type: 'text' | 'number' | 'date' | 'boolean' | 'select';
+    required: boolean;
+    is_prefilled: boolean; 
+    description?: string;
+    validation_rule?: string;
+}
 
-    /** Type categorization for UI */
+export interface CredentialSchema {
+    id: string;
+    type_id: string;
+    option_id?: string;
+    fields: SchemaField[];
+}
+
+export type LocalCredentialStatus = 'ACTIVE' | 'REVOKED' | 'EXPIRED' | 'PENDING';
+export type SyncStatus = 'SYNCHRONIZED' | 'OFFLINE' | 'STALE' | 'UPDATING';
+
+export interface DecentralizedCredential {
+    id: string;
     type: string;
-    
-    /** The DID of the holder this is bound to */
     holder_did: string;
-    
-    /** The full signed credential (SD-JWT or W3C VC) - Immutable */
     credential_jwt: string;
-    
-    /** Metadata for UI rendering */
     render_metadata: CredentialRenderMetadata;
-    
-    /** Array of user-readable fields extracted from the JWT */
     fields: CredentialField[];
-    
-    /** ISO Dates for lifecycle management */
     received_at: string;
     expires_at: string | null;
-    
-    /** Current status */
     status: LocalCredentialStatus;
     
-    /** Metadata for local management */
-    is_favorite?: boolean;
-    tags?: string[];
+    // Advanced Mobile Metadata
+    local_metadata: {
+        sync_status: SyncStatus;
+        last_sync_at: string;
+        is_biometric_required: boolean;
+        is_favorite?: boolean;
+        tags?: string[];
+        last_viewed_at?: string;
+    };
 }
 
 export interface ActivityItem {
@@ -78,4 +114,3 @@ export interface ActivityItem {
     iconColor: string;
     credentialId?: string;
 }
-

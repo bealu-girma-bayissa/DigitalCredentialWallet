@@ -1,9 +1,20 @@
 import { storageService } from '../storage';
+import { authService } from '../auth';
 import { ACTIVITY_CONFIG, ACTIVITY_KEYS } from './constants';
 import { Activity } from './types';
 import { formatTimeAgo, getActivityIcon } from './utils';
 
 class ActivityService {
+    /**
+     * Get the storage key for the current user.
+     * Fallback to the global key if no user is found (e.g. login activity before FIN is known).
+     */
+    private async getStorageKey(): Promise<string> {
+        const fin = await authService.getFin();
+        if (!fin) return ACTIVITY_KEYS.ACTIVITIES;
+        return `${ACTIVITY_KEYS.ACTIVITIES}_${fin}`;
+    }
+
     /**
      * Record a new activity
      */
@@ -28,7 +39,8 @@ class ActivityService {
             const activities = await this.getActivities();
             const updatedActivities = [activity, ...activities].slice(0, ACTIVITY_CONFIG.MAX_ACTIVITIES);
 
-            await storageService.storeData(ACTIVITY_KEYS.ACTIVITIES, updatedActivities);
+            const storageKey = await this.getStorageKey();
+            await storageService.storeData(storageKey, updatedActivities);
             return activity;
         } catch (error) {
             console.error('Failed to record activity:', error);
@@ -38,7 +50,8 @@ class ActivityService {
 
     async getActivities(): Promise<Activity[]> {
         try {
-            const activities = await storageService.retrieveData<Activity[]>(ACTIVITY_KEYS.ACTIVITIES);
+            const storageKey = await this.getStorageKey();
+            const activities = await storageService.retrieveData<Activity[]>(storageKey);
             return activities || [];
         } catch (error) {
             console.error('Failed to get activities:', error);
@@ -58,7 +71,8 @@ class ActivityService {
 
     async clearActivities(): Promise<void> {
         try {
-            await storageService.deleteData(ACTIVITY_KEYS.ACTIVITIES);
+            const storageKey = await this.getStorageKey();
+            await storageService.deleteData(storageKey);
         } catch (error) {
             console.error('Failed to clear activities:', error);
         }

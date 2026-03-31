@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Image, Text, View } from 'react-native';
+import { Image, Text, View, TouchableOpacity } from 'react-native';
 import { appTheme } from '@/src/constants/design';
 import type { User } from '../../../services/auth/types';
 import { styles } from '../styles';
@@ -8,16 +8,22 @@ import { styles } from '../styles';
 interface ProfileHeaderProps {
   /** The currently authenticated user (may be null while loading). */
   user: User | null;
+  /** Action on header press (e.g. show details modal) */
+  onPress: () => void;
 }
 
-export function ProfileHeader({ user }: ProfileHeaderProps) {
-  const fullName = user?.identity?.full_name ?? 'Holder';
+export function ProfileHeader({ user, onPress }: ProfileHeaderProps) {
+  const fullName = user?.identity?.full_name || 'Holder';
   const initial = fullName.charAt(0).toUpperCase();
-  const address = user?.identity?.address ?? 'Address unavailable';
-  const email = user?.email ?? 'Not available';
+  const address = user?.identity?.address || 'Address unavailable';
+  const email = user?.email || 'Not available';
 
   return (
-    <View style={styles.profileHeader}>
+    <TouchableOpacity 
+      style={styles.profileHeader} 
+      onPress={onPress}
+      activeOpacity={0.7}
+    >
       <View style={styles.avatarContainer}>
         {user?.profilePicture ? (
           <Image source={{ uri: user.profilePicture }} style={styles.avatar} />
@@ -36,6 +42,13 @@ export function ProfileHeader({ user }: ProfileHeaderProps) {
           <Text style={styles.didText} numberOfLines={1}>{address}</Text>
         </View>
       </View>
-    </View>
+      
+      <Ionicons 
+        name="chevron-forward" 
+        size={20} 
+        color={appTheme.colors.textSubtle} 
+        style={{ marginLeft: 'auto' }}
+      />
+    </TouchableOpacity>
   );
 }

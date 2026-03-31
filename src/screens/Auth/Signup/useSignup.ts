@@ -56,7 +56,7 @@ export function useSignup() {
       const response = await nidService.initiate(fin);
       setMaskedPhone(response.masked_phone);
       // In test/dev mode the backend may return the OTP directly.
-      if (response.otp) setOtp(response.otp);
+      if (response.otp_for_testing) setOtp(response.otp_for_testing);
       setStep('otp');
     } catch (error) {
       setErrors({ fin: error instanceof Error ? error.message : 'NID initiation failed.' });

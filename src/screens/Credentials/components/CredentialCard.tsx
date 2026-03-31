@@ -1,78 +1,263 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+
 import { appTheme } from '@/src/constants/design';
-import type { Credential } from '../../../services/api/types';
 import { DecentralizedCredential } from '@/src/types/credential';
-import { styles } from '../styles';
 
 interface CredentialCardProps {
-    credential: Credential | DecentralizedCredential;
-    onPress: (credential: any) => void;
-    onShare: (credential: any) => void;
+    credential: DecentralizedCredential;
+    onPress: (credential: DecentralizedCredential) => void;
+    onShare: (credential: DecentralizedCredential) => void;
 }
 
-export function CredentialCard({ credential, onPress, onShare }: CredentialCardProps) {
-    const isDecentralized = 'render_metadata' in credential;
-    const typeLabel = (isDecentralized 
-        ? (credential as DecentralizedCredential).render_metadata.title 
-        : (credential as Credential).credential_type_name ?? (credential as Credential).credential_type) || 'Credential';
-    
-    const issuer = (isDecentralized 
-        ? (credential as DecentralizedCredential).render_metadata.issuer_name 
-        : (credential as Credential).organization_name) || 'National Authority';
-    
-    const status = credential.status || 'ACTIVE';
-    const isNationalId = typeLabel?.toLowerCase()?.includes('national id') || typeLabel?.toLowerCase()?.includes('credential');
+/**
+ * Premium Credential Card organism.
+ * Updated to support rich metadata templates and professional status indicators.
+ */
+export const CredentialCard: React.FC<CredentialCardProps> = ({ 
+    credential, 
+    onPress, 
+    onShare 
+}) => {
+    const visual = credential.render_metadata.visual;
+    const template = credential.render_metadata.template_type || 'NATIONAL_ID';
+    const bgColor = visual.background_color || appTheme.colors.primary;
+    const textColor = visual.text_color || '#FFFFFF';
 
-    const getCredentialIcon = (type: string): keyof typeof Ionicons.glyphMap => {
-        const lowerType = type?.toLowerCase() || '';
-        if (lowerType.includes('government') || lowerType.includes('national id')) return 'shield-checkmark';
-        if (lowerType.includes('driver') || lowerType.includes('license')) return 'car';
-        if (lowerType.includes('passport')) return 'document';
-        if (lowerType.includes('birth')) return 'person';
-        if (lowerType.includes('employment')) return 'briefcase';
-        if (lowerType.includes('salary')) return 'cash';
-        if (lowerType.includes('degree') || lowerType.includes('university')) return 'school';
-        if (lowerType.includes('diploma')) return 'ribbon';
-        if (lowerType.includes('bank') || lowerType.includes('account')) return 'card';
-        if (lowerType.includes('health') || lowerType.includes('insurance')) return 'medical';
-        if (lowerType.includes('vaccination')) return 'shield';
-        return 'document-text';
-    };
-
-    const getStatusColor = (status: string) => {
-        switch (status.toLowerCase()) {
-            case 'active': return appTheme.colors.success;
-            case 'revoked': return appTheme.colors.danger;
-            case 'expired': return appTheme.colors.warning;
-            case 'pending': return appTheme.colors.primary;
-            default: return appTheme.colors.textSubtle;
-        }
-    };
+    const isExpiringSoon = () => {
+        if (!credential.expires_at) return false;
+        const expiry = new Date(credential.expires_at).getTime();
+        const thirtyDays = 30 * 24 * 60 * 60 * 1000;
+        return (expiry - Date.now()) < thirtyDays && (expiry - Date.now()) > 0;
+    }
 
     return (
-        <TouchableOpacity style={styles.credCard} activeOpacity={0.8} onPress={() => onPress(credential)}>
-            <View style={styles.credCardContent}>
-                <View style={[styles.credIconContainer, { backgroundColor: appTheme.colors.background }]}>
-                    <Ionicons name={getCredentialIcon(typeLabel)} size={26} color={appTheme.colors.primary} />
+        <TouchableOpacity 
+            activeOpacity={0.9} 
+            onPress={() => onPress(credential)} 
+            style={[styles.container, isExpiringSoon() && styles.expiringBorder]}
+        >
+            <LinearGradient
+                colors={[bgColor, `${bgColor}CC`]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[
+                    styles.card, 
+                    template === 'CERTIFICATE' && { height: 220 }
+                ]}
+            >
+                {/* Header Section */}
+                <View style={styles.header}>
+                    <View style={styles.issuerRow}>
+                        {visual.logo_url ? (
+                            <Image source={{ uri: visual.logo_url }} style={styles.logo} />
+                        ) : (
+                            <View style={styles.logoPlaceholder}>
+                                <Ionicons name={(visual.icon as any) || 'shield-checkmark'} size={18} color={textColor} />
+                            </View>
+                        )}
+                        <Text style={[styles.issuerName, { color: textColor }]}>
+                            {credential.render_metadata.issuer_name.toUpperCase()}
+                        </Text>
+                    </View>
+                    <Ionicons name="finger-print" size={20} color={`${textColor}60`} />
                 </View>
-                <View style={styles.credMainInfo}>
-                    <Text style={styles.credTypeTitle} numberOfLines={1}>{typeLabel}</Text>
-                    <Text style={styles.credIssuerSub} numberOfLines={1}>{issuer}</Text>
-                    <View style={styles.credStatusRow}>
-                        <View style={[styles.statusDot, { backgroundColor: getStatusColor(status) }]} />
-                        <Text style={[styles.statusText, { color: getStatusColor(status) }]}>{status.toUpperCase()}</Text>
+
+                {/* Body Section */}
+                <View style={styles.body}>
+                    <Text style={[
+                        styles.credTitle, 
+                        { color: textColor },
+                        template === 'CERTIFICATE' && { fontSize: 24 }
+                    ]}>
+                        {credential.render_metadata.title}
+                    </Text>
+                    <Text style={[styles.credType, { color: `${textColor}AA` }]}>
+                        {template === 'NATIONAL_ID' ? 'Verified National Identity' : 'Official Digital Document'}
+                    </Text>
+                </View>
+
+                {/* Footer Section */}
+                <View style={styles.footer}>
+                    <View>
+                        <Text style={[styles.footerLabel, { color: `${textColor}70` }]}>VALID UNTIL</Text>
+                        <Text style={[styles.footerValue, { color: textColor }]}>
+                            {credential.expires_at ? new Date(credential.expires_at).toLocaleDateString() : 'PERMANENT'}
+                        </Text>
+                    </View>
+                    
+                    <View style={{ flexDirection: 'row', gap: 8 }}>
+                        <TouchableOpacity 
+                            style={[styles.shareBtn, { backgroundColor: `${textColor}25` }]} 
+                            onPress={(e) => {
+                                e.stopPropagation();
+                                onShare(credential);
+                            }}
+                        >
+                            <Ionicons name="qr-code-outline" size={16} color={textColor} />
+                            <Text style={[styles.shareText, { color: textColor }]}>Share</Text>
+                        </TouchableOpacity>
                     </View>
                 </View>
-                <View style={styles.credActions}>
-                    <TouchableOpacity style={styles.iconBtn} onPress={(e) => { e.stopPropagation(); onShare(credential); }}>
-                        <Ionicons name="share-social" size={20} color={appTheme.colors.primary} />
-                    </TouchableOpacity>
-                    <Ionicons name="chevron-forward" size={18} color={appTheme.colors.borderStrong} />
+
+                {/* Status Badge */}
+                <View style={[
+                    styles.statusBadge, 
+                    { backgroundColor: credential.status === 'ACTIVE' ? '#10B981' : '#EF4444' }
+                ]}>
+                    <Text style={styles.statusText}>{credential.status}</Text>
                 </View>
-            </View>
-            {isNationalId && <View style={styles.nationalBar} />}
+
+                {/* Expiring Alert */}
+                {isExpiringSoon() && (
+                    <View style={styles.expiringAlert}>
+                        <Ionicons name="alert-circle" size={10} color="#FFF" />
+                        <Text style={styles.expiringText}>Expiring Soon</Text>
+                    </View>
+                )}
+            </LinearGradient>
+            
+            {/* Decoration: Ethiopia flag accents for official credentials */}
+            {credential.type === 'NATIONAL_ID' && (
+                <View style={styles.accentStripContainer}>
+                    <View style={[styles.accentStrip, { backgroundColor: '#008855' }]} />
+                    <View style={[styles.accentStrip, { backgroundColor: '#ffdd00' }]} />
+                    <View style={[styles.accentStrip, { backgroundColor: '#ee1111' }]} />
+                </View>
+            )}
         </TouchableOpacity>
     );
-}
+};
+
+const styles = StyleSheet.create({
+    container: {
+        marginBottom: 20,
+        borderRadius: 24,
+        overflow: 'hidden',
+        elevation: 6,
+        shadowColor: appTheme.colors.primary,
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.1,
+        shadowRadius: 12,
+        backgroundColor: '#FFF',
+    },
+    expiringBorder: {
+        borderWidth: 1.5,
+        borderColor: '#F59E0B',
+    },
+    card: {
+        height: 190,
+        padding: 24,
+        justifyContent: 'space-between',
+        position: 'relative',
+    },
+    header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    issuerRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+    },
+    logo: {
+        width: 34,
+        height: 34,
+        borderRadius: 8,
+    },
+    logoPlaceholder: {
+        width: 32,
+        height: 32,
+        borderRadius: 8,
+        backgroundColor: 'rgba(255,255,255,0.15)',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    issuerName: {
+        fontSize: 10,
+        fontWeight: '800',
+        letterSpacing: 1,
+    },
+    body: {
+        marginTop: 4,
+    },
+    credTitle: {
+        fontSize: 22,
+        fontWeight: '800',
+        letterSpacing: 0.2,
+    },
+    credType: {
+        fontSize: 12,
+        fontWeight: '500',
+        marginTop: 6,
+    },
+    footer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'flex-end',
+    },
+    footerLabel: {
+        fontSize: 8,
+        fontWeight: '800',
+        marginBottom: 4,
+        letterSpacing: 0.5,
+    },
+    footerValue: {
+        fontSize: 15,
+        fontWeight: '600',
+    },
+    shareBtn: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 14,
+        paddingVertical: 10,
+        borderRadius: 14,
+        gap: 7,
+    },
+    shareText: {
+        fontSize: 13,
+        fontWeight: '700',
+    },
+    statusBadge: {
+        position: 'absolute',
+        top: 15,
+        right: -30,
+        paddingHorizontal: 35,
+        paddingVertical: 4,
+        transform: [{ rotate: '45deg' }],
+    },
+    statusText: {
+        color: '#FFF',
+        fontSize: 9,
+        fontWeight: '900',
+        textAlign: 'center',
+        letterSpacing: 0.5,
+    },
+    expiringAlert: {
+        position: 'absolute',
+        bottom: 80,
+        right: 20,
+        backgroundColor: '#F59E0B',
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 6,
+        gap: 4,
+    },
+    expiringText: {
+        color: '#FFF',
+        fontSize: 9,
+        fontWeight: '700',
+    },
+    accentStripContainer: {
+        flexDirection: 'row',
+        height: 5,
+    },
+    accentStrip: {
+        flex: 1,
+    }
+});

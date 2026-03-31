@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Image, Text, View } from 'react-native';
+import { Image, StyleSheet,Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { appTheme } from '@/src/constants/design';
 import { styles } from '../styles';
 
 interface IDCardProps {
@@ -11,6 +13,12 @@ interface IDCardProps {
 export function IDCard({ finNumber, fullName }: IDCardProps) {
     return (
         <View style={styles.idCard}>
+            <LinearGradient
+                colors={[appTheme.colors.primary, appTheme.colors.primaryDeep]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFill}
+            />
             <View style={styles.idCardPattern} />
             <View style={styles.idCardHeader}>
                 <Image

@@ -43,7 +43,15 @@ class AuthService {
   async getAuthState(): Promise<AuthState> {
     try {
       const accessToken = await storageService.retrieveData<string>(AUTH_KEYS.TOKEN);
-      const user = await storageService.retrieveData<User>(AUTH_KEYS.USER);
+      let user = await storageService.retrieveData<User>(AUTH_KEYS.USER);
+      
+      // Auto-heal existing session data if missing the new profilePicture field
+      if (user && !user.profilePicture && user.identity?.photo) {
+        user.profilePicture = user.identity.photo;
+        // Silently update storage so it's ready next time
+        await storageService.storeData(AUTH_KEYS.USER, user).catch(() => {});
+      }
+
       return {
         isAuthenticated: !!accessToken && !!user,
         user: user ?? null,
@@ -92,12 +100,13 @@ class AuthService {
     try {
       const response = await authApi.registerHolder(normEmail, password, fin, otp);
       const user = mapApiResponseToUser(response);
+      const actualFin = user.fin || fin;
 
       await this.saveSession(
         user,
         response.tokens.access,
         response.tokens.refresh,
-        fin,
+        actualFin,
       );
 
       return user;
@@ -133,8 +142,8 @@ class AuthService {
 
     try {
       const response = await authApi.login(normEmail, password);
-      const fin = await storageService.retrieveData<string>(AUTH_KEYS.FIN) ?? '';
       const user = mapApiResponseToUser(response);
+      const fin = user.fin || await storageService.retrieveData<string>(AUTH_KEYS.FIN) || '';
 
       await this.saveSession(
         user,

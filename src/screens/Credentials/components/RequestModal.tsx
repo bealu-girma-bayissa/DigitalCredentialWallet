@@ -1,204 +1,220 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { Button } from '../../../components/common';
-import { appTheme } from '@/src/constants/design';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { Alert, Modal, ScrollView, Text, TouchableOpacity, View, TextInput, ActivityIndicator } from 'react-native';
+import { Button, Badge, ProgressIndicator } from '../../../components/common';
+import { appTheme, normalize } from '@/src/constants/design';
 import { credentialService } from '../../../services/credentials';
+import { useIssuance } from '../hooks/useIssuance';
 import { styles } from '../styles';
-import { CredentialTypeOption, OrganizationOption, OrganizationTypeOption, SchemaField } from '../types';
-import { TextInput } from 'react-native';
 
 interface RequestModalProps {
     visible: boolean;
     onClose: () => void;
-    organizationTypes: OrganizationTypeOption[];
-    loadOrganizations: (id: string) => Promise<void>;
-    organizations: OrganizationOption[];
-    loadCredentialTypes: (id: string) => Promise<void>;
-    credentialTypes: CredentialTypeOption[];
     onSuccess: () => void;
 }
 
-export function RequestModal({
-    visible, onClose, organizationTypes, loadOrganizations,
-    organizations, loadCredentialTypes, credentialTypes, onSuccess
-}: RequestModalProps) {
-    const [selectedOrganizationType, setSelectedOrganizationType] = useState('');
-    const [selectedOrganization, setSelectedOrganization] = useState('');
-    const [selectedCredentialType, setSelectedCredentialType] = useState('');
-    const [schemaFields, setSchemaFields] = useState<SchemaField[]>([]);
-    const [formData, setFormData] = useState<Record<string, string>>({});
-    const [isLoadingSchema, setIsLoadingSchema] = useState(false);
-    const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
+/**
+ * Advanced Request Flow (Step-by-Step).
+ * 
+ * Features:
+ * 1. Category Selection -> Identity Pre-fill -> Request Preview
+ * 2. Visual indicators for auto-filled vs. manual fields.
+ * 3. Premium feedback and validation.
+ */
+export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps) {
+    const {
+        types,
+        selectedType,
+        selectedOption,
+        schema,
+        prefilledData,
+        additionalClaims,
+        currentStep,
+        isLoading,
+        error,
+        loadTypes,
+        setSelectedType,
+        setSelectedOption,
+        setAdditionalClaims,
+        initiateRequest,
+        submitRequest,
+        reset,
+        setCurrentStep
+    } = useIssuance();
+
+    const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
 
     useEffect(() => {
-        if (selectedOrganizationType) {
-            loadOrganizations(selectedOrganizationType);
-            loadCredentialTypes(selectedOrganizationType);
+        if (visible) {
+            loadTypes();
+            reset();
+            setDisclaimerAccepted(false);
         }
-    }, [selectedOrganizationType]);
+    }, [visible]);
 
-    useEffect(() => {
-        if (selectedCredentialType) {
-            fetchSchema(selectedCredentialType);
-        } else {
-            setSchemaFields([]);
-            setFormData({});
-        }
-    }, [selectedCredentialType]);
-
-    const fetchSchema = async (typeId: string) => {
-        setIsLoadingSchema(true);
-        try {
-            const response = await credentialService.getSchemaFields(typeId);
-            const fields = (response?.fields || []) as SchemaField[];
-            setSchemaFields(fields.sort((a, b) => a.display_order - b.display_order));
-            
-            // Initialize form data
-            const initial: Record<string, string> = {};
-            fields.forEach(f => initial[f.field_name] = '');
-            setFormData(initial);
-        } catch (error) {
-            console.error('Failed to load schema:', error);
-        } finally {
-            setIsLoadingSchema(false);
-        }
+    const handleSelectType = (type: any) => {
+        setSelectedType(type);
+        initiateRequest(type.id);
     };
 
-    const handleInputChange = (field: string, value: string) => {
-        setFormData(prev => ({ ...prev, [field]: value }));
+    const handleFieldChange = (key: string, val: string) => {
+        setAdditionalClaims(prev => ({ ...prev, [key]: val }));
     };
 
-    const filteredCredentialTypes = useMemo(() => {
-        if (credentialTypes.length === 0) return [];
-        if (!selectedOrganizationType) return credentialTypes;
-        return credentialTypes.filter(type => !type.allowed_organization_type || type.allowed_organization_type === selectedOrganizationType);
-    }, [credentialTypes, selectedOrganizationType]);
-
-    const handleSubmitRequest = async () => {
-        if (!selectedOrganization || !selectedCredentialType) {
-            Alert.alert('Missing Info', 'Please select organization and credential type');
-            return;
-        }
-
-        // Validate required fields
-        const missing = schemaFields.filter(f => f.is_required && !formData[f.field_name]);
-        if (missing.length > 0) {
-            Alert.alert('Missing Data', `The following fields are required: ${missing.map(f => f.label).join(', ')}`);
-            return;
-        }
-
-        setIsSubmittingRequest(true);
-        try {
-            await credentialRequestService.createRequest(selectedOrganization, selectedCredentialType, formData);
-            Alert.alert('Success', 'Credential request submitted successfully!');
+    const handleFinalSubmit = async () => {
+        const ok = await submitRequest();
+        if (ok) {
             onSuccess();
             onClose();
-        } catch (error) {
-            Alert.alert('Error', error instanceof Error ? error.message : 'Failed to submit request');
-        } finally {
-            setIsSubmittingRequest(false);
         }
     };
+
+    if (!visible) return null;
 
     return (
         <Modal visible={visible} animationType="slide" transparent>
             <View style={styles.modalOverlay}>
-                <View style={styles.modalContent}>
+                <View style={[styles.modalContent, { height: '85%', borderTopLeftRadius: appTheme.radius.xl, borderTopRightRadius: appTheme.radius.xl }]}>
+                    
+                    {/* Header with Step Indicator */}
                     <View style={styles.modalHeader}>
-                        <Text style={styles.modalTitle}>New Request</Text>
-                        <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-                            <Ionicons name="close" size={24} color={appTheme.colors.text} />
-                        </TouchableOpacity>
-                    </View>
-                    <ScrollView style={styles.modalScroll}>
-                        <View style={styles.requestForm}>
-                            <Text style={styles.formLabel}>1. Category</Text>
-                            <View style={styles.optionsGrid}>
-                                {organizationTypes.map(type => (
-                                    <TouchableOpacity
-                                        key={type.id}
-                                        style={[styles.optionCard, selectedOrganizationType === type.id && styles.optionCardActive]}
-                                        onPress={() => setSelectedOrganizationType(type.id)}
-                                    >
-                                        <Ionicons name="business" size={24} color={selectedOrganizationType === type.id ? '#fff' : appTheme.colors.primary} />
-                                        <Text style={[styles.optionLabel, selectedOrganizationType === type.id && styles.optionLabelActive]}>{type.name}</Text>
-                                    </TouchableOpacity>
-                                ))}
-                            </View>
-                            {selectedOrganizationType && (
-                                <>
-                                    <Text style={styles.formLabel}>2. Organization</Text>
-                                    <View style={styles.listOptions}>
-                                        {organizations.map(org => (
-                                            <TouchableOpacity
-                                                key={org.id}
-                                                style={[styles.listOption, selectedOrganization === org.id && styles.listOptionActive]}
-                                                onPress={() => setSelectedOrganization(org.id)}
-                                            >
-                                                <Text style={[styles.listOptionLabel, selectedOrganization === org.id && styles.listOptionLabelActive]}>{org.name}</Text>
-                                                {selectedOrganization === org.id && <Ionicons name="checkmark-circle" size={20} color={appTheme.colors.primary} />}
-                                            </TouchableOpacity>
-                                        ))}
-                                    </View>
-                                </>
-                            )}
-                            {selectedOrganization && (
-                                <>
-                                    <Text style={styles.formLabel}>3. Credential Type</Text>
-                                    <View style={styles.listOptions}>
-                                        {filteredCredentialTypes.map(type => (
-                                            <TouchableOpacity
-                                                key={type.id}
-                                                style={[styles.listOption, selectedCredentialType === type.id && styles.listOptionActive]}
-                                                onPress={() => setSelectedCredentialType(type.id)}
-                                            >
-                                                <Text style={[styles.listOptionLabel, selectedCredentialType === type.id && styles.listOptionLabelActive]}>{type.name}</Text>
-                                                {selectedCredentialType === type.id && <Ionicons name="checkmark-circle" size={20} color={appTheme.colors.primary} />}
-                                            </TouchableOpacity>
-                                        ))}
-                                    </View>
-                                </>
-                            )}
-                            {selectedCredentialType && (
-                                <>
-                                    <Text style={styles.formLabel}>4. Required Information</Text>
-                                    {isLoadingSchema ? (
-                                        <SkeletonLoader width="100%" height={100} borderRadius={12} />
-                                    ) : (
-                                        <View style={styles.dynamicForm}>
-                                            {schemaFields.map(field => (
-                                                <View key={field.field_name} style={styles.formGroup}>
-                                                    <Text style={styles.fieldLabel}>
-                                                        {field.label} {field.is_required && <Text style={{ color: appTheme.colors.error }}>*</Text>}
-                                                    </Text>
-                                                    <TextInput
-                                                        style={styles.textInput}
-                                                        placeholder={`Enter ${field.label.toLowerCase()}`}
-                                                        value={formData[field.field_name]}
-                                                        onChangeText={(val) => handleInputChange(field.field_name, val)}
-                                                        placeholderTextColor={appTheme.colors.textSubtle}
-                                                        keyboardType={field.type === 'number' ? 'numeric' : 'default'}
-                                                    />
-                                                </View>
-                                            ))}
-                                            {schemaFields.length === 0 && (
-                                                <Text style={styles.emptySchema}>No additional information required for this type.</Text>
-                                            )}
-                                        </View>
-                                    )}
-                                </>
-                            )}
-                            <Button
-                                title="Submit Request"
-                                onPress={handleSubmitRequest}
-                                disabled={!selectedCredentialType || isSubmittingRequest || isLoadingSchema}
-                                loading={isSubmittingRequest}
-                                variant="primary"
-                                fullWidth
-                                style={{ marginTop: 24 }}
+                        <View style={{ flex: 1, marginRight: 16 }}>
+                            <ProgressIndicator 
+                                steps={['Select', 'Verify', 'Preview']} 
+                                currentStep={currentStep} 
+                                style={{ marginBottom: 0, paddingVertical: 0 }}
                             />
                         </View>
+                        <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+                            <Ionicons name="close-circle" size={28} color={appTheme.colors.textSubtle} />
+                        </TouchableOpacity>
+                    </View>
+
+                    <ScrollView 
+                        style={styles.modalScroll} 
+                        showsVerticalScrollIndicator={false}
+                        contentContainerStyle={{ paddingBottom: 40 }}
+                    >
+                        {isLoading ? (
+                            <View style={{ padding: 40, alignItems: 'center' }}>
+                                <ActivityIndicator size="large" color={appTheme.colors.primary} />
+                                <Text style={{ marginTop: 12, color: appTheme.colors.textSubtle }}>Initializing Flow...</Text>
+                            </View>
+                        ) : (
+                            <>
+                                {/* Step 1: Selection */}
+                                {currentStep === 1 && (
+                                    <View>
+                                        <Text style={styles.formSectionTitle}>Choose Category</Text>
+                                        <Text style={styles.formSectionDesc}>Select the type of digital credential you wish to apply for.</Text>
+                                        <View style={styles.optionsGrid}>
+                                            {types.map(type => (
+                                                <TouchableOpacity
+                                                    key={type.id}
+                                                    style={[styles.optionCard, selectedType?.id === type.id && styles.optionCardActive]}
+                                                    onPress={() => handleSelectType(type)}
+                                                >
+                                                    <View style={[styles.optionIcon, { backgroundColor: selectedType?.id === type.id ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.04)' }]}>
+                                                        <Ionicons name={(type.icon as any) || 'document-text'} size={24} color={selectedType?.id === type.id ? '#FFF' : appTheme.colors.primary} />
+                                                    </View>
+                                                    <Text style={[styles.optionLabel, selectedType?.id === type.id && styles.optionLabelActive]}>{type.name}</Text>
+                                                </TouchableOpacity>
+                                            ))}
+                                        </View>
+                                    </View>
+                                )}
+
+                                {/* Step 2: Information Verification & Input */}
+                                {currentStep === 2 && schema && (
+                                    <View>
+                                        <Text style={styles.formSectionTitle}>Identity Verification</Text>
+                                        <Text style={styles.formSectionDesc}>We've pre-filled verified information from your National ID module to ensure high accuracy.</Text>
+                                        
+                                        {/* Pre-filled Sections */}
+                                        <View style={styles.prefillContainer}>
+                                            <View style={styles.prefillHeader}>
+                                                <Ionicons name="shield-checkmark" size={16} color={appTheme.colors.success} />
+                                                <Text style={styles.prefillHeaderText}>VERIFIED IDENTITY DATA</Text>
+                                            </View>
+                                            {Object.entries(prefilledData).map(([key, val]) => (
+                                                <View key={key} style={styles.prefillRow}>
+                                                    <Text style={styles.prefillKey}>{key}</Text>
+                                                    <Text style={styles.prefillValue}>{String(val)}</Text>
+                                                </View>
+                                            ))}
+                                        </View>
+
+                                        {/* Manual Input Sections */}
+                                        <Text style={[styles.formSectionTitle, { marginTop: 24 }]}>Additional Information</Text>
+                                        {schema.fields.filter(f => !f.is_prefilled).map(field => (
+                                            <View key={field.name} style={styles.formGroup}>
+                                                <Text style={styles.fieldLabel}>
+                                                    {field.label} {field.required && <Text style={{ color: appTheme.colors.danger }}>*</Text>}
+                                                </Text>
+                                                <TextInput
+                                                    style={styles.textInput}
+                                                    placeholder={`Your ${field.label.toLowerCase()}`}
+                                                    value={additionalClaims[field.name]}
+                                                    onChangeText={(val) => handleFieldChange(field.name, val)}
+                                                    placeholderTextColor={appTheme.colors.textSubtle}
+                                                />
+                                            </View>
+                                        ))}
+
+                                        <View style={styles.spacer} />
+                                        <Button 
+                                            title="Next: Review Request" 
+                                            onPress={() => setCurrentStep(3)}
+                                            variant="primary"
+                                            fullWidth
+                                        />
+                                    </View>
+                                )}
+
+                                {/* Step 3: Global Preview & Disclaimer */}
+                                {currentStep === 3 && (
+                                    <View>
+                                        <Text style={styles.formSectionTitle}>Request Summary</Text>
+                                        <View style={styles.previewCard}>
+                                            <View style={styles.previewHeader}>
+                                                <Text style={styles.previewSubtitle}>Credential Type</Text>
+                                                <Text style={styles.previewTitle}>{selectedType?.name}</Text>
+                                            </View>
+                                            <View style={styles.previewDivider} />
+                                            <View style={styles.disclaimerBox}>
+                                                <TouchableOpacity 
+                                                    style={styles.checkboxRow} 
+                                                    onPress={() => setDisclaimerAccepted(!disclaimerAccepted)}
+                                                >
+                                                    <View style={[styles.checkbox, disclaimerAccepted && styles.checkboxActive]}>
+                                                        {disclaimerAccepted && <Ionicons name="checkmark" size={14} color="#FFF" />}
+                                                    </View>
+                                                    <Text style={styles.disclaimerText}>
+                                                        I confirm that I am requesting this digital credential and I authorize the Issuer to verify the attached identity claims.
+                                                    </Text>
+                                                </TouchableOpacity>
+                                            </View>
+                                        </View>
+
+                                        <View style={styles.spacer} />
+                                        <Button 
+                                            title="Submit to Issuer" 
+                                            onPress={handleFinalSubmit}
+                                            disabled={!disclaimerAccepted}
+                                            variant="primary"
+                                            fullWidth
+                                            loading={isLoading}
+                                        />
+                                        <TouchableOpacity 
+                                            style={{ marginTop: 16, alignItems: 'center' }} 
+                                            onPress={() => setCurrentStep(2)}
+                                        >
+                                            <Text style={{ color: appTheme.colors.textSubtle, fontWeight: '600' }}>Back to Edit</Text>
+                                        </TouchableOpacity>
+                                    </View>
+                                )}
+                            </>
+                        )}
                     </ScrollView>
                 </View>
             </View>

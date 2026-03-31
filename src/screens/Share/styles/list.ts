@@ -11,7 +11,7 @@ export const listStyles = StyleSheet.create({
         borderColor: appTheme.colors.border,
         padding: 14,
         gap: 4,
-        ...appTheme.shadow.soft,
+        ...appTheme.shadows.soft,
     },
     credCardSelected: { borderColor: appTheme.colors.primary, backgroundColor: appTheme.colors.primarySoft },
     credCardDisabled: { opacity: 0.45 },

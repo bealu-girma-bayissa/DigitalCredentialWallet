@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     borderColor: appTheme.colors.border,
     overflow: 'hidden',
     marginBottom: appTheme.spacing.md,
-    ...appTheme.shadow.soft,
+    ...appTheme.shadows.soft,
   },
   brandAccent: {
     height: 4,
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: appTheme.typography.size.bodyLg,
     fontWeight: appTheme.typography.weight.bold,
-    fontFamily: appTheme.typography.familyHeading,
+    fontFamily: appTheme.typography.familyBody,
     color: appTheme.colors.text,
     marginBottom: 2,
   },

@@ -19,79 +19,80 @@ export const normalize = (size: number) => {
 };
 
 export const palette = {
-  // National Credentials Wallet - Premium Palette
-  ink: '#0A1128',
-  slate: '#1B263B',
-  mist: '#415A77',
-  cloud: '#778DA9',
-  frost: '#E0E1DD',
-  paper: '#F8F9FA',
+  // Advanced Professional Palette
+  ink: '#04091A',
+  slate: '#0F172A',
+  mist: '#64748B',
+  cloud: '#94A3B8',
+  frost: '#F8FAFC',
   white: '#FFFFFF',
 
-  // Brand - Deep Professional Teal & Royal Blue
-  brandPrimary: '#005F6B',
-  brandSecondary: '#003554',
-  brandAccent: '#FF9F1C',
-  brandSuccess: '#2D6A4F',
-  brandDanger: '#BC4749',
-  brandInfo: '#2A9D8F',
-  brandWarning: '#F4A261',
+  // Modern HSL Brand Colors (for precise transparency and harmony)
+  primary: 'hsl(215, 85%, 15%)',    // Deep Royal Blue
+  primaryMid: 'hsl(215, 70%, 25%)',
+  primaryLight: 'hsl(215, 60%, 45%)',
+  
+  accent: 'hsl(35, 95%, 55%)',     // Advanced Gold/Amber
+  success: 'hsl(145, 65%, 35%)',   // Secure Green
+  danger: 'hsl(0, 75%, 45%)',      // Professional Error Red
+  info: 'hsl(200, 80%, 45%)',
+  warning: 'hsl(38, 90%, 50%)',
 
-  // National - Elite Colors
-  royal: '#002855',
-  gold: '#D4AF37',
-  emerald: '#065535',
-  burgundy: '#800020',
-
-  // Ethiopian Flag (Muted for Professional UI)
-  flagGreen: '#2D6A4F',
-  flagYellow: '#FFB627',
-  flagRed: '#BC4749',
-
-  // Auras & Surfaces
-  auraTeal: 'rgba(0, 95, 107, 0.08)',
-  auraBlue: 'rgba(0, 53, 84, 0.08)',
-  auraGold: 'rgba(255, 159, 28, 0.08)',
-  surfaceSubtle: '#F8F9FA',
-  surfaceCard: '#FFFFFF',
+  // Elite Glassmorphic Colors
+  glassPrimary: 'rgba(15, 23, 42, 0.85)',
+  glassWhite: 'rgba(255, 255, 255, 0.85)',
+  glassBorder: 'rgba(255, 255, 255, 0.12)',
+  glassAccent: 'rgba(212, 175, 55, 0.15)',
 };
 
 export const appTheme = {
   colors: {
-    // ... rest of colors stay same
-    background: '#F1F4F8',
+    background: '#F1F5F9',
     surface: palette.white,
+    surfaceGlass: palette.glassWhite,
     surfaceElevated: palette.white,
-    surfaceSubtle: palette.surfaceSubtle,
-    surfaceStrong: '#E9ECEF',
-    border: 'rgba(0, 53, 84, 0.08)',
-    borderStrong: 'rgba(0, 53, 84, 0.15)',
-    text: '#0A1128',
-    textMuted: '#495057',
-    textSubtle: '#6C757D',
-    primary: palette.brandPrimary,
-    primaryDeep: palette.brandSecondary,
-    primarySoft: palette.auraTeal,
-    accent: palette.brandAccent,
-    accentSoft: palette.auraGold,
-    accentBright: '#FFAE3D',
-    success: palette.brandSuccess,
-    successSoft: 'rgba(45, 106, 79, 0.1)',
-    warning: palette.brandWarning,
-    warningSoft: 'rgba(244, 162, 97, 0.1)',
-    danger: palette.brandDanger,
-    dangerSoft: 'rgba(188, 71, 73, 0.1)',
-    info: palette.brandInfo,
-    tabInactive: '#A5AAB5',
-    // Modern Gradient
-    gradient: [palette.brandPrimary, palette.brandSecondary],
+    surfaceSubtle: '#F8FAFC',
+    surfaceStrong: '#E2E8F0',
+    
+    border: 'rgba(15, 23, 42, 0.08)',
+    borderStrong: 'rgba(15, 23, 42, 0.15)',
+    
+    text: palette.ink,
+    textMuted: palette.slate,
+    textSubtle: palette.mist,
+    
+    primary: palette.primary,
+    primaryDeep: 'hsl(215, 90%, 10%)',
+    primarySoft: 'rgba(15, 23, 42, 0.06)',
+    
+    accent: palette.accent,
+    accentSoft: 'rgba(245, 158, 11, 0.1)',
+    
+    success: palette.success,
+    successSoft: 'rgba(22, 101, 52, 0.08)',
+    
+    warning: palette.warning,
+    warningSoft: 'rgba(180, 83, 9, 0.08)',
+    
+    danger: palette.danger,
+    dangerSoft: 'rgba(153, 27, 27, 0.08)',
+    
+    info: palette.info,
+    infoSoft: 'rgba(14, 165, 233, 0.08)',
+    
+    // Offline status & Connectivity
+    offline: '#6366F1',
+    syncing: '#F59E0B',
+    
+    // Navigation
+    tabInactive: '#94A3B8',
+    tabActive: palette.primary,
   },
   layout: {
     window: { width: SCREEN_WIDTH, height: SCREEN_HEIGHT },
     isSmallDevice: SCREEN_WIDTH < 375,
     isTablet: SCREEN_WIDTH >= 768,
     maxWidth: 1100,
-    authMaxWidth: 520,
   },
   spacing: {
     xs: 4,
@@ -100,42 +101,30 @@ export const appTheme = {
     lg: 16,
     xl: 24,
     xxl: 32,
-    xxxl: 48,
-    screenH: 24, 
-    screenTop: 20,
+    screenH: 24,
   },
   radius: {
-    xs: 6,
+    xs: 8,
     sm: 12,
-    md: 16,
-    lg: 20,
-    xl: 24,
-    xxl: 32,
+    md: 18,
+    lg: 24,
+    xl: 32,
     pill: 999,
   },
   typography: {
     familyBody: Platform.select({
       ios: 'System',
       android: 'System',
-      web: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      default: 'System',
-    }),
-    familyHeading: Platform.select({
-      ios: 'Georgia',
-      android: 'serif',
-      web: '"Georgia", "Times New Roman", serif',
-      default: 'System',
+      web: 'system-ui, sans-serif',
     }),
     size: {
       caption: 12,
-      captionMd: 13,
       body: 14,
       bodyMd: 16,
       bodyLg: 18,
       title: 20,
       titleMd: 24,
-      titleLg: 28,
-      hero: 36,
+      titleLg: 32,
     },
     weight: {
       regular: '400' as const,
@@ -145,35 +134,27 @@ export const appTheme = {
       heavy: '900' as const,
     },
   },
-  shadow: {
-    xs: {
-      shadowColor: '#002855',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.05,
-      shadowRadius: 4,
+  shadows: {
+    soft: {
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.06,
+      shadowRadius: 8,
       elevation: 2,
     },
-    soft: {
-      shadowColor: '#002855',
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.08,
-      shadowRadius: 12,
-      elevation: 4,
-    },
-    medium: {
-      shadowColor: '#002855',
-      shadowOffset: { width: 0, height: 12 },
+    premium: {
+      shadowColor: palette.primary,
+      shadowOffset: { width: 0, height: 8 },
       shadowOpacity: 0.12,
-      shadowRadius: 20,
+      shadowRadius: 16,
       elevation: 8,
     },
-    strong: {
-      shadowColor: '#002855',
-      shadowOffset: { width: 0, height: 20 },
-      shadowOpacity: 0.15,
-      shadowRadius: 30,
-      elevation: 12,
-    },
+    inner: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 4,
+    }
   },
 };
 

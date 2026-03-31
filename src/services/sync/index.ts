@@ -1,67 +1,63 @@
-import { CredentialSync } from './credentialSync';
-import { RequestSync } from './requestSync';
-import { SyncOptions, SyncResults } from './types';
-
 /**
- * Unified synchronization orchestrator for the mobile wallet.
- * This is the primary bridge between the offline vault 
- * and the remote issuer/relying-party systems.
+ * src/services/sync/index.ts
+ * Manages background and manual synchronization between online and offline states.
  */
+import { credentialService } from '../credentials';
+import { activityService } from '../activity';
+
 class SyncService {
-    private readonly credentialSync: CredentialSync;
-    private readonly requestSync: RequestSync;
-    
-    constructor() {
-        this.credentialSync = new CredentialSync();
-        this.requestSync = new RequestSync();
-    }
+    private isSyncing = false;
 
     /**
-     * Executes a full synchronization of the holder's wallet data with the server.
-     * 1. Reconciles local status against backend revocations.
-     * 2. Polls for 'issued' requests and auto-imports them to decentralized storage.
-     * 
-     * @param options Configuration for this sync pass.
-     * @returns Summary of all changes made during the sync.
+     * Performs a full synchronization:
+     * 1. Fetches all credentials assigned to this holder from the cloud.
+     * 2. Identifies any not yet held in the secure local vault.
+     * 3. Automatically secures new credentials for offline use.
      */
-    async syncAll(options: SyncOptions = { includeRequests: true, includeRevocations: true }): Promise<SyncResults> {
-        let credentialsUpdatedCount = 0;
-        let requestsIssuedCount = 0;
-        const allErrors: string[] = [];
-
+    async syncAll(): Promise<{ synchronized: number; total: number }> {
+        if (this.isSyncing) return { synchronized: 0, total: 0 };
+        this.isSyncing = true;
+        
         try {
-            // 1. Sync Credential Revocations
-            if (options.includeRevocations) {
-                credentialsUpdatedCount = await this.credentialSync.sync(options);
-                allErrors.push(...this.credentialSync.getErrors());
+            // Fetch online state (from Issuer Portal / Cloud)
+            const onlineCreds = await credentialService.listCredentials();
+            // Fetch offline state (Secure local storage)
+            const localCreds = await credentialService.getStoredCredentials();
+            const localIds = new Set(localCreds.map(c => c.id));
+
+            let syncCount = 0;
+
+            for (const online of onlineCreds) {
+                if (!localIds.has(online.id)) {
+                    // This was found online but isn't stored securely offline yet
+                    try {
+                        // Secure the credential locally: One-line sync
+                        await credentialService.syncCredential(online.id, online.holder_did);
+                        syncCount++;
+                    } catch (e) {
+                        console.error(`SyncService: Failed to secure ${online.id}`, e);
+                    }
+                }
             }
 
-            // 2. Sync Pending Requests (Auto-Accept Issued)
-            if (options.includeRequests) {
-                requestsIssuedCount = await this.requestSync.sync(options);
-                allErrors.push(...this.requestSync.getErrors());
+            if (syncCount > 0) {
+                activityService.recordActivity(
+                    'credential_added',
+                    'Cloud Sync Successful',
+                    `Successfully secured ${syncCount} new credentials offline.`,
+                    undefined,
+                    'SYSTEM'
+                );
             }
 
-            return {
-                credentialsUpdated: credentialsUpdatedCount,
-                requestsIssued: requestsIssuedCount,
-                revokedFound: credentialsUpdatedCount, // Status changed to revoked or similar
-                errors: allErrors,
-                timestamp: new Date().toISOString(),
-            };
+            return { synchronized: syncCount, total: onlineCreds.length };
         } catch (error) {
-            console.error('Unified SyncService: syncAll failed:', error);
-            return {
-                credentialsUpdated: 0,
-                requestsIssued: 0,
-                revokedFound: 0,
-                errors: ['Sync process interrupted by system error.'],
-                timestamp: new Date().toISOString(),
-            };
+            console.error('SyncService: Full sync failed:', error);
+            throw error;
+        } finally {
+            this.isSyncing = false;
         }
     }
 }
 
-// Composition Root
 export const syncService = new SyncService();
-export * from './types';

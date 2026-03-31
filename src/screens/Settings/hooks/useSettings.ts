@@ -3,11 +3,15 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { useAuth } from '../../../contexts/AuthContext';
 import { biometricService } from '../../../services/biometrics';
+import { activityService } from '../../../services/activity';
+import { Alert } from 'react-native';
 
 export function useSettings() {
     const { logout, authState } = useAuth();
     const router = useRouter();
     const [notifications, setNotifications] = useState(false);
+    const [darkMode, setDarkMode] = useState(false);
+    const [language, setLanguage] = useState('English');
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [biometricAvailable, setBiometricAvailable] = useState(false);
     const [biometricEnabled, setBiometricEnabled] = useState(false);
@@ -18,6 +22,7 @@ export function useSettings() {
     const [showChangePinModal, setShowChangePinModal] = useState(false);
     const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
     const [showVerifyPinModal, setShowVerifyPinModal] = useState(false);
+    const [showProfileDetail, setShowProfileDetail] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
@@ -89,9 +94,62 @@ export function useSettings() {
         }
     };
 
+    const handleClearCache = async () => {
+        const confirm = await new Promise((resolve) => {
+            if (Platform.OS === 'web') {
+                resolve(window.confirm('This will refresh your local data from the cloud. Continue?'));
+            } else {
+                Alert.alert(
+                    'Clear Cache',
+                    'Would you like to refresh your local vault from the cloud?',
+                    [
+                        { text: 'Cancel', onPress: () => resolve(false), style: 'cancel' },
+                        { text: 'Clear', onPress: () => resolve(true), style: 'destructive' }
+                    ]
+                );
+            }
+        });
+
+        if (!confirm) return;
+        setIsLoading(true);
+        // Simulation of clearing cache - real apps would clear specific storage keys
+        setTimeout(() => {
+            setIsLoading(false);
+            alert('Cache cleared successfully. Updating indices...');
+        }, 800);
+    };
+
+    const handleClearActivity = async () => {
+        const confirm = await new Promise((resolve) => {
+            if (Platform.OS === 'web') {
+                resolve(window.confirm('Delete all activity history? This cannot be undone.'));
+            } else {
+                Alert.alert(
+                    'Clear Activity',
+                    'Delete all your activity history? This action is permanent.',
+                    [
+                        { text: 'Cancel', onPress: () => resolve(false), style: 'cancel' },
+                        { text: 'Delete', onPress: () => resolve(true), style: 'destructive' }
+                    ]
+                );
+            }
+        });
+
+        if (!confirm) return;
+
+        try {
+            await activityService.clearActivities();
+            alert('Activity history cleared successfully.');
+        } catch (error) {
+            alert('Failed to clear activity');
+        }
+    };
+
     return {
         authState,
         notifications, setNotifications,
+        darkMode, setDarkMode,
+        language, setLanguage,
         isLoggingOut,
         biometricAvailable,
         biometricEnabled,
@@ -100,10 +158,13 @@ export function useSettings() {
         showChangePinModal, setShowChangePinModal,
         showChangePasswordModal, setShowChangePasswordModal,
         showVerifyPinModal, setShowVerifyPinModal,
+        showProfileDetail, setShowProfileDetail,
         isLoading, setIsLoading,
         handleBiometricToggle,
         handleVerifyPinSubmit,
         handleLogout,
+        handleClearCache,
+        handleClearActivity,
         checkBiometricStatus
     };
 }

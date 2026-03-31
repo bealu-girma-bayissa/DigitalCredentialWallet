@@ -9,11 +9,11 @@ export const modalStyles = StyleSheet.create({
     },
     modalContent: {
         backgroundColor: appTheme.colors.background,
-        borderTopLeftRadius: appTheme.radius.xxl,
-        borderTopRightRadius: appTheme.radius.xxl,
+        borderTopLeftRadius: appTheme.radius.xl,
+        borderTopRightRadius: appTheme.radius.xl,
         padding: appTheme.spacing.xl,
         paddingBottom: 40,
-        ...appTheme.shadow.strong,
+        ...appTheme.shadows.premium,
     },
     modalHeader: {
         flexDirection: 'row',
@@ -25,7 +25,7 @@ export const modalStyles = StyleSheet.create({
         fontSize: appTheme.typography.size.title,
         fontWeight: appTheme.typography.weight.bold,
         color: appTheme.colors.text,
-        fontFamily: appTheme.typography.familyHeading,
+        fontFamily: appTheme.typography.familyBody,
     },
     modalBody: {
         marginBottom: appTheme.spacing.xl,
@@ -41,7 +41,7 @@ export const modalStyles = StyleSheet.create({
         justifyContent: 'center',
         flexDirection: 'row',
         alignItems: 'center',
-        ...appTheme.shadow.xs,
+        ...appTheme.shadows.soft,
     },
     passwordInput: {
         flex: 1,
