@@ -1,8 +1,8 @@
 import { useState, useCallback, useEffect } from 'react';
 import { credentialService } from '@/src/services/credentials';
-import { walletService } from '@/src/services/wallet';
 import { CredentialType, CredentialOption, CredentialSchema } from '@/src/types/credential';
 import { Alert } from 'react-native';
+import { authService } from '@/src/services/auth';
 
 /**
  * Advanced Controller for the Digital Credential Issuance Flow.
@@ -14,7 +14,12 @@ import { Alert } from 'react-native';
  */
 export function useIssuance() {
     const [isLoading, setIsLoading] = useState(false);
+    const [organizationTypes, setOrganizationTypes] = useState<Array<{ id: string; name: string }>>([]);
+    const [organizations, setOrganizations] = useState<Array<{ id: string; name: string }>>([]);
+    const [selectedOrganizationTypeId, setSelectedOrganizationTypeId] = useState<string | null>(null);
+    const [selectedOrganizationId, setSelectedOrganizationId] = useState<string | null>(null);
     const [types, setTypes] = useState<CredentialType[]>([]);
+    const [options, setOptions] = useState<CredentialOption[]>([]);
     const [selectedType, setSelectedType] = useState<CredentialType | null>(null);
     const [selectedOption, setSelectedOption] = useState<CredentialOption | null>(null);
     const [schema, setSchema] = useState<CredentialSchema | null>(null);
@@ -30,8 +35,16 @@ export function useIssuance() {
         setIsLoading(true);
         setError(null);
         try {
-            const data = await credentialService.getCredentialTypes();
-            setTypes(data);
+            const [orgTypeData, typeData] = await Promise.all([
+                credentialService.listOrganizationTypes(),
+                credentialService.getCredentialTypes(),
+            ]);
+
+            setOrganizationTypes((Array.isArray(orgTypeData) ? orgTypeData : []).map((item: any) => ({
+                id: String(item.id),
+                name: String(item.name || item.title || item.id),
+            })));
+            setTypes(typeData);
         } catch (err) {
             setError('Failed to load credential types.');
             console.error(err);
@@ -70,27 +83,50 @@ export function useIssuance() {
         }
     }, []);
 
+    const loadOrganizations = useCallback(async (organizationTypeId: string) => {
+        setIsLoading(true);
+        try {
+            const response = await credentialService.listOrganizations(organizationTypeId);
+            setOrganizations((Array.isArray(response) ? response : []).map((item: any) => ({
+                id: String(item.id),
+                name: String(item.name || item.title || item.id),
+            })));
+            setSelectedOrganizationTypeId(organizationTypeId);
+            setSelectedOrganizationId(null);
+        } catch (err) {
+            setError('Failed to load organizations for the selected sector.');
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
+
+    const selectType = useCallback((type: CredentialType | null) => {
+        setSelectedType(type);
+        setSelectedOption(null);
+        const resolvedOptions = (type as any)?.options;
+        setOptions(Array.isArray(resolvedOptions) ? resolvedOptions : []);
+    }, []);
+
     /**
      * Final Submission: Combine Pre-filled + Extra data.
      */
     const submitRequest = async () => {
-        if (!selectedType) return;
+        if (!selectedType || !selectedOrganizationId) return false;
         
         setIsLoading(true);
         setError(null);
         try {
-            const wallets = await walletService.listWallets();
-            if (!wallets || wallets.length === 0) throw new Error('No active wallet found.');
-            const holderDid = wallets[0].primary_did;
-
             // Merge claims
             const finalClaims = { ...prefilledData, ...additionalClaims };
+            const fin = await authService.getFin();
+            const identifier: Record<string, string> = fin ? { national_id: fin } : {};
 
             await credentialService.requestCredential({
+                organizationId: selectedOrganizationId,
                 typeId: selectedType.id,
                 optionId: selectedOption?.id,
-                additionalClaims: finalClaims,
-                holderDid
+                identifier,
+                data: finalClaims,
             });
             
             Alert.alert('Success', 'Credential request submitted to the issuer.');
@@ -104,8 +140,13 @@ export function useIssuance() {
     };
 
     const reset = () => {
+        setOrganizationTypes([]);
+        setOrganizations([]);
+        setSelectedOrganizationTypeId(null);
+        setSelectedOrganizationId(null);
         setSelectedType(null);
         setSelectedOption(null);
+        setOptions([]);
         setSchema(null);
         setPrefilledData({});
         setAdditionalClaims({});
@@ -115,7 +156,13 @@ export function useIssuance() {
 
     return {
         isLoading,
+        organizationTypes,
+        organizations,
+        selectedOrganizationTypeId,
+        selectedOrganizationId,
+        setSelectedOrganizationId,
         types,
+        options,
         selectedType,
         selectedOption,
         schema,
@@ -124,7 +171,9 @@ export function useIssuance() {
         currentStep,
         error,
         loadTypes,
-        setSelectedType,
+        loadOrganizations,
+        setSelectedOrganizationTypeId,
+        setSelectedType: selectType,
         setSelectedOption,
         setAdditionalClaims,
         initiateRequest,

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Credential } from '../../../services/api/types';
 import { credentialService } from '../../../services/credentials';
+import type { DecentralizedCredential } from '@/src/types/credential';
 
 const MAX_RECENT_ITEMS = 6;
 const QR_SIZE = 62;
@@ -8,7 +8,7 @@ const QR_SIZE = 62;
 const buildOrganizationBundlePayload = (
     organizationId: string,
     holderDid: string,
-    organizationCredentials: Credential[]
+    organizationCredentials: DecentralizedCredential[]
 ): string => {
     return JSON.stringify({
         type: 'organization_bundle_v1',
@@ -18,15 +18,15 @@ const buildOrganizationBundlePayload = (
         credentialCount: organizationCredentials.length,
         credentials: organizationCredentials.map((credential) => ({
             id: credential.id,
-            type: credential.credential_type_name ?? credential.credential_type,
+            type: credential.render_metadata.title ?? credential.type,
             status: credential.status,
-            issuedAt: credential.issued_at,
+            issuedAt: credential.received_at,
         })),
     });
 };
 
 export function useWallet() {
-    const [credentials, setCredentials] = useState<Credential[]>([]);
+    const [credentials, setCredentials] = useState<DecentralizedCredential[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -50,17 +50,17 @@ export function useWallet() {
     const recentActivity = useMemo(() => {
         return credentials.slice(0, MAX_RECENT_ITEMS).map((item) => ({
             id: item.id,
-            title: item.credential_type_name ?? item.credential_type,
-            date: new Date(item.issued_at).toLocaleDateString(),
+            title: item.render_metadata.title ?? item.type,
+            date: new Date(item.received_at).toLocaleDateString(),
             status: item.status,
-            organization: item.organization_name ?? item.organization,
-            organizationId: item.organization,
+            organization: item.render_metadata.issuer_name,
+            organizationId: item.render_metadata.issuer_name,
         }));
     }, [credentials]);
 
     const qrByOrganization = useMemo(() => {
-        const groups = credentials.reduce<Record<string, Credential[]>>((acc, credential) => {
-            const key = credential.organization ?? credential.organization_name ?? 'unknown';
+        const groups = credentials.reduce<Record<string, DecentralizedCredential[]>>((acc, credential) => {
+            const key = credential.render_metadata.issuer_name || 'unknown';
             if (!acc[key]) acc[key] = [];
             acc[key].push(credential);
             return acc;

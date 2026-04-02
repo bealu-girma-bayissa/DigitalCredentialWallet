@@ -18,7 +18,7 @@ export function StatCard({ label, value, iconName, iconColor, bgColor }: StatCar
             <View style={[statStyles.iconWrap, { backgroundColor: bgColor }]}>
                 <Ionicons name={iconName} size={normalize(18)} color={iconColor} />
             </View>
-            <View style={statStyles.textWrap}>
+            <View>
                 <Text style={statStyles.value}>{value}</Text>
                 <Text style={statStyles.label} numberOfLines={1}>{label}</Text>
             </View>

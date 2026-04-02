@@ -14,7 +14,7 @@ interface ActivityItemProps {
 export function ActivityItem({ activity, isLast }: ActivityItemProps) {
     return (
         <View style={[styles.activityItem, isLast && { borderBottomWidth: 0 }]}>
-            <View style={[styles.activityIconWrap, { backgroundColor: appTheme.colors.background }]}>
+            <View style={[styles.actionIconWrap, { backgroundColor: appTheme.colors.background }]}> 
                 <Ionicons name={activityService.getActivityIcon(activity.type)} size={16} color={appTheme.colors.primary} />
             </View>
             <View style={styles.activityInfo}>

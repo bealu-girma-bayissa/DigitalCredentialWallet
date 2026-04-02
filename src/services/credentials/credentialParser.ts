@@ -28,6 +28,7 @@ export class CredentialParser implements ICredentialParser {
                 },
             },
             fields: fields.map(f => ({
+                key: f.key,
                 label: f.label,
                 value: f.value,
                 type: f.type,
@@ -36,8 +37,11 @@ export class CredentialParser implements ICredentialParser {
             received_at: new Date().toISOString(),
             expires_at: expires_at,
             status: 'ACTIVE',
-            is_favorite: false,
-            tags: [],
+            local_metadata: {
+                sync_status: 'SYNCHRONIZED',
+                last_sync_at: new Date().toISOString(),
+                is_biometric_required: true,
+            },
         };
     }
 

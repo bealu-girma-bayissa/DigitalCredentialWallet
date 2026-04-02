@@ -306,6 +306,20 @@ class AuthService {
     await authApi.changePassword(oldPassword, newPassword, token);
   }
 
+  async forgotPassword(email: string): Promise<void> {
+    if (!isOnline()) throw new Error('Internet connection required for password recovery.');
+    this.assertNotEmpty(email, 'Email');
+    await authApi.forgotPassword(normalizeEmail(email));
+  }
+
+  async resetPassword(email: string, verificationCode: string, newPassword: string): Promise<void> {
+    if (!isOnline()) throw new Error('Internet connection required to reset password.');
+    this.assertNotEmpty(email, 'Email');
+    this.assertNotEmpty(verificationCode, 'Verification code');
+    this.assertNotEmpty(newPassword, 'New password');
+    await authApi.resetPassword(normalizeEmail(email), verificationCode, newPassword);
+  }
+
   // ── Private helpers ──────────────────────────────────────────────────────
 
   /**

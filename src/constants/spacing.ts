@@ -6,7 +6,7 @@ export const spacing = {
   md: appTheme.spacing.lg,
   lg: appTheme.spacing.xl,
   xl: appTheme.spacing.xxl,
-  xxl: appTheme.spacing.xxxl,
+  xxl: appTheme.spacing.xxl,
   xxxl: 40,
 
   screenPadding: appTheme.spacing.screenH,

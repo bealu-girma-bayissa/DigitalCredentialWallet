@@ -33,6 +33,9 @@ export const CredentialCard: React.FC<CredentialCardProps> = ({
         return (expiry - Date.now()) < thirtyDays && (expiry - Date.now()) > 0;
     }
 
+    const normalizedStatus = credential.status?.toLowerCase();
+    const isActive = normalizedStatus === 'active';
+
     return (
         <TouchableOpacity 
             activeOpacity={0.9} 
@@ -105,9 +108,9 @@ export const CredentialCard: React.FC<CredentialCardProps> = ({
                 {/* Status Badge */}
                 <View style={[
                     styles.statusBadge, 
-                    { backgroundColor: credential.status === 'ACTIVE' ? '#10B981' : '#EF4444' }
+                    { backgroundColor: isActive ? '#10B981' : '#EF4444' }
                 ]}>
-                    <Text style={styles.statusText}>{credential.status}</Text>
+                    <Text style={styles.statusText}>{credential.status.toUpperCase()}</Text>
                 </View>
 
                 {/* Expiring Alert */}

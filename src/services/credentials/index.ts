@@ -1,5 +1,5 @@
 import { DecentralizedCredential, CredentialType, CredentialSchema, CredentialField } from '@/src/types/credential';
-import { credentialApi } from './credentialApi';
+import { credentialApi, HolderCredentialDetail, HolderCredentialSummary } from './credentialApi';
 import { CredentialParser } from './credentialParser';
 import { CredentialStorage } from './credentialStorage';
 import { ICredentialParser, ICredentialStorage } from './types';
@@ -20,6 +20,76 @@ class CredentialService {
     constructor(parser: ICredentialParser, storage: ICredentialStorage) {
         this.parser = parser;
         this.storage = storage;
+    }
+
+    private mapHolderStatus(status: string): DecentralizedCredential['status'] {
+        const normalized = status?.toLowerCase();
+        if (normalized === 'revoked') return 'REVOKED';
+        if (normalized === 'expired') return 'EXPIRED';
+        if (normalized === 'pending') return 'PENDING';
+        return 'ACTIVE';
+    }
+
+    private toCredentialFromSummary(summary: HolderCredentialSummary): DecentralizedCredential {
+        return {
+            id: summary.credential_id,
+            type: summary.type,
+            holder_did: '',
+            credential_jwt: '',
+            render_metadata: {
+                title: summary.type,
+                issuer_name: 'Issuer Organization',
+                visual: {
+                    background_color: '#072e54',
+                    text_color: '#FFFFFF',
+                },
+                template_type: 'CERTIFICATE',
+            },
+            fields: [],
+            received_at: summary.issued_at,
+            expires_at: null,
+            status: this.mapHolderStatus(summary.status),
+            local_metadata: {
+                sync_status: 'SYNCHRONIZED',
+                last_sync_at: new Date().toISOString(),
+                is_biometric_required: true,
+            },
+        };
+    }
+
+    private toCredentialFromDetail(detail: HolderCredentialDetail): DecentralizedCredential {
+        const fields: CredentialField[] = Object.entries(detail.claims || {}).map(([key, value]) => ({
+            key,
+            label: key,
+            value,
+            type: 'text',
+            is_protected: false,
+        }));
+
+        return {
+            id: detail.credential_id,
+            type: detail.template_used?.type || 'Credential',
+            holder_did: '',
+            credential_jwt: '',
+            render_metadata: {
+                title: detail.template_used?.type || 'Credential',
+                issuer_name: 'Issuer Organization',
+                visual: {
+                    background_color: '#072e54',
+                    text_color: '#FFFFFF',
+                },
+                template_type: 'CERTIFICATE',
+            },
+            fields,
+            received_at: detail.issued_at,
+            expires_at: null,
+            status: this.mapHolderStatus(detail.status),
+            local_metadata: {
+                sync_status: 'SYNCHRONIZED',
+                last_sync_at: new Date().toISOString(),
+                is_biometric_required: true,
+            },
+        };
     }
 
     /**
@@ -43,17 +113,19 @@ class CredentialService {
      * Submits a credential request with advanced validation.
      */
     async requestCredential(request: {
+        organizationId: string;
         typeId: string;
         optionId?: string;
-        additionalClaims: Record<string, any>;
-        holderDid: string;
+        identifier: Record<string, string>;
+        data: Record<string, unknown>;
     }): Promise<any> {
         try {
-            return await credentialApi.createCredentialRequest({
+            return await credentialApi.createHolderCredentialRequest({
+                organization_id: request.organizationId,
                 type_id: request.typeId,
                 option_id: request.optionId,
-                additional_claims: request.additionalClaims,
-                holder_did: request.holderDid
+                identifier: request.identifier,
+                data: request.data,
             });
         } catch (error) {
             console.error('CredentialService: Request error:', error);
@@ -93,11 +165,36 @@ class CredentialService {
      * Offline-First retrieval.
      */
     async getStoredCredentials(): Promise<DecentralizedCredential[]> {
+        const holderCredentials = await credentialApi.listHolderCredentials();
+        if (holderCredentials.length > 0) {
+            return holderCredentials.map((item) => this.toCredentialFromSummary(item));
+        }
         return await this.storage.getCredentials();
     }
 
     async getCredentialDetails(id: string): Promise<DecentralizedCredential | null> {
-        return await this.storage.getCredential(id);
+        try {
+            const detail = await credentialApi.getHolderCredential(id);
+            return this.toCredentialFromDetail(detail);
+        } catch {
+            return await this.storage.getCredential(id);
+        }
+    }
+
+    async getCredentialRenderSvg(id: string): Promise<string | null> {
+        try {
+            const render = await credentialApi.getHolderCredentialRender(id);
+            return render.svg || null;
+        } catch {
+            return null;
+        }
+    }
+
+    /**
+     * Updates an existing credential or saves a new one.
+     */
+    async saveCredential(credential: DecentralizedCredential): Promise<void> {
+        await this.storage.saveCredential(credential);
     }
 
     /**
@@ -135,6 +232,14 @@ class CredentialService {
         return await credentialApi.listCredentialTypes();
     }
 
+    async listCredentialTypes(organizationTypeId?: string): Promise<CredentialType[]> {
+        if (organizationTypeId) {
+            const byOrgType = await credentialApi.listCredentialTypesByOrgType(organizationTypeId);
+            return Array.isArray(byOrgType) ? (byOrgType as CredentialType[]) : [];
+        }
+        return this.getCredentialTypes();
+    }
+
     async getActiveSchema(typeId: string, optionId?: string): Promise<CredentialSchema> {
         return await credentialApi.getActiveSchema(typeId, optionId);
     }
@@ -149,6 +254,21 @@ class CredentialService {
 
     async listCredentialTypesByOrgType(organizationTypeId: string): Promise<any[]> {
         return await credentialApi.listCredentialTypesByOrgType(organizationTypeId);
+    }
+
+    async listCredentials(): Promise<DecentralizedCredential[]> {
+        return this.getStoredCredentials();
+    }
+
+    async syncCredential(credentialId: string, _holderDid: string): Promise<DecentralizedCredential | null> {
+        const detail = await this.getCredentialDetails(credentialId);
+        if (!detail) return null;
+        await this.saveCredential(detail);
+        return detail;
+    }
+
+    async acceptOffer(offerId: string, holderDid: string): Promise<DecentralizedCredential> {
+        return this.acceptAndSecure(offerId, holderDid);
     }
     
     async createSampleCredential(type: 'ID' | 'Degree' | 'License'): Promise<DecentralizedCredential> {

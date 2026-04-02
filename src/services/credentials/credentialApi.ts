@@ -4,6 +4,40 @@ import type { CredentialStatus, OrganizationType, OrganizationSummary } from '..
 import { authService } from '../auth';
 import { CredentialType, CredentialSchema } from '@/src/types/credential';
 
+export interface HolderCredentialSummary {
+    credential_id: string;
+    type: string;
+    option?: string;
+    issued_at: string;
+    status: 'active' | 'revoked' | 'expired' | string;
+}
+
+export interface HolderCredentialDetail {
+    credential_id: string;
+    claims: Record<string, string | number | boolean>;
+    rendered_svg?: string;
+    template_used?: {
+        type?: string;
+        option?: string;
+        version?: string;
+    };
+    issued_at: string;
+    status: 'active' | 'revoked' | 'expired' | string;
+}
+
+export interface HolderCredentialRender {
+    credential_id: string;
+    svg: string;
+}
+
+export interface HolderCredentialRequestPayload {
+    organization_id: string;
+    type_id: string;
+    option_id?: string;
+    identifier: Record<string, string>;
+    data: Record<string, unknown>;
+}
+
 class CredentialApi {
     private apiClient: ApiClient;
 
@@ -64,6 +98,37 @@ class CredentialApi {
         if (!token) throw new Error('Not authenticated.');
         
         return await this.apiClient.post('/credentials/requests/', data, token);
+    }
+
+    async createHolderCredentialRequest(payload: HolderCredentialRequestPayload): Promise<{ request_id: string; status: string }> {
+        const token = await authService.getToken();
+        if (!token) throw new Error('Not authenticated.');
+        return await this.apiClient.post('/holder/requests/', payload, token);
+    }
+
+    async listHolderCredentials(): Promise<HolderCredentialSummary[]> {
+        const token = await authService.getToken();
+        if (!token) return [];
+
+        const response = await this.apiClient.get<any>('/holder/credentials/', token);
+        if (Array.isArray(response)) return response;
+        if (response && typeof response === 'object') {
+            if ('results' in response && Array.isArray(response.results)) return response.results;
+            if ('data' in response && Array.isArray(response.data)) return response.data;
+        }
+        return [];
+    }
+
+    async getHolderCredential(credentialId: string): Promise<HolderCredentialDetail> {
+        const token = await authService.getToken();
+        if (!token) throw new Error('Not authenticated.');
+        return await this.apiClient.get(`/holder/credentials/${credentialId}/`, token);
+    }
+
+    async getHolderCredentialRender(credentialId: string): Promise<HolderCredentialRender> {
+        const token = await authService.getToken();
+        if (!token) throw new Error('Not authenticated.');
+        return await this.apiClient.get(`/holder/credentials/${credentialId}/render/`, token);
     }
 
     /**

@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 import { Button } from '../../../components/common';
 import { appTheme } from '@/src/constants/design';
 import type { Credential } from '../../../services/api/types';
 import { DecentralizedCredential } from '@/src/types/credential';
+import { credentialService } from '@/src/services/credentials';
 import { formatClaimValue, getCredentialClaims, humanizeKey } from '../../../utils/uiHelpers';
 import { styles } from '../styles';
 
@@ -16,14 +18,56 @@ interface CredentialDetailsModalProps {
 }
 
 export function CredentialDetailsModal({ visible, credential, onClose, onShare }: CredentialDetailsModalProps) {
+    const [resolvedCredential, setResolvedCredential] = useState<Credential | DecentralizedCredential | null>(null);
+    const [renderSvg, setRenderSvg] = useState<string | null>(null);
+
+    useEffect(() => {
+        let mounted = true;
+
+        async function loadCredentialData() {
+            if (!visible || !credential) {
+                setResolvedCredential(null);
+                setRenderSvg(null);
+                return;
+            }
+
+            setResolvedCredential(credential);
+
+            if (!('id' in credential)) {
+                return;
+            }
+
+            try {
+                const [detail, svg] = await Promise.all([
+                    credentialService.getCredentialDetails(credential.id),
+                    credentialService.getCredentialRenderSvg(credential.id),
+                ]);
+
+                if (!mounted) return;
+                if (detail) setResolvedCredential(detail);
+                setRenderSvg(svg);
+            } catch {
+                if (!mounted) return;
+                setRenderSvg(null);
+            }
+        }
+
+        loadCredentialData();
+        return () => {
+            mounted = false;
+        };
+    }, [visible, credential]);
+
     if (!credential) return null;
 
-    const isDecentralized = 'render_metadata' in credential;
+    const activeCredential = resolvedCredential || credential;
+
+    const isDecentralized = 'render_metadata' in activeCredential;
     const typeLabel = (isDecentralized 
-        ? (credential as DecentralizedCredential).render_metadata.title 
-        : (credential as Credential).credential_type_name ?? (credential as Credential).credential_type) || 'Credential';
+        ? (activeCredential as DecentralizedCredential).render_metadata.title 
+        : (activeCredential as Credential).credential_type_name ?? (activeCredential as Credential).credential_type) || 'Credential';
     
-    const status = credential.status || 'ACTIVE';
+    const status = activeCredential.status || 'ACTIVE';
 
     const getCredentialIcon = (type: string): keyof typeof Ionicons.glyphMap => {
         const lowerType = type?.toLowerCase() || '';
@@ -58,8 +102,8 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                             <Text style={styles.detailType}>{typeLabel}</Text>
                             <Text style={styles.detailIssuer}>
                                 {isDecentralized 
-                                    ? (credential as DecentralizedCredential).render_metadata.issuer_name 
-                                    : (credential as Credential).organization_name ?? 'National Authority'}
+                                    ? (activeCredential as DecentralizedCredential).render_metadata.issuer_name 
+                                    : (activeCredential as Credential).organization_name ?? 'National Authority'}
                             </Text>
                             <View style={[styles.detailBadge, { backgroundColor: getStatusColor(status) + '15' }]}>
                                 <Text style={[styles.detailBadgeText, { color: getStatusColor(status) }]}>
@@ -67,10 +111,20 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                                 </Text>
                             </View>
                         </View>
+
+                        {renderSvg && (
+                            <View style={styles.detailSection}>
+                                <Text style={styles.sectionLabel}>Rendered Card</Text>
+                                <View style={styles.claimsCard}>
+                                    <SvgXml xml={renderSvg} width="100%" height={220} />
+                                </View>
+                            </View>
+                        )}
+
                         <View style={styles.detailSection}>
                             <Text style={styles.sectionLabel}>Verified Data</Text>
                             <View style={styles.claimsCard}>
-                                {Object.entries(getCredentialClaims(credential)).map(([key, value], idx, arr) => (
+                                {Object.entries(getCredentialClaims(activeCredential)).map(([key, value], idx, arr) => (
                                     <View key={key} style={[styles.claimRow, idx === arr.length - 1 && { borderBottomWidth: 0 }]}>
                                         <Text style={styles.claimKey}>{humanizeKey(key)}</Text>
                                         <Text style={styles.claimValue}>{formatClaimValue(value)}</Text>
@@ -81,7 +135,7 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                         <View style={styles.modalActions}>
                             <Button
                                 title="Share Credential"
-                                onPress={() => { onClose(); onShare(credential); }}
+                                onPress={() => { onClose(); onShare(activeCredential); }}
                                 variant="primary"
                                 fullWidth
                                 size="lg"

@@ -1,16 +1,16 @@
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { Linking, Share } from 'react-native';
-import type { Credential } from '../../../services/api/types';
 import { credentialService } from '../../../services/credentials';
 import { presentationService } from '../../../services/presentation';
 import { getCredentialClaims, isShareable } from '../../../utils/uiHelpers';
 import type { ShareResult } from '../types';
+import type { DecentralizedCredential } from '@/src/types/credential';
 
 export function useShare() {
-    const [credentials, setCredentials] = useState<Credential[]>([]);
+    const [credentials, setCredentials] = useState<DecentralizedCredential[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [selectedCredential, setSelectedCredential] = useState<Credential | null>(null);
+    const [selectedCredential, setSelectedCredential] = useState<DecentralizedCredential | null>(null);
     const [selectedClaims, setSelectedClaims] = useState<string[]>([]);
     const [claimsError, setClaimsError] = useState<string | undefined>();
     const [isGenerating, setIsGenerating] = useState(false);
@@ -41,7 +41,7 @@ export function useShare() {
         }
     };
 
-    const handleSelectCredential = (credential: Credential) => {
+    const handleSelectCredential = (credential: DecentralizedCredential) => {
         if (!isShareable(credential.status)) return;
         setSelectedCredential(credential);
         const keys = Object.keys(getCredentialClaims(credential));
@@ -95,7 +95,7 @@ export function useShare() {
                 qrCodeUrl,
                 shareLink,
                 shareCode,
-                credentialType: selectedCredential.credential_type_name ?? selectedCredential.credential_type,
+                credentialType: selectedCredential.render_metadata.title ?? selectedCredential.type,
                 disclosedCount: selectedClaims.length,
             });
         } catch (error) {

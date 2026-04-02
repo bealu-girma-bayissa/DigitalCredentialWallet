@@ -22,7 +22,7 @@ interface AuthLayoutProps {
 export function AuthLayout({ children, title, subtitle, footer }: AuthLayoutProps) {
     const { width } = useWindowDimensions();
     const isLargeScreen = width >= 768;
-    const contentWidth = isLargeScreen ? appTheme.layout.authMaxWidth : '100%';
+    const contentWidth = isLargeScreen ? appTheme.layout.maxWidth : '100%';
 
     return (
         <View style={{ flex: 1, backgroundColor: '#04091A' }}>

@@ -2,7 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, Animated, Easing } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { appTheme } from '../../constants/design';
-import { syncService, SyncResults } from '../../services/sync';
+import { syncService } from '../../services/sync';
+
+type SyncResults = {
+  synchronized: number;
+  total: number;
+};
 
 /**
  * Premium Sync Indicator for the Wallet Home.
@@ -62,12 +67,12 @@ export default function SyncIndicator() {
     );
   }
 
-  if (result && (result.credentialsUpdated > 0 || result.requestsIssued > 0)) {
+  if (result && result.synchronized > 0) {
     return (
       <View style={styles.container}>
         <Ionicons name="checkmark-circle" size={14} color={appTheme.colors.success} />
         <Text style={styles.syncText}>
-          {result.requestsIssued > 0 ? `Issued ${result.requestsIssued} new` : 'Vault updated'}
+          {`Synchronized ${result.synchronized} credential(s)`}
         </Text>
       </View>
     );

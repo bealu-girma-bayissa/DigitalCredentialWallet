@@ -174,6 +174,18 @@ class AuthApi {
       accessToken,
     );
   }
+
+  async forgotPassword(email: string): Promise<void> {
+    await this.client.post('/auth/forgot-password/', { email });
+  }
+
+  async resetPassword(email: string, verificationCode: string, newPassword: string): Promise<void> {
+    await this.client.post('/auth/reset-password/', {
+      email,
+      verification_code: verificationCode,
+      new_password: newPassword,
+    });
+  }
 }
 
 export const authApi = new AuthApi();

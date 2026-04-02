@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Alert, Modal, ScrollView, Text, TouchableOpacity, View, TextInput, ActivityIndicator } from 'react-native';
-import { Button, Badge, ProgressIndicator } from '../../../components/common';
+import React, { useState, useEffect } from 'react';
+import { Modal, ScrollView, Text, TouchableOpacity, View, TextInput, ActivityIndicator } from 'react-native';
+import { Button, ProgressIndicator } from '../../../components/common';
 import { appTheme, normalize } from '@/src/constants/design';
 import { credentialService } from '../../../services/credentials';
 import { useIssuance } from '../hooks/useIssuance';
@@ -24,6 +24,12 @@ interface RequestModalProps {
 export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps) {
     const {
         types,
+        options,
+        organizationTypes,
+        organizations,
+        selectedOrganizationTypeId,
+        selectedOrganizationId,
+        setSelectedOrganizationId,
         selectedType,
         selectedOption,
         schema,
@@ -33,6 +39,8 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
         isLoading,
         error,
         loadTypes,
+        loadOrganizations,
+        setSelectedOrganizationTypeId,
         setSelectedType,
         setSelectedOption,
         setAdditionalClaims,
@@ -54,7 +62,17 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
 
     const handleSelectType = (type: any) => {
         setSelectedType(type);
-        initiateRequest(type.id);
+    };
+
+    const handleSelectOption = (option: any) => {
+        setSelectedOption(option);
+    };
+
+    const handleContinueSelection = () => {
+        if (!selectedOrganizationTypeId || !selectedOrganizationId || !selectedType) {
+            return;
+        }
+        initiateRequest(selectedType.id, selectedOption?.id);
     };
 
     const handleFieldChange = (key: string, val: string) => {
@@ -105,6 +123,63 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
                                 {/* Step 1: Selection */}
                                 {currentStep === 1 && (
                                     <View>
+                                        <Text style={styles.formSectionTitle}>Choose Sector</Text>
+                                        <Text style={styles.formSectionDesc}>Pick the organization sector first.</Text>
+                                        <View style={styles.listOptions}>
+                                            {organizationTypes.map((orgType) => (
+                                                <TouchableOpacity
+                                                    key={orgType.id}
+                                                    style={[
+                                                        styles.listOption,
+                                                        selectedOrganizationTypeId === orgType.id && styles.listOptionActive,
+                                                    ]}
+                                                    onPress={() => {
+                                                        setSelectedOrganizationTypeId(orgType.id);
+                                                        loadOrganizations(orgType.id);
+                                                    }}
+                                                >
+                                                    <Text
+                                                        style={[
+                                                            styles.listOptionLabel,
+                                                            selectedOrganizationTypeId === orgType.id && styles.listOptionLabelActive,
+                                                        ]}
+                                                    >
+                                                        {orgType.name}
+                                                    </Text>
+                                                    {selectedOrganizationTypeId === orgType.id && (
+                                                        <Ionicons name="checkmark-circle" size={18} color={appTheme.colors.primary} />
+                                                    )}
+                                                </TouchableOpacity>
+                                            ))}
+                                        </View>
+
+                                        <Text style={[styles.formSectionTitle, { marginTop: 20 }]}>Choose Organization</Text>
+                                        <Text style={styles.formSectionDesc}>Select the issuer organization.</Text>
+                                        <View style={styles.listOptions}>
+                                            {organizations.map((org) => (
+                                                <TouchableOpacity
+                                                    key={org.id}
+                                                    style={[
+                                                        styles.listOption,
+                                                        selectedOrganizationId === org.id && styles.listOptionActive,
+                                                    ]}
+                                                    onPress={() => setSelectedOrganizationId(org.id)}
+                                                >
+                                                    <Text
+                                                        style={[
+                                                            styles.listOptionLabel,
+                                                            selectedOrganizationId === org.id && styles.listOptionLabelActive,
+                                                        ]}
+                                                    >
+                                                        {org.name}
+                                                    </Text>
+                                                    {selectedOrganizationId === org.id && (
+                                                        <Ionicons name="checkmark-circle" size={18} color={appTheme.colors.primary} />
+                                                    )}
+                                                </TouchableOpacity>
+                                            ))}
+                                        </View>
+
                                         <Text style={styles.formSectionTitle}>Choose Category</Text>
                                         <Text style={styles.formSectionDesc}>Select the type of digital credential you wish to apply for.</Text>
                                         <View style={styles.optionsGrid}>
@@ -121,6 +196,46 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
                                                 </TouchableOpacity>
                                             ))}
                                         </View>
+
+                                        {options.length > 0 && (
+                                            <>
+                                                <Text style={[styles.formSectionTitle, { marginTop: 20 }]}>Choose Option</Text>
+                                                <Text style={styles.formSectionDesc}>Select a credential option for this type.</Text>
+                                                <View style={styles.listOptions}>
+                                                    {options.map((option) => (
+                                                        <TouchableOpacity
+                                                            key={option.id}
+                                                            style={[
+                                                                styles.listOption,
+                                                                selectedOption?.id === option.id && styles.listOptionActive,
+                                                            ]}
+                                                            onPress={() => handleSelectOption(option)}
+                                                        >
+                                                            <Text
+                                                                style={[
+                                                                    styles.listOptionLabel,
+                                                                    selectedOption?.id === option.id && styles.listOptionLabelActive,
+                                                                ]}
+                                                            >
+                                                                {option.name}
+                                                            </Text>
+                                                            {selectedOption?.id === option.id && (
+                                                                <Ionicons name="checkmark-circle" size={18} color={appTheme.colors.primary} />
+                                                            )}
+                                                        </TouchableOpacity>
+                                                    ))}
+                                                </View>
+                                            </>
+                                        )}
+
+                                        <View style={styles.spacer} />
+                                        <Button
+                                            title="Next: Verify Data"
+                                            onPress={handleContinueSelection}
+                                            variant="primary"
+                                            fullWidth
+                                            disabled={!selectedOrganizationTypeId || !selectedOrganizationId || !selectedType || (options.length > 0 && !selectedOption)}
+                                        />
                                     </View>
                                 )}
 
@@ -179,6 +294,9 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
                                             <View style={styles.previewHeader}>
                                                 <Text style={styles.previewSubtitle}>Credential Type</Text>
                                                 <Text style={styles.previewTitle}>{selectedType?.name}</Text>
+                                                {!!selectedOption?.name && (
+                                                    <Text style={[styles.previewSubtitle, { marginTop: 8 }]}>Option: {selectedOption.name}</Text>
+                                                )}
                                             </View>
                                             <View style={styles.previewDivider} />
                                             <View style={styles.disclaimerBox}>

@@ -1,13 +1,14 @@
 import React from 'react';
 import { Image, Text, View } from 'react-native';
-import type { Credential } from '../../../services/api/types';
 import { Badge } from '../../../components/common';
 import { styles } from '../styles';
+import type { LocalCredentialStatus } from '@/src/types/credential';
 
-const statusTone: Record<Credential['status'], 'success' | 'warning'> = {
-    active: 'success',
-    revoked: 'warning',
-    expired: 'warning',
+const statusTone: Record<LocalCredentialStatus, 'success' | 'warning'> = {
+    ACTIVE: 'success',
+    REVOKED: 'warning',
+    EXPIRED: 'warning',
+    PENDING: 'warning',
 };
 
 interface WalletActivityRowProps {
@@ -15,7 +16,7 @@ interface WalletActivityRowProps {
         id: string;
         title: string;
         date: string;
-        status: Credential['status'];
+        status: LocalCredentialStatus;
         organizationId: string;
     };
     isLast: boolean;
