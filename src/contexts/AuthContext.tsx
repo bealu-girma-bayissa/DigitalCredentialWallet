@@ -12,8 +12,9 @@
  */
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { authService } from '../services/auth';
-import type { AuthState, User } from '../services/auth/types';
+import { credentialService } from '../services/credentials';
 import { activityService } from '../services/activity';
+import type { AuthState, User } from '../services/auth/types';
 
 // ── Context shape ─────────────────────────────────────────────────────────────
 
@@ -149,6 +150,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ).catch(() => { /* non-critical */ });
 
       await authService.logout();
+      
+      // Full Local Purge: Ensure all sensitive offline data is wiped
+      await credentialService.clearVault().catch((e: any) => 
+        console.warn('[AuthContext] Clear vault failed:', e)
+      );
+      await activityService.clearActivities().catch((e: any) => 
+        console.warn('[AuthContext] Clear activities failed:', e)
+      );
     } finally {
       setAuthState({ isAuthenticated: false, user: null, accessToken: null });
     }

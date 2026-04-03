@@ -40,11 +40,27 @@ export function useIssuance() {
                 credentialService.getCredentialTypes(),
             ]);
 
-            setOrganizationTypes((Array.isArray(orgTypeData) ? orgTypeData : []).map((item: any) => ({
+            const mappedOrgTypes = (Array.isArray(orgTypeData) ? orgTypeData : []).map((item: any) => ({
                 id: String(item.id),
                 name: String(item.name || item.title || item.id),
-            })));
+            }));
+
+            setOrganizationTypes(mappedOrgTypes);
             setTypes(typeData);
+
+            // AUTO-SELECT Category: If types exist, pick the first one
+            if (typeData.length > 0) {
+                const firstType = typeData[0];
+                setSelectedType(firstType);
+                const resolvedOptions = (firstType as any)?.options;
+                setOptions(Array.isArray(resolvedOptions) ? resolvedOptions : []);
+            }
+
+            // AUTO-SELECT Sector: If sectors exist, pick the first one and load its organizations
+            if (mappedOrgTypes.length > 0) {
+                const firstOrgType = mappedOrgTypes[0];
+                loadOrganizations(firstOrgType.id);
+            }
         } catch (err) {
             setError('Failed to load credential types.');
             console.error(err);
@@ -87,12 +103,20 @@ export function useIssuance() {
         setIsLoading(true);
         try {
             const response = await credentialService.listOrganizations(organizationTypeId);
-            setOrganizations((Array.isArray(response) ? response : []).map((item: any) => ({
+            const mappedOrgs = (Array.isArray(response) ? response : []).map((item: any) => ({
                 id: String(item.id),
                 name: String(item.name || item.title || item.id),
-            })));
+            }));
+
+            setOrganizations(mappedOrgs);
             setSelectedOrganizationTypeId(organizationTypeId);
-            setSelectedOrganizationId(null);
+            
+            // AUTO-SELECT Org: If organizations exist, pick the first one
+            if (mappedOrgs.length > 0) {
+                setSelectedOrganizationId(mappedOrgs[0].id);
+            } else {
+                setSelectedOrganizationId(null);
+            }
         } catch (err) {
             setError('Failed to load organizations for the selected sector.');
         } finally {

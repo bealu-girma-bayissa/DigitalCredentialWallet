@@ -10,4 +10,6 @@ export const AUTH_KEYS = {
   USER: 'auth_user',
   // Raw FIN number (needed for re-login flows)
   FIN: 'auth_fin',
+  // SHA-256 hash of the password for offline verification
+  PASSWORD_HASH: 'auth_password_hash',
 } as const;

@@ -9,6 +9,7 @@ import { DecentralizedCredential } from '@/src/types/credential';
 import { credentialService } from '@/src/services/credentials';
 import { formatClaimValue, getCredentialClaims, humanizeKey } from '../../../utils/uiHelpers';
 import { styles } from '../styles';
+import { ProfessionalCredentialCard } from './ProfessionalCredentialCard';
 
 interface CredentialDetailsModalProps {
     visible: boolean;
@@ -95,43 +96,47 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                         </TouchableOpacity>
                     </View>
                     <ScrollView style={styles.modalScroll}>
-                        <View style={styles.detailHero}>
-                            <View style={[styles.detailIconWrap, { backgroundColor: appTheme.colors.background }]}>
-                                <Ionicons name={getCredentialIcon(typeLabel)} size={40} color={appTheme.colors.primary} />
-                            </View>
-                            <Text style={styles.detailType}>{typeLabel}</Text>
-                            <Text style={styles.detailIssuer}>
-                                {isDecentralized 
-                                    ? (activeCredential as DecentralizedCredential).render_metadata.issuer_name 
-                                    : (activeCredential as Credential).organization_name ?? 'National Authority'}
-                            </Text>
-                            <View style={[styles.detailBadge, { backgroundColor: getStatusColor(status) + '15' }]}>
-                                <Text style={[styles.detailBadgeText, { color: getStatusColor(status) }]}>
-                                    {status.toUpperCase()}
-                                </Text>
-                            </View>
-                        </View>
-
-                        {renderSvg && (
-                            <View style={styles.detailSection}>
-                                <Text style={styles.sectionLabel}>Rendered Card</Text>
-                                <View style={styles.claimsCard}>
-                                    <SvgXml xml={renderSvg} width="100%" height={220} />
-                                </View>
-                            </View>
-                        )}
-
-                        <View style={styles.detailSection}>
-                            <Text style={styles.sectionLabel}>Verified Data</Text>
-                            <View style={styles.claimsCard}>
-                                {Object.entries(getCredentialClaims(activeCredential)).map(([key, value], idx, arr) => (
-                                    <View key={key} style={[styles.claimRow, idx === arr.length - 1 && { borderBottomWidth: 0 }]}>
-                                        <Text style={styles.claimKey}>{humanizeKey(key)}</Text>
-                                        <Text style={styles.claimValue}>{formatClaimValue(value)}</Text>
+                        {isDecentralized ? (
+                            <ProfessionalCredentialCard credential={activeCredential as DecentralizedCredential} />
+                        ) : (
+                            <>
+                                <View style={styles.detailHero}>
+                                    <View style={[styles.detailIconWrap, { backgroundColor: appTheme.colors.background }]}>
+                                        <Ionicons name={getCredentialIcon(typeLabel)} size={40} color={appTheme.colors.primary} />
                                     </View>
-                                ))}
-                            </View>
-                        </View>
+                                    <Text style={styles.detailType}>{typeLabel}</Text>
+                                    <Text style={styles.detailIssuer}>
+                                        {(activeCredential as Credential).organization_name ?? 'National Authority'}
+                                    </Text>
+                                    <View style={[styles.detailBadge, { backgroundColor: getStatusColor(status) + '15' }]}>
+                                        <Text style={[styles.detailBadgeText, { color: getStatusColor(status) }]}>
+                                            {status.toUpperCase()}
+                                        </Text>
+                                    </View>
+                                </View>
+
+                                {renderSvg && (
+                                    <View style={styles.detailSection}>
+                                        <Text style={styles.sectionLabel}>Rendered Card</Text>
+                                        <View style={styles.claimsCard}>
+                                            <SvgXml xml={renderSvg} width="100%" height={220} />
+                                        </View>
+                                    </View>
+                                )}
+
+                                <View style={styles.detailSection}>
+                                    <Text style={styles.sectionLabel}>Verified Data</Text>
+                                    <View style={styles.claimsCard}>
+                                        {Object.entries(getCredentialClaims(activeCredential)).map(([key, value], idx, arr) => (
+                                            <View key={key} style={[styles.claimRow, idx === arr.length - 1 && { borderBottomWidth: 0 }]}>
+                                                <Text style={styles.claimKey}>{humanizeKey(key)}</Text>
+                                                <Text style={styles.claimValue}>{formatClaimValue(value)}</Text>
+                                            </View>
+                                        ))}
+                                    </View>
+                                </View>
+                            </>
+                        )}
                         <View style={styles.modalActions}>
                             <Button
                                 title="Share Credential"

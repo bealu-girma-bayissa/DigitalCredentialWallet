@@ -93,7 +93,7 @@ export default function CredentialsScreen() {
                 <View style={styles.headerTop}>
                     <View>
                         <Text style={styles.userName}>{fullName}</Text>
-                        <Text style={styles.title}>My Vault</Text>
+                        <Text style={styles.title}>My Credentials</Text>
                         <View style={styles.statusIndicator}>
                             <View style={[styles.statusDot, { backgroundColor: appTheme.colors.success }]} />
                             <Text style={styles.statusText}>Hardware-Secured Vault</Text>

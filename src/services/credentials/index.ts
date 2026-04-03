@@ -89,6 +89,7 @@ class CredentialService {
                 last_sync_at: new Date().toISOString(),
                 is_biometric_required: true,
             },
+            rendered_svg: detail.rendered_svg,
         };
     }
 
@@ -162,14 +163,65 @@ class CredentialService {
     }
 
     /**
-     * Offline-First retrieval.
+     * Offline-First retrieval with background synchronization.
      */
     async getStoredCredentials(): Promise<DecentralizedCredential[]> {
-        const holderCredentials = await credentialApi.listHolderCredentials();
-        if (holderCredentials.length > 0) {
+        const local = await this.storage.getCredentials();
+        
+        // Trigger background sync to refresh the local vault
+        this.syncAllFromCloud().catch(err => 
+            console.warn('[CredentialService] Background sync failed:', err)
+        );
+
+        if (local.length > 0) return local;
+
+        // Fallback: If local is empty, try to get the summary list from server
+        try {
+            const holderCredentials = await credentialApi.listHolderCredentials();
             return holderCredentials.map((item) => this.toCredentialFromSummary(item));
+        } catch (error) {
+            console.error('[CredentialService] Failed to fetch credentials:', error);
+            return [];
         }
-        return await this.storage.getCredentials();
+    }
+
+    /**
+     * Full Synchronization: Mirros all server-side credentials to the local vault.
+     * Fetches details and renders for each credential to ensure complete offline access.
+     */
+    async syncAllFromCloud(): Promise<void> {
+        const token = await authService.getToken();
+        if (!token) return;
+
+        try {
+            const remoteSummaries = await credentialApi.listHolderCredentials();
+            const localCredentials = await this.storage.getCredentials();
+            const localIds = new Set(localCredentials.map(c => c.id));
+
+            for (const summary of remoteSummaries) {
+                const needsUpdate = !localIds.has(summary.credential_id) || 
+                    localCredentials.find(c => c.id === summary.credential_id)?.status !== this.mapHolderStatus(summary.status);
+
+                if (needsUpdate) {
+                    console.log(`[CredentialService] Syncing detail for ${summary.credential_id}...`);
+                    try {
+                        const detail = await credentialApi.getHolderCredential(summary.credential_id);
+                        const render = await credentialApi.getHolderCredentialRender(summary.credential_id).catch(() => ({ svg: '' }));
+                        
+                        const credential = this.toCredentialFromDetail({
+                            ...detail,
+                            rendered_svg: detail.rendered_svg || render.svg
+                        });
+
+                        await this.storage.saveCredential(credential);
+                    } catch (detailError) {
+                        console.warn(`[CredentialService] Failed to sync ${summary.credential_id}:`, detailError);
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('[CredentialService] Cloud sync failed:', error);
+        }
     }
 
     async getCredentialDetails(id: string): Promise<DecentralizedCredential | null> {
@@ -304,6 +356,13 @@ class CredentialService {
 
         await this.storage.saveCredential(credential);
         return credential;
+    }
+
+    /**
+     * Proper Logout Logic: Wipes the local credential vault.
+     */
+    async clearVault(): Promise<void> {
+        await this.storage.clearAll();
     }
 }
 

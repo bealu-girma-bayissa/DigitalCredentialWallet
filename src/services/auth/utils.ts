@@ -35,9 +35,9 @@ export function mapApiResponseToUser(raw: any): User {
   return {
     id: apiUser.id,
     email: apiUser.email,
-    username: apiUser.username,
+    username: apiUser.username || apiUser.name,
     role: apiUser.role,
-    fin: apiUser.fin || apiUser.identity?.fin,
+    fin: apiUser.fin || identityObj.fayda_sub || apiUser.identity?.fin,
     did: apiUser.did,
     is_active: apiUser.is_active,
     national_id_verified: apiUser.national_id_verified ?? false,

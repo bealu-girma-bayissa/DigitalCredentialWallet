@@ -93,6 +93,7 @@ export interface DecentralizedCredential {
     received_at: string;
     expires_at: string | null;
     status: LocalCredentialStatus;
+    rendered_svg?: string;
     
     // Advanced Mobile Metadata
     local_metadata: {

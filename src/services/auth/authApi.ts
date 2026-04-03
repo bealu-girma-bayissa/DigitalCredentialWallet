@@ -12,9 +12,11 @@ import { getApiConfig } from '../api/config';
 
 /** Shape returned by POST /api/identity/auth/register-holder/ */
 export interface RegisterHolderResponse {
+  success?: boolean;
   user: {
     id: string;
     email: string;
+    name?: string;
     username?: string;
     role?: string;
     fin?: string;
@@ -32,17 +34,21 @@ export interface RegisterHolderResponse {
       ekyc_timestamp?: string;
     };
   };
-  tokens: {
+  tokens?: {
     access: string;
     refresh: string;
   };
+  token?: string; // New flat token field
+  refresh?: string; // New flat refresh field
 }
 
 /** Shape returned by POST /api/identity/auth/login/ */
 export interface LoginResponse {
+  success?: boolean;
   user: {
     id: string;
     email: string;
+    name?: string;
     username?: string;
     role?: string;
     fin?: string;
@@ -60,10 +66,12 @@ export interface LoginResponse {
       ekyc_timestamp?: string;
     };
   };
-  tokens: {
+  tokens?: {
     access: string;
     refresh: string;
   };
+  token?: string; // New flat token field
+  refresh?: string; // New flat refresh field
 }
 
 /** Shape returned by POST /api/identity/auth/refresh/ */

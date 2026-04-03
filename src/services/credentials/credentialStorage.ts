@@ -183,4 +183,32 @@ export class CredentialStorage implements ICredentialStorage {
             await SecureStore.setItemAsync(indexKey, data, this.SECURE_OPTIONS);
         }
     }
+
+    /**
+     * Advanced: Purge the entire vault (Offline Logout requirement).
+     */
+    async clearAll(): Promise<void> {
+        try {
+            const index = await this.getIndex();
+            const { index: indexKey, path } = await this.getKeys();
+
+            for (const id of index) {
+                const key = `${path}_${id}`;
+                if (Platform.OS === 'web') {
+                    localStorage.removeItem(key);
+                } else {
+                    await SecureStore.deleteItemAsync(key, this.SECURE_OPTIONS);
+                }
+            }
+
+            if (Platform.OS === 'web') {
+                localStorage.removeItem(indexKey);
+            } else {
+                await SecureStore.deleteItemAsync(indexKey, this.SECURE_OPTIONS);
+            }
+            console.log('[CredentialStorage] Vault cleared.');
+        } catch (error) {
+            console.error('CredentialStorage: Clear all failed:', error);
+        }
+    }
 }

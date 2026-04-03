@@ -10,6 +10,7 @@
  * All sensitive data (tokens, user) is stored in the device's secure storage
  * via storageService (expo-secure-store on native, localStorage on web).
  */
+import * as Crypto from 'expo-crypto';
 import { ApiError } from '../api/client';
 import { storageService } from '../storage';
 import { authApi } from './authApi';
@@ -99,14 +100,21 @@ class AuthService {
 
     try {
       const response = await authApi.registerHolder(normEmail, password, fin, otp);
+      const accessToken = response.token || response.tokens?.access;
+      const refreshToken = response.refresh || response.tokens?.refresh;
+
+      if (!response || !accessToken) {
+          throw new Error('Invalid response from server during registration.');
+      }
       const user = mapApiResponseToUser(response);
       const actualFin = user.fin || fin;
 
       await this.saveSession(
         user,
-        response.tokens.access,
-        response.tokens.refresh,
+        accessToken,
+        refreshToken || '',
         actualFin,
+        password, // Store hash during registration
       );
 
       return user;
@@ -137,19 +145,26 @@ class AuthService {
     this.assertNotEmpty(password, 'Password');
 
     if (!isOnline()) {
-      return this.loginOffline(normEmail);
+      return this.loginOffline(normEmail, password);
     }
 
     try {
       const response = await authApi.login(normEmail, password);
+      const accessToken = response.token || response.tokens?.access;
+      const refreshToken = response.refresh || response.tokens?.refresh;
+
+      if (!response || !accessToken) {
+          throw new Error('Invalid response from server during login.');
+      }
       const user = mapApiResponseToUser(response);
       const fin = user.fin || await storageService.retrieveData<string>(AUTH_KEYS.FIN) || '';
 
       await this.saveSession(
         user,
-        response.tokens.access,
-        response.tokens.refresh,
+        accessToken,
+        refreshToken || '',
         fin,
+        password, // Store hash during login
       );
 
       return user;
@@ -160,13 +175,14 @@ class AuthService {
 
   /**
    * Offline login: verifies the user has a locally stored session and
-   * returns the cached user without contacting the backend.
+   * checks the password hash without contacting the backend.
    */
-  private async loginOffline(email: string): Promise<User> {
+  private async loginOffline(email: string, password: string): Promise<User> {
     const user = await storageService.retrieveData<User>(AUTH_KEYS.USER);
     const token = await storageService.retrieveData<string>(AUTH_KEYS.TOKEN);
+    const storedHash = await storageService.retrieveData<string>(AUTH_KEYS.PASSWORD_HASH);
 
-    if (!user || !token) {
+    if (!user || !token || !storedHash) {
       throw new Error(
         'No offline session found. Please connect to the internet and sign in.',
       );
@@ -174,6 +190,12 @@ class AuthService {
 
     if (user.email !== email) {
       throw new Error('Email does not match the cached wallet account.');
+    }
+
+    // Verify password hash
+    const inputHash = await this.hashPassword(password);
+    if (inputHash !== storedHash) {
+      throw new Error('Invalid password. Please try again.');
     }
 
     // Return cached user — the wallet is now usable offline.
@@ -195,6 +217,10 @@ class AuthService {
 
     try {
       const response = await authApi.refreshToken(refresh);
+      if (!response || !response.access) {
+          console.warn('[AuthService] No access token in refresh response.');
+          return null;
+      }
       await storageService.storeData(AUTH_KEYS.TOKEN, response.access);
       if (response.refresh) {
         await storageService.storeData(AUTH_KEYS.REFRESH_TOKEN, response.refresh);
@@ -331,11 +357,32 @@ class AuthService {
     accessToken: string,
     refreshToken: string,
     fin: string,
+    password?: string,
   ): Promise<void> {
     await storageService.storeData(AUTH_KEYS.USER, user);
     await storageService.storeData(AUTH_KEYS.TOKEN, accessToken);
     await storageService.storeData(AUTH_KEYS.REFRESH_TOKEN, refreshToken);
     await storageService.storeData(AUTH_KEYS.FIN, fin);
+    
+    if (password) {
+      const hash = await this.hashPassword(password);
+      await storageService.storeData(AUTH_KEYS.PASSWORD_HASH, hash);
+    }
+  }
+
+  /**
+   * Generate a SHA-256 hash of the password for secure offline storage.
+   */
+  private async hashPassword(password: string): Promise<string> {
+    try {
+      return await Crypto.digestStringAsync(
+        Crypto.CryptoDigestAlgorithm.SHA256,
+        password,
+      );
+    } catch (error) {
+      console.error('[AuthService] Hashing failed:', error);
+      throw new Error('Failed to process password securely.');
+    }
   }
 
   /** Delete all locally stored session data. */
@@ -344,6 +391,7 @@ class AuthService {
     await storageService.deleteData(AUTH_KEYS.TOKEN);
     await storageService.deleteData(AUTH_KEYS.REFRESH_TOKEN);
     await storageService.deleteData(AUTH_KEYS.FIN);
+    await storageService.deleteData(AUTH_KEYS.PASSWORD_HASH);
   }
 
   /** Throw a descriptive error if a required field is empty. */
@@ -385,3 +433,4 @@ export const authService = new AuthService();
 // Named exports for convenient imports
 export * from './constants';
 export * from './types';
+

@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Alert, Image, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
 import { Button } from '../../../components/common';
 import { appTheme } from '@/src/constants/design';
 import type { Credential } from '../../../services/api/types';
@@ -17,7 +18,7 @@ interface ShareModalProps {
 
 export function ShareModal({ visible, credential, onClose }: ShareModalProps) {
     const [selectedClaims, setSelectedClaims] = useState<string[]>([]);
-    const [shareData, setShareData] = useState<{ qrCode: string; value: string; shareCode?: string } | null>(null);
+    const [shareData, setShareData] = useState<{ value: string; shareCode?: string } | null>(null);
     const [shareValidationError, setShareValidationError] = useState<string | null>(null);
 
     React.useEffect(() => {
@@ -55,10 +56,8 @@ export function ShareModal({ visible, credential, onClose }: ShareModalProps) {
             );
 
             const payload = presentation.presentation_jwt ?? JSON.stringify({ disclosed_claims: selectedClaimValues });
-            const qrCode = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(payload)}`;
 
             setShareData({
-                qrCode,
                 value: payload,
                 shareCode: presentationService.generateShareCode(presentation.id)
             });
@@ -113,7 +112,7 @@ export function ShareModal({ visible, credential, onClose }: ShareModalProps) {
                             <View style={styles.qrContainer}>
                                 <Text style={styles.qrTitle}>Verification QR</Text>
                                 <View style={styles.qrWrapper}>
-                                    <Image source={{ uri: shareData.qrCode }} style={styles.qrImage} resizeMode="contain" />
+                                    <QRCode value={shareData.value} size={220} />
                                 </View>
                                 <View style={styles.shareCodeContainer}>
                                     <Text style={styles.shareCodeLabel}>Share Code</Text>

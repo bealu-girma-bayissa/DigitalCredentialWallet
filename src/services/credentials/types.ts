@@ -84,4 +84,9 @@ export interface ICredentialStorage {
      * Creates a secure backup of the entire vault metadata.
      */
     createVaultBackup(): Promise<string>;
+
+    /**
+     * Clears all credentials from storage.
+     */
+    clearAll(): Promise<void>;
 }

@@ -1,8 +1,8 @@
+import { CredentialSchema, CredentialType } from '@/src/types/credential';
 import { ApiClient } from '../api/client';
 import { getApiConfig } from '../api/config';
-import type { CredentialStatus, OrganizationType, OrganizationSummary } from '../api/types';
+import type { CredentialStatus, OrganizationSummary, OrganizationType } from '../api/types';
 import { authService } from '../auth';
-import { CredentialType, CredentialSchema } from '@/src/types/credential';
 
 export interface HolderCredentialSummary {
     credential_id: string;
@@ -50,13 +50,21 @@ class CredentialApi {
         const token = await authService.getToken();
         if (!token) return [];
 
-        const path = status ? `/credentials/?status=${status}` : '/credentials/';
-        const response = await this.apiClient.get<any>(path, token);
+        const endpoints = status 
+            ? [`/credentials/holder/credentials/?status=${status}`, `/credentials/?status=${status}`]
+            : ['/credentials/holder/credentials/', '/credentials/'];
 
-        if (Array.isArray(response)) return response;
-        if (response && typeof response === 'object') {
-            if ('results' in response && Array.isArray(response.results)) return response.results;
-            if ('data' in response && Array.isArray(response.data)) return response.data;
+        for (const path of endpoints) {
+            try {
+                const response = await this.apiClient.get<any>(path, token);
+                if (Array.isArray(response)) return response;
+                if (response && typeof response === 'object') {
+                    if ('results' in response && Array.isArray(response.results)) return response.results;
+                    if ('data' in response && Array.isArray(response.data)) return response.data;
+                }
+            } catch (error) {
+                console.warn(`[CredentialApi] Path ${path} failed, trying next...`);
+            }
         }
         return [];
     }
@@ -64,40 +72,107 @@ class CredentialApi {
     async getCredential(id: string): Promise<any> {
         const token = await authService.getToken();
         if (!token) throw new Error('Not authenticated.');
-        return await this.apiClient.get(`/credentials/${id}/`, token);
+        
+        try {
+            return await this.apiClient.get(`/credentials/holder/credentials/${id}/`, token);
+        } catch (error) {
+            console.warn(`[CredentialApi] New credential path failed for ID ${id}, trying legacy...`);
+            return await this.apiClient.get(`/credentials/${id}/`, token);
+        }
     }
 
-    async listCredentialTypes(): Promise<CredentialType[]> {
+    async listCredentialTypes(organizationType?: string): Promise<CredentialType[]> {
         const token = await authService.getToken();
         if (!token) throw new Error('Not authenticated.');
         
-        const response = await this.apiClient.get<any>('/credentials/types/', token);
-        return Array.isArray(response) ? response : (response.results || []);
+        const path = organizationType 
+            ? `/issuer/credential-types/?organization_type=${organizationType}`
+            : '/issuer/credential-types/';
+
+        try {
+            const response = await this.apiClient.get<any>(path, token);
+            return Array.isArray(response) ? response : (response.results || []);
+        } catch (error) {
+            console.error('[CredentialApi] Error listing credential types:', error);
+            // Fallback: try old endpoint without filter if new one fails
+            try {
+                const fallbackPath = '/credentials/types/';
+                const legacyResponse = await this.apiClient.get<any>(fallbackPath, token);
+                return Array.isArray(legacyResponse) ? legacyResponse : (legacyResponse.results || []);
+            } catch (fallbackError) {
+                return [];
+            }
+        }
+    }
+
+    async getCredentialOptions(typeId: string): Promise<any[]> {
+        const token = await authService.getToken();
+        if (!token) throw new Error('Not authenticated.');
+        
+        try {
+            const response = await this.apiClient.get<any>(`/issuer/credential-types/${typeId}/options/`, token);
+            return Array.isArray(response) ? response : (response.results || []);
+        } catch (error) {
+            console.error('[CredentialApi] Error listing options:', error);
+            return [];
+        }
     }
 
     /**
      * Discovery - Gets fields for dynamic form pre-filling.
+     * Updated to avoid hitting the non-existent active schema endpoint.
      */
     async getActiveSchema(typeId: string, optionId?: string): Promise<CredentialSchema> {
         const token = await authService.getToken();
         if (!token) throw new Error('Not authenticated.');
         
-        let path = `/credentials/schemas/active/?type_id=${typeId}`;
-        if (optionId) path += `&option_id=${optionId}`;
+        console.log('[CredentialApi] Deriving schema from credential types metadata...');
         
-        return await this.apiClient.get<CredentialSchema>(path, token);
+        try {
+            // Instead of hitting /api/schemas/active/ (404), we rely on 
+            // the schema embedded in the credential type descriptor.
+            const types = await this.listCredentialTypes();
+            const type = types.find(t => t.id === typeId);
+            
+            if (type && (type as any).schema_json) {
+                return {
+                    id: typeId,
+                    credential_type_id: typeId,
+                    credential_type_name: type.name,
+                    schema_json: (type as any).schema_json,
+                    version: 1,
+                    is_active: true,
+                    created_at: new Date().toISOString()
+                };
+            }
+
+            // If no schema is found in metadata, we attempt a fallback to a generic schema
+            // or return an empty fields array to prevent UI crash.
+            return {
+                id: typeId,
+                credential_type_id: typeId,
+                credential_type_name: type?.name || 'Credential',
+                schema_json: { fields: [] },
+                version: 1,
+                is_active: true,
+                created_at: new Date().toISOString()
+            };
+        } catch (error) {
+            console.error('[CredentialApi] Failed to resolve schema:', error);
+            throw error;
+        }
     }
 
     async createCredentialRequest(data: {
-        type_id: string;
-        option_id?: string;
+        organization_id: string;
+        credential_type_id: string;
+        credential_option_id?: string;
         additional_claims: Record<string, any>;
-        holder_did: string;
     }): Promise<any> {
         const token = await authService.getToken();
         if (!token) throw new Error('Not authenticated.');
         
-        return await this.apiClient.post('/credentials/requests/', data, token);
+        return await this.apiClient.post('/credentials/holder/requests/', data, token);
     }
 
     async createHolderCredentialRequest(payload: HolderCredentialRequestPayload): Promise<{ request_id: string; status: string }> {
