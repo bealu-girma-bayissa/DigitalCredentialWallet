@@ -137,12 +137,9 @@ class CredentialApi {
             if (type && (type as any).schema_json) {
                 return {
                     id: typeId,
-                    credential_type_id: typeId,
-                    credential_type_name: type.name,
-                    schema_json: (type as any).schema_json,
-                    version: 1,
-                    is_active: true,
-                    created_at: new Date().toISOString()
+                    type_id: typeId,
+                    option_id: optionId,
+                    fields: (type as any).schema_json.fields || []
                 };
             }
 
@@ -150,12 +147,9 @@ class CredentialApi {
             // or return an empty fields array to prevent UI crash.
             return {
                 id: typeId,
-                credential_type_id: typeId,
-                credential_type_name: type?.name || 'Credential',
-                schema_json: { fields: [] },
-                version: 1,
-                is_active: true,
-                created_at: new Date().toISOString()
+                type_id: typeId,
+                option_id: optionId,
+                fields: []
             };
         } catch (error) {
             console.error('[CredentialApi] Failed to resolve schema:', error);
@@ -172,7 +166,7 @@ class CredentialApi {
         const token = await authService.getToken();
         if (!token) throw new Error('Not authenticated.');
         
-        return await this.apiClient.post('/credentials/holder/requests/', data, token);
+        return await this.apiClient.post('/holder/requests/', data, token);
     }
 
     async createHolderCredentialRequest(payload: HolderCredentialRequestPayload): Promise<{ request_id: string; status: string }> {

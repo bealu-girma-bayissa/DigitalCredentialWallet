@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState, useEffect } from 'react';
 import { Modal, ScrollView, Text, TouchableOpacity, View, TextInput, ActivityIndicator } from 'react-native';
-import { Button, ProgressIndicator } from '../../../components/common';
+import { Button } from '../../../components/common';
 import { appTheme, normalize } from '@/src/constants/design';
 import { credentialService } from '../../../services/credentials';
 import { useIssuance } from '../hooks/useIssuance';
@@ -44,10 +44,8 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
         setSelectedType,
         setSelectedOption,
         setAdditionalClaims,
-        initiateRequest,
-        submitRequest,
-        reset,
-        setCurrentStep
+        submitImmediateRequest,
+        reset
     } = useIssuance();
 
     const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
@@ -68,24 +66,17 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
         setSelectedOption(option);
     };
 
-    const handleContinueSelection = () => {
+    const handleImmediateSelection = async () => {
         if (!selectedOrganizationTypeId || !selectedOrganizationId || !selectedType) {
             return;
         }
-        initiateRequest(selectedType.id, selectedOption?.id);
-    };
-
-    const handleFieldChange = (key: string, val: string) => {
-        setAdditionalClaims(prev => ({ ...prev, [key]: val }));
-    };
-
-    const handleFinalSubmit = async () => {
-        const ok = await submitRequest();
+        const ok = await submitImmediateRequest();
         if (ok) {
             onSuccess();
             onClose();
         }
     };
+
 
     if (!visible) return null;
 
@@ -97,11 +88,7 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
                     {/* Header with Step Indicator */}
                     <View style={styles.modalHeader}>
                         <View style={{ flex: 1, marginRight: 16 }}>
-                            <ProgressIndicator 
-                                steps={['Select', 'Verify', 'Preview']} 
-                                currentStep={currentStep} 
-                                style={{ marginBottom: 0, paddingVertical: 0 }}
-                            />
+                            <Text style={{ fontSize: 18, fontWeight: 'bold' }}>Quick Request</Text>
                         </View>
                         <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
                             <Ionicons name="close-circle" size={28} color={appTheme.colors.textSubtle} />
@@ -119,10 +106,8 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
                                 <Text style={{ marginTop: 12, color: appTheme.colors.textSubtle }}>Initializing Flow...</Text>
                             </View>
                         ) : (
-                            <>
+                            <View>
                                 {/* Step 1: Selection */}
-                                {currentStep === 1 && (
-                                    <View>
                                         <Text style={styles.formSectionTitle}>Choose Sector</Text>
                                         <Text style={styles.formSectionDesc}>Pick the organization sector first.</Text>
                                         <View style={styles.listOptions}>
@@ -230,108 +215,14 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
 
                                         <View style={styles.spacer} />
                                         <Button
-                                            title="Next: Verify Data"
-                                            onPress={handleContinueSelection}
-                                            variant="primary"
-                                            fullWidth
-                                            disabled={!selectedOrganizationTypeId || !selectedOrganizationId || !selectedType || (options.length > 0 && !selectedOption)}
-                                        />
-                                    </View>
-                                )}
-
-                                {/* Step 2: Information Verification & Input */}
-                                {currentStep === 2 && schema && (
-                                    <View>
-                                        <Text style={styles.formSectionTitle}>Identity Verification</Text>
-                                        <Text style={styles.formSectionDesc}>We've pre-filled verified information from your National ID module to ensure high accuracy.</Text>
-                                        
-                                        {/* Pre-filled Sections */}
-                                        <View style={styles.prefillContainer}>
-                                            <View style={styles.prefillHeader}>
-                                                <Ionicons name="shield-checkmark" size={16} color={appTheme.colors.success} />
-                                                <Text style={styles.prefillHeaderText}>VERIFIED IDENTITY DATA</Text>
-                                            </View>
-                                            {Object.entries(prefilledData).map(([key, val]) => (
-                                                <View key={key} style={styles.prefillRow}>
-                                                    <Text style={styles.prefillKey}>{key}</Text>
-                                                    <Text style={styles.prefillValue}>{String(val)}</Text>
-                                                </View>
-                                            ))}
-                                        </View>
-
-                                        {/* Manual Input Sections */}
-                                        <Text style={[styles.formSectionTitle, { marginTop: 24 }]}>Additional Information</Text>
-                                        {schema.fields.filter(f => !f.is_prefilled).map(field => (
-                                            <View key={field.name} style={styles.formGroup}>
-                                                <Text style={styles.fieldLabel}>
-                                                    {field.label} {field.required && <Text style={{ color: appTheme.colors.danger }}>*</Text>}
-                                                </Text>
-                                                <TextInput
-                                                    style={styles.textInput}
-                                                    placeholder={`Your ${field.label.toLowerCase()}`}
-                                                    value={additionalClaims[field.name]}
-                                                    onChangeText={(val) => handleFieldChange(field.name, val)}
-                                                    placeholderTextColor={appTheme.colors.textSubtle}
-                                                />
-                                            </View>
-                                        ))}
-
-                                        <View style={styles.spacer} />
-                                        <Button 
-                                            title="Next: Review Request" 
-                                            onPress={() => setCurrentStep(3)}
-                                            variant="primary"
-                                            fullWidth
-                                        />
-                                    </View>
-                                )}
-
-                                {/* Step 3: Global Preview & Disclaimer */}
-                                {currentStep === 3 && (
-                                    <View>
-                                        <Text style={styles.formSectionTitle}>Request Summary</Text>
-                                        <View style={styles.previewCard}>
-                                            <View style={styles.previewHeader}>
-                                                <Text style={styles.previewSubtitle}>Credential Type</Text>
-                                                <Text style={styles.previewTitle}>{selectedType?.name}</Text>
-                                                {!!selectedOption?.name && (
-                                                    <Text style={[styles.previewSubtitle, { marginTop: 8 }]}>Option: {selectedOption.name}</Text>
-                                                )}
-                                            </View>
-                                            <View style={styles.previewDivider} />
-                                            <View style={styles.disclaimerBox}>
-                                                <TouchableOpacity 
-                                                    style={styles.checkboxRow} 
-                                                    onPress={() => setDisclaimerAccepted(!disclaimerAccepted)}
-                                                >
-                                                    <View style={[styles.checkbox, disclaimerAccepted && styles.checkboxActive]}>
-                                                        {disclaimerAccepted && <Ionicons name="checkmark" size={14} color="#FFF" />}
-                                                    </View>
-                                                    <Text style={styles.disclaimerText}>
-                                                        I confirm that I am requesting this digital credential and I authorize the Issuer to verify the attached identity claims.
-                                                    </Text>
-                                                </TouchableOpacity>
-                                            </View>
-                                        </View>
-
-                                        <View style={styles.spacer} />
-                                        <Button 
-                                            title="Submit to Issuer" 
-                                            onPress={handleFinalSubmit}
-                                            disabled={!disclaimerAccepted}
+                                            title="Submit Request"
+                                            onPress={handleImmediateSelection}
                                             variant="primary"
                                             fullWidth
                                             loading={isLoading}
+                                            disabled={!selectedOrganizationTypeId || !selectedOrganizationId || !selectedType || (options.length > 0 && !selectedOption) || isLoading}
                                         />
-                                        <TouchableOpacity 
-                                            style={{ marginTop: 16, alignItems: 'center' }} 
-                                            onPress={() => setCurrentStep(2)}
-                                        >
-                                            <Text style={{ color: appTheme.colors.textSubtle, fontWeight: '600' }}>Back to Edit</Text>
-                                        </TouchableOpacity>
                                     </View>
-                                )}
-                            </>
                         )}
                     </ScrollView>
                 </View>

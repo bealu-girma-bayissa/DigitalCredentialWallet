@@ -163,6 +163,38 @@ export function useIssuance() {
         }
     };
 
+    /**
+     * Immediate Submission: bypassing UI steps by dynamically fetching prefilled data and submitting.
+     */
+    const submitImmediateRequest = async () => {
+        if (!selectedType || !selectedOrganizationId) return false;
+        
+        setIsLoading(true);
+        setError(null);
+        try {
+            const identity = await credentialService.getPrefilledData();
+            const finalClaims = { ...identity };
+            const fin = await authService.getFin();
+            const identifier: Record<string, string> = fin ? { national_id: fin } : {};
+
+            await credentialService.requestCredential({
+                organizationId: selectedOrganizationId,
+                typeId: selectedType.id,
+                optionId: selectedOption?.id,
+                identifier,
+                data: finalClaims,
+            });
+            
+            Alert.alert('Success', 'Credential request submitted to the issuer.');
+            return true;
+        } catch (err: any) {
+            setError(err.message || 'Issuance failed.');
+            return false;
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
     const reset = () => {
         setOrganizationTypes([]);
         setOrganizations([]);
@@ -202,6 +234,7 @@ export function useIssuance() {
         setAdditionalClaims,
         initiateRequest,
         submitRequest,
+        submitImmediateRequest,
         reset,
         setCurrentStep
     };
