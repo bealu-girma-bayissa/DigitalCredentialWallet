@@ -1,5 +1,5 @@
-import { Platform, StyleSheet } from 'react-native';
 import { appTheme } from '@/src/constants/design';
+import { Platform, StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
     header: {
@@ -116,7 +116,7 @@ export const styles = StyleSheet.create({
     checkboxActive: { backgroundColor: appTheme.colors.primary, borderColor: appTheme.colors.primary },
     qrContainer: { alignItems: 'center', paddingVertical: 32 },
     qrTitle: { fontSize: appTheme.typography.size.bodyLg, fontWeight: 'bold', color: appTheme.colors.text, marginBottom: 24 },
-    qrWrapper: { padding: 24, backgroundColor: '#fff', borderRadius: appTheme.radius.xl, ...appTheme.shadows.soft, marginBottom: 32 },
+    qrWrapper: { padding: 20, backgroundColor: '#fff', borderRadius: appTheme.radius.xl, ...appTheme.shadows.soft, marginBottom: 32, alignItems: 'center', justifyContent: 'center' },
     qrImage: { width: 220, height: 220 },
     shareCodeContainer: { alignItems: 'center', marginBottom: 32 },
     shareCodeLabel: { fontSize: appTheme.typography.size.caption, color: appTheme.colors.textSubtle, marginBottom: 8 },

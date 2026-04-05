@@ -1,7 +1,10 @@
 export interface ShareResult {
-    qrCodeUrl: string;
     shareLink: string;
     shareCode: string;
     credentialType: string;
     disclosedCount: number;
+    status?: string;
+    verifierOrgName?: string;
+    purpose?: string;
+    isHolderInitiated?: boolean;
 }

@@ -17,7 +17,8 @@ export function getStatusAccentColor(status: string): string {
  * Only active credentials can be shared.
  */
 export function isShareable(status: string): boolean {
-  return status === 'active';
+  const normalized = status?.toLowerCase();
+  return normalized === 'active';
 }
 
 type ClaimRecord = Record<string, unknown>;

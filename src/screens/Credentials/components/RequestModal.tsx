@@ -1,9 +1,8 @@
+import { appTheme } from '@/src/constants/design';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState, useEffect } from 'react';
-import { Modal, ScrollView, Text, TouchableOpacity, View, TextInput, ActivityIndicator } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Button } from '../../../components/common';
-import { appTheme, normalize } from '@/src/constants/design';
-import { credentialService } from '../../../services/credentials';
 import { useIssuance } from '../hooks/useIssuance';
 import { styles } from '../styles';
 
@@ -29,18 +28,14 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
         organizations,
         selectedOrganizationTypeId,
         selectedOrganizationId,
-        setSelectedOrganizationId,
         selectedType,
         selectedOption,
-        schema,
-        prefilledData,
         additionalClaims,
-        currentStep,
         isLoading,
         error,
         loadTypes,
         loadOrganizations,
-        setSelectedOrganizationTypeId,
+        loadCredentialTypes,
         setSelectedType,
         setSelectedOption,
         setAdditionalClaims,
@@ -48,15 +43,17 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
         reset
     } = useIssuance();
 
-    const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
+    const [claimKey, setClaimKey] = useState('');
+    const [claimValue, setClaimValue] = useState('');
 
     useEffect(() => {
         if (visible) {
-            loadTypes();
             reset();
-            setDisclaimerAccepted(false);
+            setClaimKey('');
+            setClaimValue('');
+            loadTypes();
         }
-    }, [visible]);
+    }, [visible, loadTypes, reset]);
 
     const handleSelectType = (type: any) => {
         setSelectedType(type);
@@ -64,6 +61,21 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
 
     const handleSelectOption = (option: any) => {
         setSelectedOption(option);
+    };
+
+    const handleAddClaim = () => {
+        const trimmedKey = claimKey.trim();
+        const trimmedValue = claimValue.trim();
+
+        if (!trimmedKey) return;
+
+        setAdditionalClaims((previous) => ({
+            ...previous,
+            [trimmedKey]: trimmedValue,
+        }));
+
+        setClaimKey('');
+        setClaimValue('');
     };
 
     const handleImmediateSelection = async () => {
@@ -107,9 +119,15 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
                             </View>
                         ) : (
                             <View>
+                                {error ? (
+                                    <View style={{ marginBottom: 16, padding: 12, borderRadius: 12, backgroundColor: 'rgba(220, 38, 38, 0.08)' }}>
+                                        <Text style={{ color: '#B91C1C', fontWeight: '600' }}>{error}</Text>
+                                    </View>
+                                ) : null}
+
                                 {/* Step 1: Selection */}
-                                        <Text style={styles.formSectionTitle}>Choose Sector</Text>
-                                        <Text style={styles.formSectionDesc}>Pick the organization sector first.</Text>
+                                        <Text style={styles.formSectionTitle}>Choose Organization Type</Text>
+                                        <Text style={styles.formSectionDesc}>Pick the organization type first.</Text>
                                         <View style={styles.listOptions}>
                                             {organizationTypes.map((orgType) => (
                                                 <TouchableOpacity
@@ -119,7 +137,6 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
                                                         selectedOrganizationTypeId === orgType.id && styles.listOptionActive,
                                                     ]}
                                                     onPress={() => {
-                                                        setSelectedOrganizationTypeId(orgType.id);
                                                         loadOrganizations(orgType.id);
                                                     }}
                                                 >
@@ -148,7 +165,7 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
                                                         styles.listOption,
                                                         selectedOrganizationId === org.id && styles.listOptionActive,
                                                     ]}
-                                                    onPress={() => setSelectedOrganizationId(org.id)}
+                                                    onPress={() => loadCredentialTypes(org.id)}
                                                 >
                                                     <Text
                                                         style={[
@@ -165,7 +182,7 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
                                             ))}
                                         </View>
 
-                                        <Text style={styles.formSectionTitle}>Choose Category</Text>
+                                        <Text style={styles.formSectionTitle}>Choose Credential Type</Text>
                                         <Text style={styles.formSectionDesc}>Select the type of digital credential you wish to apply for.</Text>
                                         <View style={styles.optionsGrid}>
                                             {types.map(type => (
@@ -181,6 +198,75 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
                                                 </TouchableOpacity>
                                             ))}
                                         </View>
+
+                                        <Text style={[styles.formSectionTitle, { marginTop: 20 }]}>Additional Claims</Text>
+                                        <Text style={styles.formSectionDesc}>Add any extra fields required by the issuer, such as account_number_last4.</Text>
+                                        <View style={{ gap: 10 }}>
+                                            <TextInput
+                                                value={claimKey}
+                                                onChangeText={setClaimKey}
+                                                placeholder="Claim key"
+                                                placeholderTextColor={appTheme.colors.textSubtle}
+                                                style={{
+                                                    borderWidth: 1,
+                                                    borderColor: 'rgba(15, 23, 42, 0.12)',
+                                                    borderRadius: 14,
+                                                    paddingHorizontal: 14,
+                                                    paddingVertical: 12,
+                                                    backgroundColor: '#FFF',
+                                                    color: appTheme.colors.text,
+                                                }}
+                                            />
+                                            <TextInput
+                                                value={claimValue}
+                                                onChangeText={setClaimValue}
+                                                placeholder="Claim value"
+                                                placeholderTextColor={appTheme.colors.textSubtle}
+                                                style={{
+                                                    borderWidth: 1,
+                                                    borderColor: 'rgba(15, 23, 42, 0.12)',
+                                                    borderRadius: 14,
+                                                    paddingHorizontal: 14,
+                                                    paddingVertical: 12,
+                                                    backgroundColor: '#FFF',
+                                                    color: appTheme.colors.text,
+                                                }}
+                                            />
+                                            <TouchableOpacity
+                                                onPress={handleAddClaim}
+                                                style={{
+                                                    alignSelf: 'flex-start',
+                                                    paddingHorizontal: 14,
+                                                    paddingVertical: 10,
+                                                    borderRadius: 12,
+                                                    backgroundColor: 'rgba(12, 74, 110, 0.08)',
+                                                }}
+                                            >
+                                                <Text style={{ color: appTheme.colors.primary, fontWeight: '700' }}>Add Claim</Text>
+                                            </TouchableOpacity>
+                                        </View>
+
+                                        {Object.keys(additionalClaims).length > 0 && (
+                                            <View style={{ marginTop: 16, gap: 8 }}>
+                                                {Object.entries(additionalClaims).map(([key, value]) => (
+                                                    <View
+                                                        key={key}
+                                                        style={{
+                                                            paddingHorizontal: 12,
+                                                            paddingVertical: 10,
+                                                            borderRadius: 12,
+                                                            backgroundColor: 'rgba(15, 23, 42, 0.04)',
+                                                            flexDirection: 'row',
+                                                            justifyContent: 'space-between',
+                                                            alignItems: 'center',
+                                                        }}
+                                                    >
+                                                        <Text style={{ fontWeight: '700', color: appTheme.colors.text }}>{key}</Text>
+                                                        <Text style={{ color: appTheme.colors.textSubtle }} numberOfLines={1}>{String(value)}</Text>
+                                                    </View>
+                                                ))}
+                                            </View>
+                                        )}
 
                                         {options.length > 0 && (
                                             <>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { CredentialRequest } from '../../../services/api/types';
+import type { CredentialRequest, HolderRequestHistoryItem } from '../../../services/api/types';
 import { credentialRequestService } from '../../../services/credentialRequest';
 import { credentialService } from '../../../services/credentials';
 import { DecentralizedCredential } from '@/src/types/credential';
@@ -10,6 +10,7 @@ export function useCredentials() {
     const [credentials, setCredentials] = useState<DecentralizedCredential[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [pendingRequests, setPendingRequests] = useState<CredentialRequest[]>([]);
+    const [requestHistory, setRequestHistory] = useState<HolderRequestHistoryItem[]>([]);
 
     const [organizationTypes, setOrganizationTypes] = useState<OrganizationTypeOption[]>([]);
     const [organizations, setOrganizations] = useState<OrganizationOption[]>([]);
@@ -34,11 +35,16 @@ export function useCredentials() {
 
     const loadPendingRequests = async () => {
         try {
-            const requests = await credentialRequestService.listRequests();
+            const [requests, history] = await Promise.all([
+                credentialRequestService.listRequests(),
+                credentialRequestService.listRequestHistory(),
+            ]);
             setPendingRequests(Array.isArray(requests) ? requests : []);
+            setRequestHistory(Array.isArray(history) ? history : []);
         } catch (error) {
             console.error('Failed to load requests:', error);
             setPendingRequests([]);
+            setRequestHistory([]);
         }
     };
 
@@ -100,6 +106,7 @@ export function useCredentials() {
         credentials,
         isLoading,
         pendingRequests,
+        requestHistory,
         organizationTypes,
         organizations,
         credentialTypes,

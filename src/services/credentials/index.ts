@@ -1,9 +1,9 @@
-import { DecentralizedCredential, CredentialType, CredentialSchema, CredentialField } from '@/src/types/credential';
-import { credentialApi, HolderCredentialDetail, HolderCredentialSummary } from './credentialApi';
+import { CredentialField, CredentialSchema, CredentialType, DecentralizedCredential } from '@/src/types/credential';
+import { authService } from '../auth';
+import { credentialApi, HolderCredentialDetail, HolderCredentialSummary, HolderRequestCatalogResponse } from './credentialApi';
 import { CredentialParser } from './credentialParser';
 import { CredentialStorage } from './credentialStorage';
 import { ICredentialParser, ICredentialStorage } from './types';
-import { authService } from '../auth';
 
 /**
  * Advanced Credential Service.
@@ -115,18 +115,18 @@ class CredentialService {
      */
     async requestCredential(request: {
         organizationId: string;
-        typeId: string;
-        optionId?: string;
-        identifier: Record<string, string>;
-        data: Record<string, unknown>;
+        credentialTypeId: string;
+        credentialOptionId?: string;
+        submissionMethod?: 'holder' | 'form';
+        additionalClaims?: Record<string, unknown>;
     }): Promise<any> {
         try {
             return await credentialApi.createHolderCredentialRequest({
                 organization_id: request.organizationId,
-                type_id: request.typeId,
-                option_id: request.optionId,
-                identifier: request.identifier,
-                data: request.data,
+                credential_type_id: request.credentialTypeId,
+                credential_option_id: request.credentialOptionId,
+                submission_method: request.submissionMethod || 'holder',
+                additional_claims: request.additionalClaims || {},
             });
         } catch (error) {
             console.error('CredentialService: Request error:', error);
@@ -298,6 +298,10 @@ class CredentialService {
 
     async listOrganizationTypes(): Promise<any[]> {
         return await credentialApi.listOrganizationTypes();
+    }
+
+    async getRequestCatalog(params?: { organization_type?: string; organization_id?: string }): Promise<HolderRequestCatalogResponse> {
+        return await credentialApi.getRequestCatalog(params);
     }
 
     async listOrganizations(organizationTypeId: string): Promise<any[]> {

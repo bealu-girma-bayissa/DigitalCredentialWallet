@@ -32,10 +32,46 @@ export interface HolderCredentialRender {
 
 export interface HolderCredentialRequestPayload {
     organization_id: string;
-    type_id: string;
-    option_id?: string;
-    identifier: Record<string, string>;
-    data: Record<string, unknown>;
+    credential_type_id: string;
+    credential_option_id?: string;
+    submission_method: 'holder' | 'form';
+    additional_claims: Record<string, unknown>;
+}
+
+export interface HolderRequestCatalogOption {
+    id: string;
+    name: string;
+    code?: string;
+    display_order?: number;
+}
+
+export interface HolderRequestCatalogCredentialType {
+    id: string;
+    name: string;
+    description?: string;
+    format?: string;
+    allowed_organization_type?: string;
+    issuing_organization_id?: string;
+    options?: HolderRequestCatalogOption[];
+}
+
+export interface HolderRequestCatalogOrganization {
+    id: string;
+    name: string;
+    organization_did?: string;
+    credential_types?: HolderRequestCatalogCredentialType[];
+}
+
+export interface HolderRequestCatalogOrganizationType {
+    id: string;
+    name: string;
+    description?: string;
+    organizations?: HolderRequestCatalogOrganization[];
+}
+
+export interface HolderRequestCatalogResponse {
+    organization_types: HolderRequestCatalogOrganizationType[];
+    credential_types: HolderRequestCatalogCredentialType[];
 }
 
 class CredentialApi {
@@ -157,12 +193,7 @@ class CredentialApi {
         }
     }
 
-    async createCredentialRequest(data: {
-        organization_id: string;
-        credential_type_id: string;
-        credential_option_id?: string;
-        additional_claims: Record<string, any>;
-    }): Promise<any> {
+    async createCredentialRequest(data: HolderCredentialRequestPayload): Promise<any> {
         const token = await authService.getToken();
         if (!token) throw new Error('Not authenticated.');
         
@@ -173,6 +204,18 @@ class CredentialApi {
         const token = await authService.getToken();
         if (!token) throw new Error('Not authenticated.');
         return await this.apiClient.post('/holder/requests/', payload, token);
+    }
+
+    async getRequestCatalog(params?: { organization_type?: string; organization_id?: string }): Promise<HolderRequestCatalogResponse> {
+        const token = await authService.getToken();
+        if (!token) throw new Error('Not authenticated.');
+
+        const query = new URLSearchParams();
+        if (params?.organization_type) query.set('organization_type', params.organization_type);
+        if (params?.organization_id) query.set('organization_id', params.organization_id);
+
+        const path = query.toString() ? `/holder/request-catalog/?${query.toString()}` : '/holder/request-catalog/';
+        return await this.apiClient.get<HolderRequestCatalogResponse>(path, token);
     }
 
     async listHolderCredentials(): Promise<HolderCredentialSummary[]> {

@@ -1,5 +1,6 @@
 import { ApiError } from '../api/client';
 import { credentialRequestApi } from './credentialRequestApi';
+import type { HolderRequestHistoryItem } from '../api/types';
 
 class CredentialRequestService {
     /**
@@ -15,16 +16,34 @@ class CredentialRequestService {
         }
     }
 
+    async listRequestHistory(): Promise<HolderRequestHistoryItem[]> {
+        try {
+            return await credentialRequestApi.listRequestHistory();
+        } catch (error) {
+            console.error('CredentialRequestService: List request history error:', error);
+            this.handleError(error, 'list request history');
+            throw error;
+        }
+    }
+
     /**
      * Create a new credential request
      */
     async createRequest(
         organizationId: string,
         credentialTypeId: string,
-        requestData: Record<string, unknown>
+        credentialOptionId?: string,
+        additionalClaims: Record<string, unknown> = {},
+        submissionMethod: 'holder' | 'form' = 'holder'
     ) {
         try {
-            return await credentialRequestApi.createRequest(organizationId, credentialTypeId, requestData);
+            return await credentialRequestApi.createRequest(
+                organizationId,
+                credentialTypeId,
+                credentialOptionId,
+                additionalClaims,
+                submissionMethod
+            );
         } catch (error) {
             console.error('CredentialRequestService: Create request error:', error);
             this.handleError(error, 'create credential request');

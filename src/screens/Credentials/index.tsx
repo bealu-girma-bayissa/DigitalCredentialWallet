@@ -1,17 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
-import { RefreshControl, ScrollView, Text, TouchableOpacity, View, Alert, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { EmptyState, ScreenBackground, SkeletonLoader } from '../../components/common';
 import { appTheme } from '@/src/constants/design';
-import { credentialService } from '../../services/credentials';
+import { EmptyState, ScreenBackground, SkeletonLoader } from '../../components/common';
+import { useAuth } from '../../contexts/AuthContext';
 import { biometricService } from '../../services/biometrics';
 import { CredentialCard } from './components/CredentialCard';
 import { CredentialDetailsModal } from './components/CredentialDetailsModal';
 import { RequestModal } from './components/RequestModal';
 import { ShareModal } from './components/ShareModal';
 import { useCredentials } from './hooks/useCredentials';
-import { useAuth } from '../../contexts/AuthContext';
 
 /**
  * Advanced Wallet Screen (Rich Vault).
@@ -24,6 +23,7 @@ import { useAuth } from '../../contexts/AuthContext';
 export default function CredentialsScreen() {
     const {
         credentials,
+        requestHistory,
         isLoading,
         loadCredentials,
         loadPendingRequests,
@@ -85,6 +85,58 @@ export default function CredentialsScreen() {
         if (activeFilter === 'all') return credentials;
         return credentials.filter(c => c.status === activeFilter);
     }, [credentials, activeFilter]);
+
+    const friendlyDate = (dateValue?: string) => {
+        if (!dateValue) return 'Unknown date';
+        const date = new Date(dateValue);
+        if (Number.isNaN(date.getTime())) return 'Unknown date';
+        return date.toLocaleString(undefined, {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+        });
+    };
+
+    const statusMeta = (status: string) => {
+        const normalized = status.toLowerCase();
+        if (normalized === 'issued') {
+            return {
+                label: 'Issued',
+                bg: 'rgba(16, 185, 129, 0.14)',
+                color: '#047857',
+                note: 'Credential is ready. You can open it from your wallet.',
+                icon: 'checkmark-circle' as const,
+            };
+        }
+        if (normalized === 'approved') {
+            return {
+                label: 'Approved',
+                bg: 'rgba(14, 165, 233, 0.14)',
+                color: '#0369A1',
+                note: 'Issuer approved your request and is preparing issuance.',
+                icon: 'thumbs-up' as const,
+            };
+        }
+        if (normalized === 'rejected') {
+            return {
+                label: 'Rejected',
+                bg: 'rgba(239, 68, 68, 0.14)',
+                color: '#B91C1C',
+                note: 'This request was not approved by the issuer.',
+                icon: 'close-circle' as const,
+            };
+        }
+
+        return {
+            label: 'Pending',
+            bg: 'rgba(245, 158, 11, 0.16)',
+            color: '#B45309',
+            note: 'Your request is in review by the issuer.',
+            icon: 'time' as const,
+        };
+    };
 
     return (
         <ScreenBackground>
@@ -289,5 +341,95 @@ const styles = StyleSheet.create({
     },
     credList: {
         gap: 4,
+    },
+    historySection: {
+        marginBottom: 16,
+        padding: 16,
+        borderRadius: 18,
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+        borderColor: 'rgba(15, 23, 42, 0.08)',
+    },
+    historyHeaderRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 12,
+    },
+    historyTitle: {
+        fontSize: 16,
+        fontWeight: '800',
+        color: appTheme.colors.text,
+    },
+    historyCount: {
+        fontSize: 12,
+        fontWeight: '800',
+        color: appTheme.colors.primary,
+        backgroundColor: 'rgba(2, 132, 199, 0.12)',
+        borderRadius: 999,
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+    },
+    historyList: {
+        gap: 10,
+    },
+    historyCard: {
+        padding: 12,
+        borderRadius: 14,
+        borderWidth: 1,
+        borderColor: 'rgba(15, 23, 42, 0.08)',
+        backgroundColor: 'rgba(248, 250, 252, 0.8)',
+        gap: 4,
+    },
+    historyTopRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 2,
+    },
+    statusPill: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        borderRadius: 999,
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+    },
+    statusPillText: {
+        fontSize: 11,
+        fontWeight: '800',
+    },
+    historyDate: {
+        fontSize: 11,
+        color: appTheme.colors.textSubtle,
+        fontWeight: '600',
+    },
+    historyId: {
+        fontSize: 12,
+        color: appTheme.colors.text,
+        fontWeight: '700',
+    },
+    historyMeta: {
+        fontSize: 12,
+        color: appTheme.colors.textSubtle,
+    },
+    historyNote: {
+        fontSize: 12,
+        color: appTheme.colors.text,
+        marginTop: 4,
+    },
+    historyEmptyCard: {
+        flexDirection: 'row',
+        gap: 10,
+        alignItems: 'center',
+        borderRadius: 14,
+        padding: 12,
+        backgroundColor: 'rgba(15, 23, 42, 0.04)',
+    },
+    historyEmptyText: {
+        flex: 1,
+        fontSize: 12,
+        color: appTheme.colors.textSubtle,
+        lineHeight: 18,
     },
 });

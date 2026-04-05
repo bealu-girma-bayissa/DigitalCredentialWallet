@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
@@ -12,12 +12,20 @@ import { useShare } from './hooks/useShare';
 import { styles } from './styles';
 
 export default function ShareScreen() {
+    const params = useLocalSearchParams<{ verificationRequestId?: string | string[]; requestId?: string | string[] }>();
+    const verificationRequestId = typeof params.verificationRequestId === 'string'
+        ? params.verificationRequestId
+        : typeof params.requestId === 'string'
+            ? params.requestId
+            : undefined;
+
     const {
         credentials, isLoading, selectedCredential, selectedClaims, setSelectedClaims, claimsError,
+        requiredClaims, verificationRequestDetails, isLoadingRequest, requestError,
         isGenerating, generateError, result, copiedLink, copiedCode,
         loadCredentials, resetState, handleSelectCredential, toggleClaim, handleGenerate,
         handleCopyLink, handleCopyCode, handleNativeShare, handleOpenLink
-    } = useShare();
+    } = useShare({ verificationRequestId });
 
     useFocusEffect(
         React.useCallback(() => {
@@ -53,6 +61,31 @@ export default function ShareScreen() {
                     <Text style={styles.title}>Share Credential</Text>
                     <Text style={styles.subtitle}>Choose what to disclose, then generate a QR code and share link.</Text>
                 </FadeInSection>
+
+                {verificationRequestId && (
+                    <FadeInSection delay={20}>
+                        <View style={styles.requestCard}>
+                            <Text style={styles.requestTitle}>Verifier Request</Text>
+                            {isLoadingRequest ? (
+                                <Text style={styles.requestMeta}>Loading verification request…</Text>
+                            ) : requestError ? (
+                                <Text style={styles.errorText}>{requestError}</Text>
+                            ) : verificationRequestDetails ? (
+                                <>
+                                    <Text style={styles.requestOrg}>{verificationRequestDetails.verifier_org_name}</Text>
+                                    {!!verificationRequestDetails.purpose && (
+                                        <Text style={styles.requestPurpose}>Purpose: {verificationRequestDetails.purpose}</Text>
+                                    )}
+                                    {!!verificationRequestDetails.expires_at && (
+                                        <Text style={styles.requestMeta}>Expires: {new Date(verificationRequestDetails.expires_at).toLocaleString()}</Text>
+                                    )}
+                                </>
+                            ) : (
+                                <Text style={styles.requestMeta}>No verifier details found.</Text>
+                            )}
+                        </View>
+                    </FadeInSection>
+                )}
 
                 <FadeInSection delay={30} style={{ paddingHorizontal: 20 }}>
                     <ProgressIndicator 
@@ -109,6 +142,8 @@ export default function ShareScreen() {
                                         claimKey={key}
                                         value={selectedCredentialClaims[key]}
                                         isChecked={selectedClaims.includes(key)}
+                                        isRequired={requiredClaims.includes(key)}
+                                        disabled={requiredClaims.includes(key) && selectedClaims.includes(key)}
                                         onToggle={toggleClaim}
                                     />
                                 ))}

@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
     StyleSheet, Text, View, TouchableOpacity, 
-    Animated, Easing, Platform,
+    Animated, Easing, Platform, Alert,
     ActivityIndicator
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
@@ -47,14 +47,40 @@ export default function ScanScreen() {
         ).start();
     };
 
-    const handleBarcodeScanned = ({ type, data }: { type: string; data: string }) => {
+    const extractVerificationRequestId = (value: string): string | null => {
+        const uuidRegex = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
+
+        try {
+            const url = new URL(value);
+            const fromQuery = url.searchParams.get('verificationRequestId') || url.searchParams.get('requestId') || url.searchParams.get('id');
+            if (fromQuery && new RegExp(`^${uuidRegex}$`).test(fromQuery)) {
+                return fromQuery;
+            }
+
+            const pathMatch = url.pathname.match(new RegExp(`/verifications/requests/(${uuidRegex})/?$`));
+            if (pathMatch?.[1]) return pathMatch[1];
+        } catch {
+            const rawMatch = value.match(new RegExp(`(${uuidRegex})`));
+            if (rawMatch?.[1]) return rawMatch[1];
+        }
+
+        return null;
+    };
+
+    const handleBarcodeScanned = ({ data }: { type: string; data: string }) => {
         if (scanned) return;
         setScanned(true);
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        
-        // Handle the QR content (mock)
-        console.log('Scanned QR:', data);
-        alert(`Scanned: ${data}`);
+
+        const verificationRequestId = extractVerificationRequestId(data);
+        if (verificationRequestId) {
+            router.push({
+                pathname: '/share',
+                params: { verificationRequestId },
+            });
+        } else {
+            Alert.alert('Unsupported QR', 'This QR does not contain a verification request.');
+        }
         
         setTimeout(() => setScanned(false), 2000);
     };

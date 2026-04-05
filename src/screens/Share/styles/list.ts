@@ -47,6 +47,7 @@ export const listStyles = StyleSheet.create({
     },
     claimRowChecked: { backgroundColor: appTheme.colors.primarySoft, borderColor: appTheme.colors.primary },
     claimRowUnchecked: { backgroundColor: appTheme.colors.surface, borderColor: appTheme.colors.border },
+    claimRowDisabled: { opacity: 0.9 },
     checkbox: {
         width: 22, height: 22, borderRadius: 6,
         borderWidth: 2, borderColor: appTheme.colors.primary,
@@ -54,11 +55,22 @@ export const listStyles = StyleSheet.create({
     },
     checkboxChecked: { backgroundColor: appTheme.colors.primary },
     claimTextWrap: { flex: 1 },
+    claimHeaderRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 10,
+    },
     claimKey: {
         fontSize: appTheme.typography.size.body,
         fontWeight: appTheme.typography.weight.semibold,
         fontFamily: appTheme.typography.familyBody,
         color: appTheme.colors.text,
+    },
+    requiredTag: {
+        fontSize: appTheme.typography.size.caption,
+        fontWeight: appTheme.typography.weight.bold,
+        color: appTheme.colors.primary,
     },
     claimValue: {
         fontSize: appTheme.typography.size.caption,

@@ -192,10 +192,24 @@ export interface CredentialRequest {
   updated_at: string;
 }
 
+export interface HolderRequestHistoryItem {
+  id: string;
+  status: CredentialRequestStatus;
+  organization: string;
+  credential_type: string;
+  credential_option?: string | null;
+  identity_claims?: Record<string, unknown>;
+  additional_claims?: Record<string, unknown>;
+  credential?: string | null;
+  created_at: string;
+}
+
 export interface CreateCredentialRequestRequest {
   organization_id: string;
   credential_type_id: string;
-  request_data: Record<string, unknown>;
+  credential_option_id?: string;
+  submission_method: 'holder' | 'form';
+  additional_claims: Record<string, unknown>;
 }
 
 // ============================================================================
@@ -281,6 +295,40 @@ export interface VerificationRequestSummary {
   is_fulfilled: boolean;
   created_at: string;
   expires_at: string;
+}
+
+export interface VerificationRequestDetail {
+  id: string;
+  verifier_org_name: string;
+  purpose?: string;
+  credential_type_name?: string;
+  required_claims?: string[];
+  disclosed_claims?: string[];
+  expires_at: string;
+}
+
+export interface HolderGeneratePresentationRequest {
+  credential_ids: string[];
+  disclosed_claims: string[];
+  callback_url?: string;
+  expires_in_minutes?: number;
+}
+
+export interface HolderGeneratePresentationResponse {
+  id: string;
+  holder_did: string;
+  status: string;
+  is_holder_initiated: boolean;
+  presentation_jwt?: string;
+  created_at: string;
+}
+
+export interface HolderVerificationHistoryItem {
+  verified_at: string;
+  verifier_org: string;
+  credentials: string[];
+  status: string;
+  presentation_id: string;
 }
 
 // ============================================================================

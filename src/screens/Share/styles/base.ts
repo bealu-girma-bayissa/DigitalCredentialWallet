@@ -87,4 +87,33 @@ export const baseStyles = StyleSheet.create({
         color: appTheme.colors.danger,
     },
     actionRow: { flexDirection: 'row', gap: 10 },
+    requestCard: {
+        backgroundColor: appTheme.colors.surface,
+        borderRadius: appTheme.radius.xl,
+        borderWidth: 1,
+        borderColor: appTheme.colors.border,
+        padding: 14,
+        gap: 6,
+        ...appTheme.shadows.soft,
+    },
+    requestTitle: {
+        fontSize: appTheme.typography.size.caption,
+        fontWeight: appTheme.typography.weight.bold,
+        color: appTheme.colors.primary,
+        textTransform: 'uppercase',
+        letterSpacing: 0.6,
+    },
+    requestOrg: {
+        fontSize: appTheme.typography.size.bodyLg,
+        fontWeight: appTheme.typography.weight.bold,
+        color: appTheme.colors.text,
+    },
+    requestPurpose: {
+        fontSize: appTheme.typography.size.body,
+        color: appTheme.colors.textMuted,
+    },
+    requestMeta: {
+        fontSize: appTheme.typography.size.caption,
+        color: appTheme.colors.textSubtle,
+    },
 });

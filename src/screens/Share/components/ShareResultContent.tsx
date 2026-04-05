@@ -1,8 +1,8 @@
+import { appTheme } from '@/src/constants/design';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { Button, FadeInSection } from '../../../components/common';
-import { appTheme } from '@/src/constants/design';
 import { styles } from '../styles';
 import type { ShareResult } from '../types';
 
@@ -20,18 +20,23 @@ interface Props {
 export function ShareResultContent({
     result, copiedLink, copiedCode, onCopyLink, onCopyCode, onNativeShare, onOpenLink, onReset
 }: Props) {
+    const normalizedStatus = result.status?.toLowerCase();
+    const isVerified = normalizedStatus === 'success';
+
     return (
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             <FadeInSection>
                 <View style={styles.resultHeader}>
                     <View style={styles.resultCheckWrap}>
-                        <Ionicons name="checkmark-circle" size={36} color={appTheme.colors.success} />
+                        <Ionicons name={isVerified ? 'shield-checkmark' : 'checkmark-circle'} size={36} color={appTheme.colors.success} />
                     </View>
                     <View style={{ flex: 1 }}>
-                        <Text style={styles.resultTitle}>Presentation Ready</Text>
+                        <Text style={styles.resultTitle}>{isVerified ? 'Verified' : 'Presentation Ready'}</Text>
                         <Text style={styles.resultSub}>
                             {result.disclosedCount} field{result.disclosedCount !== 1 ? 's' : ''} disclosed from {result.credentialType}
                         </Text>
+                        {!!result.verifierOrgName && <Text style={styles.resultSub}>Verifier: {result.verifierOrgName}</Text>}
+                        {!!result.purpose && <Text style={styles.resultSub}>Purpose: {result.purpose}</Text>}
                     </View>
                 </View>
             </FadeInSection>
@@ -44,7 +49,19 @@ export function ShareResultContent({
                     </View>
                     <Text style={styles.qrHint}>Let the verifier scan this to receive your credential</Text>
                     <View style={styles.qrImageWrap}>
-                        <Image source={{ uri: result.qrCodeUrl }} style={styles.qrImage} resizeMode="contain" />
+                        <QRCode
+                            value={result.shareLink}
+                            size={260}
+                            color="#000000"
+                            backgroundColor="#FFFFFF"
+                            logo={require('../../../../assets/images/icon.png')}
+                            logoSize={60}
+                            logoBackgroundColor="#FFFFFF"
+                            logoMargin={4}
+                            logoBorderRadius={8}
+                            ecl="H"
+                            quietZone={10}
+                        />
                     </View>
                 </View>
             </FadeInSection>

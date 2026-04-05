@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native';
 import { appTheme } from '@/src/constants/design';
+import { StyleSheet } from 'react-native';
 
 export const resultStyles = StyleSheet.create({
     resultHeader: {
@@ -55,7 +55,7 @@ export const resultStyles = StyleSheet.create({
         alignSelf: 'flex-start',
     },
     qrImageWrap: {
-        width: 220, height: 220,
+        width: 280, height: 280,
         borderRadius: appTheme.radius.xl,
         overflow: 'hidden',
         backgroundColor: '#fff',

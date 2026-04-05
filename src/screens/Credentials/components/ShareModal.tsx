@@ -1,12 +1,13 @@
+import { appTheme } from '@/src/constants/design';
+import type { DecentralizedCredential } from '@/src/types/credential';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Alert, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { Button } from '../../../components/common';
-import { appTheme } from '@/src/constants/design';
 import type { Credential } from '../../../services/api/types';
-import type { DecentralizedCredential } from '@/src/types/credential';
 import { presentationService } from '../../../services/presentation';
+import { verificationService } from '../../../services/verification';
 import { formatClaimValue, getCredentialClaims, humanizeKey } from '../../../utils/uiHelpers';
 import { styles } from '../styles';
 
@@ -17,8 +18,9 @@ interface ShareModalProps {
 }
 
 export function ShareModal({ visible, credential, onClose }: ShareModalProps) {
+    const HOLDER_QR_EXPIRES_MINUTES = 60;
     const [selectedClaims, setSelectedClaims] = useState<string[]>([]);
-    const [shareData, setShareData] = useState<{ value: string; shareCode?: string } | null>(null);
+    const [shareData, setShareData] = useState<{ value: string; shareCode?: string; shareLink?: string } | null>(null);
     const [shareValidationError, setShareValidationError] = useState<string | null>(null);
 
     React.useEffect(() => {
@@ -42,27 +44,23 @@ export function ShareModal({ visible, credential, onClose }: ShareModalProps) {
         }
         try {
             const claims = getCredentialClaims(credential);
-            const selectedClaimValues = selectedClaims.reduce<Record<string, unknown>>((acc, claim) => {
-                if (claims[claim]) acc[claim] = claims[claim];
-                return acc;
-            }, {});
+            const selectedClaimNames = selectedClaims.filter((claim) => Object.prototype.hasOwnProperty.call(claims, claim));
+            const generated = await verificationService.generateHolderPresentation({
+                credential_ids: [credential.id],
+                disclosed_claims: selectedClaimNames,
+                expires_in_minutes: HOLDER_QR_EXPIRES_MINUTES,
+            });
 
-            const presentation = await presentationService.createPresentation(
-                [credential.id],
-                null,
-                null,
-                selectedClaims,
-                selectedClaimValues
-            );
-
-            const payload = presentation.presentation_jwt ?? JSON.stringify({ disclosed_claims: selectedClaimValues });
+            const shareLink = presentationService.generateShareLink(generated.id);
 
             setShareData({
-                value: payload,
-                shareCode: presentationService.generateShareCode(presentation.id)
+                value: shareLink,
+                shareLink,
+                shareCode: presentationService.generateShareCode(generated.id)
             });
         } catch (error) {
-            Alert.alert('Error', 'Failed to generate QR code');
+            const errorMessage = error instanceof Error ? error.message : 'Failed to generate QR code';
+            Alert.alert('Error', errorMessage);
         }
     };
 
@@ -112,7 +110,19 @@ export function ShareModal({ visible, credential, onClose }: ShareModalProps) {
                             <View style={styles.qrContainer}>
                                 <Text style={styles.qrTitle}>Verification QR</Text>
                                 <View style={styles.qrWrapper}>
-                                    <QRCode value={shareData.value} size={220} />
+                                    <QRCode
+                                        value={shareData.value}
+                                        size={240}
+                                        color="#000000"
+                                        backgroundColor="#FFFFFF"
+                                        logo={require('../../../../assets/images/icon.png')}
+                                        logoSize={55}
+                                        logoBackgroundColor="#FFFFFF"
+                                        logoMargin={4}
+                                        logoBorderRadius={8}
+                                        ecl="H"
+                                        quietZone={10}
+                                    />
                                 </View>
                                 <View style={styles.shareCodeContainer}>
                                     <Text style={styles.shareCodeLabel}>Share Code</Text>

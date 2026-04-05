@@ -1,13 +1,27 @@
+import type { VerificationRequestDetail } from '@/src/services/api/types';
+import type { DecentralizedCredential } from '@/src/types/credential';
 import * as Clipboard from 'expo-clipboard';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Linking, Share } from 'react-native';
 import { credentialService } from '../../../services/credentials';
 import { presentationService } from '../../../services/presentation';
+import { verificationService } from '../../../services/verification';
 import { getCredentialClaims, isShareable } from '../../../utils/uiHelpers';
 import type { ShareResult } from '../types';
-import type { DecentralizedCredential } from '@/src/types/credential';
 
-export function useShare() {
+interface UseShareOptions {
+    verificationRequestId?: string;
+}
+
+const DEFAULT_EXPIRES_IN_MINUTES = 60;
+
+function normalizeRequiredClaims(details: VerificationRequestDetail | null): string[] {
+    if (!details) return [];
+    const claims = details.required_claims ?? details.disclosed_claims ?? [];
+    return Array.isArray(claims) ? claims : [];
+}
+
+export function useShare({ verificationRequestId }: UseShareOptions = {}) {
     const [credentials, setCredentials] = useState<DecentralizedCredential[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [selectedCredential, setSelectedCredential] = useState<DecentralizedCredential | null>(null);
@@ -18,6 +32,38 @@ export function useShare() {
     const [result, setResult] = useState<ShareResult | null>(null);
     const [copiedLink, setCopiedLink] = useState(false);
     const [copiedCode, setCopiedCode] = useState(false);
+    const [verificationRequestDetails, setVerificationRequestDetails] = useState<VerificationRequestDetail | null>(null);
+    const [isLoadingRequest, setIsLoadingRequest] = useState(false);
+    const [requestError, setRequestError] = useState<string | undefined>();
+
+    const requiredClaims = useMemo(
+        () => normalizeRequiredClaims(verificationRequestDetails),
+        [verificationRequestDetails]
+    );
+
+    useEffect(() => {
+        const loadRequestDetails = async () => {
+            if (!verificationRequestId) {
+                setVerificationRequestDetails(null);
+                setRequestError(undefined);
+                return;
+            }
+
+            setIsLoadingRequest(true);
+            setRequestError(undefined);
+            try {
+                const details = await verificationService.getVerificationRequestDetails(verificationRequestId);
+                setVerificationRequestDetails(details);
+            } catch (error) {
+                setVerificationRequestDetails(null);
+                setRequestError(error instanceof Error ? error.message : 'Failed to load verification request.');
+            } finally {
+                setIsLoadingRequest(false);
+            }
+        };
+
+        loadRequestDetails();
+    }, [verificationRequestId]);
 
     const resetState = () => {
         setSelectedCredential(null);
@@ -46,12 +92,23 @@ export function useShare() {
         setSelectedCredential(credential);
         const keys = Object.keys(getCredentialClaims(credential));
         setSelectedClaims(keys);
-        setClaimsError(undefined);
+
+        const missingRequiredClaims = requiredClaims.filter((claim) => !keys.includes(claim));
+        if (missingRequiredClaims.length > 0) {
+            setClaimsError('This credential does not contain all required claims from the verifier request.');
+        } else {
+            setClaimsError(undefined);
+        }
         setGenerateError(undefined);
         setResult(null);
     };
 
     const toggleClaim = (key: string) => {
+        if (requiredClaims.includes(key) && selectedClaims.includes(key)) {
+            setClaimsError(`${key} is required by the verifier and cannot be removed.`);
+            return;
+        }
+
         setSelectedClaims((prev) =>
             prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
         );
@@ -63,6 +120,13 @@ export function useShare() {
             setClaimsError('Select at least one field to disclose.');
             return;
         }
+
+        const missingRequiredClaims = requiredClaims.filter((claim) => !selectedClaims.includes(claim));
+        if (missingRequiredClaims.length > 0) {
+            setClaimsError('Select all required claims before continuing.');
+            return;
+        }
+
         if (!selectedCredential) return;
 
         setIsGenerating(true);
@@ -76,27 +140,45 @@ export function useShare() {
                 return acc;
             }, {});
 
-            const presentation = await presentationService.createPresentation(
-                [selectedCredential.id],
-                null,
-                null,
-                selectedClaims,
-                selectedClaimValues
-            );
+            let presentationId = '';
+            let status = 'pending';
+            let isHolderInitiated = false;
+            let verifierOrgName = verificationRequestDetails?.verifier_org_name;
 
-            const payload = presentation.presentation_jwt ?? JSON.stringify({
-                disclosed_claims: selectedClaimValues,
-            });
-            const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=10&data=${encodeURIComponent(payload)}`;
-            const shareLink = presentationService.generateShareLink(presentation.id);
-            const shareCode = presentationService.generateShareCode(presentation.id);
+            if (verificationRequestId) {
+                const presentation = await presentationService.createPresentation(
+                    [selectedCredential.id],
+                    null,
+                    verificationRequestId,
+                    selectedClaims,
+                    selectedClaimValues
+                );
+                presentationId = presentation.id;
+                status = (presentation as { status?: string }).status ?? 'pending';
+                verifierOrgName = (presentation as { verifier_org_name?: string }).verifier_org_name ?? verifierOrgName;
+            } else {
+                const generated = await verificationService.generateHolderPresentation({
+                    credential_ids: [selectedCredential.id],
+                    disclosed_claims: selectedClaims,
+                    expires_in_minutes: DEFAULT_EXPIRES_IN_MINUTES,
+                });
+                presentationId = generated.id;
+                status = generated.status;
+                isHolderInitiated = generated.is_holder_initiated;
+            }
+
+            const shareLink = presentationService.generateShareLink(presentationId);
+            const shareCode = presentationService.generateShareCode(presentationId);
 
             setResult({
-                qrCodeUrl,
                 shareLink,
                 shareCode,
                 credentialType: selectedCredential.render_metadata.title ?? selectedCredential.type,
                 disclosedCount: selectedClaims.length,
+                status,
+                verifierOrgName,
+                purpose: verificationRequestDetails?.purpose,
+                isHolderInitiated,
             });
         } catch (error) {
             setGenerateError(error instanceof Error ? error.message : 'Failed to generate presentation');
@@ -139,6 +221,10 @@ export function useShare() {
         credentials, isLoading,
         selectedCredential, setSelectedCredential,
         selectedClaims, setSelectedClaims,
+        requiredClaims,
+        verificationRequestDetails,
+        isLoadingRequest,
+        requestError,
         claimsError, isGenerating, generateError,
         result, copiedLink, copiedCode,
         loadCredentials, resetState,
