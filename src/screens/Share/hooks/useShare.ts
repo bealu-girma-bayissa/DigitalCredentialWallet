@@ -129,6 +129,14 @@ export function useShare({ verificationRequestId }: UseShareOptions = {}) {
 
         if (!selectedCredential) return;
 
+        // SECURITY: Check if credential is revoked before sharing
+        const { validateCredentialForSharing } = await import('../../../services/credentials/revocationChecker');
+        const validation = await validateCredentialForSharing(selectedCredential);
+        if (!validation.valid) {
+            setGenerateError(validation.reason || 'Credential cannot be shared');
+            return;
+        }
+
         setIsGenerating(true);
         setGenerateError(undefined);
         try {

@@ -1,240 +1,274 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Image, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { EmptyState, FadeInSection, ScreenBackground, SkeletonLoader, ProgressIndicator } from '../../components/common';
-import { appTheme } from '@/src/constants/design';
+import { useAppTheme } from '@/src/hooks/useAppTheme';
+import { FadeInSection, ScreenBackground, SkeletonLoader } from '../../components/common';
 import { useAuth } from '../../contexts/AuthContext';
-import { ActivityItem } from './components/ActivityItem';
-import { CredentialItem } from './components/CredentialItem';
+import { activityService } from '../../services/activity';
 import { IDCard } from './components/IDCard';
-import { StatCard } from './components/StatCard';
 import { QuickAction } from './components/QuickAction';
+import { StatCard } from './components/StatCard';
 import { useHome } from './hooks/useHome';
-import { styles, statStyles } from './styles';
+import { styles } from './styles';
 
 export default function HomeScreen() {
     const router = useRouter();
+    const theme = useAppTheme();
     const { authState } = useAuth();
-    const { width } = useWindowDimensions();
     const {
         credentials,
         pendingRequests,
         recentActivities,
         isLoading,
         activeCount,
-        finNumber
+        finNumber,
+        loadAll,
     } = useHome();
 
-    const isLargeScreen = width >= 768;
-    const contentWidth = isLargeScreen ? appTheme.layout.maxWidth : '100%';
-    const welcomeName = authState.user?.identity?.full_name || 'Holder';
-    // For the initial in profile placeholder, keep firstName
-    const firstName = welcomeName.split(' ')[0];
+    const welcomeName = authState.user?.full_name || authState.user?.name || 'Holder';
+    const displayFin = finNumber || authState.user?.national_id || '';
     
-    // Use the dynamic FIN number from useHome, or fallback to the one in authState (cached)
-    const displayFin = finNumber || authState.user?.fin;
-    const formattedFin = displayFin 
-        ? displayFin.replace(/(.{4})/g, '$1 ').trim() 
-        : '•••• •••• ••••';
-
     return (
         <ScreenBackground>
             <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-                <View style={[styles.responsiveWrapper, { width: contentWidth }]}>
-                    {/* Header Section */}
+                <View style={styles.responsiveWrapper}>
+                    {/* Top Bar */}
                     <FadeInSection>
-                        <View style={styles.header}>
-                            <View style={styles.headerTop}>
-                                <View style={styles.greetingRow}>
-                                    <Image
-                                        source={require('../../../assets/images/icon.png')}
-                                        style={styles.headerLogo}
-                                        resizeMode="contain"
-                                    />
-                                    <View>
-                                        <Text style={styles.greetingText}>Welcome back,</Text>
-                                        <Text style={[styles.userNameText, { fontSize: welcomeName.length > 15 ? 18 : 24 }]} numberOfLines={1}>{welcomeName}</Text>
+                        <View style={styles.topBar}>
+                            <TouchableOpacity onPress={() => router.push('/settings')}>
+                                {authState.user?.photo ? (
+                                    <Image source={{ uri: authState.user.photo }} style={styles.headerAvatar} />
+                                ) : (
+                                    <View style={[styles.avatarPlaceholder, { backgroundColor: theme.colors.surfaceSubtle, borderColor: theme.colors.border }]}>
+                                        <Ionicons name="person" size={20} color={theme.colors.primary} />
                                     </View>
-                                </View>
-                                <TouchableOpacity style={styles.profileBtn} onPress={() => router.push('/settings')}>
-                                    {authState.user?.profilePicture ? (
-                                        <Image source={{ uri: authState.user.profilePicture }} style={styles.profileImg} />
-                                    ) : (
-                                        <View style={styles.profilePlaceholder}>
-                                            <Text style={styles.profileInitial}>{firstName.charAt(0).toUpperCase()}</Text>
-                                        </View>
-                                    )}
-                                    <View style={styles.onlineDot} />
-                                </TouchableOpacity>
-                            </View>
-
-                            <IDCard finNumber={formattedFin} fullName={welcomeName} />
+                                )}
+                            </TouchableOpacity>
+                            <Text style={[styles.headerTitle, { color: theme.colors.text }]}>Sovereign Vault</Text>
+                            <TouchableOpacity style={styles.notificationBtn}>
+                                <Ionicons name="notifications" size={24} color={theme.colors.text} />
+                                <View style={[styles.notificationDot, { borderColor: theme.colors.background }]} />
+                            </TouchableOpacity>
                         </View>
                     </FadeInSection>
 
-                    {/* Quick Actions Row */}
-                    <FadeInSection delay={80}>
-                        <View style={styles.quickActionsRow}>
-                            <QuickAction 
-                                icon="scan" 
-                                label="Scan" 
-                                onPress={() => router.push('/scan')} 
-                                color={appTheme.colors.primary}
-                            />
-                            <QuickAction 
-                                icon="share-social" 
-                                label="Share" 
-                                onPress={() => router.push('/share')} 
-                                color={appTheme.colors.accent}
-                            />
-                            <QuickAction 
-                                icon="add-circle" 
-                                label="Request" 
-                                onPress={() => router.push('/credentials')} 
-                                color={appTheme.colors.success}
-                            />
-                            <QuickAction 
-                                icon="shield-checkmark" 
-                                label="Verify" 
-                                onPress={() => router.push('/credentials')} 
-                                color={appTheme.colors.info}
-                            />
+                    {/* Greeting */}
+                    <FadeInSection delay={50}>
+                        <View style={styles.greetingHeader}>
+                            <Text style={[styles.greetingSub, { color: theme.colors.textSubtle }]}>SOVEREIGN IDENTITY ACCESS</Text>
+                            <Text style={[styles.welcomeText, { color: theme.colors.text }]}>Welcome back, {welcomeName.split(' ')[0]}</Text>
                         </View>
                     </FadeInSection>
 
-                    {/* Stats Grid */}
-                    <FadeInSection delay={120}>
-                        {isLargeScreen ? (
-                            <View style={styles.startRow}>
-                                <StatCard label="Total" value={credentials.length} iconName="id-card" iconColor={appTheme.colors.primary} bgColor={appTheme.colors.primarySoft} />
-                                <StatCard label="Active" value={activeCount} iconName="checkmark-circle" iconColor={appTheme.colors.success} bgColor={appTheme.colors.successSoft} />
-                                <StatCard label="Pending" value={pendingRequests.length} iconName="time" iconColor={appTheme.colors.warning} bgColor={appTheme.colors.warningSoft} />
-                            </View>
-                        ) : (
-                            <ScrollView
-                                horizontal
-                                showsHorizontalScrollIndicator={false}
-                                contentContainerStyle={statStyles.statsRow}
-                            >
-                                <StatCard label="Total" value={credentials.length} iconName="id-card" iconColor={appTheme.colors.primary} bgColor={appTheme.colors.primarySoft} />
-                                <StatCard label="Active" value={activeCount} iconName="checkmark-circle" iconColor={appTheme.colors.success} bgColor={appTheme.colors.successSoft} />
-                                <StatCard label="Pending" value={pendingRequests.length} iconName="time" iconColor={appTheme.colors.warning} bgColor={appTheme.colors.warningSoft} />
-                            </ScrollView>
-                        )}
+                    {/* ID Card */}
+                    <FadeInSection delay={100}>
+                        <IDCard finNumber={displayFin} fullName={welcomeName} />
                     </FadeInSection>
 
-                    {/* Active Issuance Progress */}
-                    {pendingRequests.length > 0 && (
-                        <FadeInSection delay={180}>
-                            <View style={styles.issuanceTracker}>
-                                <View style={styles.trackerHeader}>
-                                    <View style={styles.trackerIconWrap}>
-                                        <Ionicons name="time-outline" size={20} color={appTheme.colors.primary} />
-                                    </View>
-                                    <View>
-                                        <Text style={styles.trackerTitle}>Active Issuance</Text>
-                                        <Text style={styles.trackerSub}>Your {pendingRequests[0].credential_type_name} is being processed</Text>
-                                    </View>
-                                </View>
-                                <ProgressIndicator 
-                                    steps={['Requested', 'Verifying', 'Issuing']} 
-                                    currentStep={
-                                        pendingRequests[0].status === 'pending' ? 1 : 
-                                        pendingRequests[0].status === 'approved' ? 2 : 3
-                                    } 
-                                    style={{ paddingHorizontal: 12, marginTop: 12 }}
-                                />
-                            </View>
-                        </FadeInSection>
-                    )}
-
-                    {/* Action Button - New Credential */}
-                    <FadeInSection delay={160}>
-                        <TouchableOpacity
-                            style={styles.actionBtn}
-                            activeOpacity={0.9}
-                            onPress={() => router.push('/credentials')}
-                        >
-                            <View style={styles.actionBtnContent}>
-                                <View style={styles.actionIconWrap}>
-                                <Ionicons name="camera" size={24} color="#fff" />
-                                </View>
-                                <View style={styles.actionTextWrap}>
-                                    <Text style={styles.actionTitle}>New Credential</Text>
-                                    <Text style={styles.actionSub}>Request a verified document in seconds</Text>
-                                </View>
-                                <View style={styles.actionArrow}>
-                                    <Ionicons name="chevron-forward" size={20} color="#fff" />
-                                </View>
-                            </View>
-                        </TouchableOpacity>
+                    {/* Quick Actions */}
+                    <FadeInSection delay={150}>
+                        <View style={styles.quickGrid}>
+                            <QuickAction icon="scan-outline" label="Scan" onPress={() => router.push('/scan')} />
+                            <QuickAction icon="share-outline" label="Share" onPress={() => router.push('/share')} />
+                            <QuickAction icon="add-circle-outline" label="Request" onPress={() => router.push('/credentials')} />
+                            <QuickAction icon="mail-outline" label="Verify" onPress={() => router.push('/credentials')} />
+                        </View>
                     </FadeInSection>
 
-                    {/* Credentials Section */}
+                    {/* Credential Summary — Horizontal */}
                     <FadeInSection delay={200}>
                         <View style={styles.sectionHeader}>
-                            <Text style={styles.sectionTitle}>My Credentials</Text>
-                            <TouchableOpacity onPress={() => router.push('/credentials')} style={styles.seeAllBtn}>
-                                <Text style={styles.seeAllText}>See all</Text>
-                                <Ionicons name="arrow-forward" size={14} color={appTheme.colors.primary} />
+                            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Credential Summary</Text>
+                            <TouchableOpacity onPress={() => router.push('/credentials')}>
+                                <Text style={[localStyles.seeAll, { color: theme.colors.info }]}>See all</Text>
+                            </TouchableOpacity>
+                        </View>
+
+                        <View style={localStyles.statsRow}>
+                            <StatCard 
+                                label="Total" 
+                                value={credentials.length} 
+                                iconName="layers" 
+                                iconColor={theme.colors.text} 
+                                bgColor={theme.colors.surfaceSubtle} 
+                            />
+                            <StatCard 
+                                label="Active" 
+                                value={activeCount} 
+                                iconName="checkmark-circle" 
+                                iconColor={theme.colors.success} 
+                                bgColor={theme.colors.successSoft} 
+                            />
+                            <StatCard 
+                                label="Pending" 
+                                value={pendingRequests.length} 
+                                iconName="ellipsis-horizontal-circle" 
+                                iconColor={theme.colors.warning} 
+                                bgColor={theme.colors.warningSoft} 
+                            />
+                        </View>
+                    </FadeInSection>
+
+                    {/* Recent Activity */}
+                    <FadeInSection delay={250}>
+                        <View style={styles.sectionHeader}>
+                            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Recent Activity</Text>
+                            <TouchableOpacity onPress={() => router.push('/activity')}>
+                                <Text style={[localStyles.seeAll, { color: theme.colors.info }]}>View all</Text>
                             </TouchableOpacity>
                         </View>
 
                         {isLoading ? (
-                            <View style={styles.list}>
-                                {[0, 1].map((i) => <SkeletonLoader key={i} width="100%" height={90} borderRadius={18} />)}
+                            <View style={{ gap: 12 }}>
+                                <SkeletonLoader width="100%" height={72} borderRadius={16} />
+                                <SkeletonLoader width="100%" height={72} borderRadius={16} />
                             </View>
-                        ) : credentials.length === 0 ? (
-                            <EmptyState
-                                icon="id-card-outline"
-                                title="No credentials found"
-                                subtitle="Start by requesting your first digital identity"
-                                actionLabel="Request Now"
-                                onAction={() => router.push('/credentials')}
-                            />
+                        ) : recentActivities.length === 0 ? (
+                            <View style={[localStyles.emptyActivity, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+                                <Ionicons name="time-outline" size={32} color={theme.colors.textSubtle} />
+                                <Text style={[localStyles.emptyText, { color: theme.colors.textSubtle }]}>No recent activity</Text>
+                            </View>
                         ) : (
-                            <View style={styles.list}>
-                                {credentials.map((credential) => (
-                                    <CredentialItem
-                                        key={credential.id}
-                                        credential={credential}
-                                        onPress={() => router.push('/credentials')}
-                                    />
-                                ))}
-                            </View>
+                            recentActivities.slice(0, 3).map((activity, index) => (
+                                <TouchableOpacity 
+                                    key={activity.id} 
+                                    style={[localStyles.activityRow, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
+                                    onPress={() => router.push('/activity')}
+                                    activeOpacity={0.7}
+                                >
+                                    <View style={[localStyles.activityIcon, { backgroundColor: theme.colors.surfaceSubtle }]}>
+                                        <Ionicons 
+                                            name={activityService.getActivityIcon(activity.type)} 
+                                            size={18} 
+                                            color={activity.type === 'login' || activity.type === 'registration' ? theme.colors.success : theme.colors.text} 
+                                        />
+                                    </View>
+                                    <View style={localStyles.activityText}>
+                                        <Text style={[localStyles.activityTitle, { color: theme.colors.text }]} numberOfLines={1}>
+                                            {activity.title}
+                                        </Text>
+                                        <Text style={[localStyles.activityTime, { color: theme.colors.textSubtle }]}>
+                                            {activityService.formatTimeAgo(activity.timestamp)}
+                                        </Text>
+                                    </View>
+                                    <Ionicons name="chevron-forward" size={16} color={theme.colors.textSubtle} />
+                                </TouchableOpacity>
+                            ))
                         )}
                     </FadeInSection>
 
-                    {/* Recent Activity */}
-                    <FadeInSection delay={180}>
-                        <View style={styles.sectionHeader}>
-                            <Text style={styles.sectionTitle}>Recent Activity</Text>
-                            <TouchableOpacity onPress={() => router.push('/activity')} style={styles.seeAllBtn}>
-                                <Text style={styles.seeAllText}>View history</Text>
-                            </TouchableOpacity>
-                        </View>
-
-                        <View style={styles.activityContainer}>
-                            {recentActivities.length === 0 ? (
-                                <View style={styles.emptyActivity}>
-                                    <Text style={styles.emptyActivityText}>No recent activity found</Text>
+                    {/* Issuance Tracker — Pending Requests */}
+                    {pendingRequests.length > 0 && (
+                        <FadeInSection delay={300}>
+                            <View style={styles.sectionHeader}>
+                                <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Pending Requests</Text>
+                            </View>
+                            {pendingRequests.slice(0, 2).map((req, idx) => (
+                                <View 
+                                    key={idx} 
+                                    style={[localStyles.pendingRow, { backgroundColor: theme.colors.warningSoft, borderColor: theme.colors.border }]}
+                                >
+                                    <View style={[localStyles.pendingIcon, { backgroundColor: theme.colors.warning + '20' }]}>
+                                        <Ionicons name="document-text-outline" size={18} color={theme.colors.warning} />
+                                    </View>
+                                    <View style={{ flex: 1 }}>
+                                        <Text style={[localStyles.pendingTitle, { color: theme.colors.text }]}>
+                                            {req.credential_type_name || 'Credential Request'}
+                                        </Text>
+                                        <Text style={[localStyles.pendingStatus, { color: theme.colors.warning }]}>
+                                            {'Awaiting approval'}
+                                        </Text>
+                                    </View>
                                 </View>
-                            ) : (
-                                recentActivities.map((activity, idx) => (
-                                    <ActivityItem
-                                        key={activity.id}
-                                        activity={activity}
-                                        isLast={idx === recentActivities.length - 1}
-                                    />
-                                ))
-                            )}
-                        </View>
-                    </FadeInSection>
+                            ))}
+                        </FadeInSection>
+                    )}
 
+                    {/* Bottom spacer for tab bar */}
+                    <View style={{ height: 100 }} />
                 </View>
             </ScrollView>
         </ScreenBackground>
     );
 }
+
+const localStyles = StyleSheet.create({
+    statsRow: {
+        flexDirection: 'row',
+        gap: 12,
+        marginBottom: 32,
+    },
+    seeAll: {
+        fontSize: 13,
+        fontWeight: '700',
+    },
+    activityRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        padding: 16,
+        borderRadius: 16,
+        marginBottom: 10,
+        borderWidth: 1,
+        gap: 14,
+    },
+    activityIcon: {
+        width: 40,
+        height: 40,
+        borderRadius: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    activityText: {
+        flex: 1,
+    },
+    activityTitle: {
+        fontSize: 15,
+        fontWeight: '700',
+        letterSpacing: -0.2,
+    },
+    activityTime: {
+        fontSize: 12,
+        marginTop: 2,
+        fontWeight: '500',
+    },
+    emptyActivity: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 32,
+        borderRadius: 16,
+        borderWidth: 1,
+        gap: 8,
+    },
+    emptyText: {
+        fontSize: 14,
+        fontWeight: '600',
+    },
+    pendingRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        padding: 16,
+        borderRadius: 16,
+        marginBottom: 10,
+        borderWidth: 1,
+        gap: 14,
+    },
+    pendingIcon: {
+        width: 40,
+        height: 40,
+        borderRadius: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    pendingTitle: {
+        fontSize: 15,
+        fontWeight: '700',
+        letterSpacing: -0.2,
+    },
+    pendingStatus: {
+        fontSize: 12,
+        fontWeight: '600',
+        marginTop: 2,
+    },
+});

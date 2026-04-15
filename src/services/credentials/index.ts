@@ -117,16 +117,28 @@ class CredentialService {
         organizationId: string;
         credentialTypeId: string;
         credentialOptionId?: string;
-        submissionMethod?: 'holder' | 'form';
         additionalClaims?: Record<string, unknown>;
     }): Promise<any> {
         try {
-            return await credentialApi.createHolderCredentialRequest({
+            const payload: {
+                organization_id: string;
+                credential_type_id: string;
+                credential_option_id?: string;
+                submission_method: 'holder';
+                additional_claims: Record<string, unknown>;
+            } = {
                 organization_id: request.organizationId,
                 credential_type_id: request.credentialTypeId,
-                credential_option_id: request.credentialOptionId,
-                submission_method: request.submissionMethod || 'holder',
+                submission_method: 'holder',
                 additional_claims: request.additionalClaims || {},
+            };
+
+            if (request.credentialOptionId && request.credentialOptionId.trim().length > 0) {
+                payload.credential_option_id = request.credentialOptionId;
+            }
+
+            return await credentialApi.createHolderCredentialRequest({
+                ...payload,
             });
         } catch (error) {
             console.error('CredentialService: Request error:', error);

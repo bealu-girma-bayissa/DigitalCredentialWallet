@@ -1,160 +1,175 @@
 /**
- * useSignup.ts
+ * useSignup.ts - Updated for Mobile Holder Authentication
  *
- * View-model hook for the Signup screen.
- *
- * The registration flow has three steps (all online):
- *
- *   Step 1 — handleInitiateNid()
- *     User enters FIN → calls POST /api/nid/initiate/
- *     Backend sends OTP to the holder's phone.
- *     UI transitions to the OTP entry form.
- *
- *   Step 2 — handleVerifyOtp()
- *     User enters OTP → calls POST /api/nid/verify/
- *     If verified: UI shows the email + password form.
- *
- *   Step 3 — handleRegister()
- *     User enters email + password → calls POST /api/auth/register-holder/
- *     Backend returns user + JWT tokens.
- *     Everything is saved offline; user is redirected to the home screen.
+ * New registration flow (3 steps):
+ *   Step 1 — handleRequestOTP()
+ *     User enters National ID → calls POST /api/auth/holder/request-otp/
+ *   Step 2 — handleRegister()
+ *     User enters OTP → calls POST /api/auth/holder/register/
+ *   Step 3 — handlePhoneVerification() [Optional - Account Recovery]
+ *     If user already exists, prompt for phone number verification
+ *     Retry registration with phone_number field
  */
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { Alert } from 'react-native';
 import { useAuth } from '../../../contexts/AuthContext';
-import { nidService } from '../../../services/nid';
-import { validateEmail, validateRequiredField } from '../../../utils/uiHelpers';
 
-export type SignupStep = 'fin' | 'otp' | 'credentials';
+export type SignupStep = 'national_id' | 'otp' | 'phone_verification';
 
 export function useSignup() {
-  const router = useRouter();
-  const { signup } = useAuth();
+  const { requestOTP, registerWithServer } = useAuth();
 
-  // ── Form fields ───────────────────────────────────────────────────────────
-  const [fin, setFin] = useState('');
+  // Form fields
+  const [nationalId, setNationalId] = useState('');
   const [otp, setOtp] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const [phoneNumber, setPhoneNumber] = useState('');
 
-  // ── UI state ──────────────────────────────────────────────────────────────
-  const [step, setStep] = useState<SignupStep>('fin');
+  // UI state
+  const [step, setStep] = useState<SignupStep>('national_id');
   const [maskedPhone, setMaskedPhone] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
+  const [accountRecoveryMode, setAccountRecoveryMode] = useState(false);
 
-  // ── Step 1: Initiate NID verification ────────────────────────────────────
-
-  const handleInitiateNid = async (): Promise<void> => {
-    const finErr = validateRequiredField(fin, 'FIN');
-    if (finErr) { setErrors({ fin: finErr }); return; }
-    setErrors({});
-    setIsLoading(true);
-
-    try {
-      const response = await nidService.initiate(fin);
-      setMaskedPhone(response.masked_phone);
-      // In test/dev mode the backend may return the OTP directly.
-      if (response.otp_for_testing) setOtp(response.otp_for_testing);
-      setStep('otp');
-    } catch (error) {
-      setErrors({ fin: error instanceof Error ? error.message : 'NID initiation failed.' });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // ── Step 2: Verify OTP ────────────────────────────────────────────────────
-
-  const handleVerifyOtp = async (): Promise<void> => {
-    const otpErr = validateRequiredField(otp, 'OTP');
-    if (otpErr) { setErrors({ otp: otpErr }); return; }
-    setErrors({});
-    setIsLoading(true);
-
-    try {
-      const response = await nidService.verifyOtp(fin, otp);
-      if (!response.verified) {
-        setErrors({ otp: 'OTP verification failed. Please try again.' });
-        return;
-      }
-      // OTP verified — move to password/email form.
-      setStep('credentials');
-    } catch (error) {
-      setErrors({ otp: error instanceof Error ? error.message : 'OTP verification failed.' });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // ── Step 3: Register holder ───────────────────────────────────────────────
-
-  const handleRegister = async (): Promise<void> => {
-    const emailErr = validateEmail(email);
-    const passwordErr = password.length < 8
-      ? 'Password must be at least 8 characters'
-      : undefined;
-
-    if (emailErr || passwordErr) {
-      setErrors({ email: emailErr, password: passwordErr });
+  // Step 1: Request OTP
+  const handleRequestOTP = async (): Promise<void> => {
+    if (!nationalId || nationalId.trim().length !== 12) {
+      setErrors({ nationalId: 'National ID must be exactly 12 digits' });
       return;
     }
+    if (!/^\d+$/.test(nationalId)) {
+      setErrors({ nationalId: 'National ID must contain only numbers' });
+      return;
+    }
+
     setErrors({});
     setIsLoading(true);
 
     try {
-      // signup() in AuthContext calls authService.registerHolder which handles
-      // saving tokens + profile to secure storage (offline mode enabled).
-      await signup(email, password, fin, otp);
-      // After successful registration, go to the main wallet tabs.
-      router.replace('/(tabs)');
+      const response = await requestOTP(nationalId);
+      setMaskedPhone(response.maskedPhone);
+      
+      if (__DEV__ && response.otpForTesting) {
+        setOtp(response.otpForTesting);
+      }
+      
+      setStep('otp');
+      Alert.alert('OTP Sent', `Verification code sent to ${response.maskedPhone}`);
     } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Registration failed.';
-      setErrors({ password: msg });
+      const message = error instanceof Error ? error.message : 'Failed to request OTP';
+      setErrors({ nationalId: message });
+      Alert.alert('Error', message);
     } finally {
       setIsLoading(false);
     }
   };
 
-  // ── Navigation helpers ────────────────────────────────────────────────────
+  // Step 2: Register with OTP
+  const handleRegister = async (): Promise<void> => {
+    if (!otp || otp.trim().length !== 6) {
+      setErrors({ otp: 'OTP must be exactly 6 digits' });
+      return;
+    }
+    if (!/^\d+$/.test(otp)) {
+      setErrors({ otp: 'OTP must contain only numbers' });
+      return;
+    }
 
-  const goBackToFin = (): void => {
-    setStep('fin');
-    setOtp('');
     setErrors({});
+    setIsLoading(true);
+
+    try {
+      const registrationData = await registerWithServer(nationalId, otp);
+      
+      Alert.alert(
+        'Registration Successful!',
+        `Welcome ${registrationData.user.name}! Now let's secure your wallet with a PIN.`
+      );
+      // Navigation will be handled automatically by app layout based on auth state
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Registration failed';
+      
+      // Check if this is an account recovery scenario
+      if (message.includes('error_national_id_exists_ask_phone')) {
+        setAccountRecoveryMode(true);
+        setStep('phone_verification');
+        Alert.alert(
+          'Account Found',
+          'This National ID is already registered. Please verify your phone number to recover your account.'
+        );
+      } else {
+        setErrors({ otp: message });
+        Alert.alert('Registration Failed', message);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Step 3: Phone Verification for Account Recovery
+  const handlePhoneVerification = async (submittedPhoneNumber?: string): Promise<void> => {
+    const phoneToVerify = (submittedPhoneNumber ?? phoneNumber).trim();
+
+    if (!phoneToVerify) {
+      setErrors({ phoneNumber: 'Phone number is required' });
+      return;
+    }
+
+    setPhoneNumber(phoneToVerify);
+    setErrors({});
+    setIsLoading(true);
+
+    try {
+      // Retry registration with phone number
+      const registrationData = await registerWithServer(nationalId, otp, phoneToVerify);
+      
+      Alert.alert(
+        'Account Recovered!',
+        `Welcome back ${registrationData.user.name}! Now let's secure your wallet with a PIN.`
+      );
+      // Navigation will be handled automatically by app layout based on auth state
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Phone verification failed';
+      setErrors({ phoneNumber: message });
+      Alert.alert('Verification Failed', message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const goBackToNationalId = (): void => {
+    setStep('national_id');
+    setOtp('');
+    setPhoneNumber('');
+    setMaskedPhone('');
+    setErrors({});
+    setAccountRecoveryMode(false);
   };
 
   const goBackToOtp = (): void => {
     setStep('otp');
+    setPhoneNumber('');
     setErrors({});
+    setAccountRecoveryMode(false);
   };
 
   return {
-    // Step tracking
     step,
-    // FIN step
-    fin,
-    setFin,
-    handleInitiateNid,
+    nationalId,
+    setNationalId,
+    handleRequestOTP,
     maskedPhone,
-    // OTP step
     otp,
     setOtp,
-    handleVerifyOtp,
-    // Credentials step
-    email,
-    setEmail,
-    password,
-    setPassword,
-    showPassword,
-    setShowPassword,
     handleRegister,
-    // Shared
+    phoneNumber,
+    setPhoneNumber,
+    handlePhoneVerification,
+    accountRecoveryMode,
     isLoading,
     errors,
     setErrors,
-    goBackToFin,
+    goBackToNationalId,
     goBackToOtp,
   };
 }

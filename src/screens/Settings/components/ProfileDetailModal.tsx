@@ -1,12 +1,12 @@
+import { appTheme } from '@/src/constants/design';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { appTheme, normalize } from '@/src/constants/design';
-import type { User } from '../../../services/auth/types';
+import type { HolderUser } from '../../../services/auth/holderAuth';
 
 interface ProfileDetailModalProps {
   visible: boolean;
-  user: User | null;
+  user: HolderUser | null;
   onClose: () => void;
 }
 
@@ -43,37 +43,35 @@ export function ProfileDetailModal({ visible, user, onClose }: ProfileDetailModa
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
             <View style={styles.imageSection}>
-              {user.profilePicture ? (
-                <Image source={{ uri: user.profilePicture }} style={styles.profileImage} />
+              {user.photo ? (
+                <Image source={{ uri: user.photo }} style={styles.profileImage} />
               ) : (
                 <View style={styles.imagePlaceholder}>
-                  <Text style={styles.imageInitial}>{(user.identity?.full_name || 'H').charAt(0).toUpperCase()}</Text>
+                  <Text style={styles.imageInitial}>{(user.full_name || user.name || 'H').charAt(0).toUpperCase()}</Text>
                 </View>
               )}
             </View>
 
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Identity Overview</Text>
-              <DetailRow icon="person-outline" label="Full Name" value={user.identity?.full_name || 'Not available'} />
-              <DetailRow icon="calendar-outline" label="Date of Birth" value={user.identity?.dob || 'Not available'} />
-              <DetailRow icon="male-female-outline" label="Gender" value={user.identity?.gender || 'Not specified'} />
-              <DetailRow icon="location-outline" label="Residential Address" value={user.identity?.address || 'Not available'} />
+              <DetailRow icon="person-outline" label="Full Name" value={user.full_name || user.name || 'Not available'} />
+              <DetailRow icon="calendar-outline" label="Date of Birth" value={user.date_of_birth || 'Not available'} />
+              <DetailRow icon="male-female-outline" label="Gender" value={user.gender || 'Not specified'} />
+              <DetailRow icon="location-outline" label="Residential Address" value={user.address || 'Not available'} />
             </View>
 
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Account Information</Text>
-              <DetailRow icon="finger-print-outline" label="National FIN" value={user.fin || 'Not available'} />
-              <DetailRow icon="id-card-outline" label="Fayda Identifier" value={user.identity?.fayda_sub || 'Not linked'} />
-              <DetailRow icon="mail-outline" label="Email Address" value={user.email} />
-              <DetailRow icon="time-outline" label="E-KYC Verified At" value={user.identity?.ekyc_timestamp ? new Date(user.identity.ekyc_timestamp).toLocaleString() : 'N/A'} />
+              <DetailRow icon="finger-print-outline" label="National ID" value={user.national_id || 'Not available'} />
+              <DetailRow icon="id-card-outline" label="User ID" value={user.id || 'Not available'} />
+              <DetailRow icon="phone-portrait-outline" label="Phone Number" value={user.phone || 'Not available'} />
+              <DetailRow icon="shield-checkmark-outline" label="Verification Status" value={user.national_id_verified ? 'VERIFIED' : 'PENDING'} />
             </View>
 
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Security & Roles</Text>
-              <DetailRow icon="shield-checkmark-outline" label="DID Identifier" value={user.did || 'Not generated'} />
               <DetailRow icon="ribbon-outline" label="User Role" value={user.role?.toUpperCase() || 'HOLDER'} />
-              <DetailRow icon="radioButtonOn" label="Account Status" value={user.is_active ? 'ACTIVE' : 'INACTIVE'} />
-              <DetailRow icon="checkmark-circle-outline" label="NID Verification" value={user.national_id_verified ? 'VERIFIED' : 'PENDING'} />
+              <DetailRow icon="checkmark-circle-outline" label="Account Status" value="ACTIVE" />
             </View>
           </ScrollView>
 

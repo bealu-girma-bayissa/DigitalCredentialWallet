@@ -1,173 +1,195 @@
-import React from 'react';
-import { Alert, Platform, ScrollView, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { Alert, Image, Platform, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 
-import { appTheme } from '@/src/constants/design';
-import { syncService } from '@/src/services/sync';
-import { FadeInSection } from '../../components/common';
+import { useAppTheme } from '@/src/hooks/useAppTheme';
+import { useAppThemeMode } from '@/src/contexts/ThemeContext';
+import { clearDataService } from '@/src/services/data';
+import { FadeInSection, ScreenBackground } from '../../components/common';
+import { useAuth } from '../../contexts/AuthContext';
 import { ChangePinModal } from './components/ChangePinModal';
-import { ProfileHeader } from './components/ProfileHeader';
 import { ProfileDetailModal } from './components/ProfileDetailModal';
+import { ProfileHeader } from './components/ProfileHeader';
 import { SettingItem } from './components/SettingItem';
 import { VerifyPinModal } from './components/VerifyPinModal';
 import { useSettings } from './hooks/useSettings';
 import { styles } from './styles';
 
 export default function SettingsScreen() {
+    const router = useRouter();
+    const theme = useAppTheme();
+    const { isDark, toggleTheme } = useAppThemeMode();
+    const { authState } = useAuth();
     const {
-        authState, notifications, setNotifications,
-        darkMode, setDarkMode, language, setLanguage,
-        isLoggingOut, biometricAvailable, biometricEnabled, biometricType,
+        notifications, setNotifications,
+        language, setLanguage,
+        biometricAvailable, biometricEnabled,
         showChangePinModal, setShowChangePinModal,
         showVerifyPinModal, setShowVerifyPinModal,
         showProfileDetail, setShowProfileDetail,
         isLoading,
-        handleBiometricToggle, handleVerifyPinSubmit, handleLogout, handleClearCache, handleClearActivity
+        handleBiometricToggle, handleVerifyPinSubmit, handleLogout, handleClearCache, handleClearActivity, handleDeleteWallet,
     } = useSettings();
+    
+    const [isExporting, setIsExporting] = useState(false);
 
-    const handleSync = async () => {
+    const handleExportData = async () => {
+        setIsExporting(true);
         try {
-            const result = await syncService.syncAll();
-            Alert.alert(
-                'Cloud Sync',
-                result.synchronized > 0 
-                    ? `Successfully synchronized ${result.synchronized} new credentials to your offline vault.` 
-                    : 'Your wallet is already synchronized with the national cloud.'
-            );
+            const exportData = await clearDataService.exportUserData();
+            if (Platform.OS === 'web') {
+                const blob = new Blob([exportData], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `wallet-backup-${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                Alert.alert('Success', 'Wallet data exported successfully!');
+            } else {
+                await Share.share({ message: exportData, title: 'Wallet Backup' });
+            }
         } catch (error) {
-            Alert.alert('Sync Error', 'Failed to reach the synchronization server. Please check your connection.');
+            Alert.alert('Export Error', 'Failed to export data');
+        } finally {
+            setIsExporting(false);
         }
     };
 
     return (
-        <View style={{ flex: 1, backgroundColor: appTheme.colors.background }}>
+        <ScreenBackground>
             <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+                {/* Header */}
                 <FadeInSection>
+                    <View style={styles.topBar}>
+                        <TouchableOpacity disabled>
+                           {authState.user?.photo ? (
+                               <Image source={{ uri: authState.user.photo }} style={styles.headerAvatar} />
+                           ) : (
+                               <View style={[styles.avatarPlaceholder, { backgroundColor: theme.colors.surfaceSubtle, borderColor: theme.colors.border }]}>
+                                   <Ionicons name="person" size={20} color={theme.colors.primary} />
+                               </View>
+                           )}
+                        </TouchableOpacity>
+                        <Text style={[styles.headerTitle, { color: theme.colors.text }]}>Sovereign Vault</Text>
+                        <TouchableOpacity style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                            <Ionicons name="notifications" size={24} color={theme.colors.text} />
+                        </TouchableOpacity>
+                    </View>
+                </FadeInSection>
+
+                <FadeInSection delay={50}>
                     <ProfileHeader user={authState.user} onPress={() => setShowProfileDetail(true)} />
                 </FadeInSection>
 
-
-                <FadeInSection delay={80}>
+                <FadeInSection delay={100}>
                     <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>Appearance & Preferences</Text>
-                        <View style={styles.settingsCard}>
-                            <SettingItem
-                                icon="moon-outline" iconBg={appTheme.colors.primarySoft} iconColor={appTheme.colors.primary}
-                                label="Dark Mode" subtitle="Use dark theme globally"
-                                showSwitch switchValue={darkMode} onSwitchChange={setDarkMode}
-                            />
-                            <View style={styles.divider} />
-                            <SettingItem
-                                icon="language-outline" iconBg={appTheme.colors.accentSoft} iconColor={appTheme.colors.accent}
-                                label="Language" subtitle={`Current: ${language}`}
-                                onPress={() => alert('Language selection feature coming soon!')} showChevron
-                            />
-                        </View>
+                        <Text style={[styles.sectionTitle, { color: theme.colors.textSubtle }]}>Appearance & Preferences</Text>
+                        <SettingItem
+                            icon="moon-outline"
+                            label="Dark Mode"
+                            showSwitch switchValue={isDark} onSwitchChange={toggleTheme}
+                        />
+                        <SettingItem
+                            icon="notifications-outline"
+                            label="Notifications"
+                            showSwitch switchValue={notifications} onSwitchChange={setNotifications}
+                        />
+                        <SettingItem
+                            icon="globe-outline"
+                            label="Language"
+                            rightText={language}
+                            onPress={() => alert('Language selection feature coming soon!')} showChevron
+                        />
                     </View>
                 </FadeInSection>
 
-                <FadeInSection delay={120}>
+                <FadeInSection delay={150}>
                     <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>Security & Access</Text>
-                        <View style={styles.settingsCard}>
-                            {Platform.OS !== 'web' && biometricAvailable && (
-                                <>
-                                    <SettingItem
-                                        icon="finger-print" iconBg={appTheme.colors.primarySoft} iconColor={appTheme.colors.primary}
-                                        label="Biometric Login" subtitle={`Unlock with ${biometricType}`}
-                                        showSwitch switchValue={biometricEnabled} onSwitchChange={handleBiometricToggle}
-                                    />
-                                    <View style={styles.divider} />
-                                </>
-                            )}
+                        <Text style={[styles.sectionTitle, { color: theme.colors.textSubtle }]}>Security & Access</Text>
+                        {Platform.OS !== 'web' && biometricAvailable && (
                             <SettingItem
-                                icon="key-outline" iconBg={appTheme.colors.successSoft} iconColor={appTheme.colors.success}
-                                label="Update Wallet PIN" subtitle="Change your security PIN code"
-                                onPress={() => setShowChangePinModal(true)} showChevron
+                                icon="happy-outline"
+                                label="Biometric Login"
+                                showSwitch switchValue={biometricEnabled} onSwitchChange={handleBiometricToggle}
                             />
-                        </View>
+                        )}
+                        <SettingItem
+                            icon="keypad-outline"
+                            label="Update Wallet PIN"
+                            onPress={() => setShowChangePinModal(true)} showChevron
+                        />
                     </View>
                 </FadeInSection>
 
-                <FadeInSection delay={140}>
+                <FadeInSection delay={200}>
                     <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>Data & Connectivity</Text>
-                        <View style={styles.settingsCard}>
-                            <SettingItem
-                                icon="cloud-download-outline" iconBg={appTheme.colors.primarySoft} iconColor={appTheme.colors.primary}
-                                label="Synchronize Wallet" subtitle="Verify and download cloud credentials"
-                                onPress={handleSync} showChevron
-                            />
-                            <View style={styles.divider} />
-                            <SettingItem
-                                icon="notifications-outline" iconBg={appTheme.colors.warningSoft} iconColor={appTheme.colors.warning}
-                                label="Push Notifications" subtitle="Receive alerts for new credentials"
-                                showSwitch switchValue={notifications} onSwitchChange={setNotifications}
-                            />
-                            <View style={styles.divider} />
-                            <SettingItem
-                                icon="trash-outline" iconBg={appTheme.colors.dangerSoft} iconColor={appTheme.colors.danger}
-                                label="Clear Activity History" subtitle="Permanently delete all your usage logs"
-                                onPress={handleClearActivity} showChevron
-                            />
-                            <View style={styles.divider} />
-                            <SettingItem
-                                icon="refresh-outline" iconBg={appTheme.colors.warningSoft} iconColor={appTheme.colors.warning}
-                                label="Refresh Local Cache" subtitle="Sync current indices with the cloud"
-                                onPress={handleClearCache} showChevron
-                            />
-                        </View>
+                        <Text style={[styles.sectionTitle, { color: theme.colors.textSubtle }]}>Data & Continuity</Text>
+                        <SettingItem
+                            icon="sync-outline"
+                            label="Synchronize Wallet"
+                            subtitle="Refresh data from cloud"
+                            onPress={() => alert('Syncing...')} showChevron
+                        />
+                        <SettingItem
+                            icon="download-outline"
+                            label="Export Data"
+                            subtitle="Save wallet backup"
+                            onPress={handleExportData} showChevron
+                        />
+                        <SettingItem
+                            icon="refresh-outline"
+                            label="Clear Data Cache"
+                            subtitle="Full local rebuild"
+                            onPress={handleClearCache} showChevron
+                        />
                     </View>
                 </FadeInSection>
 
-                <FadeInSection delay={160}>
+                <FadeInSection delay={250}>
                     <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>Help & Development</Text>
-                        <View style={styles.settingsCard}>
-                            <SettingItem
-                                icon="help-buoy-outline" iconBg={appTheme.colors.primarySoft} iconColor={appTheme.colors.primary}
-                                label="Help Center" subtitle="Read guides and safety tips"
-                                onPress={() => alert('Opening Help Center...')} showChevron
-                            />
-                            <View style={styles.divider} />
-                            <SettingItem
-                                icon="bug-outline" iconBg={appTheme.colors.accentSoft} iconColor={appTheme.colors.accent}
-                                label="Report Issue" subtitle="Help us improve your experience"
-                                onPress={() => alert('Bug reported! Thanks for your help.')} showChevron
-                            />
-                        </View>
+                        <Text style={[styles.sectionTitle, { color: theme.colors.danger }]}>Danger Zone</Text>
+                        <SettingItem
+                            icon="trash-outline"
+                            label="Clear Activity History"
+                            textColor={theme.colors.danger}
+                            iconColor={theme.colors.danger}
+                            iconBg={theme.colors.dangerSoft}
+                            onPress={handleClearActivity}
+                            showChevron
+                        />
+                        <SettingItem
+                            icon="close-circle-outline"
+                            label="Delete Entire Wallet"
+                            textColor={theme.colors.danger}
+                            iconColor={theme.colors.danger}
+                            iconBg={theme.colors.dangerSoft}
+                            onPress={handleDeleteWallet}
+                            showChevron
+                        />
                     </View>
                 </FadeInSection>
 
-                <FadeInSection delay={160}>
-                    <View style={styles.section}>
-                        <View style={styles.settingsCard}>
-                            <SettingItem
-                                icon="log-out-outline" iconBg={appTheme.colors.dangerSoft} iconColor={appTheme.colors.danger}
-                                label="Sign Out" subtitle="Securely exit your national wallet"
-                                onPress={handleLogout} showChevron textColor={appTheme.colors.danger}
-                            />
-                        </View>
-                    </View>
+                <FadeInSection delay={300}>
+                    <TouchableOpacity 
+                        style={styles.disconnectBtn}
+                        onPress={handleLogout}
+                        activeOpacity={0.7}
+                    >
+                        <Ionicons name="log-out-outline" size={22} color={theme.colors.danger} />
+                        <Text style={[styles.disconnectText, { color: theme.colors.danger }]}>Logout</Text>
+                    </TouchableOpacity>
                 </FadeInSection>
 
                 <View style={styles.footer}>
-                    <Text style={styles.versionText}>v1.2.4 • Digital Identity Framework</Text>
-                    <Text style={styles.legalText}>Security Policy • Terms • Privacy</Text>
+                    <Text style={[styles.versionText, { color: theme.colors.textSubtle }]}>v1.2.4 • Digital Identity Framework</Text>
                 </View>
             </ScrollView>
 
             <ChangePinModal visible={showChangePinModal} onClose={() => setShowChangePinModal(false)} />
-            <ProfileDetailModal 
-                visible={showProfileDetail} 
-                user={authState.user} 
-                onClose={() => setShowProfileDetail(false)} 
-            />
-            <VerifyPinModal
-                visible={showVerifyPinModal}
-                onClose={() => setShowVerifyPinModal(false)}
-                onSubmit={handleVerifyPinSubmit}
-                isLoading={isLoading}
-            />
-        </View>
+            <ProfileDetailModal visible={showProfileDetail} user={authState.user} onClose={() => setShowProfileDetail(false)} />
+            <VerifyPinModal visible={showVerifyPinModal} onClose={() => setShowVerifyPinModal(false)} onSubmit={handleVerifyPinSubmit} isLoading={isLoading} />
+        </ScreenBackground>
     );
 }

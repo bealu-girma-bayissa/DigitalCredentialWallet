@@ -1,5 +1,5 @@
-import { StyleSheet, Platform } from 'react-native';
 import { appTheme, normalize } from '@/src/constants/design';
+import { Platform, StyleSheet } from 'react-native';
 
 const isIOS = Platform.OS === 'ios';
 const isAndroid = Platform.OS === 'android';
@@ -159,5 +159,52 @@ export const authStyles = StyleSheet.create({
         fontFamily: appTheme.typography.familyBody,
         color: appTheme.colors.accent,
         fontWeight: appTheme.typography.weight.bold,
+    },
+    // Modal styles
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: normalize(20),
+    },
+    modalContent: {
+        backgroundColor: '#04091A',
+        borderRadius: normalize(24),
+        padding: normalize(24),
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.15)',
+        width: '100%',
+        maxWidth: normalize(400),
+        ...Platform.select({
+            ios: {
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 20 },
+                shadowOpacity: 0.4,
+                shadowRadius: 40,
+            },
+            android: {
+                elevation: 15,
+            },
+            default: {}
+        }),
+    },
+    modalHeader: {
+        alignItems: 'center',
+        marginBottom: normalize(24),
+    },
+    modalTitle: {
+        fontSize: normalize(20),
+        fontWeight: appTheme.typography.weight.bold,
+        fontFamily: appTheme.typography.familyBody,
+        color: '#fff',
+        marginBottom: normalize(8),
+    },
+    modalSubtitle: {
+        fontSize: normalize(14),
+        fontFamily: appTheme.typography.familyBody,
+        color: 'rgba(255,255,255,0.6)',
+        textAlign: 'center',
+        lineHeight: normalize(20),
     },
 });

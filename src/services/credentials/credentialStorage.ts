@@ -1,8 +1,8 @@
-import { Platform } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
 import { DecentralizedCredential } from '@/src/types/credential';
-import { ICredentialStorage } from './types';
+import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import { authService } from '../auth';
+import { ICredentialStorage } from './types';
 
 /**
  * Enhanced Secure Local Storage layer.
@@ -24,10 +24,17 @@ export class CredentialStorage implements ICredentialStorage {
 
     /**
      * Get user-specific storage keys
+     * 
+     * SECURITY: Uses National ID (FIN) to create user-specific storage keys
+     * This ensures that each holder's credentials are stored separately
+     * and one holder cannot access another holder's data
      */
     private async getKeys(): Promise<{ path: string; index: string }> {
         const fin = await authService.getFin();
-        if (!fin) return { path: this.STORAGE_PATH, index: this.INDEX_KEY };
+        if (!fin) {
+            console.warn('[CredentialStorage] No National ID found - using generic storage keys');
+            return { path: this.STORAGE_PATH, index: this.INDEX_KEY };
+        }
         return {
             path: `${this.STORAGE_PATH}_${fin}`,
             index: `${this.INDEX_KEY}_${fin}`

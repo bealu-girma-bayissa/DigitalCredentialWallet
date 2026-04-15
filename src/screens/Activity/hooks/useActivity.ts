@@ -8,7 +8,8 @@ export function useActivity() {
     const [activities, setActivities] = useState<Activity[]>([]);
     const [requestHistory, setRequestHistory] = useState<HolderRequestHistoryItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [selectedFilter, setSelectedFilter] = useState<Activity['type'] | 'all' | 'request_history'>('all');
+    const [activeTab, setActiveTab] = useState<'activities' | 'requests'>('activities');
+    const [selectedFilter, setSelectedFilter] = useState<Activity['type'] | 'all'>('all');
 
     const loadActivities = async () => {
         setIsLoading(true);
@@ -28,17 +29,21 @@ export function useActivity() {
     };
 
     const getTypeLabel = (type: string): string => {
-        if (type === 'request_history') return 'Request History';
         return ({
             share: 'Shared', verify: 'Verified', request: 'Requested',
             login: 'Login', logout: 'Logout',
             credential_added: 'Added', credential_viewed: 'Viewed',
+            otp_request: 'OTP Request', registration: 'Registration',
+            local_auth_setup: 'PIN Setup', local_auth: 'Login',
+            pin_reset_otp_request: 'PIN Reset OTP', pin_reset: 'PIN Reset',
         }[type] ?? 'Activity');
     };
 
     const getTypeColor = (type: Activity['type']): string => {
         switch (type) {
-            case 'login': return appTheme.colors.success;
+            case 'login':
+            case 'local_auth':
+            case 'registration': return appTheme.colors.success;
             case 'logout': return appTheme.colors.warning;
             case 'share':
             case 'request':
@@ -49,24 +54,34 @@ export function useActivity() {
 
     const filtered = selectedFilter === 'all' 
         ? activities 
-        : selectedFilter === 'request_history' 
-            ? [] 
-            : activities.filter((a) => a.type === selectedFilter);
+        : activities.filter((a) => a.type === selectedFilter);
 
-    const activityTypes: Array<Activity['type'] | 'all' | 'request_history'> = [
+    const activityTypes: Array<Activity['type'] | 'all'> = [
         'all', 
-        'request_history',
         'login', 
         'logout', 
         'credential_viewed', 
         'share', 
         'request', 
         'credential_added', 
-        'verify'
+        'verify',
+        'registration',
+        'local_auth',
+        'otp_request',
     ];
 
     return {
-        activities, requestHistory, isLoading, selectedFilter, setSelectedFilter,
-        loadActivities, getTypeLabel, getTypeColor, filtered, activityTypes
+        activities, 
+        requestHistory, 
+        isLoading, 
+        activeTab,
+        setActiveTab,
+        selectedFilter, 
+        setSelectedFilter,
+        loadActivities, 
+        getTypeLabel, 
+        getTypeColor, 
+        filtered, 
+        activityTypes
     };
 }

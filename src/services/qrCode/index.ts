@@ -1,35 +1,40 @@
+/**
+ * QR Code Service
+ * 
+ * DEPRECATED: This service used external API which leaked data.
+ * QR codes are now generated client-side using react-native-qrcode-svg.
+ * 
+ * See: src/screens/Share/components/ShareResultContent.tsx
+ * See: src/screens/Credentials/components/ShareModal.tsx
+ * 
+ * This file is kept for backward compatibility but should not be used.
+ */
+
 class QRCodeService {
     /**
-     * Generate QR code as a URL.
+     * @deprecated Use react-native-qrcode-svg component directly
+     * Generate QR code client-side with logo for better security.
      */
     generateQRCode(data: string, size: number = 200): string {
-        try {
-            return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(data)}`;
-        } catch (error) {
-            console.error('QR code generation error:', error);
-            return '';
-        }
+        console.warn('[QRCodeService] DEPRECATED: Use react-native-qrcode-svg component instead');
+        // Return empty string to prevent usage
+        return '';
     }
 
     /**
-     * Generate QR code with credential data
+     * @deprecated Use react-native-qrcode-svg component directly
      */
     generateCredentialQRCode(credentialId: string, credentialType: string, holderDid: string): string {
-        const shareData = {
-            credential_id: credentialId,
-            credential_type: credentialType,
-            holder_did: holderDid,
-            timestamp: new Date().toISOString(),
-        };
-
-        return this.generateQRCode(JSON.stringify(shareData), 250);
+        console.warn('[QRCodeService] DEPRECATED: Use react-native-qrcode-svg component instead');
+        return '';
     }
 
     /**
-     * Generate QR code with custom data
+     * @deprecated Use react-native-qrcode-svg component directly
      */
     generateCustomQRCode(data: Record<string, unknown>, size: number = 200): string {
-        return this.generateQRCode(JSON.stringify(data), size);
+        console.warn('[QRCodeService] DEPRECATED: Use react-native-qrcode-svg component instead');
+        return '';
     }
 }
 

@@ -3,6 +3,7 @@ import { ApiClient } from '../api/client';
 import { getApiConfig } from '../api/config';
 import type { CredentialStatus, OrganizationSummary, OrganizationType } from '../api/types';
 import { authService } from '../auth';
+import * as HolderAuth from '../auth/holderAuth';
 
 export interface HolderCredentialSummary {
     credential_id: string;
@@ -33,9 +34,24 @@ export interface HolderCredentialRender {
 export interface HolderCredentialRequestPayload {
     organization_id: string;
     credential_type_id: string;
-    credential_option_id?: string;
-    submission_method: 'holder' | 'form';
+    credential_option_id?: string | null;
+    submission_method?: 'holder' | 'form';
     additional_claims: Record<string, unknown>;
+}
+
+function buildHolderRequestPayload(payload: HolderCredentialRequestPayload): Record<string, unknown> {
+    const normalized: Record<string, unknown> = {
+        organization_id: payload.organization_id,
+        credential_type_id: payload.credential_type_id,
+        submission_method: payload.submission_method ?? 'holder',
+        additional_claims: payload.additional_claims ?? {},
+    };
+
+    if (payload.credential_option_id && payload.credential_option_id.trim().length > 0) {
+        normalized.credential_option_id = payload.credential_option_id;
+    }
+
+    return normalized;
 }
 
 export interface HolderRequestCatalogOption {
@@ -82,32 +98,62 @@ class CredentialApi {
         this.apiClient = new ApiClient(config);
     }
 
-    async listCredentials(status?: CredentialStatus): Promise<any[]> {
+    async listCredentials(status?: CredentialStatus, page: number = 1, pageSize: number = 50): Promise<{ credentials: any[]; hasMore: boolean; total?: number }> {
         const token = await authService.getToken();
-        if (!token) return [];
+        if (!token) return { credentials: [], hasMore: false };
 
-        const endpoints = status 
-            ? [`/credentials/holder/credentials/?status=${status}`, `/credentials/?status=${status}`]
-            : ['/credentials/holder/credentials/', '/credentials/'];
+        const statusParam = status ? `status=${status}&` : '';
+        const paginationParams = `page=${page}&page_size=${pageSize}`;
+        
+        const endpoints = [
+            `/credentials/holder/credentials/?${statusParam}${paginationParams}`,
+            `/credentials/?${statusParam}${paginationParams}`
+        ];
 
         for (const path of endpoints) {
             try {
                 const response = await this.apiClient.get<any>(path, token);
-                if (Array.isArray(response)) return response;
+                
+                // Handle paginated response
                 if (response && typeof response === 'object') {
-                    if ('results' in response && Array.isArray(response.results)) return response.results;
-                    if ('data' in response && Array.isArray(response.data)) return response.data;
+                    if ('results' in response && Array.isArray(response.results)) {
+                        return {
+                            credentials: response.results,
+                            hasMore: !!response.next,
+                            total: response.count,
+                        };
+                    }
+                    if ('data' in response && Array.isArray(response.data)) {
+                        return {
+                            credentials: response.data,
+                            hasMore: response.has_more || false,
+                            total: response.total,
+                        };
+                    }
+                }
+                
+                // Handle non-paginated response (backward compatibility)
+                if (Array.isArray(response)) {
+                    return {
+                        credentials: response,
+                        hasMore: false,
+                        total: response.length,
+                    };
                 }
             } catch (error) {
                 console.warn(`[CredentialApi] Path ${path} failed, trying next...`);
             }
         }
-        return [];
+        
+        return { credentials: [], hasMore: false };
     }
 
     async getCredential(id: string): Promise<any> {
         const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
+        if (!token) {
+            console.warn('[CredentialApi] No token available - cannot fetch credential detail');
+            return null;
+        }
         
         try {
             return await this.apiClient.get(`/credentials/holder/credentials/${id}/`, token);
@@ -119,7 +165,10 @@ class CredentialApi {
 
     async listCredentialTypes(organizationType?: string): Promise<CredentialType[]> {
         const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
+        if (!token) {
+            console.warn('[CredentialApi] No token available - cannot list credential types');
+            return [];
+        }
         
         const path = organizationType 
             ? `/issuer/credential-types/?organization_type=${organizationType}`
@@ -143,7 +192,10 @@ class CredentialApi {
 
     async getCredentialOptions(typeId: string): Promise<any[]> {
         const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
+        if (!token) {
+            console.warn('[CredentialApi] No token available - cannot get credential options');
+            return [];
+        }
         
         try {
             const response = await this.apiClient.get<any>(`/issuer/credential-types/${typeId}/options/`, token);
@@ -160,7 +212,15 @@ class CredentialApi {
      */
     async getActiveSchema(typeId: string, optionId?: string): Promise<CredentialSchema> {
         const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
+        if (!token) {
+            console.warn('[CredentialApi] No token available - cannot get active schema');
+            return {
+                id: typeId,
+                type_id: typeId,
+                option_id: optionId,
+                fields: []
+            };
+        }
         
         console.log('[CredentialApi] Deriving schema from credential types metadata...');
         
@@ -189,26 +249,64 @@ class CredentialApi {
             };
         } catch (error) {
             console.error('[CredentialApi] Failed to resolve schema:', error);
-            throw error;
+            return {
+                id: typeId,
+                type_id: typeId,
+                option_id: optionId,
+                fields: []
+            };
         }
     }
 
     async createCredentialRequest(data: HolderCredentialRequestPayload): Promise<any> {
-        const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
+        // Ensure we have an access token (refresh if needed)
+        try {
+            await HolderAuth.ensureAccessToken();
+        } catch (error) {
+            console.warn('[CredentialApi] Failed to ensure access token:', error);
+        }
         
-        return await this.apiClient.post('/holder/requests/', data, token);
-    }
-
-    async createHolderCredentialRequest(payload: HolderCredentialRequestPayload): Promise<{ request_id: string; status: string }> {
         const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
+        if (!token) {
+            console.warn('[CredentialApi] No token available - cannot create credential request');
+            throw new Error('You must be authenticated to create credential requests. Please log in and try again.');
+        }
+
+        const payload = buildHolderRequestPayload(data);
         return await this.apiClient.post('/holder/requests/', payload, token);
     }
 
-    async getRequestCatalog(params?: { organization_type?: string; organization_id?: string }): Promise<HolderRequestCatalogResponse> {
+    async createHolderCredentialRequest(payload: HolderCredentialRequestPayload): Promise<{ request_id: string; status: string }> {
+        // Ensure we have an access token (refresh if needed)
+        try {
+            await HolderAuth.ensureAccessToken();
+        } catch (error) {
+            console.warn('[CredentialApi] Failed to ensure access token:', error);
+        }
+        
         const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
+        if (!token) {
+            console.warn('[CredentialApi] No token available - cannot create holder credential request');
+            throw new Error('You must be authenticated to create credential requests. Please log in and try again.');
+        }
+
+        const requestPayload = buildHolderRequestPayload(payload);
+        return await this.apiClient.post('/holder/requests/', requestPayload, token);
+    }
+
+    async getRequestCatalog(params?: { organization_type?: string; organization_id?: string }): Promise<HolderRequestCatalogResponse> {
+        // Ensure we have an access token (refresh if needed)
+        try {
+            await HolderAuth.ensureAccessToken();
+        } catch (error) {
+            console.warn('[CredentialApi] Failed to ensure access token:', error);
+        }
+        
+        const token = await authService.getToken();
+        if (!token) {
+            console.warn('[CredentialApi] No token available - cannot get request catalog');
+            throw new Error('You must be authenticated to view the request catalog. Please log in and try again.');
+        }
 
         const query = new URLSearchParams();
         if (params?.organization_type) query.set('organization_type', params.organization_type);
@@ -233,13 +331,19 @@ class CredentialApi {
 
     async getHolderCredential(credentialId: string): Promise<HolderCredentialDetail> {
         const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
+        if (!token) {
+            console.warn('[CredentialApi] No token available - cannot get holder credential');
+            throw new Error('Cannot fetch credential detail offline. Please go online and try again.');
+        }
         return await this.apiClient.get(`/holder/credentials/${credentialId}/`, token);
     }
 
     async getHolderCredentialRender(credentialId: string): Promise<HolderCredentialRender> {
         const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
+        if (!token) {
+            console.warn('[CredentialApi] No token available - cannot render credential');
+            throw new Error('Cannot render credential offline. Please go online and try again.');
+        }
         return await this.apiClient.get(`/holder/credentials/${credentialId}/render/`, token);
     }
 
@@ -248,7 +352,10 @@ class CredentialApi {
      */
     async getCredentialDisplay(credentialId: string): Promise<any> {
         const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
+        if (!token) {
+            console.warn('[CredentialApi] No token available - cannot get credential display');
+            throw new Error('Cannot fetch credential display offline. Please go online and try again.');
+        }
         return await this.apiClient.get(`/credentials/display/${credentialId}/`, token);
     }
 
@@ -257,7 +364,10 @@ class CredentialApi {
      */
     async acceptOffer(offerId: string, holderDid: string): Promise<any> {
         const token = await authService.getToken();
-        if (!token) throw new Error('Not authenticated.');
+        if (!token) {
+            console.warn('[CredentialApi] No token available - cannot accept offer');
+            throw new Error('Cannot accept credential offer offline. Please go online and try again.');
+        }
         
         return await this.apiClient.post(
             `/credentials/offers/${offerId}/accept/`, 
@@ -271,6 +381,13 @@ class CredentialApi {
      * Used to drive the first step of the credential request flow.
      */
     async listOrganizationTypes(): Promise<OrganizationType[]> {
+        // Ensure we have an access token (refresh if needed)
+        try {
+            await HolderAuth.ensureAccessToken();
+        } catch (error) {
+            console.warn('[CredentialApi] Failed to ensure access token:', error);
+        }
+        
         const token = await authService.getToken();
         if (!token) return [];
 
@@ -287,6 +404,13 @@ class CredentialApi {
      * Used to drive the second step of the credential request flow.
      */
     async listOrganizations(organizationTypeId: string): Promise<OrganizationSummary[]> {
+        // Ensure we have an access token (refresh if needed)
+        try {
+            await HolderAuth.ensureAccessToken();
+        } catch (error) {
+            console.warn('[CredentialApi] Failed to ensure access token:', error);
+        }
+        
         const token = await authService.getToken();
         if (!token) return [];
 
@@ -306,6 +430,13 @@ class CredentialApi {
      * Used to drive the third step of the credential request flow.
      */
     async listCredentialTypesByOrgType(organizationTypeId: string): Promise<any[]> {
+        // Ensure we have an access token (refresh if needed)
+        try {
+            await HolderAuth.ensureAccessToken();
+        } catch (error) {
+            console.warn('[CredentialApi] Failed to ensure access token:', error);
+        }
+        
         const token = await authService.getToken();
         if (!token) return [];
 

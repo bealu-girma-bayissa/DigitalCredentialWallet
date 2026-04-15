@@ -1,14 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
-import { CameraView, useCameraPermissions } from 'expo-camera';
-import { useRouter } from 'expo-router';
-import React, { useState, useEffect, useRef } from 'react';
-import { 
-    StyleSheet, Text, View, TouchableOpacity, 
-    Animated, Easing, Platform, Alert,
-    ActivityIndicator
-} from 'react-native';
-import * as Haptics from 'expo-haptics';
 import { BlurView } from 'expo-blur';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as Haptics from 'expo-haptics';
+import { useRouter } from 'expo-router';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+    ActivityIndicator,
+    Alert,
+    Animated, Easing, Platform,
+    StyleSheet, Text,
+    TouchableOpacity,
+    View
+} from 'react-native';
 
 import { appTheme, normalize } from '@/src/constants/design';
 

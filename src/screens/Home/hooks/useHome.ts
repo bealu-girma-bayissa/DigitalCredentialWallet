@@ -1,11 +1,11 @@
+import { DecentralizedCredential } from '@/src/types/credential';
 import { useFocusEffect } from 'expo-router';
 import React, { useState } from 'react';
 import { Activity, activityService } from '../../../services/activity';
 import type { CredentialRequest } from '../../../services/api/types';
-import { authService } from '../../../services/auth';
+import * as HolderAuth from '../../../services/auth/holderAuth';
 import { credentialRequestService } from '../../../services/credentialRequest';
 import { credentialService } from '../../../services/credentials';
-import { DecentralizedCredential } from '@/src/types/credential';
 
 export function useHome() {
     const [credentials, setCredentials] = useState<DecentralizedCredential[]>([]);
@@ -17,16 +17,16 @@ export function useHome() {
     const loadAll = async () => {
         setIsLoading(true);
         try {
-            const [creds, requests, activities, fin] = await Promise.allSettled([
+            const [creds, requests, activities, nationalId] = await Promise.allSettled([
                 credentialService.getStoredCredentials(),
                 credentialRequestService.listRequests(),
                 activityService.getRecentActivities(5),
-                authService.getFin()
+                HolderAuth.getStoredNationalId()
             ]);
             setCredentials(creds.status === 'fulfilled' && Array.isArray(creds.value) ? creds.value.slice(0, 3) : []);
             setPendingRequests(requests.status === 'fulfilled' && Array.isArray(requests.value) ? requests.value : []);
             setRecentActivities(activities.status === 'fulfilled' ? activities.value : []);
-            if (fin.status === 'fulfilled') setFinNumber(fin.value);
+            if (nationalId.status === 'fulfilled') setFinNumber(nationalId.value);
         } finally {
             setIsLoading(false);
         }

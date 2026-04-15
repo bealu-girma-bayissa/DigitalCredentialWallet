@@ -1,10 +1,10 @@
 import { ApiClient } from '../api/client';
 import { getApiConfig } from '../api/config';
 import type {
-  HolderGeneratePresentationRequest,
-  HolderGeneratePresentationResponse,
-  HolderVerificationHistoryItem,
-  VerificationRequestDetail,
+    HolderGeneratePresentationRequest,
+    HolderGeneratePresentationResponse,
+    HolderVerificationHistoryItem,
+    VerificationRequestDetail,
 } from '../api/types';
 import { authService } from '../auth';
 

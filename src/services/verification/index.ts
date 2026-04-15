@@ -1,9 +1,9 @@
 import { ApiError } from '../api/client';
 import type {
-  HolderGeneratePresentationRequest,
-  HolderGeneratePresentationResponse,
-  HolderVerificationHistoryItem,
-  VerificationRequestDetail,
+    HolderGeneratePresentationRequest,
+    HolderGeneratePresentationResponse,
+    HolderVerificationHistoryItem,
+    VerificationRequestDetail,
 } from '../api/types';
 import { verificationApi } from './verificationApi';
 

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import React from 'react';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { appTheme } from '@/src/constants/design';
 import { DecentralizedCredential } from '@/src/types/credential';
@@ -15,8 +15,10 @@ interface CredentialCardProps {
 /**
  * Premium Credential Card organism.
  * Updated to support rich metadata templates and professional status indicators.
+ * 
+ * Performance: Memoized to prevent unnecessary re-renders.
  */
-export const CredentialCard: React.FC<CredentialCardProps> = ({ 
+export const CredentialCard: React.FC<CredentialCardProps> = React.memo(({ 
     credential, 
     onPress, 
     onShare 
@@ -93,13 +95,16 @@ export const CredentialCard: React.FC<CredentialCardProps> = ({
                     
                     <View style={{ flexDirection: 'row', gap: 8 }}>
                         <TouchableOpacity 
-                            style={[styles.shareBtn, { backgroundColor: `${textColor}25` }]} 
+                            style={[styles.shareBtn, { backgroundColor: `${textColor}30` }]} 
                             onPress={(e) => {
                                 e.stopPropagation();
                                 onShare(credential);
                             }}
+                            activeOpacity={0.8}
                         >
-                            <Ionicons name="qr-code-outline" size={16} color={textColor} />
+                            <View style={[styles.shareBtnInner, { backgroundColor: `${textColor}15` }]}>
+                                <Ionicons name="qr-code" size={18} color={textColor} />
+                            </View>
                             <Text style={[styles.shareText, { color: textColor }]}>Share</Text>
                         </TouchableOpacity>
                     </View>
@@ -132,7 +137,15 @@ export const CredentialCard: React.FC<CredentialCardProps> = ({
             )}
         </TouchableOpacity>
     );
-};
+}, (prevProps, nextProps) => {
+    // Custom comparison function for memo
+    // Only re-render if credential ID, status, or expires_at changes
+    return (
+        prevProps.credential.id === nextProps.credential.id &&
+        prevProps.credential.status === nextProps.credential.status &&
+        prevProps.credential.expires_at === nextProps.credential.expires_at
+    );
+});
 
 const styles = StyleSheet.create({
     container: {
@@ -215,14 +228,23 @@ const styles = StyleSheet.create({
     shareBtn: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: 14,
-        paddingVertical: 10,
-        borderRadius: 14,
-        gap: 7,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        borderRadius: 16,
+        gap: 10,
+        ...appTheme.shadows.soft,
+    },
+    shareBtnInner: {
+        width: 32,
+        height: 32,
+        borderRadius: 10,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     shareText: {
-        fontSize: 13,
-        fontWeight: '700',
+        fontSize: 14,
+        fontWeight: '800',
+        letterSpacing: 0.3,
     },
     statusBadge: {
         position: 'absolute',

@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native';
 import { appTheme } from '@/src/constants/design';
+import { StyleSheet } from 'react-native';
 
 export const listStyles = StyleSheet.create({
     skeletonList: { gap: 10 },

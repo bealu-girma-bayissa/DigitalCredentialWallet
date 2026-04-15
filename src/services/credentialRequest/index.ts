@@ -1,6 +1,6 @@
 import { ApiError } from '../api/client';
-import { credentialRequestApi } from './credentialRequestApi';
 import type { HolderRequestHistoryItem } from '../api/types';
+import { credentialRequestApi } from './credentialRequestApi';
 
 class CredentialRequestService {
     /**
@@ -33,16 +33,14 @@ class CredentialRequestService {
         organizationId: string,
         credentialTypeId: string,
         credentialOptionId?: string,
-        additionalClaims: Record<string, unknown> = {},
-        submissionMethod: 'holder' | 'form' = 'holder'
+        additionalClaims: Record<string, unknown> = {}
     ) {
         try {
             return await credentialRequestApi.createRequest(
                 organizationId,
                 credentialTypeId,
                 credentialOptionId,
-                additionalClaims,
-                submissionMethod
+                additionalClaims
             );
         } catch (error) {
             console.error('CredentialRequestService: Create request error:', error);

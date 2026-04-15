@@ -16,21 +16,29 @@ export const RequestHistoryItem: React.FC<RequestHistoryItemProps> = ({
 }) => {
     const meta = statusMeta(request.status);
     
+    // Display friendly names instead of IDs
+    const organizationName = request.organization_name || request.organization || 'Unknown Organization';
+    const credentialTypeName = request.credential_type_name || request.credential_type || 'Unknown Type';
+    const credentialOptionName = request.credential_option_name || request.credential_option;
+    
     return (
         <View style={styles.historyCard}>
             <View style={styles.historyTopRow}>
-                <View style={[styles.statusPill, { backgroundColor: meta.bg }]}> 
-                    <Ionicons name={meta.icon} size={12} color={meta.color} />
+                <View style={[styles.statusPill, { backgroundColor: meta.bg, borderColor: meta.color }]}> 
+                    <Ionicons name={meta.icon} size={14} color={meta.color} />
                     <Text style={[styles.statusPillText, { color: meta.color }]}>{meta.label}</Text>
                 </View>
                 <Text style={styles.historyDate}>{friendlyDate(request.created_at)}</Text>
             </View>
 
-            <Text style={styles.historyId} numberOfLines={1}>Request ID: {request.id}</Text>
-            <Text style={styles.historyMeta} numberOfLines={1}>Organization: {request.organization}</Text>
-            <Text style={styles.historyMeta} numberOfLines={1}>Credential Type: {request.credential_type}</Text>
-            {request.credential_option ? (
-                <Text style={styles.historyMeta} numberOfLines={1}>Option: {request.credential_option}</Text>
+            <Text style={styles.historyTitle} numberOfLines={2}>{credentialTypeName}</Text>
+            <Text style={styles.historyMeta} numberOfLines={1}>
+                <Ionicons name="business" size={14} color={appTheme.colors.textSubtle} /> {organizationName}
+            </Text>
+            {credentialOptionName ? (
+                <Text style={styles.historyMeta} numberOfLines={1}>
+                    <Ionicons name="options" size={14} color={appTheme.colors.textSubtle} /> {credentialOptionName}
+                </Text>
             ) : null}
             <Text style={styles.historyNote}>{meta.note}</Text>
         </View>
@@ -39,54 +47,64 @@ export const RequestHistoryItem: React.FC<RequestHistoryItemProps> = ({
 
 const styles = StyleSheet.create({
     historyCard: {
-        backgroundColor: '#F8FAFC',
-        borderRadius: 20,
-        padding: 16,
-        marginBottom: 12,
+        backgroundColor: appTheme.colors.surface,
+        borderRadius: appTheme.radius.xl,
+        padding: 18,
+        marginBottom: 14,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: appTheme.colors.border,
+        ...appTheme.shadows.soft,
     },
     historyTopRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 12,
+        marginBottom: 14,
     },
     statusPill: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 10,
-        gap: 4,
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: appTheme.radius.pill,
+        gap: 6,
+        borderWidth: 1,
     },
     statusPillText: {
         fontSize: 11,
-        fontWeight: '700',
+        fontWeight: '800',
         textTransform: 'uppercase',
+        letterSpacing: 0.8,
     },
     historyDate: {
         fontSize: 12,
         color: appTheme.colors.textSubtle,
-        fontWeight: '500',
+        fontWeight: '600',
+        letterSpacing: 0.2,
     },
-    historyId: {
-        fontSize: 11,
-        color: appTheme.colors.textSubtle,
-        fontFamily: 'monospace',
-        marginBottom: 8,
-        opacity: 0.7,
+    historyTitle: {
+        fontSize: 18,
+        fontWeight: '800',
+        color: appTheme.colors.text,
+        marginBottom: 10,
+        letterSpacing: -0.3,
+        lineHeight: 24,
     },
     historyMeta: {
         fontSize: 14,
         fontWeight: '600',
-        color: appTheme.colors.text,
-        marginBottom: 4,
+        color: appTheme.colors.textSubtle,
+        marginBottom: 6,
+        letterSpacing: -0.1,
     },
     historyNote: {
-        fontSize: 12,
+        fontSize: 13,
         color: appTheme.colors.textSubtle,
-        marginTop: 8,
-        lineHeight: 16,
+        marginTop: 10,
+        lineHeight: 18,
+        fontWeight: '500',
+        backgroundColor: appTheme.colors.surfaceSubtle,
+        padding: 10,
+        borderRadius: appTheme.radius.sm,
     },
 });

@@ -196,8 +196,11 @@ export interface HolderRequestHistoryItem {
   id: string;
   status: CredentialRequestStatus;
   organization: string;
+  organization_name?: string;  // Friendly name for display
   credential_type: string;
+  credential_type_name?: string;  // Friendly name for display
   credential_option?: string | null;
+  credential_option_name?: string | null;  // Friendly name for display
   identity_claims?: Record<string, unknown>;
   additional_claims?: Record<string, unknown>;
   credential?: string | null;

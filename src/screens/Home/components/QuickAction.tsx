@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { appTheme, normalize } from '@/src/constants/design';
+import { useAppTheme } from '../../../hooks/useAppTheme';
 
 interface QuickActionProps {
     icon: keyof typeof Ionicons.glyphMap;
@@ -10,13 +10,15 @@ interface QuickActionProps {
     color?: string;
 }
 
-export function QuickAction({ icon, label, onPress, color = appTheme.colors.primary }: QuickActionProps) {
+export function QuickAction({ icon, label, onPress }: QuickActionProps) {
+    const theme = useAppTheme();
+    
     return (
-        <TouchableOpacity style={styles.container} onPress={onPress} activeOpacity={0.8}>
-            <View style={[styles.iconWrap, { backgroundColor: color }]}>
-                <Ionicons name={icon} size={28} color="#fff" />
+        <TouchableOpacity style={styles.container} onPress={onPress} activeOpacity={0.7}>
+            <View style={[styles.iconBox, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }, theme.shadows.soft]}>
+                <Ionicons name={icon} size={24} color={theme.colors.text} />
             </View>
-            <Text style={styles.label}>{label}</Text>
+            <Text style={[styles.label, { color: theme.colors.textMuted }]}>{label.toUpperCase()}</Text>
         </TouchableOpacity>
     );
 }
@@ -24,27 +26,19 @@ export function QuickAction({ icon, label, onPress, color = appTheme.colors.prim
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    flex: 1,
+    gap: 12,
   },
-  iconWrap: {
-    width: normalize(60),
-    height: normalize(60),
-    borderRadius: normalize(20),
+  iconBox: {
+    width: 68,
+    height: 68,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
-    marginBottom: normalize(8),
+    borderWidth: 1,
   },
   label: {
-    fontSize: normalize(12),
-    fontWeight: '700',
-    color: appTheme.colors.text,
-    fontFamily: appTheme.typography.familyBody,
-    letterSpacing: 0.2,
-    marginTop: normalize(2),
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1,
   },
 });

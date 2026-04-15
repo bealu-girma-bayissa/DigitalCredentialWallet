@@ -1,68 +1,109 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import '@/src/polyfills/crypto'; // Must be first!
+import { DarkTheme as NavDarkTheme, DefaultTheme as NavLightTheme, ThemeProvider as NavThemeProvider } from '@react-navigation/native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import 'react-native-reanimated';
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
+import { ThemeProvider, useAppThemeMode } from '@/src/contexts/ThemeContext';
+import { notificationService } from '@/src/services/notifications';
 
 export const unstable_settings = {
   anchor: '(tabs)',
 };
 
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
+  const { isDark } = useAppThemeMode();
   const { authState, isLoading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+
+  // Initialize notifications on app startup
+  useEffect(() => {
+    notificationService.initialize().catch(error => {
+      console.error('[App] Failed to initialize notifications:', error);
+    });
+
+    // Set up notification tap handler
+    notificationService.onNotificationTapped = (type, data) => {
+      console.log('[App] Notification tapped:', type, data);
+      
+      // Navigate based on notification type
+      switch (type) {
+        case 'credential_received':
+          router.push('/(tabs)/credentials');
+          break;
+        case 'credential_request':
+          router.push('/(tabs)/activity');
+          break;
+        case 'account_alert':
+          router.push('/(tabs)/settings');
+          break;
+        default:
+          break;
+      }
+    };
+
+    return () => {
+      notificationService.cleanup();
+    };
+  }, [router]);
 
   useEffect(() => {
     if (isLoading) return;
 
     const segment0 = segments[0];
-    const inTabsGroup = segment0 === '(tabs)';
-    const inPublicAuthRoute = segment0 === 'login' || segment0 === 'signup' || segment0 === 'forgot-password';
+    const inPublicAuthRoute = segment0 === 'login' || segment0 === 'signup' || segment0 === 'forgot-pin';
+    const inSetupRoute = segment0 === 'pin-setup';
+    const inLocalAuthRoute = segment0 === 'local-auth';
 
-    console.log('Auth State:', authState.isAuthenticated, 'Segments:', segments, 'In Auth Group:', inPublicAuthRoute);
-
-    if (!authState.isAuthenticated && !inPublicAuthRoute) {
-      // Unauthenticated users can only access login/signup/forgot-password.
-      router.replace('/login');
-    } else if (authState.isAuthenticated && inPublicAuthRoute) {
-      // Authenticated users should go to tabs if they hit an auth route.
+    // Route protection logic
+    if (!authState.isRegistered && !inPublicAuthRoute && !inSetupRoute && !inLocalAuthRoute) {
+      // Not registered - redirect to signup
+      router.replace('/signup');
+    } else if (authState.isRegistered && !authState.hasLocalAuth && !inSetupRoute) {
+      // Registered but no PIN - redirect to PIN setup
+      router.replace('/pin-setup');
+    } else if (authState.isRegistered && authState.hasLocalAuth && !authState.isAuthenticated && !inLocalAuthRoute) {
+      // Has PIN but not locally authenticated - redirect to local auth
+      router.replace('/local-auth');
+    } else if (authState.isAuthenticated && (inPublicAuthRoute || inSetupRoute || inLocalAuthRoute)) {
+      // Fully authenticated users should not see auth/setup screens
       router.replace('/(tabs)');
     }
-    // Access to /scan, /share, /modal is allowed for authenticated users.
-  }, [authState.isAuthenticated, segments, isLoading, router]);
+  }, [authState, segments, isLoading, router]);
 
   if (isLoading) {
-    // Still checking auth state
     return null;
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <NavThemeProvider value={isDark ? NavDarkTheme : NavLightTheme}>
       <Stack
         screenOptions={{
           headerShown: false,
         }}>
         <Stack.Screen name="login" />
         <Stack.Screen name="signup" />
-        <Stack.Screen name="forgot-password" />
+        <Stack.Screen name="forgot-pin" />
+        <Stack.Screen name="pin-setup" />
+        <Stack.Screen name="local-auth" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="share" options={{ headerShown: true, title: 'Share' }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal', headerShown: true, title: 'Modal' }} />
       </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+    </NavThemeProvider>
   );
 }
 
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <RootLayoutNav />
+      <ThemeProvider>
+        <RootLayoutNav />
+      </ThemeProvider>
     </AuthProvider>
   );
 }

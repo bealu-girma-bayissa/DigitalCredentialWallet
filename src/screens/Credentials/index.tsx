@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, Image, TouchableOpacity, View } from 'react-native';
 
 import { appTheme } from '@/src/constants/design';
+import { useAppTheme } from '@/src/hooks/useAppTheme';
 import { EmptyState, ScreenBackground, SkeletonLoader } from '../../components/common';
 import { useAuth } from '../../contexts/AuthContext';
 import { biometricService } from '../../services/biometrics';
@@ -12,15 +14,9 @@ import { RequestModal } from './components/RequestModal';
 import { ShareModal } from './components/ShareModal';
 import { useCredentials } from './hooks/useCredentials';
 
-/**
- * Advanced Wallet Screen (Rich Vault).
- * 
- * DESIGN RATIONALE:
- * 1. Elite Security: Every sensitive operation (view/share) is gated by biometrics.
- * 2. Visual Trust: Dynamic connectivity status shows users exactly how secure they are.
- * 3. Premium Interaction: Pull-to-refresh for real-time cloud sync with the local vault.
- */
 export default function CredentialsScreen() {
+    const router = useRouter();
+    const theme = useAppTheme();
     const {
         credentials,
         requestHistory,
@@ -29,7 +25,7 @@ export default function CredentialsScreen() {
         loadPendingRequests,
     } = useCredentials();
     const { authState } = useAuth();
-    const fullName = authState.user?.identity?.full_name || 'Holder';
+    const fullName = authState.user?.full_name || authState.user?.name || 'Holder';
 
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [selectedCredential, setSelectedCredential] = useState<any>(null);
@@ -56,10 +52,6 @@ export default function CredentialsScreen() {
         }
     }, []);
 
-    /**
-     * Advanced: Biometric Access Gate.
-     * Prevents unauthorized viewing even if the device is unlocked.
-     */
     const handleViewDetails = async (credential: any) => {
         if (isBiometricSupported) {
             const authenticated = await biometricService.authenticate();
@@ -69,9 +61,6 @@ export default function CredentialsScreen() {
         setShowDetailModal(true);
     };
 
-    /**
-     * Advanced: Biometric Share Gate.
-     */
     const handleShare = async (credential: any) => {
         if (isBiometricSupported) {
             const authenticated = await biometricService.authenticate();
@@ -86,73 +75,39 @@ export default function CredentialsScreen() {
         return credentials.filter(c => c.status === activeFilter);
     }, [credentials, activeFilter]);
 
-    const friendlyDate = (dateValue?: string) => {
-        if (!dateValue) return 'Unknown date';
-        const date = new Date(dateValue);
-        if (Number.isNaN(date.getTime())) return 'Unknown date';
-        return date.toLocaleString(undefined, {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit',
-        });
-    };
-
-    const statusMeta = (status: string) => {
-        const normalized = status.toLowerCase();
-        if (normalized === 'issued') {
-            return {
-                label: 'Issued',
-                bg: 'rgba(16, 185, 129, 0.14)',
-                color: '#047857',
-                note: 'Credential is ready. You can open it from your wallet.',
-                icon: 'checkmark-circle' as const,
-            };
-        }
-        if (normalized === 'approved') {
-            return {
-                label: 'Approved',
-                bg: 'rgba(14, 165, 233, 0.14)',
-                color: '#0369A1',
-                note: 'Issuer approved your request and is preparing issuance.',
-                icon: 'thumbs-up' as const,
-            };
-        }
-        if (normalized === 'rejected') {
-            return {
-                label: 'Rejected',
-                bg: 'rgba(239, 68, 68, 0.14)',
-                color: '#B91C1C',
-                note: 'This request was not approved by the issuer.',
-                icon: 'close-circle' as const,
-            };
-        }
-
-        return {
-            label: 'Pending',
-            bg: 'rgba(245, 158, 11, 0.16)',
-            color: '#B45309',
-            note: 'Your request is in review by the issuer.',
-            icon: 'time' as const,
-        };
-    };
-
     return (
         <ScreenBackground>
-            {/* Elite Header */}
-            <View style={styles.header}>
+            {/* Standard "Sovereign Vault" Header */}
+            <View style={[styles.header, { backgroundColor: theme.colors.background, borderBottomColor: theme.colors.border }]}>
+                <View style={styles.topBar}>
+                    <TouchableOpacity onPress={() => router.push('/settings')}>
+                        {authState.user?.photo ? (
+                            <Image source={{ uri: authState.user.photo }} style={styles.headerAvatar} />
+                        ) : (
+                            <View style={[styles.avatarPlaceholder, { backgroundColor: theme.colors.surfaceSubtle, borderColor: theme.colors.border }]}>
+                                <Ionicons name="person" size={20} color={theme.colors.primary} />
+                            </View>
+                        )}
+                    </TouchableOpacity>
+                    <Text style={[styles.headerTitle, { color: theme.colors.text }]}>Sovereign Vault</Text>
+                    <TouchableOpacity style={styles.notificationBtn}>
+                        <Ionicons name="notifications" size={24} color={theme.colors.text} />
+                        <View style={[styles.notificationDot, { borderColor: theme.colors.background }]} />
+                    </TouchableOpacity>
+                </View>
+
+                {/* Page Title & "Add" Button */}
                 <View style={styles.headerTop}>
                     <View>
-                        <Text style={styles.userName}>{fullName}</Text>
-                        <Text style={styles.title}>My Credentials</Text>
-                        <View style={styles.statusIndicator}>
+                        <Text style={[styles.userName, { color: theme.colors.textSubtle }]}>{fullName}</Text>
+                        <Text style={[styles.title, { color: theme.colors.text }]}>My Credentials</Text>
+                        <View style={[styles.statusIndicator, { backgroundColor: appTheme.colors.successSoft, borderColor: appTheme.colors.success + '40' }]}>
                             <View style={[styles.statusDot, { backgroundColor: appTheme.colors.success }]} />
                             <Text style={styles.statusText}>Hardware-Secured Vault</Text>
                         </View>
                     </View>
                     <TouchableOpacity 
-                        style={styles.addBtn}
+                        style={[styles.addBtn, theme.shadows.premium, { backgroundColor: theme.colors.primary }]}
                         onPress={() => setShowRequestModal(true)}
                         activeOpacity={0.7}
                     >
@@ -166,23 +121,28 @@ export default function CredentialsScreen() {
                     showsHorizontalScrollIndicator={false} 
                     contentContainerStyle={styles.filterBar}
                 >
-                    {(['all', 'ACTIVE', 'REVOKED'] as const).map((filter) => (
-                        <TouchableOpacity
-                            key={filter}
-                            style={[
-                                styles.filterChip, 
-                                activeFilter === filter && styles.filterChipActive
-                            ]}
-                            onPress={() => setActiveFilter(filter)}
-                        >
-                            <Text style={[
-                                styles.filterText, 
-                                activeFilter === filter && styles.filterTextActive
-                            ]}>
-                                {filter.charAt(0).toUpperCase() + filter.slice(1).toLowerCase()}
-                            </Text>
-                        </TouchableOpacity>
-                    ))}
+                    {(['all', 'ACTIVE', 'REVOKED'] as const).map((filter) => {
+                        const isActive = activeFilter === filter;
+                        return (
+                            <TouchableOpacity
+                                key={filter}
+                                style={[
+                                    styles.filterChip, 
+                                    { backgroundColor: isActive ? theme.colors.text : theme.colors.surfaceSubtle },
+                                    isActive && theme.shadows.soft
+                                ]}
+                                onPress={() => setActiveFilter(filter)}
+                            >
+                                <Text style={[
+                                    styles.filterText, 
+                                    { color: isActive ? theme.colors.background : theme.colors.textSubtle },
+                                    isActive && styles.filterTextActive
+                                ]}>
+                                    {filter.charAt(0).toUpperCase() + filter.slice(1).toLowerCase()}
+                                </Text>
+                            </TouchableOpacity>
+                        );
+                    })}
                 </ScrollView>
             </View>
 
@@ -194,8 +154,8 @@ export default function CredentialsScreen() {
                     <RefreshControl 
                         refreshing={isRefreshing} 
                         onRefresh={onRefresh} 
-                        tintColor={appTheme.colors.primary}
-                        colors={[appTheme.colors.primary]}
+                        tintColor={theme.colors.primary}
+                        colors={[theme.colors.primary]}
                     />
                 }
             >
@@ -252,184 +212,127 @@ export default function CredentialsScreen() {
 
 const styles = StyleSheet.create({
     header: {
-        paddingTop: 60,
+        paddingTop: 12,
         paddingHorizontal: 24,
-        paddingBottom: 20,
-        backgroundColor: '#FFF',
+        paddingBottom: 24,
+        borderBottomWidth: 1,
+    },
+    topBar: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingVertical: 12,
+        marginBottom: 24,
+    },
+    headerAvatar: {
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+    },
+    avatarPlaceholder: {
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        borderWidth: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    headerTitle: {
+        fontSize: 18,
+        fontWeight: '800',
+        letterSpacing: -0.5,
+    },
+    notificationBtn: {
+        width: 44,
+        height: 44,
+        alignItems: 'flex-end',
+        justifyContent: 'center',
+        position: 'relative',
+    },
+    notificationDot: {
+        position: 'absolute',
+        top: 8,
+        right: 0,
+        width: 10,
+        height: 10,
+        borderRadius: 5,
+        backgroundColor: '#EF4444',
+        borderWidth: 2,
     },
     headerTop: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 20,
+        marginBottom: 24,
     },
     title: {
-        fontSize: 32,
+        fontSize: 36,
         fontWeight: '900',
-        color: appTheme.colors.text,
-        letterSpacing: -0.5,
+        letterSpacing: -1,
     },
     userName: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: appTheme.colors.textSubtle,
+        fontSize: 12,
+        fontWeight: '800',
         textTransform: 'uppercase',
-        letterSpacing: 1,
-        marginBottom: 4,
+        letterSpacing: 1.5,
+        marginBottom: 6,
     },
     statusIndicator: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginTop: 4,
-        backgroundColor: 'rgba(16, 185, 129, 0.08)',
-        paddingHorizontal: 10,
-        paddingVertical: 4,
+        marginTop: 6,
+        paddingHorizontal: 12,
+        paddingVertical: 6,
         borderRadius: 99,
         alignSelf: 'flex-start',
+        borderWidth: 1,
     },
     statusDot: {
-        width: 6,
-        height: 6,
-        borderRadius: 3,
-        marginRight: 6,
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+        marginRight: 8,
     },
     statusText: {
-        fontSize: 10,
-        fontWeight: '700',
+        fontSize: 11,
+        fontWeight: '800',
         color: appTheme.colors.success,
-        letterSpacing: 0.2,
+        letterSpacing: 0.4,
     },
     addBtn: {
-        width: 52,
-        height: 52,
-        borderRadius: 18,
-        backgroundColor: appTheme.colors.primary,
+        width: 60,
+        height: 60,
+        borderRadius: 20,
         justifyContent: 'center',
         alignItems: 'center',
-        ...appTheme.shadows.premium,
     },
     filterBar: {
-        gap: 12,
+        gap: 14,
     },
     filterChip: {
-        paddingHorizontal: 18,
-        paddingVertical: 10,
-        borderRadius: 14,
-        backgroundColor: 'rgba(15, 23, 42, 0.04)',
+        paddingHorizontal: 20,
+        paddingVertical: 12,
+        borderRadius: 16,
         borderWidth: 1,
         borderColor: 'transparent',
     },
-    filterChipActive: {
-        backgroundColor: '#FFF',
-        borderColor: 'rgba(15, 23, 42, 0.08)',
-        ...appTheme.shadows.soft,
-    },
     filterText: {
-        fontSize: 13,
-        fontWeight: '600',
-        color: appTheme.colors.textSubtle,
+        fontSize: 14,
+        fontWeight: '700',
+        letterSpacing: 0.2,
     },
     filterTextActive: {
-        color: appTheme.colors.primary,
+        fontWeight: '800',
     },
     content: {
         padding: 24,
-        paddingTop: 8,
+        paddingTop: 12,
+        paddingBottom: 100, // accommodate bottom tab
     },
     loadingContainer: {
-        gap: 20,
+        gap: 24,
     },
     credList: {
-        gap: 4,
-    },
-    historySection: {
-        marginBottom: 16,
-        padding: 16,
-        borderRadius: 18,
-        backgroundColor: '#FFFFFF',
-        borderWidth: 1,
-        borderColor: 'rgba(15, 23, 42, 0.08)',
-    },
-    historyHeaderRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 12,
-    },
-    historyTitle: {
-        fontSize: 16,
-        fontWeight: '800',
-        color: appTheme.colors.text,
-    },
-    historyCount: {
-        fontSize: 12,
-        fontWeight: '800',
-        color: appTheme.colors.primary,
-        backgroundColor: 'rgba(2, 132, 199, 0.12)',
-        borderRadius: 999,
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-    },
-    historyList: {
-        gap: 10,
-    },
-    historyCard: {
-        padding: 12,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: 'rgba(15, 23, 42, 0.08)',
-        backgroundColor: 'rgba(248, 250, 252, 0.8)',
-        gap: 4,
-    },
-    historyTopRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 2,
-    },
-    statusPill: {
-        flexDirection: 'row',
-        alignItems: 'center',
         gap: 6,
-        borderRadius: 999,
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-    },
-    statusPillText: {
-        fontSize: 11,
-        fontWeight: '800',
-    },
-    historyDate: {
-        fontSize: 11,
-        color: appTheme.colors.textSubtle,
-        fontWeight: '600',
-    },
-    historyId: {
-        fontSize: 12,
-        color: appTheme.colors.text,
-        fontWeight: '700',
-    },
-    historyMeta: {
-        fontSize: 12,
-        color: appTheme.colors.textSubtle,
-    },
-    historyNote: {
-        fontSize: 12,
-        color: appTheme.colors.text,
-        marginTop: 4,
-    },
-    historyEmptyCard: {
-        flexDirection: 'row',
-        gap: 10,
-        alignItems: 'center',
-        borderRadius: 14,
-        padding: 12,
-        backgroundColor: 'rgba(15, 23, 42, 0.04)',
-    },
-    historyEmptyText: {
-        flex: 1,
-        fontSize: 12,
-        color: appTheme.colors.textSubtle,
-        lineHeight: 18,
     },
 });

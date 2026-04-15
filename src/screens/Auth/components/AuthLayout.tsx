@@ -39,24 +39,7 @@ export function AuthLayout({ children, title, subtitle, footer }: AuthLayoutProp
             <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
                 <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="always">
                     <View style={[styles.responsiveWrapper, { width: contentWidth }]}>
-                        <FadeInSection>
-                            <View style={styles.hero}>
-                                <View style={styles.logoContainer}>
-                                    <View style={styles.logoDecoration} />
-                                    <Image
-                                        source={require('../../../../assets/images/icon.png')}
-                                        style={styles.logo}
-                                        resizeMode="contain"
-                                    />
-                                </View>
-                                <Text style={styles.appName}>National Wallet</Text>
-                                <View style={styles.taglineRow}>
-                                    <View style={[styles.taglineLine, { backgroundColor: 'rgba(255,255,255,0.2)' }]} />
-                                    <Text style={styles.tagline}>Secure Digital Identity</Text>
-                                    <View style={[styles.taglineLine, { backgroundColor: 'rgba(255,255,255,0.2)' }]} />
-                                </View>
-                            </View>
-                        </FadeInSection>
+                        {/* Removed Hero Section */}
 
                         <FadeInSection delay={80}>
                             <View style={styles.card}>

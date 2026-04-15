@@ -1,19 +1,29 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import React from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
-import { appTheme } from '@/src/constants/design';
+import { useAppTheme } from '@/src/hooks/useAppTheme';
 import { EmptyState, FadeInSection, ScreenBackground, SkeletonLoader } from '../../components/common';
+import { useAuth } from '../../contexts/AuthContext';
 import { ActivityItem } from './components/ActivityItem';
-import { RequestHistoryItem } from './components/RequestHistoryItem';
 import { useActivity } from './hooks/useActivity';
 import { styles } from './styles';
 
 export default function ActivityScreen() {
+    const router = useRouter();
+    const theme = useAppTheme();
+    const { authState } = useAuth();
     const {
-        isLoading, selectedFilter, setSelectedFilter,
-        loadActivities, getTypeLabel, getTypeColor, filtered, activityTypes,
+        isLoading, 
+        activeTab,
+        setActiveTab,
+        selectedFilter, 
+        setSelectedFilter,
+        loadActivities, 
+        getTypeLabel, 
+        filtered, 
+        activityTypes,
         requestHistory
     } = useActivity();
 
@@ -21,137 +31,144 @@ export default function ActivityScreen() {
         React.useCallback(() => { loadActivities(); }, [])
     );
 
-    const friendlyDate = (dateValue?: string) => {
-        if (!dateValue) return 'Unknown date';
-        const date = new Date(dateValue);
-        if (Number.isNaN(date.getTime())) return 'Unknown date';
-        return date.toLocaleString(undefined, {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit',
-        });
-    };
-
-    const statusMeta = (status: string) => {
-        const normalized = status.toLowerCase();
-        if (normalized === 'issued') {
-            return {
-                label: 'Issued',
-                bg: 'rgba(16, 185, 129, 0.14)',
-                color: '#047857',
-                note: 'Credential is ready. You can open it from your wallet.',
-                icon: 'checkmark-circle' as const,
-            };
-        }
-        if (normalized === 'approved') {
-            return {
-                label: 'Approved',
-                bg: 'rgba(14, 165, 233, 0.14)',
-                color: '#0369A1',
-                note: 'Issuer approved your request and is preparing issuance.',
-                icon: 'thumbs-up' as const,
-            };
-        }
-        if (normalized === 'rejected') {
-            return {
-                label: 'Rejected',
-                bg: 'rgba(239, 68, 68, 0.14)',
-                color: '#B91C1C',
-                note: 'This request was not approved by the issuer.',
-                icon: 'close-circle' as const,
-            };
-        }
-
-        return {
-            label: 'Pending',
-            bg: 'rgba(245, 158, 11, 0.16)',
-            color: '#B45309',
-            note: 'Your request is in review by the issuer.',
-            icon: 'time' as const,
-        };
-    };
-
     return (
         <ScreenBackground>
             <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+                {/* Header (Consistent with Home) */}
                 <FadeInSection>
-                    <View style={styles.header}>
-                        <View style={styles.headerContent}>
-                            <View style={styles.headerIconWrap}>
-                                <Ionicons name="time" size={28} color={appTheme.colors.primary} />
-                            </View>
-                            <View>
-                                <Text style={styles.title}>Activity Log</Text>
-                                <Text style={styles.subtitle}>Audit trail of your wallet actions</Text>
-                            </View>
-                        </View>
+                    <View style={styles.topBar}>
+                        <TouchableOpacity onPress={() => router.push('/settings')}>
+                            {authState.user?.photo ? (
+                                <Image source={{ uri: authState.user.photo }} style={styles.headerAvatar} />
+                            ) : (
+                                <View style={[styles.avatarPlaceholder, { backgroundColor: theme.colors.surfaceSubtle, borderColor: theme.colors.border }]}>
+                                    <Ionicons name="person" size={20} color={theme.colors.primary} />
+                                </View>
+                            )}
+                        </TouchableOpacity>
+                        <Text style={[styles.headerTitle, { color: theme.colors.text }]}>Sovereign Vault</Text>
+                        <TouchableOpacity style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                            <Ionicons name="notifications" size={24} color={theme.colors.text} />
+                        </TouchableOpacity>
                     </View>
                 </FadeInSection>
 
-                <FadeInSection delay={40}>
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll} contentContainerStyle={styles.filterContent}>
-                        {activityTypes.map((type) => {
-                            const active = selectedFilter === type;
-                            return (
-                                <TouchableOpacity
-                                    key={type}
-                                    style={[styles.chip, active && styles.chipActive]}
-                                    onPress={() => setSelectedFilter(type)}
-                                    activeOpacity={0.8}
-                                >
-                                    <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                                        {type === 'all' ? 'All' : getTypeLabel(type as any)}
-                                    </Text>
-                                </TouchableOpacity>
-                            );
-                        })}
-                    </ScrollView>
+                <FadeInSection delay={50}>
+                    <View style={styles.pageHeader}>
+                        <Text style={[styles.title, { color: theme.colors.text }]}>Activity Log</Text>
+                        <Text style={[styles.subtitle, { color: theme.colors.info }]}>Audit trail of your wallet actions</Text>
+                    </View>
                 </FadeInSection>
+
+                {/* Tabs */}
+                <FadeInSection delay={100}>
+                    <View style={[styles.tabContainer, { borderBottomColor: theme.colors.borderStrong }]}>
+                        <TouchableOpacity
+                            style={[styles.tab, activeTab === 'activities' && { borderBottomColor: theme.colors.text }]}
+                            onPress={() => setActiveTab('activities')}
+                        >
+                            <Text style={[styles.tabText, { color: activeTab === 'activities' ? theme.colors.text : theme.colors.textSubtle }]}>
+                                ACTIVITIES
+                            </Text>
+                        </TouchableOpacity>
+                        
+                        <TouchableOpacity
+                            style={[styles.tab, activeTab === 'requests' && { borderBottomColor: theme.colors.text }]}
+                            onPress={() => setActiveTab('requests')}
+                        >
+                            <Text style={[styles.tabText, { color: activeTab === 'requests' ? theme.colors.text : theme.colors.textSubtle }]}>
+                                REQUESTS ({requestHistory.length})
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
+                </FadeInSection>
+
+                {/* Filters */}
+                {activeTab === 'activities' && (
+                    <FadeInSection delay={150}>
+                        <ScrollView 
+                            horizontal 
+                            showsHorizontalScrollIndicator={false} 
+                            style={styles.filterScroll} 
+                            contentContainerStyle={styles.filterContent}
+                        >
+                            {activityTypes.map((type) => {
+                                const active = selectedFilter === type;
+                                return (
+                                    <TouchableOpacity
+                                        key={type}
+                                        style={[styles.chip, { backgroundColor: active ? theme.colors.text : theme.colors.surfaceSubtle }]}
+                                        onPress={() => setSelectedFilter(type)}
+                                        activeOpacity={0.8}
+                                    >
+                                        <Text style={[styles.chipText, { color: active ? theme.colors.background : theme.colors.textMuted }]}>
+                                            {(type === 'all' ? 'ALL' : getTypeLabel(type as any)).toUpperCase()}
+                                        </Text>
+                                    </TouchableOpacity>
+                                );
+                            })}
+                        </ScrollView>
+                    </FadeInSection>
+                )}
 
                 {isLoading ? (
                     <View style={styles.skeletonList}>
-                        {[0, 1, 2, 3, 4].map((i) => <SkeletonLoader key={i} width="100%" height={90} borderRadius={appTheme.radius.lg} />)}
+                        {[0, 1, 2, 3].map((i) => <SkeletonLoader key={i} width="95%" height={120} borderRadius={20} style={{ marginHorizontal: '2.5%' }} />)}
                     </View>
-                ) : selectedFilter === 'request_history' ? (
-                    requestHistory.length === 0 ? (
-                        <EmptyState
-                            icon="document-text-outline"
-                            title="No request history"
-                            subtitle="Your credential requests will appear here"
-                        />
-                    ) : (
-                        <View style={{ paddingHorizontal: 24, paddingVertical: 16 }}>
-                            {requestHistory.map((request) => (
-                                <RequestHistoryItem 
-                                    key={request.id} 
-                                    request={request} 
-                                    statusMeta={statusMeta} 
-                                    friendlyDate={friendlyDate} 
-                                />
-                            ))}
-                        </View>
-                    )
-                ) : filtered.length === 0 ? (
-                    <EmptyState
-                        icon="document-text-outline"
-                        title="No activities yet"
-                        subtitle={selectedFilter === 'all' ? 'Your activity log will appear here' : `No ${getTypeLabel(selectedFilter as any).toLowerCase()} activities`}
-                    />
+                ) : activeTab === 'requests' ? (
+                    <View style={{ paddingHorizontal: 24 }}>
+                        {requestHistory.length === 0 ? (
+                            <EmptyState icon="document-text-outline" title="No request history" subtitle="Your requests will appear here" />
+                        ) : (
+                            <View style={styles.timeline}>
+                                {requestHistory.map((request, index) => (
+                                    <FadeInSection key={request.id || index} delay={150 + index * 50}>
+                                        <View style={[styles.requestItem, { borderColor: theme.colors.border, backgroundColor: theme.colors.surface }]}>
+                                            <View style={[styles.requestIcon, { backgroundColor: theme.colors.surfaceSubtle }]}>
+                                                <Ionicons 
+                                                    name={request.status === 'pending' ? 'ellipsis-horizontal-circle' : request.status === 'approved' ? 'checkmark-circle' : 'close-circle'} 
+                                                    size={20} 
+                                                    color={request.status === 'pending' ? theme.colors.warning : request.status === 'approved' ? theme.colors.success : theme.colors.danger} 
+                                                />
+                                            </View>
+                                            <View style={{ flex: 1 }}>
+                                                <Text style={[styles.requestTitle, { color: theme.colors.text }]}>
+                                                    {request.credential_type_name || 'Credential Request'}
+                                                </Text>
+                                                <Text style={[styles.requestStatus, { color: theme.colors.textSubtle }]}>
+                                                    Status: <Text style={{ color: request.status === 'pending' ? theme.colors.warning : request.status === 'approved' ? theme.colors.success : theme.colors.danger }}>
+                                                        {request.status?.toUpperCase() || 'UNKNOWN'}
+                                                    </Text>
+                                                </Text>
+                                                {request.requested_at && (
+                                                    <Text style={[styles.requestTime, { color: theme.colors.textSubtle }]}>
+                                                        {new Date(request.requested_at).toLocaleDateString()}
+                                                    </Text>
+                                                )}
+                                            </View>
+                                        </View>
+                                    </FadeInSection>
+                                ))}
+                            </View>
+                        )}
+                    </View>
                 ) : (
                     <View style={styles.timeline}>
-                        {filtered.map((activity, index) => (
-                            <FadeInSection key={activity.id} delay={60 + index * 20}>
-                                <ActivityItem
-                                    activity={activity}
-                                    index={index}
-                                    total={filtered.length}
-                                    getTypeLabel={getTypeLabel}
-                                    getTypeColor={getTypeColor}
-                                />
-                            </FadeInSection>
-                        ))}
+                        {filtered.length === 0 ? (
+                            <View style={{ paddingHorizontal: 24 }}>
+                                <EmptyState icon="time-outline" title="No activities yet" subtitle="Your actions will be recorded here" />
+                            </View>
+                        ) : (
+                            filtered.map((activity, index) => (
+                                <FadeInSection key={activity.id} delay={150 + index * 50}>
+                                    <ActivityItem
+                                        activity={activity}
+                                        index={index}
+                                        total={filtered.length}
+                                    />
+                                </FadeInSection>
+                            ))
+                        )}
                     </View>
                 )}
             </ScrollView>

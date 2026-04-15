@@ -1,13 +1,21 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import { useAuth } from '../../../contexts/AuthContext';
-import { biometricService } from '../../../services/biometrics';
 import { activityService } from '../../../services/activity';
-import { Alert } from 'react-native';
+import * as HolderAuth from '../../../services/auth/holderAuth';
+import * as LocalAuth from '../../../services/auth/localAuth';
+
+interface WalletInfo {
+    did: string | null;
+    deviceId: string | null;
+    nationalId: string | null;
+    isRegistered: boolean;
+    hasLocalAuth: boolean;
+}
 
 export function useSettings() {
-    const { logout, authState } = useAuth();
+    const { logout, resetAllAuth, authState } = useAuth();
     const router = useRouter();
     const [notifications, setNotifications] = useState(false);
     const [darkMode, setDarkMode] = useState(false);
@@ -17,6 +25,13 @@ export function useSettings() {
     const [biometricEnabled, setBiometricEnabled] = useState(false);
     const [biometricType, setBiometricType] = useState('Biometric');
     const [isTogglingBiometric, setIsTogglingBiometric] = useState(false);
+    const [walletInfo, setWalletInfo] = useState<WalletInfo>({
+        did: null,
+        deviceId: null,
+        nationalId: null,
+        isRegistered: false,
+        hasLocalAuth: false,
+    });
 
     // Password/PIN Modals
     const [showChangePinModal, setShowChangePinModal] = useState(false);
@@ -27,33 +42,60 @@ export function useSettings() {
 
     useEffect(() => {
         checkBiometricStatus();
+        loadWalletInfo();
     }, []);
+
+    const loadWalletInfo = async () => {
+        try {
+            const status = await HolderAuth.getAuthStatus();
+            const did = await HolderAuth.getStoredDID();
+            const deviceId = await HolderAuth.getStoredDeviceId();
+            const user = await HolderAuth.getStoredUser();
+            const nationalId = await HolderAuth.getStoredNationalId();
+            
+            setWalletInfo({
+                did: did,
+                deviceId: deviceId,
+                nationalId: nationalId || user?.national_id || null,
+                isRegistered: status.isRegistered,
+                hasLocalAuth: status.hasLocalAuth,
+            });
+        } catch (error) {
+            console.warn('[useSettings] Failed to load wallet info:', error);
+        }
+    };
 
     const checkBiometricStatus = async () => {
         if (Platform.OS === 'web') return;
         try {
-            const available = await biometricService.isBiometricAvailable();
+            const available = await LocalAuth.isBiometricAvailable();
             setBiometricAvailable(available);
             if (available) {
-                setBiometricType(await biometricService.getBiometricTypeName());
-                setBiometricEnabled(await biometricService.isBiometricEnabled());
+                const type = await LocalAuth.getBiometricType();
+                setBiometricType(type || 'Biometric');
+                const status = await LocalAuth.getLocalAuthStatus();
+                setBiometricEnabled(status.hasBiometric);
             }
-        } catch { /* silent */ }
+        } catch (error) {
+            console.warn('[useSettings] Failed to check biometric status:', error);
+        }
     };
 
     const handleBiometricToggle = async (value: boolean) => {
         if (value) {
+            // Show PIN verification modal to enable biometric
             setShowVerifyPinModal(true);
             return;
         }
 
+        // Disable biometric
         setIsTogglingBiometric(true);
         try {
-            await biometricService.disableBiometric();
+            await LocalAuth.disableBiometric();
             setBiometricEnabled(false);
-            alert(`${biometricType} login disabled`);
+            Alert.alert('Success', `${biometricType} login disabled`);
         } catch (error) {
-            alert(`Error updating biometric settings`);
+            Alert.alert('Error', 'Failed to disable biometric authentication');
         } finally {
             setIsTogglingBiometric(false);
         }
@@ -62,20 +104,14 @@ export function useSettings() {
     const handleVerifyPinSubmit = async (pin: string) => {
         setIsLoading(true);
         try {
-            // Use the user's email as the biometric identifier (replacing old FIN/PIN approach).
-            const userEmail = authState.user?.email;
-            if (!userEmail) throw new Error('User profile not found');
-
-            const success = await biometricService.enableBiometric(userEmail, pin);
-            if (success) {
-                setBiometricEnabled(true);
-                setShowVerifyPinModal(false);
-                alert(`${biometricType} unlock enabled`);
-            } else {
-                alert('Failed to enable biometric unlock');
-            }
+            // Enable biometric with PIN verification
+            await LocalAuth.enableBiometric(pin);
+            setBiometricEnabled(true);
+            setShowVerifyPinModal(false);
+            Alert.alert('Success', `${biometricType} unlock enabled successfully!`);
         } catch (error) {
-            alert(error instanceof Error ? error.message : 'Error enabling biometric');
+            const errorMessage = error instanceof Error ? error.message : 'Failed to enable biometric';
+            Alert.alert('Error', errorMessage);
         } finally {
             setIsLoading(false);
         }
@@ -145,6 +181,56 @@ export function useSettings() {
         }
     };
 
+    const handleDeleteWallet = async () => {
+        const confirm = await new Promise((resolve) => {
+            if (Platform.OS === 'web') {
+                resolve(window.confirm('Delete entire wallet? All data will be permanently removed from your device. You can re-register anytime with the same National ID.'));
+            } else {
+                Alert.alert(
+                    'Delete Wallet',
+                    'This will permanently delete your entire wallet from your device including:\n\n• All credentials\n• All settings and local data\n\nYou can re-register anytime with the same National ID.\n\nThis action cannot be undone.',
+                    [
+                        { text: 'Cancel', onPress: () => resolve(false), style: 'cancel' },
+                        { text: 'Delete Wallet', onPress: () => resolve(true), style: 'destructive' }
+                    ]
+                );
+            }
+        });
+
+        if (!confirm) return;
+
+        setIsLoading(true);
+        try {
+            // Clear all local data and auth state
+            await resetAllAuth();
+            
+            // Show success message
+            const successMessage = 'Wallet deleted successfully.';
+            
+            if (Platform.OS === 'web') {
+                alert(successMessage);
+            } else {
+                Alert.alert('Wallet Deleted', successMessage);
+            }
+            
+            // Auth state change will trigger automatic redirect via app layout
+            // No need to manually navigate - the app layout watches authState
+        } catch (error) {
+            console.error('[Settings] Delete wallet failed:', error);
+            
+            // Show error message
+            const errorMessage = error instanceof Error ? error.message : 'Failed to delete wallet';
+            
+            if (Platform.OS === 'web') {
+                alert(`Error: ${errorMessage}`);
+            } else {
+                Alert.alert('Delete Failed', errorMessage);
+            }
+            
+            setIsLoading(false);
+        }
+    };
+
     return {
         authState,
         notifications, setNotifications,
@@ -160,11 +246,13 @@ export function useSettings() {
         showVerifyPinModal, setShowVerifyPinModal,
         showProfileDetail, setShowProfileDetail,
         isLoading, setIsLoading,
+        walletInfo,
         handleBiometricToggle,
         handleVerifyPinSubmit,
         handleLogout,
         handleClearCache,
         handleClearActivity,
+        handleDeleteWallet,
         checkBiometricStatus
     };
 }

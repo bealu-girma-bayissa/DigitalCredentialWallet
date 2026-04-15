@@ -111,8 +111,9 @@ export function useIssuance() {
             resetLowerSelections();
             setSelectedOrganizationTypeId(null);
         } catch (err) {
-            setError('Failed to load request catalog.');
-            console.error(err);
+            const errorMsg = err instanceof Error ? err.message : 'Failed to load request catalog.';
+            setError(errorMsg);
+            console.error('[useIssuance] Load types error:', err);
         } finally {
             setIsLoading(false);
         }
@@ -177,7 +178,6 @@ export function useIssuance() {
                 organizationId: selectedOrganizationId,
                 credentialTypeId: selectedType.id,
                 credentialOptionId: selectedOption?.id,
-                submissionMethod: 'holder',
                 additionalClaims,
             });
             

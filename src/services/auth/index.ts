@@ -9,12 +9,14 @@
  *
  * All sensitive data (tokens, user) is stored in the device's secure storage
  * via storageService (expo-secure-store on native, localStorage on web).
+ * 
+ * Security: Uses bcrypt for password hashing (not SHA-256).
  */
-import * as Crypto from 'expo-crypto';
 import { ApiError } from '../api/client';
 import { storageService } from '../storage';
 import { authApi } from './authApi';
 import { AUTH_KEYS } from './constants';
+import * as HolderAuth from './holderAuth';
 import type { AuthState, User } from './types';
 import { mapApiResponseToUser, normalizeEmail } from './utils';
 
@@ -66,141 +68,15 @@ class AuthService {
 
   // ── First-time registration (ONLINE required) ────────────────────────────
 
-  /**
-   * Register a new holder with the backend.
-   *
-   * Why online-only: the backend must verify the FIN against the national ID
-   * database and validate the OTP before creating the account.
-   * After this call succeeds, all returned data is saved locally and the
-   * wallet can work offline indefinitely.
-   *
-   * @param email    Holder's email address
-   * @param password Chosen wallet password
-   * @param fin      Federal Identification Number (national ID)
-   * @param otp      One-time password sent to the holder's phone
-   */
-  async registerHolder(
-    email: string,
-    password: string,
-    fin: string,
-    otp: string,
-  ): Promise<User> {
-    if (!isOnline()) {
-      throw new Error(
-        'Internet connection is required for first-time registration.',
-      );
-    }
-
-    const normEmail = normalizeEmail(email);
-    this.assertNotEmpty(normEmail, 'Email');
-    this.assertNotEmpty(password, 'Password');
-    if (password.length < 8) throw new Error('Password must be at least 8 characters.');
-    this.assertNotEmpty(fin, 'FIN');
-    this.assertNotEmpty(otp, 'OTP');
-
-    try {
-      const response = await authApi.registerHolder(normEmail, password, fin, otp);
-      const accessToken = response.token || response.tokens?.access;
-      const refreshToken = response.refresh || response.tokens?.refresh;
-
-      if (!response || !accessToken) {
-          throw new Error('Invalid response from server during registration.');
-      }
-      const user = mapApiResponseToUser(response);
-      const actualFin = user.fin || fin;
-
-      await this.saveSession(
-        user,
-        accessToken,
-        refreshToken || '',
-        actualFin,
-        password, // Store hash during registration
-      );
-
-      return user;
-    } catch (error) {
-      throw this.parseApiError(error, 'Registration');
-    }
-  }
+  // ── First-time registration (ONLINE required) ────────────────────────────
+  // Deprecated: Email/password registration is replaced by National ID + OTP.
+  // See holdAuth.ts
 
   // ── Login ────────────────────────────────────────────────────────────────
 
-  /**
-   * Authenticate the user.
-   *
-   * Offline path (no internet):
-   *   — Loads cached user + tokens from storage.
-   *   — Returns the locally stored user so the wallet opens immediately.
-   *
-   * Online path:
-   *   — Calls POST /api/auth/login/ to get fresh tokens.
-   *   — Saves the fresh tokens and updated profile offline.
-   *
-   * @param email    Holder's email address
-   * @param password Wallet password
-   */
-  async login(email: string, password: string): Promise<User> {
-    const normEmail = normalizeEmail(email);
-    this.assertNotEmpty(normEmail, 'Email');
-    this.assertNotEmpty(password, 'Password');
-
-    if (!isOnline()) {
-      return this.loginOffline(normEmail, password);
-    }
-
-    try {
-      const response = await authApi.login(normEmail, password);
-      const accessToken = response.token || response.tokens?.access;
-      const refreshToken = response.refresh || response.tokens?.refresh;
-
-      if (!response || !accessToken) {
-          throw new Error('Invalid response from server during login.');
-      }
-      const user = mapApiResponseToUser(response);
-      const fin = user.fin || await storageService.retrieveData<string>(AUTH_KEYS.FIN) || '';
-
-      await this.saveSession(
-        user,
-        accessToken,
-        refreshToken || '',
-        fin,
-        password, // Store hash during login
-      );
-
-      return user;
-    } catch (error) {
-      throw this.parseApiError(error, 'Login');
-    }
-  }
-
-  /**
-   * Offline login: verifies the user has a locally stored session and
-   * checks the password hash without contacting the backend.
-   */
-  private async loginOffline(email: string, password: string): Promise<User> {
-    const user = await storageService.retrieveData<User>(AUTH_KEYS.USER);
-    const token = await storageService.retrieveData<string>(AUTH_KEYS.TOKEN);
-    const storedHash = await storageService.retrieveData<string>(AUTH_KEYS.PASSWORD_HASH);
-
-    if (!user || !token || !storedHash) {
-      throw new Error(
-        'No offline session found. Please connect to the internet and sign in.',
-      );
-    }
-
-    if (user.email !== email) {
-      throw new Error('Email does not match the cached wallet account.');
-    }
-
-    // Verify password hash
-    const inputHash = await this.hashPassword(password);
-    if (inputHash !== storedHash) {
-      throw new Error('Invalid password. Please try again.');
-    }
-
-    // Return cached user — the wallet is now usable offline.
-    return user;
-  }
+  // ── Login ────────────────────────────────────────────────────────────────
+  // Deprecated: Email/password login is replaced by National ID + Local PIN.
+  // See holdAuth.ts
 
   // ── Token refresh ────────────────────────────────────────────────────────
 
@@ -298,7 +174,31 @@ class AuthService {
 
   /** Return the current access token from storage, or null. */
   async getAccessToken(): Promise<string | null> {
-    return storageService.retrieveData<string>(AUTH_KEYS.TOKEN);
+    try {
+      // Try new holder auth first
+      try {
+        const token = await HolderAuth.getAccessToken();
+        if (token) {
+          console.log('[AuthService] Using holder auth token');
+          return token;
+        }
+      } catch (error) {
+        console.warn('[AuthService] Holder auth token retrieval failed:', error);
+      }
+      
+      // Fall back to old auth storage
+      const legacyToken = await storageService.retrieveData<string>(AUTH_KEYS.TOKEN);
+      if (legacyToken) {
+        console.log('[AuthService] Using legacy auth token');
+        return legacyToken;
+      }
+      
+      console.warn('[AuthService] No access token available in either storage');
+      return null;
+    } catch (error) {
+      console.error('[AuthService] getAccessToken error:', error);
+      return null;
+    }
   }
 
   /**
@@ -321,29 +221,19 @@ class AuthService {
 
   // ── Password management ──────────────────────────────────────────────────
 
-  /**
-   * Change password via the backend.
-   * Requires an active internet connection.
-   */
+  // ── Password management ──────────────────────────────────────────────────
+  // Deprecated: Password endpoints have been removed. Use PIN/Biometric instead.
+  
   async changePassword(oldPassword: string, newPassword: string): Promise<void> {
-    if (!isOnline()) throw new Error('Internet connection required to change password.');
-    const token = await this.getAccessToken();
-    if (!token) throw new Error('Not authenticated.');
-    await authApi.changePassword(oldPassword, newPassword, token);
+    throw new Error('Not supported. Authentication has migrated to PIN/Biometric.');
   }
 
   async forgotPassword(email: string): Promise<void> {
-    if (!isOnline()) throw new Error('Internet connection required for password recovery.');
-    this.assertNotEmpty(email, 'Email');
-    await authApi.forgotPassword(normalizeEmail(email));
+    throw new Error('Not supported. Authentication has migrated to PIN/Biometric.');
   }
 
   async resetPassword(email: string, verificationCode: string, newPassword: string): Promise<void> {
-    if (!isOnline()) throw new Error('Internet connection required to reset password.');
-    this.assertNotEmpty(email, 'Email');
-    this.assertNotEmpty(verificationCode, 'Verification code');
-    this.assertNotEmpty(newPassword, 'New password');
-    await authApi.resetPassword(normalizeEmail(email), verificationCode, newPassword);
+    throw new Error('Not supported. Authentication has migrated to PIN/Biometric.');
   }
 
   // ── Private helpers ──────────────────────────────────────────────────────
@@ -357,32 +247,11 @@ class AuthService {
     accessToken: string,
     refreshToken: string,
     fin: string,
-    password?: string,
   ): Promise<void> {
     await storageService.storeData(AUTH_KEYS.USER, user);
     await storageService.storeData(AUTH_KEYS.TOKEN, accessToken);
     await storageService.storeData(AUTH_KEYS.REFRESH_TOKEN, refreshToken);
     await storageService.storeData(AUTH_KEYS.FIN, fin);
-    
-    if (password) {
-      const hash = await this.hashPassword(password);
-      await storageService.storeData(AUTH_KEYS.PASSWORD_HASH, hash);
-    }
-  }
-
-  /**
-   * Generate a SHA-256 hash of the password for secure offline storage.
-   */
-  private async hashPassword(password: string): Promise<string> {
-    try {
-      return await Crypto.digestStringAsync(
-        Crypto.CryptoDigestAlgorithm.SHA256,
-        password,
-      );
-    } catch (error) {
-      console.error('[AuthService] Hashing failed:', error);
-      throw new Error('Failed to process password securely.');
-    }
   }
 
   /** Delete all locally stored session data. */
