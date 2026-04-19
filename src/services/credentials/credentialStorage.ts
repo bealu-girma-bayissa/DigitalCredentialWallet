@@ -16,6 +16,7 @@ import { ICredentialStorage } from './types';
 export class CredentialStorage implements ICredentialStorage {
     private readonly STORAGE_PATH = 'vault_credentials';
     private readonly INDEX_KEY = 'vault_credentials_index';
+    private hasLoggedMissingNationalId = false;
     
     // Core security options
     private readonly SECURE_OPTIONS: SecureStore.SecureStoreOptions = {
@@ -32,9 +33,14 @@ export class CredentialStorage implements ICredentialStorage {
     private async getKeys(): Promise<{ path: string; index: string }> {
         const fin = await authService.getFin();
         if (!fin) {
-            console.warn('[CredentialStorage] No National ID found - using generic storage keys');
+            if (!this.hasLoggedMissingNationalId) {
+                console.log('[CredentialStorage] National ID unavailable; using generic storage keys for now');
+                this.hasLoggedMissingNationalId = true;
+            }
             return { path: this.STORAGE_PATH, index: this.INDEX_KEY };
         }
+
+        this.hasLoggedMissingNationalId = false;
         return {
             path: `${this.STORAGE_PATH}_${fin}`,
             index: `${this.INDEX_KEY}_${fin}`

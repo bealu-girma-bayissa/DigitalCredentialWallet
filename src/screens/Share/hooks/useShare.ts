@@ -6,7 +6,7 @@ import { Linking, Share } from 'react-native';
 import { credentialService } from '../../../services/credentials';
 import { presentationService } from '../../../services/presentation';
 import { verificationService } from '../../../services/verification';
-import { getCredentialClaims, isShareable } from '../../../utils/uiHelpers';
+import { getCredentialDisclosureClaims, isShareable } from '../../../utils/uiHelpers';
 import type { ShareResult } from '../types';
 
 interface UseShareOptions {
@@ -90,7 +90,7 @@ export function useShare({ verificationRequestId }: UseShareOptions = {}) {
     const handleSelectCredential = (credential: DecentralizedCredential) => {
         if (!isShareable(credential.status)) return;
         setSelectedCredential(credential);
-        const keys = Object.keys(getCredentialClaims(credential));
+        const keys = Object.keys(getCredentialDisclosureClaims(credential));
         setSelectedClaims(keys);
 
         const missingRequiredClaims = requiredClaims.filter((claim) => !keys.includes(claim));
@@ -140,7 +140,7 @@ export function useShare({ verificationRequestId }: UseShareOptions = {}) {
         setIsGenerating(true);
         setGenerateError(undefined);
         try {
-            const credentialClaims = getCredentialClaims(selectedCredential);
+            const credentialClaims = getCredentialDisclosureClaims(selectedCredential);
             const selectedClaimValues = selectedClaims.reduce<Record<string, unknown>>((acc, claim) => {
                 if (Object.prototype.hasOwnProperty.call(credentialClaims, claim)) {
                     acc[claim] = credentialClaims[claim];

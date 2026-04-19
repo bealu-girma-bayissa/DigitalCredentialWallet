@@ -1,9 +1,9 @@
 /**
  * Sync Service
- * 
+ *
  * Handles offline-first data synchronization with the backend.
  * Manages offline action queue and syncs when online.
- * 
+ *
  * SECURITY: Sync Token Authentication
  * ====================================
  * - Each holder has a unique sync_token generated during registration
@@ -11,18 +11,18 @@
  * - Backend validates sync_token and returns ONLY that holder's data
  * - Ensures data isolation: one holder cannot access another holder's data
  * - Only security/admin roles can access multiple holders' data (via separate JWT auth)
- * 
+ *
  * Token Storage:
  * - Mobile: AsyncStorage (plaintext, device-encrypted by OS)
  * - Backend: Database (hashed with salt)
- * 
+ *
  * Token Lifecycle:
  * - Created: During registration
  * - Rotated: Backend can issue new_sync_token in response
  * - Revoked: On account deletion or security incident
- * 
+ *
  * IMPORTANT: Never log or expose sync_token in error messages or UI
- * 
+ *
  * DATA ISOLATION:
  * - Credentials are stored with user-specific keys (FIN-based)
  * - Sync endpoint filters by sync_token holder
@@ -31,16 +31,19 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { authApi, SyncRequest, SyncResponse } from '../auth/authApi';
+import { notificationService } from '../notifications/notificationService';
 
 const SYNC_TOKEN_KEY = 'sync_token';
 const LAST_SYNC_KEY = 'last_sync_timestamp';
 const OFFLINE_QUEUE_KEY = 'offline_queue';
+const SYNC_ERRORS_KEY = 'sync_errors';
 
 export interface OfflineAction {
   id: string;
   type: string;
   data: any;
   timestamp: string;
+  retryCount?: number; // Track retry attempts
 }
 
 /**
@@ -57,12 +60,12 @@ export interface OfflineAction {
 export async function syncData(): Promise<SyncResponse> {
   try {
     const syncToken = await getSyncToken();
-    
+
     // Security check: Ensure sync_token exists and is valid format
     if (!syncToken) {
       throw new Error('Unable to sync data. Please try logging in again.');
     }
-    
+
     if (syncToken.length < 10) {
       throw new Error('Unable to sync data. Please try logging in again.');
     }
@@ -96,6 +99,16 @@ export async function syncData(): Promise<SyncResponse> {
     // Save new sync timestamp
     await saveLastSyncTimestamp(response.sync_timestamp);
 
+    // Process updates - check for new credentials and send notifications
+    if (response.updates && response.updates.new_credentials) {
+      const newCreds = response.updates.new_credentials;
+      if (newCreds.length > 0) {
+        console.log(`[Sync] ${newCreds.length} new credentials received`);
+        // Send notification for new credentials
+        notificationService.notifySyncComplete(newCreds.length).catch(() => {});
+      }
+    }
+
     console.log('[Sync] Completed successfully', {
       processedActions: response.processed_actions.length,
       updates: response.updates,
@@ -111,7 +124,7 @@ export async function syncData(): Promise<SyncResponse> {
 /**
  * Add an action to the offline queue.
  * These actions will be synced when online.
- * 
+ *
  * @param type - Action type (e.g., 'profile_update', 'credential_request')
  * @param data - Action data
  */
@@ -121,13 +134,14 @@ export async function addOfflineAction(type: string, data: any): Promise<void> {
     type,
     data,
     timestamp: new Date().toISOString(),
+    retryCount: 0,
   };
 
   const queue = await getOfflineActions();
   queue.push(action);
-  
+
   await AsyncStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue));
-  
+
   console.log('[Sync] Added offline action:', action.type, action.id);
 }
 
@@ -145,10 +159,40 @@ export async function getOfflineActions(): Promise<OfflineAction[]> {
 async function clearProcessedActions(processedIds: string[]): Promise<void> {
   const queue = await getOfflineActions();
   const remaining = queue.filter(action => !processedIds.includes(action.id));
-  
+
   await AsyncStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(remaining));
-  
+
   console.log('[Sync] Cleared processed actions:', processedIds.length);
+}
+
+/**
+ * Record a sync error for user notification
+ */
+async function recordSyncError(errorMsg: string): Promise<void> {
+  const errors = await getSyncErrors();
+  errors.push({
+    message: errorMsg,
+    timestamp: new Date().toISOString(),
+    resolved: false,
+  });
+  // Keep only last 20 errors
+  if (errors.length > 20) errors.shift();
+  await AsyncStorage.setItem(SYNC_ERRORS_KEY, JSON.stringify(errors));
+}
+
+/**
+ * Get stored sync errors
+ */
+export async function getSyncErrors(): Promise<Array<{ message: string; timestamp: string; resolved: boolean }>> {
+  const errorsJson = await AsyncStorage.getItem(SYNC_ERRORS_KEY);
+  return errorsJson ? JSON.parse(errorsJson) : [];
+}
+
+/**
+ * Clear all sync errors
+ */
+export async function clearSyncErrors(): Promise<void> {
+  await AsyncStorage.removeItem(SYNC_ERRORS_KEY);
 }
 
 /**

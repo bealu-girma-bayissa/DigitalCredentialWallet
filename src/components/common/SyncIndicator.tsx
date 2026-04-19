@@ -7,6 +7,7 @@ import { syncService } from '../../services/sync';
 type SyncResults = {
   synchronized: number;
   total: number;
+  errors: string[];
 };
 
 /**
@@ -30,25 +31,37 @@ export default function SyncIndicator() {
     ).start();
   };
 
-  const handleSync = async () => {
-    setSyncing(true);
-    startSpin();
-    
-    try {
-      // Background Sync Pass
-      const syncResult = await syncService.syncAll();
-      setResult(syncResult);
-    } catch (error) {
-      console.warn('Sync UI background pass failed:', error);
-    } finally {
-      setSyncing(false);
-      // Auto-hide the "Updated" msg after 5s
-      setTimeout(() => setResult(null), 5000);
-    }
-  };
-
   useEffect(() => {
-    handleSync();
+    let isMounted = true;
+    (async () => {
+      setSyncing(true);
+      startSpin();
+      try {
+        const syncResult = await syncService.syncAll();
+        if (isMounted) {
+          setResult(syncResult);
+        }
+      } catch (error) {
+        console.warn('Sync UI background pass failed:', error);
+        const lastResult = syncService.getLastSyncResult();
+        if (isMounted) {
+          if (lastResult) {
+            setResult(lastResult);
+          } else {
+            setResult({ synchronized: 0, total: 0, errors: [error instanceof Error ? error.message : 'Sync failed'] });
+          }
+        }
+      } finally {
+        if (isMounted) {
+          setSyncing(false);
+          // Auto-hide the "Updated" msg after 5s (but keep errors visible longer)
+          setTimeout(() => setResult(null), 5000);
+        }
+      }
+    })();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const spin = spinValue.interpolate({
@@ -78,6 +91,17 @@ export default function SyncIndicator() {
     );
   }
 
+  if (result && result.errors.length > 0) {
+    return (
+      <View style={[styles.container, styles.errorContainer]}>
+        <Ionicons name="warning" size={14} color={appTheme.colors.warning} />
+        <Text style={[styles.syncText, { color: appTheme.colors.warning }]}>
+          {`Sync issue (${result.errors.length})`}
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <Ionicons name="cloud-done-outline" size={14} color={appTheme.colors.textSubtle} />
@@ -97,6 +121,9 @@ const styles = StyleSheet.create({
     borderRadius: 99,
     alignSelf: 'flex-start',
     marginBottom: appTheme.spacing.md,
+  },
+  errorContainer: {
+    backgroundColor: 'rgba(245, 158, 11, 0.1)',
   },
   syncText: {
     fontSize: 10,

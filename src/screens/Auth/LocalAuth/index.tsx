@@ -10,6 +10,7 @@ import { Alert, StyleSheet, Text, TouchableOpacity, View, Image, Dimensions } fr
 import { appTheme, normalize } from '@/src/constants/design';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useAppTheme } from '../../../hooks/useAppTheme';
+import { ErrorService } from '@/src/services/errorHandling/errorService';
 
 const { width, height } = Dimensions.get('window');
 const PIN_LENGTH = 6;
@@ -50,69 +51,67 @@ export default function LocalAuthScreen() {
     }
   };
 
-  const handlePinAuth = async (pinToVerify: string) => {
-    setIsLoading(true);
-    setError('');
-    try {
-      const success = await authenticateLocally(pinToVerify, false); // PIN provided, no biometric
-      if (success) {
-        router.replace('/(tabs)');
-      } else {
-        setError('Incorrect PIN. Please try again.');
-        setPin('');
-      }
-    } catch (error) {
-      console.error('[LocalAuth] PIN authentication error:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Authentication failed';
-      
-      if (errorMessage.includes('SESSION_EXPIRED:')) {
-        const friendlyMessage = errorMessage.split('SESSION_EXPIRED:')[1] || errorMessage;
-        Alert.alert(
-          'Session Expired',
-          friendlyMessage,
-          [
-            { text: 'Cancel', style: 'cancel', onPress: () => setPin('') },
-            { text: 'Go to Settings', onPress: () => router.replace('/(tabs)/settings') }
-          ]
-        );
-      } else {
-        setError(errorMessage);
-      }
-      setPin('');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+   const handlePinAuth = async (pinToVerify: string) => {
+     setIsLoading(true);
+     setError('');
+     try {
+       const success = await authenticateLocally(pinToVerify, false); // PIN provided, no biometric
+       if (success) {
+         router.replace('/(tabs)');
+       } else {
+         setError('Incorrect PIN. Please try again.');
+         setPin('');
+       }
+     } catch (error) {
+       console.error('[LocalAuth] PIN authentication error:', error);
+       const friendly = ErrorService.toUserFriendlyError(error, 'PIN authentication');
 
-  const handleBiometricAuth = async () => {
-    setIsLoading(true);
-    setError('');
-    try {
-      const success = await authenticateLocally(undefined, true);
-      if (success) {
-        router.replace('/(tabs)');
-      }
-    } catch (error) {
-      console.log('[LocalAuth] Biometric error:', error);
-      const errorMessage = error instanceof Error ? error.message : '';
-      
-      if (errorMessage.includes('SESSION_EXPIRED:')) {
-        const friendlyMessage = errorMessage.split('SESSION_EXPIRED:')[1] || errorMessage;
-        Alert.alert(
-          'Session Expired',
-          friendlyMessage,
-          [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Go to Settings', onPress: () => router.replace('/(tabs)/settings') }
-          ]
-        );
-      } else if (errorMessage && !errorMessage.includes('cancelled')) {
-        setError(errorMessage);
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
+       if (friendly.type === 'token_expired') {
+         Alert.alert(
+           friendly.title,
+           friendly.message,
+           [
+             { text: 'Cancel', style: 'cancel', onPress: () => setPin('') },
+             { text: 'Go to Settings', onPress: () => router.replace('/(tabs)/settings') }
+           ]
+         );
+       } else {
+         setError(friendly.message);
+       }
+       setPin('');
+     } finally {
+       setIsLoading(false);
+     }
+   };
+
+   const handleBiometricAuth = async () => {
+     setIsLoading(true);
+     setError('');
+     try {
+       const success = await authenticateLocally(undefined, true);
+       if (success) {
+         router.replace('/(tabs)');
+       }
+     } catch (error) {
+       console.log('[LocalAuth] Biometric error:', error);
+       const friendly = ErrorService.toUserFriendlyError(error, 'Biometric authentication');
+
+       if (friendly.type === 'token_expired') {
+         Alert.alert(
+           friendly.title,
+           friendly.message,
+           [
+             { text: 'Cancel', style: 'cancel' },
+             { text: 'Go to Settings', onPress: () => router.replace('/(tabs)/settings') }
+           ]
+         );
+       } else if (friendly.message && !friendly.message.toLowerCase().includes('cancelled')) {
+         setError(friendly.message);
+       }
+     } finally {
+       setIsLoading(false);
+     }
+   };
 
   const renderPinDots = () => (
     <View style={styles.dotsContainer}>

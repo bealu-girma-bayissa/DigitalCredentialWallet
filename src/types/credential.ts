@@ -88,6 +88,7 @@ export interface DecentralizedCredential {
     type: string;
     holder_did: string;
     credential_jwt: string;
+    claims?: Record<string, unknown>;
     render_metadata: CredentialRenderMetadata;
     fields: CredentialField[];
     received_at: string;

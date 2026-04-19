@@ -37,6 +37,7 @@ export const CredentialCard: React.FC<CredentialCardProps> = React.memo(({
 
     const normalizedStatus = credential.status?.toLowerCase();
     const isActive = normalizedStatus === 'active';
+    const templateLabel = template.replace(/_/g, ' ');
 
     return (
         <TouchableOpacity 
@@ -67,7 +68,9 @@ export const CredentialCard: React.FC<CredentialCardProps> = React.memo(({
                             {credential.render_metadata.issuer_name.toUpperCase()}
                         </Text>
                     </View>
-                    <Ionicons name="finger-print" size={20} color={`${textColor}60`} />
+                    <View style={[styles.templateBadge, { backgroundColor: `${textColor}22` }]}>
+                        <Text style={[styles.templateBadgeText, { color: textColor }]}>{templateLabel}</Text>
+                    </View>
                 </View>
 
                 {/* Body Section */}
@@ -94,6 +97,10 @@ export const CredentialCard: React.FC<CredentialCardProps> = React.memo(({
                     </View>
                     
                     <View style={{ flexDirection: 'row', gap: 8 }}>
+                        <View style={[styles.detailsHint, { backgroundColor: `${textColor}16` }]}>
+                            <Ionicons name="eye-outline" size={14} color={textColor} />
+                            <Text style={[styles.detailsHintText, { color: textColor }]}>Details</Text>
+                        </View>
                         <TouchableOpacity 
                             style={[styles.shareBtn, { backgroundColor: `${textColor}30` }]} 
                             onPress={(e) => {
@@ -149,7 +156,7 @@ export const CredentialCard: React.FC<CredentialCardProps> = React.memo(({
 
 const styles = StyleSheet.create({
     container: {
-        marginBottom: 20,
+        marginBottom: 0,
         borderRadius: 24,
         overflow: 'hidden',
         elevation: 6,
@@ -196,6 +203,18 @@ const styles = StyleSheet.create({
         fontSize: 10,
         fontWeight: '800',
         letterSpacing: 1,
+        maxWidth: 150,
+    },
+    templateBadge: {
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 99,
+    },
+    templateBadgeText: {
+        fontSize: 9,
+        fontWeight: '800',
+        letterSpacing: 0.6,
+        textTransform: 'uppercase',
     },
     body: {
         marginTop: 4,
@@ -225,18 +244,30 @@ const styles = StyleSheet.create({
         fontSize: 15,
         fontWeight: '600',
     },
+    detailsHint: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        borderRadius: 12,
+        paddingHorizontal: 10,
+        paddingVertical: 10,
+    },
+    detailsHintText: {
+        fontSize: 12,
+        fontWeight: '700',
+    },
     shareBtn: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: 16,
-        paddingVertical: 12,
+        paddingHorizontal: 12,
+        paddingVertical: 10,
         borderRadius: 16,
-        gap: 10,
+        gap: 8,
         ...appTheme.shadows.soft,
     },
     shareBtnInner: {
-        width: 32,
-        height: 32,
+        width: 28,
+        height: 28,
         borderRadius: 10,
         alignItems: 'center',
         justifyContent: 'center',

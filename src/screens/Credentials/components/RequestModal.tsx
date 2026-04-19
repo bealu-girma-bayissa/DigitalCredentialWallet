@@ -13,12 +13,7 @@ interface RequestModalProps {
 }
 
 /**
- * Advanced Request Flow (Step-by-Step).
- * 
- * Features:
- * 1. Category Selection -> Identity Pre-fill -> Request Preview
- * 2. Visual indicators for auto-filled vs. manual fields.
- * 3. Premium feedback and validation.
+ * Request Flow - Create a new credential request
  */
 export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps) {
     const {
@@ -45,6 +40,13 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
 
     const [claimKey, setClaimKey] = useState('');
     const [claimValue, setClaimValue] = useState('');
+
+    const canSubmit =
+        !!selectedOrganizationTypeId &&
+        !!selectedOrganizationId &&
+        !!selectedType &&
+        (options.length === 0 || !!selectedOption) &&
+        !isLoading;
 
     useEffect(() => {
         if (visible) {
@@ -89,45 +91,49 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
         }
     };
 
-
     if (!visible) return null;
 
     return (
         <Modal visible={visible} animationType="slide" transparent>
             <View style={styles.modalOverlay}>
-                <View style={[styles.modalContent, { height: '85%', borderTopLeftRadius: appTheme.radius.xl, borderTopRightRadius: appTheme.radius.xl }]}>
-                    
-                    {/* Header with Step Indicator */}
+                <View style={[styles.modalContent, { height: '85%' }]}>
+
+                    {/* Header */}
                     <View style={styles.modalHeader}>
                         <View style={{ flex: 1, marginRight: 16 }}>
-                            <Text style={{ fontSize: 18, fontWeight: 'bold' }}>Quick Request</Text>
+                            <Text style={styles.modalTitle}>Request Credential</Text>
+                            <Text style={styles.stepIndicator}>Choose issuer and credential details</Text>
                         </View>
                         <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
                             <Ionicons name="close-circle" size={28} color={appTheme.colors.textSubtle} />
                         </TouchableOpacity>
                     </View>
 
-                    <ScrollView 
-                        style={styles.modalScroll} 
+                    <ScrollView
+                        style={styles.modalScroll}
                         showsVerticalScrollIndicator={false}
                         contentContainerStyle={{ paddingBottom: 40 }}
                     >
                         {isLoading ? (
                             <View style={{ padding: 40, alignItems: 'center' }}>
                                 <ActivityIndicator size="large" color={appTheme.colors.primary} />
-                                <Text style={{ marginTop: 12, color: appTheme.colors.textSubtle }}>Initializing Flow...</Text>
+                                <Text style={{ marginTop: 12, color: appTheme.colors.textSubtle }}>Loading…</Text>
                             </View>
                         ) : (
                             <View>
                                 {error ? (
-                                    <View style={{ marginBottom: 16, padding: 12, borderRadius: 12, backgroundColor: 'rgba(220, 38, 38, 0.08)' }}>
-                                        <Text style={{ color: '#B91C1C', fontWeight: '600' }}>{error}</Text>
+                                    <View style={{ marginBottom: 16, padding: 12, borderRadius: 12, backgroundColor: appTheme.colors.dangerSoft }}>
+                                        <Text style={{ color: appTheme.colors.danger, fontWeight: '600' }}>{error}</Text>
                                     </View>
                                 ) : null}
 
-                                {/* Step 1: Selection */}
-                                        <Text style={styles.formSectionTitle}>Choose Organization Type</Text>
-                                        <Text style={styles.formSectionDesc}>Pick the organization type first.</Text>
+                                <View style={styles.requestSection}>
+                                        <View style={styles.requestSectionHeader}>
+                                            <View style={styles.requestSectionIcon}>
+                                                <Ionicons name="layers-outline" size={16} color={appTheme.colors.primary} />
+                                            </View>
+                                            <Text style={styles.formSectionTitle}>Organization Type</Text>
+                                        </View>
                                         <View style={styles.listOptions}>
                                             {organizationTypes.map((orgType) => (
                                                 <TouchableOpacity
@@ -154,9 +160,15 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
                                                 </TouchableOpacity>
                                             ))}
                                         </View>
+                                </View>
 
-                                        <Text style={[styles.formSectionTitle, { marginTop: 20 }]}>Choose Organization</Text>
-                                        <Text style={styles.formSectionDesc}>Select the issuer organization.</Text>
+                                <View style={[styles.requestSection, { marginTop: 16 }]}>
+                                        <View style={styles.requestSectionHeader}>
+                                            <View style={styles.requestSectionIcon}>
+                                                <Ionicons name="business-outline" size={16} color={appTheme.colors.primary} />
+                                            </View>
+                                            <Text style={styles.formSectionTitle}>Organization</Text>
+                                        </View>
                                         <View style={styles.listOptions}>
                                             {organizations.map((org) => (
                                                 <TouchableOpacity
@@ -181,9 +193,15 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
                                                 </TouchableOpacity>
                                             ))}
                                         </View>
+                                </View>
 
-                                        <Text style={styles.formSectionTitle}>Choose Credential Type</Text>
-                                        <Text style={styles.formSectionDesc}>Select the type of digital credential you wish to apply for.</Text>
+                                <View style={[styles.requestSection, { marginTop: 16 }]}>
+                                        <View style={styles.requestSectionHeader}>
+                                            <View style={styles.requestSectionIcon}>
+                                                <Ionicons name="document-text-outline" size={16} color={appTheme.colors.primary} />
+                                            </View>
+                                            <Text style={styles.formSectionTitle}>Credential Type</Text>
+                                        </View>
                                         <View style={styles.optionsGrid}>
                                             {types.map(type => (
                                                 <TouchableOpacity
@@ -191,87 +209,23 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
                                                     style={[styles.optionCard, selectedType?.id === type.id && styles.optionCardActive]}
                                                     onPress={() => handleSelectType(type)}
                                                 >
-                                                    <View style={[styles.optionIcon, { backgroundColor: selectedType?.id === type.id ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.04)' }]}>
-                                                        <Ionicons name={(type.icon as any) || 'document-text'} size={24} color={selectedType?.id === type.id ? '#FFF' : appTheme.colors.primary} />
+                                                    <View style={[styles.optionIcon, { backgroundColor: selectedType?.id === type.id ? appTheme.colors.primary : appTheme.colors.surfaceSubtle }]}>
+                                                        <Ionicons name={(type.icon as any) || 'document-text'} size={24} color={selectedType?.id === type.id ? appTheme.colors.surface : appTheme.colors.primary} />
                                                     </View>
                                                     <Text style={[styles.optionLabel, selectedType?.id === type.id && styles.optionLabelActive]}>{type.name}</Text>
                                                 </TouchableOpacity>
                                             ))}
                                         </View>
-
-                                        <Text style={[styles.formSectionTitle, { marginTop: 20 }]}>Additional Claims</Text>
-                                        <Text style={styles.formSectionDesc}>Add any extra fields required by the issuer, such as account_number_last4.</Text>
-                                        <View style={{ gap: 10 }}>
-                                            <TextInput
-                                                value={claimKey}
-                                                onChangeText={setClaimKey}
-                                                placeholder="Claim key"
-                                                placeholderTextColor={appTheme.colors.textSubtle}
-                                                style={{
-                                                    borderWidth: 1,
-                                                    borderColor: 'rgba(15, 23, 42, 0.12)',
-                                                    borderRadius: 14,
-                                                    paddingHorizontal: 14,
-                                                    paddingVertical: 12,
-                                                    backgroundColor: '#FFF',
-                                                    color: appTheme.colors.text,
-                                                }}
-                                            />
-                                            <TextInput
-                                                value={claimValue}
-                                                onChangeText={setClaimValue}
-                                                placeholder="Claim value"
-                                                placeholderTextColor={appTheme.colors.textSubtle}
-                                                style={{
-                                                    borderWidth: 1,
-                                                    borderColor: 'rgba(15, 23, 42, 0.12)',
-                                                    borderRadius: 14,
-                                                    paddingHorizontal: 14,
-                                                    paddingVertical: 12,
-                                                    backgroundColor: '#FFF',
-                                                    color: appTheme.colors.text,
-                                                }}
-                                            />
-                                            <TouchableOpacity
-                                                onPress={handleAddClaim}
-                                                style={{
-                                                    alignSelf: 'flex-start',
-                                                    paddingHorizontal: 14,
-                                                    paddingVertical: 10,
-                                                    borderRadius: 12,
-                                                    backgroundColor: 'rgba(12, 74, 110, 0.08)',
-                                                }}
-                                            >
-                                                <Text style={{ color: appTheme.colors.primary, fontWeight: '700' }}>Add Claim</Text>
-                                            </TouchableOpacity>
-                                        </View>
-
-                                        {Object.keys(additionalClaims).length > 0 && (
-                                            <View style={{ marginTop: 16, gap: 8 }}>
-                                                {Object.entries(additionalClaims).map(([key, value]) => (
-                                                    <View
-                                                        key={key}
-                                                        style={{
-                                                            paddingHorizontal: 12,
-                                                            paddingVertical: 10,
-                                                            borderRadius: 12,
-                                                            backgroundColor: 'rgba(15, 23, 42, 0.04)',
-                                                            flexDirection: 'row',
-                                                            justifyContent: 'space-between',
-                                                            alignItems: 'center',
-                                                        }}
-                                                    >
-                                                        <Text style={{ fontWeight: '700', color: appTheme.colors.text }}>{key}</Text>
-                                                        <Text style={{ color: appTheme.colors.textSubtle }} numberOfLines={1}>{String(value)}</Text>
-                                                    </View>
-                                                ))}
-                                            </View>
-                                        )}
+                                </View>
 
                                         {options.length > 0 && (
-                                            <>
-                                                <Text style={[styles.formSectionTitle, { marginTop: 20 }]}>Choose Option</Text>
-                                                <Text style={styles.formSectionDesc}>Select a credential option for this type.</Text>
+                                            <View style={[styles.requestSection, { marginTop: 16 }]}>
+                                                <View style={styles.requestSectionHeader}>
+                                                    <View style={styles.requestSectionIcon}>
+                                                        <Ionicons name="options-outline" size={16} color={appTheme.colors.primary} />
+                                                    </View>
+                                                    <Text style={styles.formSectionTitle}>Option</Text>
+                                                </View>
                                                 <View style={styles.listOptions}>
                                                     {options.map((option) => (
                                                         <TouchableOpacity
@@ -296,17 +250,75 @@ export function RequestModal({ visible, onClose, onSuccess }: RequestModalProps)
                                                         </TouchableOpacity>
                                                     ))}
                                                 </View>
-                                            </>
+                                            </View>
+                                        )}
+
+                                <View style={[styles.requestSection, { marginTop: 16 }]}>
+                                        <View style={styles.requestSectionHeader}>
+                                            <View style={styles.requestSectionIcon}>
+                                                <Ionicons name="add-circle-outline" size={16} color={appTheme.colors.primary} />
+                                            </View>
+                                            <Text style={styles.formSectionTitle}>Additional Claims</Text>
+                                        </View>
+                                        <View style={{ gap: 12 }}>
+                                            <TextInput
+                                                value={claimKey}
+                                                onChangeText={setClaimKey}
+                                                placeholder="Claim key"
+                                                placeholderTextColor={appTheme.colors.textSubtle}
+                                                style={[
+                                                    styles.textInput,
+                                                    { borderColor: appTheme.colors.border }
+                                                ]}
+                                            />
+                                            <TextInput
+                                                value={claimValue}
+                                                onChangeText={setClaimValue}
+                                                placeholder="Claim value"
+                                                placeholderTextColor={appTheme.colors.textSubtle}
+                                                style={[
+                                                    styles.textInput,
+                                                    { borderColor: appTheme.colors.border }
+                                                ]}
+                                            />
+                                            <TouchableOpacity
+                                                onPress={handleAddClaim}
+                                                style={[
+                                                    styles.addClaimBtn,
+                                                    { backgroundColor: appTheme.colors.primarySoft }
+                                                ]}
+                                            >
+                                                <Text style={[styles.addClaimBtnText, { color: appTheme.colors.primary }]}>Add Field</Text>
+                                            </TouchableOpacity>
+                                        </View>
+                                </View>
+
+                                        {Object.keys(additionalClaims).length > 0 && (
+                                            <View style={{ marginTop: 16, gap: 8 }}>
+                                                <Text style={[styles.formSectionTitle, { fontSize: 14 }]}>Added Fields</Text>
+                                                {Object.entries(additionalClaims).map(([key, value]) => (
+                                                    <View
+                                                        key={key}
+                                                        style={[
+                                                            styles.claimChip,
+                                                            { backgroundColor: appTheme.colors.surfaceSubtle }
+                                                        ]}
+                                                    >
+                                                        <Text style={[styles.claimChipKey, { color: appTheme.colors.text }]}>{key}</Text>
+                                                        <Text style={[styles.claimChipValue, { color: appTheme.colors.textSubtle }]} numberOfLines={1}>{String(value)}</Text>
+                                                    </View>
+                                                ))}
+                                            </View>
                                         )}
 
                                         <View style={styles.spacer} />
                                         <Button
-                                            title="Submit Request"
+                                            title="Send Request"
                                             onPress={handleImmediateSelection}
                                             variant="primary"
                                             fullWidth
                                             loading={isLoading}
-                                            disabled={!selectedOrganizationTypeId || !selectedOrganizationId || !selectedType || (options.length > 0 && !selectedOption) || isLoading}
+                                            disabled={!canSubmit}
                                         />
                                     </View>
                         )}

@@ -4,7 +4,7 @@ import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { appTheme } from '@/src/constants/design';
 import { Button, EmptyState, FadeInSection, ProgressIndicator, ScreenBackground, SkeletonLoader } from '../../components/common';
-import { getCredentialClaims } from '../../utils/uiHelpers';
+import { getCredentialDisclosureClaims } from '../../utils/uiHelpers';
 import { ShareClaimItem } from './components/ShareClaimItem';
 import { ShareCredentialItem } from './components/ShareCredentialItem';
 import { ShareResultContent } from './components/ShareResultContent';
@@ -51,7 +51,7 @@ export default function ShareScreen() {
         );
     }
 
-    const selectedCredentialClaims = selectedCredential ? getCredentialClaims(selectedCredential) : {};
+    const selectedCredentialClaims = selectedCredential ? getCredentialDisclosureClaims(selectedCredential) : {};
     const claimKeys = Object.keys(selectedCredentialClaims);
 
     return (
@@ -67,7 +67,7 @@ export default function ShareScreen() {
                         <View style={styles.requestCard}>
                             <Text style={styles.requestTitle}>Verifier Request</Text>
                             {isLoadingRequest ? (
-                                <Text style={styles.requestMeta}>Loading verification request…</Text>
+                                <Text style={styles.requestMeta}>Loading…</Text>
                             ) : requestError ? (
                                 <Text style={styles.errorText}>{requestError}</Text>
                             ) : verificationRequestDetails ? (
@@ -81,7 +81,7 @@ export default function ShareScreen() {
                                     )}
                                 </>
                             ) : (
-                                <Text style={styles.requestMeta}>No verifier details found.</Text>
+                                <Text style={styles.requestMeta}>No details found</Text>
                             )}
                         </View>
                     </FadeInSection>

@@ -7,6 +7,8 @@ import 'react-native-reanimated';
 
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
 import { ThemeProvider, useAppThemeMode } from '@/src/contexts/ThemeContext';
+import { ErrorProvider } from '@/src/contexts/ErrorContext';
+import { ErrorBoundary } from '@/src/components/common/ErrorBoundary';
 import { notificationService } from '@/src/services/notifications';
 
 export const unstable_settings = {
@@ -100,10 +102,14 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <ThemeProvider>
-        <RootLayoutNav />
-      </ThemeProvider>
-    </AuthProvider>
+    <ErrorProvider>
+      <ErrorBoundary>
+        <AuthProvider>
+          <ThemeProvider>
+            <RootLayoutNav />
+          </ThemeProvider>
+        </AuthProvider>
+      </ErrorBoundary>
+    </ErrorProvider>
   );
 }

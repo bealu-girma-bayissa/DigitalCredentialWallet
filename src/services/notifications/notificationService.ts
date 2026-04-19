@@ -30,7 +30,7 @@ try {
 }
 
 export interface NotificationPayload {
-  type: 'credential_received' | 'credential_request' | 'credential_revoked' | 'sync_complete' | 'account_alert';
+  type: 'credential_received' | 'credential_request' | 'credential_revoked' | 'sync_complete' | 'sync_error' | 'account_alert';
   title: string;
   body: string;
   data?: Record<string, any>;
@@ -227,6 +227,21 @@ class NotificationService {
       body: `${count} credential${count !== 1 ? 's' : ''} synchronized`,
       data: {
         count,
+      },
+    });
+  }
+
+  /**
+   * Send sync error notification
+   */
+  async notifySyncError(count: number, details?: string): Promise<void> {
+    await this.sendLocalNotification({
+      type: 'sync_error',
+      title: 'Sync Issue',
+      body: `${count} credential${count !== 1 ? 's' : ''} failed to sync`,
+      data: {
+        count,
+        details,
       },
     });
   }

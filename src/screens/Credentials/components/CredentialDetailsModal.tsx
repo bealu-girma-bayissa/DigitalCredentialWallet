@@ -1,13 +1,13 @@
+import { appTheme } from '@/src/constants/design';
+import { credentialService } from '@/src/services/credentials';
+import { DecentralizedCredential } from '@/src/types/credential';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import { Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { Button } from '../../../components/common';
-import { appTheme } from '@/src/constants/design';
 import type { Credential } from '../../../services/api/types';
-import { DecentralizedCredential } from '@/src/types/credential';
-import { credentialService } from '@/src/services/credentials';
-import { formatClaimValue, getCredentialClaims, humanizeKey } from '../../../utils/uiHelpers';
+import { formatClaimValue, getCredentialClaimSections, humanizeKey } from '../../../utils/uiHelpers';
 import { styles } from '../styles';
 import { ProfessionalCredentialCard } from './ProfessionalCredentialCard';
 
@@ -69,6 +69,9 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
         : (activeCredential as Credential).credential_type_name ?? (activeCredential as Credential).credential_type) || 'Credential';
     
     const status = activeCredential.status || 'ACTIVE';
+    const templateType = isDecentralized
+        ? (activeCredential as DecentralizedCredential).render_metadata.template_type || 'NATIONAL_ID'
+        : 'CREDENTIAL';
 
     const getCredentialIcon = (type: string): keyof typeof Ionicons.glyphMap => {
         const lowerType = type?.toLowerCase() || '';
@@ -96,6 +99,24 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                         </TouchableOpacity>
                     </View>
                     <ScrollView style={styles.modalScroll}>
+                        <View style={styles.detailSummaryCard}>
+                            <View style={styles.detailSummaryTopRow}>
+                                <Text style={styles.detailSummaryLabel}>Template</Text>
+                                <View style={[styles.detailSummaryPill, { backgroundColor: appTheme.colors.primarySoft }]}>
+                                    <Text style={styles.detailSummaryPillText}>{templateType.replace(/_/g, ' ')}</Text>
+                                </View>
+                            </View>
+                            <Text style={styles.detailSummaryTitle} numberOfLines={2}>{typeLabel}</Text>
+                            <View style={styles.detailSummaryMetaRow}>
+                                <View style={[styles.detailSummaryPill, { backgroundColor: getStatusColor(status) + '15' }]}>
+                                    <Text style={[styles.detailSummaryPillText, { color: getStatusColor(status) }]}>{status.toUpperCase()}</Text>
+                                </View>
+                                <View style={[styles.detailSummaryPill, { backgroundColor: appTheme.colors.surfaceSubtle }]}>
+                                    <Text style={styles.detailSummaryPillText}>Tap share for QR presentation</Text>
+                                </View>
+                            </View>
+                        </View>
+
                         {isDecentralized ? (
                             <ProfessionalCredentialCard credential={activeCredential as DecentralizedCredential} />
                         ) : (
@@ -126,14 +147,17 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
 
                                 <View style={styles.detailSection}>
                                     <Text style={styles.sectionLabel}>Verified Data</Text>
-                                    <View style={styles.claimsCard}>
-                                        {Object.entries(getCredentialClaims(activeCredential)).map(([key, value], idx, arr) => (
-                                            <View key={key} style={[styles.claimRow, idx === arr.length - 1 && { borderBottomWidth: 0 }]}>
-                                                <Text style={styles.claimKey}>{humanizeKey(key)}</Text>
-                                                <Text style={styles.claimValue}>{formatClaimValue(value)}</Text>
-                                            </View>
-                                        ))}
-                                    </View>
+                                    {getCredentialClaimSections(activeCredential).map((section) => (
+                                        <View key={section.key} style={[styles.claimsCard, { marginBottom: 12 }]}> 
+                                            <Text style={[styles.sectionLabel, { marginBottom: 10 }]}>{section.title}</Text>
+                                            {Object.entries(section.claims).map(([key, value], idx, arr) => (
+                                                <View key={`${section.key}-${key}`} style={[styles.claimRow, idx === arr.length - 1 && { borderBottomWidth: 0 }]}> 
+                                                    <Text style={styles.claimKey}>{humanizeKey(key)}</Text>
+                                                    <Text style={styles.claimValue}>{formatClaimValue(value)}</Text>
+                                                </View>
+                                            ))}
+                                        </View>
+                                    ))}
                                 </View>
                             </>
                         )}

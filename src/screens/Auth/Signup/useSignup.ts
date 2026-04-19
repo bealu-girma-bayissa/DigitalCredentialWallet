@@ -13,11 +13,14 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useError } from '../../../contexts/ErrorContext';
+import { ErrorService } from '../../../services/errorHandling/errorService';
 
 export type SignupStep = 'national_id' | 'otp' | 'phone_verification';
 
 export function useSignup() {
   const { requestOTP, registerWithServer } = useAuth();
+  const { showError } = useError();
 
   // Form fields
   const [nationalId, setNationalId] = useState('');
@@ -31,111 +34,113 @@ export function useSignup() {
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [accountRecoveryMode, setAccountRecoveryMode] = useState(false);
 
-  // Step 1: Request OTP
-  const handleRequestOTP = async (): Promise<void> => {
-    if (!nationalId || nationalId.trim().length !== 12) {
-      setErrors({ nationalId: 'National ID must be exactly 12 digits' });
-      return;
-    }
-    if (!/^\d+$/.test(nationalId)) {
-      setErrors({ nationalId: 'National ID must contain only numbers' });
-      return;
-    }
+   // Step 1: Request OTP
+   const handleRequestOTP = async (): Promise<void> => {
+     if (!nationalId || nationalId.trim().length !== 12) {
+       setErrors({ nationalId: 'National ID must be exactly 12 digits' });
+       return;
+     }
+     if (!/^\d+$/.test(nationalId)) {
+       setErrors({ nationalId: 'National ID must contain only numbers' });
+       return;
+     }
 
-    setErrors({});
-    setIsLoading(true);
+     setErrors({});
+     setIsLoading(true);
 
-    try {
-      const response = await requestOTP(nationalId);
-      setMaskedPhone(response.maskedPhone);
-      
-      if (__DEV__ && response.otpForTesting) {
-        setOtp(response.otpForTesting);
-      }
-      
-      setStep('otp');
-      Alert.alert('OTP Sent', `Verification code sent to ${response.maskedPhone}`);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to request OTP';
-      setErrors({ nationalId: message });
-      Alert.alert('Error', message);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+     try {
+       const response = await requestOTP(nationalId);
+       setMaskedPhone(response.maskedPhone);
 
-  // Step 2: Register with OTP
-  const handleRegister = async (): Promise<void> => {
-    if (!otp || otp.trim().length !== 6) {
-      setErrors({ otp: 'OTP must be exactly 6 digits' });
-      return;
-    }
-    if (!/^\d+$/.test(otp)) {
-      setErrors({ otp: 'OTP must contain only numbers' });
-      return;
-    }
+       if (__DEV__ && response.otpForTesting) {
+         setOtp(response.otpForTesting);
+       }
 
-    setErrors({});
-    setIsLoading(true);
+       setStep('otp');
+       Alert.alert('OTP Sent', `Verification code sent to ${response.maskedPhone}`);
+     } catch (error) {
+       const friendly = ErrorService.toUserFriendlyError(error, 'requestOTP');
+       setErrors({ nationalId: friendly.message });
+       showError(error, 'requestOTP');
+     } finally {
+       setIsLoading(false);
+     }
+   };
 
-    try {
-      const registrationData = await registerWithServer(nationalId, otp);
-      
-      Alert.alert(
-        'Registration Successful!',
-        `Welcome ${registrationData.user.name}! Now let's secure your wallet with a PIN.`
-      );
-      // Navigation will be handled automatically by app layout based on auth state
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Registration failed';
-      
-      // Check if this is an account recovery scenario
-      if (message.includes('error_national_id_exists_ask_phone')) {
-        setAccountRecoveryMode(true);
-        setStep('phone_verification');
-        Alert.alert(
-          'Account Found',
-          'This National ID is already registered. Please verify your phone number to recover your account.'
-        );
-      } else {
-        setErrors({ otp: message });
-        Alert.alert('Registration Failed', message);
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
+   // Step 2: Register with OTP
+   const handleRegister = async (): Promise<void> => {
+     if (!otp || otp.trim().length !== 6) {
+       setErrors({ otp: 'OTP must be exactly 6 digits' });
+       return;
+     }
+     if (!/^\d+$/.test(otp)) {
+       setErrors({ otp: 'OTP must contain only numbers' });
+       return;
+     }
 
-  // Step 3: Phone Verification for Account Recovery
-  const handlePhoneVerification = async (submittedPhoneNumber?: string): Promise<void> => {
-    const phoneToVerify = (submittedPhoneNumber ?? phoneNumber).trim();
+     setErrors({});
+     setIsLoading(true);
 
-    if (!phoneToVerify) {
-      setErrors({ phoneNumber: 'Phone number is required' });
-      return;
-    }
+     try {
+       const registrationData = await registerWithServer(nationalId, otp);
 
-    setPhoneNumber(phoneToVerify);
-    setErrors({});
-    setIsLoading(true);
+       Alert.alert(
+         'Registration Successful!',
+         `Welcome ${registrationData.user.name}! Now let's secure your wallet with a PIN.`
+       );
+       // Navigation will be handled automatically by app layout based on auth state
+     } catch (error) {
+       const friendly = ErrorService.toUserFriendlyError(error, 'registerWithServer');
+       const message = friendly.message;
 
-    try {
-      // Retry registration with phone number
-      const registrationData = await registerWithServer(nationalId, otp, phoneToVerify);
-      
-      Alert.alert(
-        'Account Recovered!',
-        `Welcome back ${registrationData.user.name}! Now let's secure your wallet with a PIN.`
-      );
-      // Navigation will be handled automatically by app layout based on auth state
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Phone verification failed';
-      setErrors({ phoneNumber: message });
-      Alert.alert('Verification Failed', message);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+       // Check if this is an account recovery scenario
+       if (message.includes('error_national_id_exists_ask_phone')) {
+         setAccountRecoveryMode(true);
+         setStep('phone_verification');
+         Alert.alert(
+           'Account Found',
+           'This National ID is already registered. Please verify your phone number to recover your account.'
+         );
+       } else {
+         setErrors({ otp: message });
+         showError(error, 'registerWithServer');
+       }
+     } finally {
+       setIsLoading(false);
+     }
+   };
+
+   // Step 3: Phone Verification for Account Recovery
+   const handlePhoneVerification = async (submittedPhoneNumber?: string): Promise<void> => {
+     const phoneToVerify = (submittedPhoneNumber ?? phoneNumber).trim();
+
+     if (!phoneToVerify) {
+       setErrors({ phoneNumber: 'Phone number is required' });
+       return;
+     }
+
+     setPhoneNumber(phoneToVerify);
+     setErrors({});
+     setIsLoading(true);
+
+     try {
+       // Retry registration with phone number
+       const registrationData = await registerWithServer(nationalId, otp, phoneToVerify);
+
+       Alert.alert(
+         'Account Recovered!',
+         `Welcome back ${registrationData.user.name}! Now let's secure your wallet with a PIN.`
+       );
+       // Navigation will be handled automatically by app layout based on auth state
+     } catch (error) {
+       const friendly = ErrorService.toUserFriendlyError(error, 'phoneVerification');
+       const message = friendly.message;
+       setErrors({ phoneNumber: message });
+       showError(error, 'phoneVerification');
+     } finally {
+       setIsLoading(false);
+     }
+   };
 
   const goBackToNationalId = (): void => {
     setStep('national_id');

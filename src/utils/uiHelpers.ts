@@ -23,8 +23,59 @@ export function isShareable(status: string): boolean {
 
 type ClaimRecord = Record<string, unknown>;
 
+export interface ClaimSection {
+  key: 'holder_info' | 'issuer_info' | 'credential_data' | 'other';
+  title: string;
+  claims: ClaimRecord;
+}
+
+interface StructuredClaims {
+  holder_info?: ClaimRecord;
+  issuer_info?: ClaimRecord;
+  credential_data?: ClaimRecord;
+}
+
 function isClaimRecord(value: unknown): value is ClaimRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isStructuredClaims(value: unknown): value is StructuredClaims {
+  if (!isClaimRecord(value)) return false;
+  return 'holder_info' in value || 'issuer_info' in value || 'credential_data' in value;
+}
+
+function getRawClaims(
+  credential: Pick<Credential, 'claims' | 'claim_attributes' | 'credential_data'> | DecentralizedCredential
+): ClaimRecord {
+  if ('claims' in credential && isClaimRecord(credential.claims)) {
+    return credential.claims;
+  }
+
+  if ('fields' in credential && Array.isArray(credential.fields)) {
+    return credential.fields.reduce<ClaimRecord>((acc, field) => {
+      acc[field.label] = field.value;
+      return acc;
+    }, {});
+  }
+
+  const legacyCred = credential as Credential;
+  if (isClaimRecord(legacyCred.claims)) return legacyCred.claims;
+  if (isClaimRecord(legacyCred.credential_data)) return legacyCred.credential_data;
+
+  return {};
+}
+
+export function getStructuredCredentialClaims(
+  credential: Pick<Credential, 'claims' | 'claim_attributes' | 'credential_data'> | DecentralizedCredential
+): StructuredClaims {
+  const rawClaims = getRawClaims(credential);
+  if (!isStructuredClaims(rawClaims)) return {};
+
+  return {
+    holder_info: isClaimRecord(rawClaims.holder_info) ? rawClaims.holder_info : undefined,
+    issuer_info: isClaimRecord(rawClaims.issuer_info) ? rawClaims.issuer_info : undefined,
+    credential_data: isClaimRecord(rawClaims.credential_data) ? rawClaims.credential_data : undefined,
+  };
 }
 
 /**
@@ -34,20 +85,18 @@ function isClaimRecord(value: unknown): value is ClaimRecord {
 export function getCredentialClaims(
   credential: Pick<Credential, 'claims' | 'claim_attributes' | 'credential_data'> | DecentralizedCredential
 ): ClaimRecord {
-  // Handle DecentralizedCredential
-  if ('fields' in credential && Array.isArray(credential.fields)) {
-    return credential.fields.reduce<ClaimRecord>((acc, field) => {
-      acc[field.label] = field.value;
-      return acc;
-    }, {});
+  const rawClaims = getRawClaims(credential);
+  if (isStructuredClaims(rawClaims)) {
+    const sections = getStructuredCredentialClaims(credential);
+    return {
+      ...(sections.holder_info || {}),
+      ...(sections.issuer_info || {}),
+      ...(sections.credential_data || {}),
+    };
   }
-  
-  // Handle legacy Credential
-  const legacyCred = credential as Credential;
 
-  if (isClaimRecord(legacyCred.claims)) {
-    return legacyCred.claims;
-  }
+  // Handle legacy Credential fallback from claim_attributes when claims are absent
+  const legacyCred = credential as Credential;
 
   if (Array.isArray(legacyCred.claim_attributes) && legacyCred.claim_attributes.length > 0) {
     return legacyCred.claim_attributes.reduce<ClaimRecord>((acc, attribute) => {
@@ -58,11 +107,43 @@ export function getCredentialClaims(
     }, {});
   }
 
-  if (isClaimRecord(legacyCred.credential_data)) {
-    return legacyCred.credential_data;
+  return rawClaims;
+}
+
+export function getCredentialDisclosureClaims(
+  credential: Pick<Credential, 'claims' | 'claim_attributes' | 'credential_data'> | DecentralizedCredential
+): ClaimRecord {
+  const structured = getStructuredCredentialClaims(credential);
+  if (structured.credential_data && Object.keys(structured.credential_data).length > 0) {
+    return structured.credential_data;
+  }
+  return getCredentialClaims(credential);
+}
+
+export function getCredentialClaimSections(
+  credential: Pick<Credential, 'claims' | 'claim_attributes' | 'credential_data'> | DecentralizedCredential
+): ClaimSection[] {
+  const structured = getStructuredCredentialClaims(credential);
+  const sections: ClaimSection[] = [];
+
+  if (structured.holder_info && Object.keys(structured.holder_info).length > 0) {
+    sections.push({ key: 'holder_info', title: 'Holder Info', claims: structured.holder_info });
+  }
+  if (structured.issuer_info && Object.keys(structured.issuer_info).length > 0) {
+    sections.push({ key: 'issuer_info', title: 'Issuer Info', claims: structured.issuer_info });
+  }
+  if (structured.credential_data && Object.keys(structured.credential_data).length > 0) {
+    sections.push({ key: 'credential_data', title: 'Credential Data', claims: structured.credential_data });
   }
 
-  return {};
+  if (sections.length > 0) return sections;
+
+  const allClaims = getCredentialClaims(credential);
+  if (Object.keys(allClaims).length > 0) {
+    sections.push({ key: 'other', title: 'Claims', claims: allClaims });
+  }
+
+  return sections;
 }
 
 /**

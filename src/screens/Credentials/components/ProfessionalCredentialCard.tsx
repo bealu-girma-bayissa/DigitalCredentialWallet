@@ -1,23 +1,26 @@
-import React from 'react';
-import { View, Text, StyleSheet, Platform } from 'react-native';
-import QRCode from 'react-native-qrcode-svg';
-import { DecentralizedCredential } from '@/src/types/credential';
 import { appTheme } from '@/src/constants/design';
-import { getCredentialClaims, humanizeKey, formatClaimValue } from '../../../utils/uiHelpers';
+import { DecentralizedCredential } from '@/src/types/credential';
 import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import { Platform, StyleSheet, Text, View } from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
+import { formatClaimValue, getCredentialClaimSections, humanizeKey } from '../../../utils/uiHelpers';
 
 interface Props {
   credential: DecentralizedCredential;
 }
 
 export function ProfessionalCredentialCard({ credential }: Props) {
-  const claims = getCredentialClaims(credential);
+  const claimSections = getCredentialClaimSections(credential);
+  const holderClaims = claimSections.find((section) => section.key === 'holder_info')?.claims || {};
+  const credentialDataClaims = claimSections.find((section) => section.key === 'credential_data')?.claims
+    || claimSections.find((section) => section.key === 'other')?.claims
+    || {};
   const visual = credential.render_metadata.visual;
   const bgColor = visual.background_color || appTheme.colors.primary;
-  
-  const claimEntries = Object.entries(claims);
-  const personalClaims = claimEntries.slice(0, Math.ceil(claimEntries.length / 2));
-  const otherClaims = claimEntries.slice(Math.ceil(claimEntries.length / 2));
+
+  const personalClaims = Object.entries(holderClaims);
+  const otherClaims = Object.entries(credentialDataClaims);
 
   // Generate QR payload offline
   const qrPayload = credential.id || 'DID:DOCUMENT:123';
@@ -31,7 +34,7 @@ export function ProfessionalCredentialCard({ credential }: Props) {
 
       <View style={styles.cardContent}>
         {/* Top: Personal Information */}
-        {personalClaims.length > 0 && (
+        {personalClaims.length > 0 ? (
           <View style={styles.section}>
               <Text style={styles.sectionHeader}>HOLDER INFORMATION</Text>
               <View style={styles.claimsGrid}>
@@ -43,7 +46,7 @@ export function ProfessionalCredentialCard({ credential }: Props) {
                   ))}
               </View>
           </View>
-        )}
+        ) : null}
 
         <View style={styles.divider} />
 
@@ -52,14 +55,18 @@ export function ProfessionalCredentialCard({ credential }: Props) {
             <Text style={styles.sectionHeader}>DOCUMENT DETAILS</Text>
             <Text style={styles.docTitle}>{credential.render_metadata.title}</Text>
             {credential.type && <Text style={styles.docSub}>{humanizeKey(credential.type)}</Text>}
-            <View style={styles.claimsGrid}>
+            {otherClaims.length > 0 ? (
+              <View style={styles.claimsGrid}>
                 {otherClaims.map(([k, v]) => (
-                    <View key={k} style={styles.claimItem}>
-                        <Text style={styles.claimKey}>{humanizeKey(k)}</Text>
-                        <Text style={styles.claimValue} numberOfLines={2}>{formatClaimValue(v)}</Text>
-                    </View>
+                  <View key={k} style={styles.claimItem}>
+                    <Text style={styles.claimKey}>{humanizeKey(k)}</Text>
+                    <Text style={styles.claimValue} numberOfLines={2}>{formatClaimValue(v)}</Text>
+                  </View>
                 ))}
-            </View>
+              </View>
+            ) : (
+              <Text style={styles.docSub}>No credential-specific fields available.</Text>
+            )}
         </View>
 
         <View style={styles.divider} />

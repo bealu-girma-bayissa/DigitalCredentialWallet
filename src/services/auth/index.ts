@@ -216,7 +216,19 @@ class AuthService {
 
   /** Return the stored FIN identifier, or null. */
   async getFin(): Promise<string | null> {
-    return storageService.retrieveData<string>(AUTH_KEYS.FIN);
+    // 1) Legacy key used by older auth flow
+    const legacyFin = await storageService.retrieveData<string>(AUTH_KEYS.FIN);
+    if (legacyFin) return legacyFin;
+
+    // 2) New holder auth storage key
+    const holderNationalId = await HolderAuth.getStoredNationalId();
+    if (holderNationalId) return holderNationalId;
+
+    // 3) Last fallback: user profile payload
+    const holderUser = await HolderAuth.getStoredUser();
+    if (holderUser?.national_id) return holderUser.national_id;
+
+    return null;
   }
 
   // ── Password management ──────────────────────────────────────────────────

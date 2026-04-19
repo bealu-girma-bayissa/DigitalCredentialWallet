@@ -1,12 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, Image, Platform, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Platform, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 
-import { useAppTheme } from '@/src/hooks/useAppTheme';
 import { useAppThemeMode } from '@/src/contexts/ThemeContext';
+import { useAppTheme } from '@/src/hooks/useAppTheme';
 import { clearDataService } from '@/src/services/data';
-import { FadeInSection, ScreenBackground } from '../../components/common';
+import { AppTopHeader, FadeInSection, ScreenBackground } from '../../components/common';
 import { useAuth } from '../../contexts/AuthContext';
 import { ChangePinModal } from './components/ChangePinModal';
 import { ProfileDetailModal } from './components/ProfileDetailModal';
@@ -29,7 +29,7 @@ export default function SettingsScreen() {
         showVerifyPinModal, setShowVerifyPinModal,
         showProfileDetail, setShowProfileDetail,
         isLoading,
-        handleBiometricToggle, handleVerifyPinSubmit, handleLogout, handleClearCache, handleClearActivity, handleDeleteWallet,
+        handleBiometricToggle, handleVerifyPinSubmit, handleLogout, handleClearCache, handleSynchronizeWallet, handleClearActivity, handleDeleteWallet,
     } = useSettings();
     
     const [isExporting, setIsExporting] = useState(false);
@@ -62,21 +62,10 @@ export default function SettingsScreen() {
             <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
                 {/* Header */}
                 <FadeInSection>
-                    <View style={styles.topBar}>
-                        <TouchableOpacity disabled>
-                           {authState.user?.photo ? (
-                               <Image source={{ uri: authState.user.photo }} style={styles.headerAvatar} />
-                           ) : (
-                               <View style={[styles.avatarPlaceholder, { backgroundColor: theme.colors.surfaceSubtle, borderColor: theme.colors.border }]}>
-                                   <Ionicons name="person" size={20} color={theme.colors.primary} />
-                               </View>
-                           )}
-                        </TouchableOpacity>
-                        <Text style={[styles.headerTitle, { color: theme.colors.text }]}>Sovereign Vault</Text>
-                        <TouchableOpacity style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-                            <Ionicons name="notifications" size={24} color={theme.colors.text} />
-                        </TouchableOpacity>
-                    </View>
+                    <AppTopHeader
+                        avatarUri={authState.user?.photo}
+                        showNotificationDot={false}
+                    />
                 </FadeInSection>
 
                 <FadeInSection delay={50}>
@@ -130,7 +119,7 @@ export default function SettingsScreen() {
                             icon="sync-outline"
                             label="Synchronize Wallet"
                             subtitle="Refresh data from cloud"
-                            onPress={() => alert('Syncing...')} showChevron
+                            onPress={handleSynchronizeWallet} showChevron
                         />
                         <SettingItem
                             icon="download-outline"

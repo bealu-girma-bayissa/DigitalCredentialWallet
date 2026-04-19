@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, Image, TouchableOpacity, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useMemo, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { appTheme } from '@/src/constants/design';
 import { useAppTheme } from '@/src/hooks/useAppTheme';
-import { EmptyState, ScreenBackground, SkeletonLoader } from '../../components/common';
+import { AppTopHeader, EmptyState, ScreenBackground, SkeletonLoader } from '../../components/common';
 import { useAuth } from '../../contexts/AuthContext';
-import { biometricService } from '../../services/biometrics';
+import { useShareAuthentication } from '../../hooks/useShareAuthentication';
 import { CredentialCard } from './components/CredentialCard';
 import { CredentialDetailsModal } from './components/CredentialDetailsModal';
 import { RequestModal } from './components/RequestModal';
@@ -25,6 +25,7 @@ export default function CredentialsScreen() {
         loadPendingRequests,
     } = useCredentials();
     const { authState } = useAuth();
+    const { authenticateBeforeShare } = useShareAuthentication();
     const fullName = authState.user?.full_name || authState.user?.name || 'Holder';
 
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -34,14 +35,13 @@ export default function CredentialsScreen() {
     const [showShareModal, setShowShareModal] = useState(false);
     const [activeFilter, setActiveFilter] = useState<'all' | 'ACTIVE' | 'REVOKED'>('all');
 
-    const [isBiometricSupported, setIsBiometricSupported] = useState(false);
-
-    useEffect(() => {
-        (async () => {
-            const available = await biometricService.isBiometricAvailable();
-            setIsBiometricSupported(available);
-        })();
-    }, []);
+    const activeCount = credentials.filter((item) => item.status === 'ACTIVE').length;
+    const revokedCount = credentials.filter((item) => item.status === 'REVOKED').length;
+    const getFilterCount = (filter: 'all' | 'ACTIVE' | 'REVOKED') => {
+        if (filter === 'all') return credentials.length;
+        if (filter === 'ACTIVE') return activeCount;
+        return revokedCount;
+    };
 
     const onRefresh = useCallback(async () => {
         setIsRefreshing(true);
@@ -50,51 +50,43 @@ export default function CredentialsScreen() {
         } finally {
             setIsRefreshing(false);
         }
-    }, []);
+    }, [loadCredentials, loadPendingRequests]);
 
-    const handleViewDetails = async (credential: any) => {
-        if (isBiometricSupported) {
-            const authenticated = await biometricService.authenticate();
-            if (!authenticated) return;
-        }
-        setSelectedCredential(credential);
-        setShowDetailModal(true);
-    };
+     const handleViewDetails = async (credential: any) => {
+         const authenticated = await authenticateBeforeShare();
+         if (!authenticated) return;
+         setSelectedCredential(credential);
+         setShowDetailModal(true);
+     };
 
-    const handleShare = async (credential: any) => {
-        if (isBiometricSupported) {
-            const authenticated = await biometricService.authenticate();
-            if (!authenticated) return;
-        }
-        setSelectedCredential(credential);
-        setShowShareModal(true);
-    };
+     const handleShare = async (credential: any) => {
+         const authenticated = await authenticateBeforeShare();
+         if (!authenticated) return;
+         setSelectedCredential(credential);
+         setShowShareModal(true);
+     };
 
-    const filteredCredentials = useMemo(() => {
+     const filteredCredentials = useMemo(() => {
         if (activeFilter === 'all') return credentials;
         return credentials.filter(c => c.status === activeFilter);
     }, [credentials, activeFilter]);
+
+    useFocusEffect(
+        useCallback(() => {
+            void loadCredentials();
+            void loadPendingRequests();
+        }, [loadCredentials, loadPendingRequests])
+    );
 
     return (
         <ScreenBackground>
             {/* Standard "Sovereign Vault" Header */}
             <View style={[styles.header, { backgroundColor: theme.colors.background, borderBottomColor: theme.colors.border }]}>
-                <View style={styles.topBar}>
-                    <TouchableOpacity onPress={() => router.push('/settings')}>
-                        {authState.user?.photo ? (
-                            <Image source={{ uri: authState.user.photo }} style={styles.headerAvatar} />
-                        ) : (
-                            <View style={[styles.avatarPlaceholder, { backgroundColor: theme.colors.surfaceSubtle, borderColor: theme.colors.border }]}>
-                                <Ionicons name="person" size={20} color={theme.colors.primary} />
-                            </View>
-                        )}
-                    </TouchableOpacity>
-                    <Text style={[styles.headerTitle, { color: theme.colors.text }]}>Sovereign Vault</Text>
-                    <TouchableOpacity style={styles.notificationBtn}>
-                        <Ionicons name="notifications" size={24} color={theme.colors.text} />
-                        <View style={[styles.notificationDot, { borderColor: theme.colors.background }]} />
-                    </TouchableOpacity>
-                </View>
+                <AppTopHeader
+                    avatarUri={authState.user?.photo}
+                    onPressAvatar={() => router.push('/settings')}
+                    showNotificationDot
+                />
 
                 {/* Page Title & "Add" Button */}
                 <View style={styles.headerTop}>
@@ -106,7 +98,7 @@ export default function CredentialsScreen() {
                             <Text style={styles.statusText}>Hardware-Secured Vault</Text>
                         </View>
                     </View>
-                    <TouchableOpacity 
+                    <TouchableOpacity
                         style={[styles.addBtn, theme.shadows.premium, { backgroundColor: theme.colors.primary }]}
                         onPress={() => setShowRequestModal(true)}
                         activeOpacity={0.7}
@@ -138,7 +130,7 @@ export default function CredentialsScreen() {
                                     { color: isActive ? theme.colors.background : theme.colors.textSubtle },
                                     isActive && styles.filterTextActive
                                 ]}>
-                                    {filter.charAt(0).toUpperCase() + filter.slice(1).toLowerCase()}
+                                    {`${filter.charAt(0).toUpperCase() + filter.slice(1).toLowerCase()} (${getFilterCount(filter)})`}
                                 </Text>
                             </TouchableOpacity>
                         );
@@ -173,17 +165,17 @@ export default function CredentialsScreen() {
                         actionLabel="Get Started"
                         onAction={() => setShowRequestModal(true)}
                     />
-                ) : (
-                    <View style={styles.credList}>
-                        {filteredCredentials.map(c => (
-                            <CredentialCard
-                                key={c.id}
-                                credential={c}
-                                onPress={handleViewDetails}
-                                onShare={handleShare}
-                            />
-                        ))}
-                    </View>
+                 ) : (
+                  <View style={styles.credList}>
+                      {filteredCredentials.map(c => (
+                          <CredentialCard
+                              key={c.id}
+                              credential={c}
+                              onPress={() => handleViewDetails(c)}
+                              onShare={() => handleShare(c)}
+                          />
+                      ))}
+                  </View>
                 )}
             </ScrollView>
 
@@ -214,7 +206,7 @@ const styles = StyleSheet.create({
     header: {
         paddingTop: 12,
         paddingHorizontal: 24,
-        paddingBottom: 24,
+        paddingBottom: 12,
         borderBottomWidth: 1,
     },
     topBar: {
@@ -263,7 +255,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 24,
+        marginBottom: 8,
     },
     title: {
         fontSize: 36,
@@ -308,6 +300,7 @@ const styles = StyleSheet.create({
     },
     filterBar: {
         gap: 14,
+        marginBottom: 0,
     },
     filterChip: {
         paddingHorizontal: 20,
@@ -326,7 +319,7 @@ const styles = StyleSheet.create({
     },
     content: {
         padding: 24,
-        paddingTop: 12,
+        paddingTop: 16,
         paddingBottom: 100, // accommodate bottom tab
     },
     loadingContainer: {

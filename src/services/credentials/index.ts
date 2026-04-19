@@ -1,9 +1,18 @@
 import { CredentialField, CredentialSchema, CredentialType, DecentralizedCredential } from '@/src/types/credential';
 import { authService } from '../auth';
+import { notificationService } from '../notifications/notificationService';
 import { credentialApi, HolderCredentialDetail, HolderCredentialSummary, HolderRequestCatalogResponse } from './credentialApi';
 import { CredentialParser } from './credentialParser';
 import { CredentialStorage } from './credentialStorage';
 import { ICredentialParser, ICredentialStorage } from './types';
+
+export interface WalletSyncEvent {
+    type: 'credentials-updated' | 'sync-error';
+    added: number;
+    updated: number;
+    revoked: number;
+    failed: number;
+}
 
 /**
  * Advanced Credential Service.
@@ -16,10 +25,28 @@ import { ICredentialParser, ICredentialStorage } from './types';
 class CredentialService {
     private readonly parser: ICredentialParser;
     private readonly storage: ICredentialStorage;
+    private readonly syncListeners = new Set<(event: WalletSyncEvent) => void>();
 
     constructor(parser: ICredentialParser, storage: ICredentialStorage) {
         this.parser = parser;
         this.storage = storage;
+    }
+
+    private emitSyncEvent(event: WalletSyncEvent): void {
+        for (const listener of this.syncListeners) {
+            try {
+                listener(event);
+            } catch (error) {
+                console.warn('[CredentialService] Sync listener error:', error);
+            }
+        }
+    }
+
+    subscribeToWalletSync(listener: (event: WalletSyncEvent) => void): () => void {
+        this.syncListeners.add(listener);
+        return () => {
+            this.syncListeners.delete(listener);
+        };
     }
 
     private mapHolderStatus(status: string): DecentralizedCredential['status'] {
@@ -57,20 +84,73 @@ class CredentialService {
         };
     }
 
+    private isRecord(value: unknown): value is Record<string, unknown> {
+        return typeof value === 'object' && value !== null && !Array.isArray(value);
+    }
+
+    private toFieldValue(value: unknown): string | number | boolean {
+        if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+            return value;
+        }
+        if (value === null || value === undefined) return 'N/A';
+        try {
+            return JSON.stringify(value);
+        } catch {
+            return String(value);
+        }
+    }
+
+    private claimsToFields(claims: Record<string, unknown>): CredentialField[] {
+        const fields: CredentialField[] = [];
+
+        const structuredSections: Array<{ key: 'holder_info' | 'issuer_info' | 'credential_data'; protected: boolean }> = [
+            { key: 'holder_info', protected: true },
+            { key: 'issuer_info', protected: false },
+            { key: 'credential_data', protected: false },
+        ];
+
+        let hasStructured = false;
+        for (const section of structuredSections) {
+            const sectionValue = claims[section.key];
+            if (!this.isRecord(sectionValue)) continue;
+
+            hasStructured = true;
+            for (const [key, value] of Object.entries(sectionValue)) {
+                fields.push({
+                    key: `${section.key}.${key}`,
+                    label: key,
+                    value: this.toFieldValue(value),
+                    type: 'text',
+                    is_protected: section.protected,
+                });
+            }
+        }
+
+        if (hasStructured) return fields;
+
+        for (const [key, value] of Object.entries(claims)) {
+            fields.push({
+                key,
+                label: key,
+                value: this.toFieldValue(value),
+                type: 'text',
+                is_protected: false,
+            });
+        }
+
+        return fields;
+    }
+
     private toCredentialFromDetail(detail: HolderCredentialDetail): DecentralizedCredential {
-        const fields: CredentialField[] = Object.entries(detail.claims || {}).map(([key, value]) => ({
-            key,
-            label: key,
-            value,
-            type: 'text',
-            is_protected: false,
-        }));
+        const rawClaims = this.isRecord(detail.claims) ? detail.claims : {};
+        const fields = this.claimsToFields(rawClaims);
 
         return {
             id: detail.credential_id,
             type: detail.template_used?.type || 'Credential',
             holder_did: '',
             credential_jwt: '',
+            claims: rawClaims,
             render_metadata: {
                 title: detail.template_used?.type || 'Credential',
                 issuer_name: 'Issuer Organization',
@@ -152,13 +232,13 @@ class CredentialService {
     async acceptAndSecure(offerId: string, holderDid: string): Promise<DecentralizedCredential> {
         try {
             const response = await credentialApi.acceptOffer(offerId, holderDid);
-            
+
             // Local Validation (Decentralized security check)
             const isValid = await this.parser.validate(response.credential_jwt);
             if (!isValid) throw new Error('Security Error: Could not verify issuer signature.');
-            
+
             const credential = this.parser.parse(response, holderDid);
-            
+
             // Set advanced local metadata
             credential.local_metadata = {
                 sync_status: 'SYNCHRONIZED',
@@ -167,6 +247,12 @@ class CredentialService {
             };
 
             await this.storage.saveCredential(credential);
+
+            // Notify user of new credential receipt
+            const issuerName = credential.render_metadata?.issuer_name || 'Issuer';
+            const title = credential.render_metadata?.title || credential.type || 'Credential';
+            notificationService.notifyCredentialReceived(title, issuerName).catch(() => {});
+
             return credential;
         } catch (error) {
             console.error('CredentialService: Accept error:', error);
@@ -201,18 +287,33 @@ class CredentialService {
      * Full Synchronization: Mirros all server-side credentials to the local vault.
      * Fetches details and renders for each credential to ensure complete offline access.
      */
-    async syncAllFromCloud(): Promise<void> {
+    async syncAllFromCloud(): Promise<WalletSyncEvent> {
         const token = await authService.getToken();
-        if (!token) return;
+        if (!token) {
+            return {
+                type: 'credentials-updated',
+                added: 0,
+                updated: 0,
+                revoked: 0,
+                failed: 0,
+            };
+        }
+
+        let added = 0;
+        let updated = 0;
+        let revoked = 0;
+        let failed = 0;
 
         try {
             const remoteSummaries = await credentialApi.listHolderCredentials();
             const localCredentials = await this.storage.getCredentials();
             const localIds = new Set(localCredentials.map(c => c.id));
+            const localById = new Map(localCredentials.map((item) => [item.id, item]));
 
             for (const summary of remoteSummaries) {
-                const needsUpdate = !localIds.has(summary.credential_id) || 
-                    localCredentials.find(c => c.id === summary.credential_id)?.status !== this.mapHolderStatus(summary.status);
+                const nextStatus = this.mapHolderStatus(summary.status);
+                const existing = localById.get(summary.credential_id);
+                const needsUpdate = !localIds.has(summary.credential_id) || existing?.status !== nextStatus;
 
                 if (needsUpdate) {
                     console.log(`[CredentialService] Syncing detail for ${summary.credential_id}...`);
@@ -226,13 +327,56 @@ class CredentialService {
                         });
 
                         await this.storage.saveCredential(credential);
+
+                        if (!existing) {
+                            added += 1;
+                            const issuerName = credential.render_metadata?.issuer_name || 'Issuer';
+                            const title = credential.render_metadata?.title || credential.type || 'Credential';
+                            notificationService.notifyCredentialReceived(title, issuerName).catch(() => {});
+                        } else {
+                            updated += 1;
+                            if (existing.status !== 'REVOKED' && credential.status === 'REVOKED') {
+                                revoked += 1;
+                                const title = credential.render_metadata?.title || credential.type || 'Credential';
+                                notificationService.notifyCredentialRevoked(title).catch(() => {});
+                            }
+                        }
                     } catch (detailError) {
                         console.warn(`[CredentialService] Failed to sync ${summary.credential_id}:`, detailError);
+                        failed += 1;
                     }
                 }
             }
+
+            const event: WalletSyncEvent = {
+                type: 'credentials-updated',
+                added,
+                updated,
+                revoked,
+                failed,
+            };
+
+            if (added > 0 || updated > 0 || revoked > 0) {
+                this.emitSyncEvent(event);
+            }
+
+            if (failed > 0) {
+                notificationService.notifySyncError(failed).catch(() => {});
+            }
+
+            return event;
         } catch (error) {
             console.error('[CredentialService] Cloud sync failed:', error);
+            const event: WalletSyncEvent = {
+                type: 'sync-error',
+                added: 0,
+                updated: 0,
+                revoked: 0,
+                failed: 1,
+            };
+            this.emitSyncEvent(event);
+            notificationService.notifySyncError(1).catch(() => {});
+            return event;
         }
     }
 

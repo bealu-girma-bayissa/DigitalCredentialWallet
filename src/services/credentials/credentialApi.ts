@@ -4,6 +4,7 @@ import { getApiConfig } from '../api/config';
 import type { CredentialStatus, OrganizationSummary, OrganizationType } from '../api/types';
 import { authService } from '../auth';
 import * as HolderAuth from '../auth/holderAuth';
+import { ErrorService } from '../errorHandling/errorService';
 
 export interface HolderCredentialSummary {
     credential_id: string;
@@ -15,7 +16,7 @@ export interface HolderCredentialSummary {
 
 export interface HolderCredentialDetail {
     credential_id: string;
-    claims: Record<string, string | number | boolean>;
+    claims: Record<string, unknown>;
     rendered_svg?: string;
     template_used?: {
         type?: string;
@@ -100,11 +101,14 @@ class CredentialApi {
 
     async listCredentials(status?: CredentialStatus, page: number = 1, pageSize: number = 50): Promise<{ credentials: any[]; hasMore: boolean; total?: number }> {
         const token = await authService.getToken();
-        if (!token) return { credentials: [], hasMore: false };
+        if (!token) {
+          console.debug('[CredentialApi] No token available - offline or not authenticated');
+          return { credentials: [], hasMore: false };
+        }
 
         const statusParam = status ? `status=${status}&` : '';
         const paginationParams = `page=${page}&page_size=${pageSize}`;
-        
+
         const endpoints = [
             `/credentials/holder/credentials/?${statusParam}${paginationParams}`,
             `/credentials/?${statusParam}${paginationParams}`
@@ -113,7 +117,7 @@ class CredentialApi {
         for (const path of endpoints) {
             try {
                 const response = await this.apiClient.get<any>(path, token);
-                
+
                 // Handle paginated response
                 if (response && typeof response === 'object') {
                     if ('results' in response && Array.isArray(response.results)) {
@@ -131,7 +135,7 @@ class CredentialApi {
                         };
                     }
                 }
-                
+
                 // Handle non-paginated response (backward compatibility)
                 if (Array.isArray(response)) {
                     return {
@@ -141,36 +145,53 @@ class CredentialApi {
                     };
                 }
             } catch (error) {
-                console.warn(`[CredentialApi] Path ${path} failed, trying next...`);
+                // Expected offline errors are already converted to friendly errors
+                // Only log debug info - don't spam console.error for expected offline scenarios
+                const friendly = ErrorService.toUserFriendlyError(error, `listCredentials path ${path}`);
+                if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                  console.warn(`[CredentialApi] Path ${path} failed:`, friendly.message);
+                } else {
+                  console.debug(`[CredentialApi] Offline - cannot fetch credentials`);
+                }
             }
         }
-        
+
         return { credentials: [], hasMore: false };
     }
 
     async getCredential(id: string): Promise<any> {
         const token = await authService.getToken();
         if (!token) {
-            console.warn('[CredentialApi] No token available - cannot fetch credential detail');
+            console.debug('[CredentialApi] No token available - offline');
             return null;
         }
-        
+
         try {
             return await this.apiClient.get(`/credentials/holder/credentials/${id}/`, token);
         } catch (error) {
-            console.warn(`[CredentialApi] New credential path failed for ID ${id}, trying legacy...`);
-            return await this.apiClient.get(`/credentials/${id}/`, token);
+            const friendly = ErrorService.toUserFriendlyError(error, `getCredential ${id}`);
+            // Only log non-offline errors
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn(`[CredentialApi] Failed to fetch credential ${id}:`, friendly.message);
+            }
+            // Fallback to legacy endpoint
+            try {
+                return await this.apiClient.get(`/credentials/${id}/`, token);
+            } catch (fallbackError) {
+                console.debug('[CredentialApi] Legacy credential fetch also failed');
+                return null;
+            }
         }
     }
 
     async listCredentialTypes(organizationType?: string): Promise<CredentialType[]> {
         const token = await authService.getToken();
         if (!token) {
-            console.warn('[CredentialApi] No token available - cannot list credential types');
+            console.debug('[CredentialApi] No token available - offline');
             return [];
         }
-        
-        const path = organizationType 
+
+        const path = organizationType
             ? `/issuer/credential-types/?organization_type=${organizationType}`
             : '/issuer/credential-types/';
 
@@ -178,13 +199,17 @@ class CredentialApi {
             const response = await this.apiClient.get<any>(path, token);
             return Array.isArray(response) ? response : (response.results || []);
         } catch (error) {
-            console.error('[CredentialApi] Error listing credential types:', error);
+            const friendly = ErrorService.toUserFriendlyError(error, `listCredentialTypes ${path}`);
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn('[CredentialApi] Error listing credential types:', friendly.message);
+            }
             // Fallback: try old endpoint without filter if new one fails
             try {
                 const fallbackPath = '/credentials/types/';
                 const legacyResponse = await this.apiClient.get<any>(fallbackPath, token);
                 return Array.isArray(legacyResponse) ? legacyResponse : (legacyResponse.results || []);
             } catch (fallbackError) {
+                console.debug('[CredentialApi] Fallback credential types fetch failed');
                 return [];
             }
         }
@@ -193,15 +218,18 @@ class CredentialApi {
     async getCredentialOptions(typeId: string): Promise<any[]> {
         const token = await authService.getToken();
         if (!token) {
-            console.warn('[CredentialApi] No token available - cannot get credential options');
+            console.debug('[CredentialApi] No token available - offline');
             return [];
         }
-        
+
         try {
             const response = await this.apiClient.get<any>(`/issuer/credential-types/${typeId}/options/`, token);
             return Array.isArray(response) ? response : (response.results || []);
         } catch (error) {
-            console.error('[CredentialApi] Error listing options:', error);
+            const friendly = ErrorService.toUserFriendlyError(error, `getCredentialOptions ${typeId}`);
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn('[CredentialApi] Error listing options:', friendly.message);
+            }
             return [];
         }
     }

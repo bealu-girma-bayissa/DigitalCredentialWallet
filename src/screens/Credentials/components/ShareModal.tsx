@@ -2,13 +2,15 @@ import { appTheme } from '@/src/constants/design';
 import type { DecentralizedCredential } from '@/src/types/credential';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Alert, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { Button } from '../../../components/common';
+import { useError } from '../../../contexts/ErrorContext';
 import type { Credential } from '../../../services/api/types';
+import { ErrorService } from '../../../services/errorHandling/errorService';
 import { presentationService } from '../../../services/presentation';
 import { verificationService } from '../../../services/verification';
-import { formatClaimValue, getCredentialClaims, humanizeKey } from '../../../utils/uiHelpers';
+import { formatClaimValue, getCredentialDisclosureClaims, humanizeKey } from '../../../utils/uiHelpers';
 import { styles } from '../styles';
 
 interface ShareModalProps {
@@ -22,10 +24,11 @@ export function ShareModal({ visible, credential, onClose }: ShareModalProps) {
     const [selectedClaims, setSelectedClaims] = useState<string[]>([]);
     const [shareData, setShareData] = useState<{ value: string; shareCode?: string; shareLink?: string } | null>(null);
     const [shareValidationError, setShareValidationError] = useState<string | null>(null);
+    const { showError } = useError();
 
     React.useEffect(() => {
         if (credential) {
-            setSelectedClaims(Object.keys(getCredentialClaims(credential)));
+            setSelectedClaims(Object.keys(getCredentialDisclosureClaims(credential)));
             setShareData(null);
             setShareValidationError(null);
         }
@@ -43,7 +46,7 @@ export function ShareModal({ visible, credential, onClose }: ShareModalProps) {
             return;
         }
         try {
-            const claims = getCredentialClaims(credential);
+            const claims = getCredentialDisclosureClaims(credential);
             const selectedClaimNames = selectedClaims.filter((claim) => Object.prototype.hasOwnProperty.call(claims, claim));
             const generated = await verificationService.generateHolderPresentation({
                 credential_ids: [credential.id],
@@ -53,15 +56,16 @@ export function ShareModal({ visible, credential, onClose }: ShareModalProps) {
 
             const shareLink = presentationService.generateShareLink(generated.id);
 
-            setShareData({
-                value: shareLink,
-                shareLink,
-                shareCode: presentationService.generateShareCode(generated.id)
-            });
-        } catch (error) {
-            const errorMessage = error instanceof Error ? error.message : 'Failed to generate QR code';
-            Alert.alert('Error', errorMessage);
-        }
+             setShareData({
+                 value: shareLink,
+                 shareLink,
+                 shareCode: presentationService.generateShareCode(generated.id)
+             });
+         } catch (error) {
+             const friendly = ErrorService.toUserFriendlyError(error, 'generateQR');
+             setShareValidationError(friendly.message);
+             showError(error, 'generateQR');
+         }
     };
 
     if (!credential) return null;
@@ -79,9 +83,20 @@ export function ShareModal({ visible, credential, onClose }: ShareModalProps) {
                     <ScrollView style={styles.modalScroll}>
                         {!shareData ? (
                             <View style={styles.shareContent}>
-                                <Text style={styles.shareSubtitle}>Select fields to share securely</Text>
+                                <View style={styles.shareHeaderCard}>
+                                    <Text style={styles.shareHeaderLabel}>Credential</Text>
+                                    <Text style={styles.shareHeaderTitle} numberOfLines={1}>
+                                        {'render_metadata' in credential && credential.render_metadata?.title
+                                            ? credential.render_metadata.title
+                                            : 'Credential'}
+                                    </Text>
+                                    <Text style={styles.shareHeaderMeta}>
+                                        {selectedClaims.length} field{selectedClaims.length === 1 ? '' : 's'} selected
+                                    </Text>
+                                </View>
+                                <Text style={styles.shareSubtitle}>Select the fields you want to disclose</Text>
                                 <View style={styles.claimsList}>
-                                    {Object.entries(getCredentialClaims(credential)).map(([key, value]) => (
+                                    {Object.entries(getCredentialDisclosureClaims(credential)).map(([key, value]) => (
                                         <TouchableOpacity
                                             key={key}
                                             style={[styles.claimSelect, selectedClaims.includes(key) && styles.claimSelectActive]}
@@ -99,7 +114,7 @@ export function ShareModal({ visible, credential, onClose }: ShareModalProps) {
                                 </View>
                                 {shareValidationError && <Text style={{ color: appTheme.colors.danger, marginTop: 8 }}>{shareValidationError}</Text>}
                                 <Button
-                                    title="Generate QR Code"
+                                    title="Create Secure QR"
                                     onPress={handleGenerateQR}
                                     variant="primary"
                                     fullWidth
@@ -109,6 +124,7 @@ export function ShareModal({ visible, credential, onClose }: ShareModalProps) {
                         ) : (
                             <View style={styles.qrContainer}>
                                 <Text style={styles.qrTitle}>Verification QR</Text>
+                                <Text style={styles.qrSubtitle}>Show this code to the verifier to validate selected claims.</Text>
                                 <View style={styles.qrWrapper}>
                                     <QRCode
                                         value={shareData.value}

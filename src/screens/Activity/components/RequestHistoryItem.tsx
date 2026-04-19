@@ -9,22 +9,22 @@ interface RequestHistoryItemProps {
     friendlyDate: (date?: string) => string;
 }
 
-export const RequestHistoryItem: React.FC<RequestHistoryItemProps> = ({ 
-    request, 
-    statusMeta, 
-    friendlyDate 
+export const RequestHistoryItem: React.FC<RequestHistoryItemProps> = ({
+    request,
+    statusMeta,
+    friendlyDate
 }) => {
     const meta = statusMeta(request.status);
-    
+
     // Display friendly names instead of IDs
     const organizationName = request.organization_name || request.organization || 'Unknown Organization';
     const credentialTypeName = request.credential_type_name || request.credential_type || 'Unknown Type';
     const credentialOptionName = request.credential_option_name || request.credential_option;
-    
+
     return (
         <View style={styles.historyCard}>
             <View style={styles.historyTopRow}>
-                <View style={[styles.statusPill, { backgroundColor: meta.bg, borderColor: meta.color }]}> 
+                <View style={[styles.statusPill, { backgroundColor: meta.bg, borderColor: meta.color }]}>
                     <Ionicons name={meta.icon} size={14} color={meta.color} />
                     <Text style={[styles.statusPillText, { color: meta.color }]}>{meta.label}</Text>
                 </View>
@@ -32,13 +32,15 @@ export const RequestHistoryItem: React.FC<RequestHistoryItemProps> = ({
             </View>
 
             <Text style={styles.historyTitle} numberOfLines={2}>{credentialTypeName}</Text>
-            <Text style={styles.historyMeta} numberOfLines={1}>
-                <Ionicons name="business" size={14} color={appTheme.colors.textSubtle} /> {organizationName}
-            </Text>
+            <View style={styles.metaRow}>
+                <Ionicons name="business" size={14} color={appTheme.colors.textSubtle} />
+                <Text style={styles.historyMeta} numberOfLines={1}>{organizationName}</Text>
+            </View>
             {credentialOptionName ? (
-                <Text style={styles.historyMeta} numberOfLines={1}>
-                    <Ionicons name="options" size={14} color={appTheme.colors.textSubtle} /> {credentialOptionName}
-                </Text>
+                <View style={styles.metaRow}>
+                    <Ionicons name="options" size={14} color={appTheme.colors.textSubtle} />
+                    <Text style={styles.historyMeta} numberOfLines={1}>{credentialOptionName}</Text>
+                </View>
             ) : null}
             <Text style={styles.historyNote}>{meta.note}</Text>
         </View>
@@ -49,7 +51,8 @@ const styles = StyleSheet.create({
     historyCard: {
         backgroundColor: appTheme.colors.surface,
         borderRadius: appTheme.radius.xl,
-        padding: 18,
+        padding: 20,
+        paddingHorizontal: 24,
         marginBottom: 14,
         borderWidth: 1,
         borderColor: appTheme.colors.border,
@@ -59,13 +62,13 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 14,
+        marginBottom: 16,
     },
     statusPill: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: 12,
-        paddingVertical: 6,
+        paddingHorizontal: 14,
+        paddingVertical: 8,
         borderRadius: appTheme.radius.pill,
         gap: 6,
         borderWidth: 1,
@@ -77,34 +80,39 @@ const styles = StyleSheet.create({
         letterSpacing: 0.8,
     },
     historyDate: {
-        fontSize: 12,
-        color: appTheme.colors.textSubtle,
-        fontWeight: '600',
-        letterSpacing: 0.2,
-    },
-    historyTitle: {
-        fontSize: 18,
-        fontWeight: '800',
-        color: appTheme.colors.text,
-        marginBottom: 10,
-        letterSpacing: -0.3,
-        lineHeight: 24,
-    },
-    historyMeta: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: appTheme.colors.textSubtle,
-        marginBottom: 6,
-        letterSpacing: -0.1,
-    },
-    historyNote: {
         fontSize: 13,
         color: appTheme.colors.textSubtle,
-        marginTop: 10,
-        lineHeight: 18,
+        fontWeight: '600',
+    },
+    historyTitle: {
+        fontSize: 20,
+        fontWeight: '700',
+        color: appTheme.colors.text,
+        marginBottom: 12,
+        letterSpacing: -0.3,
+        lineHeight: 26,
+    },
+    metaRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        marginBottom: 8,
+    },
+    historyMeta: {
+        fontSize: 15,
+        fontWeight: '500',
+        color: appTheme.colors.textSubtle,
+        flex: 1,
+    },
+    historyNote: {
+        fontSize: 14,
+        color: appTheme.colors.textSubtle,
+        marginTop: 12,
+        lineHeight: 20,
         fontWeight: '500',
         backgroundColor: appTheme.colors.surfaceSubtle,
-        padding: 10,
+        padding: 12,
+        paddingHorizontal: 14,
         borderRadius: appTheme.radius.sm,
     },
 });

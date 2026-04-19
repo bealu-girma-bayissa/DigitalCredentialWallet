@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { useAppTheme } from '@/src/hooks/useAppTheme';
-import { FadeInSection, ScreenBackground, SkeletonLoader } from '../../components/common';
+import { AppTopHeader, FadeInSection, ScreenBackground, SkeletonLoader } from '../../components/common';
 import { useAuth } from '../../contexts/AuthContext';
+import { useShareAuthentication } from '../../hooks/useShareAuthentication';
 import { activityService } from '../../services/activity';
 import { IDCard } from './components/IDCard';
 import { QuickAction } from './components/QuickAction';
@@ -13,22 +14,29 @@ import { StatCard } from './components/StatCard';
 import { useHome } from './hooks/useHome';
 import { styles } from './styles';
 
-export default function HomeScreen() {
-    const router = useRouter();
-    const theme = useAppTheme();
-    const { authState } = useAuth();
-    const {
-        credentials,
-        pendingRequests,
-        recentActivities,
-        isLoading,
-        activeCount,
-        finNumber,
-        loadAll,
-    } = useHome();
+ export default function HomeScreen() {
+     const router = useRouter();
+     const theme = useAppTheme();
+     const { authState } = useAuth();
+     const { authenticateBeforeShare } = useShareAuthentication();
+     const {
+         credentials,
+         pendingRequests,
+         recentActivities,
+         isLoading,
+         activeCount,
+         finNumber,
+         loadAll,
+     } = useHome();
 
-    const welcomeName = authState.user?.full_name || authState.user?.name || 'Holder';
-    const displayFin = finNumber || authState.user?.national_id || '';
+     const welcomeName = authState.user?.full_name || authState.user?.name || 'Holder';
+     const displayFin = finNumber || authState.user?.national_id || '';
+
+     const handleSharePress = async () => {
+       const authenticated = await authenticateBeforeShare();
+       if (!authenticated) return;
+       router.push('/share');
+     };
     
     return (
         <ScreenBackground>
@@ -36,22 +44,11 @@ export default function HomeScreen() {
                 <View style={styles.responsiveWrapper}>
                     {/* Top Bar */}
                     <FadeInSection>
-                        <View style={styles.topBar}>
-                            <TouchableOpacity onPress={() => router.push('/settings')}>
-                                {authState.user?.photo ? (
-                                    <Image source={{ uri: authState.user.photo }} style={styles.headerAvatar} />
-                                ) : (
-                                    <View style={[styles.avatarPlaceholder, { backgroundColor: theme.colors.surfaceSubtle, borderColor: theme.colors.border }]}>
-                                        <Ionicons name="person" size={20} color={theme.colors.primary} />
-                                    </View>
-                                )}
-                            </TouchableOpacity>
-                            <Text style={[styles.headerTitle, { color: theme.colors.text }]}>Sovereign Vault</Text>
-                            <TouchableOpacity style={styles.notificationBtn}>
-                                <Ionicons name="notifications" size={24} color={theme.colors.text} />
-                                <View style={[styles.notificationDot, { borderColor: theme.colors.background }]} />
-                            </TouchableOpacity>
-                        </View>
+                        <AppTopHeader
+                            avatarUri={authState.user?.photo}
+                            onPressAvatar={() => router.push('/settings')}
+                            showNotificationDot
+                        />
                     </FadeInSection>
 
                     {/* Greeting */}
@@ -68,14 +65,14 @@ export default function HomeScreen() {
                     </FadeInSection>
 
                     {/* Quick Actions */}
-                    <FadeInSection delay={150}>
-                        <View style={styles.quickGrid}>
-                            <QuickAction icon="scan-outline" label="Scan" onPress={() => router.push('/scan')} />
-                            <QuickAction icon="share-outline" label="Share" onPress={() => router.push('/share')} />
-                            <QuickAction icon="add-circle-outline" label="Request" onPress={() => router.push('/credentials')} />
-                            <QuickAction icon="mail-outline" label="Verify" onPress={() => router.push('/credentials')} />
-                        </View>
-                    </FadeInSection>
+                     <FadeInSection delay={150}>
+                         <View style={styles.quickGrid}>
+                             <QuickAction icon="scan-outline" label="Scan" onPress={() => router.push('/scan')} />
+                             <QuickAction icon="share-outline" label="Share" onPress={handleSharePress} />
+                             <QuickAction icon="add-circle-outline" label="Request" onPress={() => router.push('/credentials')} />
+                             <QuickAction icon="mail-outline" label="Verify" onPress={() => router.push('/credentials')} />
+                         </View>
+                     </FadeInSection>
 
                     {/* Credential Summary — Horizontal */}
                     <FadeInSection delay={200}>

@@ -182,35 +182,37 @@ export class ApiClient {
           );
         }
         
-        throw error;
-      }
-    } catch (error) {
-      if (error instanceof ApiError) {
-        throw error;
-      }
-      
-      // Network or other errors
-      console.error(`[ApiClient] Network request failed for ${method} ${path}:`, error);
-      
-      // Check if it's a network error (offline)
-      const isNetworkError = 
-        error instanceof TypeError && 
-        (error.message?.includes('Network request failed') || 
-         error.message?.includes('Failed to fetch') ||
-         error.message?.includes('NetworkError'));
-      
-      if (isNetworkError) {
-        throw new ApiError(
-          'You appear to be offline. Please check your internet connection and try again.',
-          -1
-        );
-      }
-      
-      throw new ApiError(
-        'Connection failed. Please check your internet connection and try again.',
-        -1
-      );
-    }
+         throw error;
+       }
+     } catch (error) {
+       if (error instanceof ApiError) {
+         throw error;
+       }
+
+       // Network or other errors
+       // Network failures are expected when offline - use debug to reduce log noise
+       const errorMsg = error instanceof Error ? error.message : String(error);
+       console.debug(`[ApiClient] Network request failed for ${method} ${path}:`, errorMsg);
+
+       // Check if it's a network error (offline)
+       const isNetworkError = 
+         error instanceof TypeError && 
+         (error.message?.includes('Network request failed') || 
+          error.message?.includes('Failed to fetch') ||
+          error.message?.includes('NetworkError'));
+
+       if (isNetworkError) {
+         throw new ApiError(
+           'You appear to be offline. Please check your internet connection and try again.',
+           -1
+         );
+       }
+
+       throw new ApiError(
+         'Connection failed. Please check your internet connection and try again.',
+         -1
+       );
+     }
   }
 
   /**
@@ -283,33 +285,35 @@ export class ApiClient {
         );
       }
 
-      return payload as T;
-    } catch (error) {
-      if (error instanceof ApiError) {
-        throw error;
-      }
-      
-      // Network or other errors
-      console.error(`[ApiClient] Network request failed for ${method} ${path}:`, error);
-      
-      // Check if it's a network error (offline)
-      const isNetworkError = 
-        error instanceof TypeError && 
-        (error.message?.includes('Network request failed') || 
-         error.message?.includes('Failed to fetch') ||
-         error.message?.includes('NetworkError'));
-      
-      if (isNetworkError) {
-        throw new ApiError(
-          'You appear to be offline. Please check your internet connection and try again.',
-          -1
-        );
-      }
-      
-      throw new ApiError(
-        'Connection failed. Please check your internet connection and try again.',
-        -1
-      );
-    }
+       return payload as T;
+     } catch (error) {
+       if (error instanceof ApiError) {
+         throw error;
+       }
+
+       // Network or other errors
+       // Network failures are expected when offline - use debug to reduce log noise
+       const errorMsg = error instanceof Error ? error.message : String(error);
+       console.debug(`[ApiClient] Network request failed for ${method} ${path}:`, errorMsg);
+
+       // Check if it's a network error (offline)
+       const isNetworkError = 
+         error instanceof TypeError && 
+         (error.message?.includes('Network request failed') || 
+          error.message?.includes('Failed to fetch') ||
+          error.message?.includes('NetworkError'));
+
+       if (isNetworkError) {
+         throw new ApiError(
+           'You appear to be offline. Please check your internet connection and try again.',
+           -1
+         );
+       }
+
+       throw new ApiError(
+         'Connection failed. Please check your internet connection and try again.',
+         -1
+       );
+     }
   }
 }

@@ -2,9 +2,11 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useError } from '../../../contexts/ErrorContext';
 import { activityService } from '../../../services/activity';
 import * as HolderAuth from '../../../services/auth/holderAuth';
 import * as LocalAuth from '../../../services/auth/localAuth';
+import { credentialService } from '../../../services/credentials';
 
 interface WalletInfo {
     did: string | null;
@@ -16,6 +18,7 @@ interface WalletInfo {
 
 export function useSettings() {
     const { logout, resetAllAuth, authState } = useAuth();
+    const { showError } = useError();
     const router = useRouter();
     const [notifications, setNotifications] = useState(false);
     const [darkMode, setDarkMode] = useState(false);
@@ -81,103 +84,114 @@ export function useSettings() {
         }
     };
 
-    const handleBiometricToggle = async (value: boolean) => {
-        if (value) {
-            // Show PIN verification modal to enable biometric
-            setShowVerifyPinModal(true);
-            return;
-        }
+     const handleBiometricToggle = async (value: boolean) => {
+         if (value) {
+             // Show PIN verification modal to enable biometric
+             setShowVerifyPinModal(true);
+             return;
+         }
 
-        // Disable biometric
-        setIsTogglingBiometric(true);
-        try {
-            await LocalAuth.disableBiometric();
-            setBiometricEnabled(false);
-            Alert.alert('Success', `${biometricType} login disabled`);
-        } catch (error) {
-            Alert.alert('Error', 'Failed to disable biometric authentication');
-        } finally {
-            setIsTogglingBiometric(false);
-        }
-    };
+         // Disable biometric
+         setIsTogglingBiometric(true);
+         try {
+             await LocalAuth.disableBiometric();
+             setBiometricEnabled(false);
+             Alert.alert('Success', `${biometricType} login disabled`);
+         } catch (error) {
+             showError(error, 'disableBiometric');
+         } finally {
+             setIsTogglingBiometric(false);
+         }
+     };
 
-    const handleVerifyPinSubmit = async (pin: string) => {
+     const handleVerifyPinSubmit = async (pin: string) => {
+         setIsLoading(true);
+         try {
+             // Enable biometric with PIN verification
+             await LocalAuth.enableBiometric(pin);
+             setBiometricEnabled(true);
+             setShowVerifyPinModal(false);
+             Alert.alert('Success', `${biometricType} unlock enabled successfully!`);
+         } catch (error) {
+             showError(error, 'enableBiometric');
+         } finally {
+             setIsLoading(false);
+         }
+     };
+
+     const handleLogout = async () => {
+         const confirmed = Platform.OS === 'web' ? window.confirm('Are you sure?') : true;
+         if (!confirmed) return;
+
+         setIsLoggingOut(true);
+         try {
+             await logout();
+         } catch (error) {
+             showError(error, 'logout');
+             setIsLoggingOut(false);
+         }
+     };
+
+     const handleClearCache = async () => {
+         const confirm = await new Promise((resolve) => {
+             if (Platform.OS === 'web') {
+                 resolve(window.confirm('This will refresh your local data from the cloud. Continue?'));
+             } else {
+                 Alert.alert(
+                     'Clear Cache',
+                     'Would you like to refresh your local vault from the cloud?',
+                     [
+                         { text: 'Cancel', onPress: () => resolve(false), style: 'cancel' },
+                         { text: 'Clear', onPress: () => resolve(true), style: 'destructive' }
+                     ]
+                 );
+             }
+         });
+
+         if (!confirm) return;
+         setIsLoading(true);
+         // Simulation of clearing cache - real apps would clear specific storage keys
+         setTimeout(() => {
+             setIsLoading(false);
+             Alert.alert('Success', 'Cache cleared successfully.');
+         }, 800);
+     };
+
+     const handleClearActivity = async () => {
+         const confirm = await new Promise((resolve) => {
+             if (Platform.OS === 'web') {
+                 resolve(window.confirm('Delete all activity history? This cannot be undone.'));
+             } else {
+                 Alert.alert(
+                     'Clear Activity',
+                     'Delete all your activity history? This action is permanent.',
+                     [
+                         { text: 'Cancel', onPress: () => resolve(false), style: 'cancel' },
+                         { text: 'Delete', onPress: () => resolve(true), style: 'destructive' }
+                     ]
+                 );
+             }
+         });
+
+         if (!confirm) return;
+
+         try {
+             await activityService.clearActivities();
+             Alert.alert('Success', 'Activity history cleared.');
+         } catch (error) {
+             showError(error, 'clearActivity');
+         }
+     };
+
+    const handleSynchronizeWallet = async () => {
         setIsLoading(true);
         try {
-            // Enable biometric with PIN verification
-            await LocalAuth.enableBiometric(pin);
-            setBiometricEnabled(true);
-            setShowVerifyPinModal(false);
-            Alert.alert('Success', `${biometricType} unlock enabled successfully!`);
+            await credentialService.syncAllFromCloud();
+            Alert.alert('Success', 'Wallet synchronized successfully.');
         } catch (error) {
-            const errorMessage = error instanceof Error ? error.message : 'Failed to enable biometric';
-            Alert.alert('Error', errorMessage);
+            showError(error, 'synchronizeWallet');
         } finally {
             setIsLoading(false);
-        }
-    };
-
-    const handleLogout = async () => {
-        const confirmed = Platform.OS === 'web' ? window.confirm('Are you sure?') : true;
-        if (!confirmed) return;
-
-        setIsLoggingOut(true);
-        try {
-            await logout();
-        } catch (error) {
-            alert('Failed to logout');
-            setIsLoggingOut(false);
-        }
-    };
-
-    const handleClearCache = async () => {
-        const confirm = await new Promise((resolve) => {
-            if (Platform.OS === 'web') {
-                resolve(window.confirm('This will refresh your local data from the cloud. Continue?'));
-            } else {
-                Alert.alert(
-                    'Clear Cache',
-                    'Would you like to refresh your local vault from the cloud?',
-                    [
-                        { text: 'Cancel', onPress: () => resolve(false), style: 'cancel' },
-                        { text: 'Clear', onPress: () => resolve(true), style: 'destructive' }
-                    ]
-                );
-            }
-        });
-
-        if (!confirm) return;
-        setIsLoading(true);
-        // Simulation of clearing cache - real apps would clear specific storage keys
-        setTimeout(() => {
-            setIsLoading(false);
-            alert('Cache cleared successfully. Updating indices...');
-        }, 800);
-    };
-
-    const handleClearActivity = async () => {
-        const confirm = await new Promise((resolve) => {
-            if (Platform.OS === 'web') {
-                resolve(window.confirm('Delete all activity history? This cannot be undone.'));
-            } else {
-                Alert.alert(
-                    'Clear Activity',
-                    'Delete all your activity history? This action is permanent.',
-                    [
-                        { text: 'Cancel', onPress: () => resolve(false), style: 'cancel' },
-                        { text: 'Delete', onPress: () => resolve(true), style: 'destructive' }
-                    ]
-                );
-            }
-        });
-
-        if (!confirm) return;
-
-        try {
-            await activityService.clearActivities();
-            alert('Activity history cleared successfully.');
-        } catch (error) {
-            alert('Failed to clear activity');
         }
     };
 
@@ -199,36 +213,24 @@ export function useSettings() {
 
         if (!confirm) return;
 
-        setIsLoading(true);
-        try {
-            // Clear all local data and auth state
-            await resetAllAuth();
-            
-            // Show success message
-            const successMessage = 'Wallet deleted successfully.';
-            
-            if (Platform.OS === 'web') {
-                alert(successMessage);
-            } else {
-                Alert.alert('Wallet Deleted', successMessage);
-            }
-            
-            // Auth state change will trigger automatic redirect via app layout
-            // No need to manually navigate - the app layout watches authState
-        } catch (error) {
-            console.error('[Settings] Delete wallet failed:', error);
-            
-            // Show error message
-            const errorMessage = error instanceof Error ? error.message : 'Failed to delete wallet';
-            
-            if (Platform.OS === 'web') {
-                alert(`Error: ${errorMessage}`);
-            } else {
-                Alert.alert('Delete Failed', errorMessage);
-            }
-            
-            setIsLoading(false);
-        }
+         setIsLoading(true);
+         try {
+             // Clear all local data and auth state
+             await resetAllAuth();
+
+             // Show success message
+             Alert.alert('Wallet Deleted', 'Wallet deleted successfully.');
+
+             // Auth state change will trigger automatic redirect via app layout
+             // No need to manually navigate - the app layout watches authState
+         } catch (error) {
+             console.error('[Settings] Delete wallet failed:', error);
+
+             // Show error message using ErrorService
+             showError(error, 'deleteWallet');
+
+             setIsLoading(false);
+         }
     };
 
     return {
@@ -251,6 +253,7 @@ export function useSettings() {
         handleVerifyPinSubmit,
         handleLogout,
         handleClearCache,
+        handleSynchronizeWallet,
         handleClearActivity,
         handleDeleteWallet,
         checkBiometricStatus
