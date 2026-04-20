@@ -202,8 +202,13 @@ export class ApiClient {
           error.message?.includes('NetworkError'));
 
        if (isNetworkError) {
+         console.warn(`[ApiClient] Connectivity issue detected:`, {
+           url: `${this.config.baseUrl}${path}`,
+           error: errorMsg,
+           hint: 'Check if your backend is running and the device is on the same network.'
+         });
          throw new ApiError(
-           'You appear to be offline. Please check your internet connection and try again.',
+           'Connection failed. The server might be unreachable or your internet is disconnected.',
            -1
          );
        }

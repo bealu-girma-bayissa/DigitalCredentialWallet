@@ -90,11 +90,9 @@ export function useSignup() {
        );
        // Navigation will be handled automatically by app layout based on auth state
      } catch (error) {
-       const friendly = ErrorService.toUserFriendlyError(error, 'registerWithServer');
-       const message = friendly.message;
-
        // Check if this is an account recovery scenario
-       if (message.includes('error_national_id_exists_ask_phone')) {
+       const rawMessage = error instanceof Error ? error.message : '';
+       if (rawMessage.toLowerCase().includes('error_national_id_exists_ask_phone')) {
          setAccountRecoveryMode(true);
          setStep('phone_verification');
          Alert.alert(
@@ -102,6 +100,8 @@ export function useSignup() {
            'This National ID is already registered. Please verify your phone number to recover your account.'
          );
        } else {
+         const friendly = ErrorService.toUserFriendlyError(error, 'registerWithServer');
+         const message = friendly.message;
          setErrors({ otp: message });
          showError(error, 'registerWithServer');
        }

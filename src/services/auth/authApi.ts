@@ -221,7 +221,7 @@ class AuthApi {
    * POST /api/token/refresh/
    */
   async refreshToken(refreshToken: string): Promise<TokenRefreshResponse> {
-    return this.client.post<TokenRefreshResponse>('/token/refresh/', {
+    return this.client.post<TokenRefreshResponse>('auth/token/refresh/', {
       refresh: refreshToken,
     });
   }
