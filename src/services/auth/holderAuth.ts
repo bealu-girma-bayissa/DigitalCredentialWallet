@@ -115,12 +115,14 @@ export async function requestOTP(nationalId: string): Promise<RequestOTPResponse
   console.log('[HolderAuth] Requesting OTP for:', nationalId);
   
   try {
+    // Backend determines whether account exists and returns account_exists
     const response = await authApi.requestOTP(nationalId);
     
     // Store national ID temporarily for registration
     await AsyncStorage.setItem(STORAGE_KEYS.NATIONAL_ID, nationalId);
     
     console.log('[HolderAuth] OTP sent to:', response.masked_phone);
+    
     return response;
   } catch (error) {
     console.error('[HolderAuth] OTP request failed:', error);

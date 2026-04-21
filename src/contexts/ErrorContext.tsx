@@ -1,84 +1,134 @@
 /**
- * Error Context
- *
- * Provides a way to display errors throughout the app
- * without directly using Alert in every component.
+ * ErrorContext.tsx
+ * 
+ * Global error handling context
+ * Manages user-facing errors and silent system errors
+ * Never exposes technical details to users
  */
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
-import { Alert, Platform } from 'react-native';
-import { ErrorService, UserFriendlyError } from '@/src/services/errorHandling/errorService';
 
-interface ErrorContextType {
-  /** Show an error to the user (via Alert or snackbar) */
-  showError: (error: unknown, context?: string) => void;
-  /** Show a success message */
-  showSuccess: (message: string) => void;
-  /** Show an info message */
-  showInfo: (message: string) => void;
-  /** Current error message (for UI display) */
-  currentError: UserFriendlyError | null;
-  /** Clear the current error */
+import React, { createContext, useContext, useCallback, useState } from 'react';
+import { Alert } from 'react-native';
+import {
+  toUserFriendlyError,
+  getContextualMessage,
+  shouldShowErrorToUser,
+  sanitizeErrorForLogging,
+  ErrorCategory,
+} from '../services/errorHandling/userFriendlyErrors';
+
+export interface ErrorContextType {
+  /**
+   * Show a user-facing error (displays alert to user)
+   * Only use for errors that require user action or awareness
+   */
+  showError: (error: any, context?: string, isBackground?: boolean) => void;
+  
+  /**
+   * Log an error silently (no user notification)
+   * Use for background operations, sync errors, etc.
+   */
+  logError: (error: any, context?: string) => void;
+  
+  /**
+   * Show a custom user message
+   */
+  showMessage: (message: string, title?: string) => void;
+  
+  /**
+   * Clear any displayed errors
+   */
   clearError: () => void;
 }
 
 const ErrorContext = createContext<ErrorContextType | undefined>(undefined);
 
-interface Props {
-  children: ReactNode;
-}
+export function ErrorProvider({ children }: { children: React.ReactNode }) {
+  const [lastError, setLastError] = useState<string | null>(null);
 
-/**
- * ErrorProvider component
- * Wrap your app with this to enable global error handling
- */
-export function ErrorProvider({ children }: Props) {
-  const [currentError, setCurrentError] = useState<UserFriendlyError | null>(null);
+  const showError = useCallback(
+    (error: any, context?: string, isBackground: boolean = false) => {
+      // Don't show errors for background operations
+      if (isBackground) {
+        logError(error, context);
+        return;
+      }
 
-  const showError = useCallback((error: unknown, context?: string) => {
-    const friendlyError = ErrorService.toUserFriendlyError(error, context);
-    setCurrentError(friendlyError);
+      // Convert to user-friendly error
+      const friendlyError = toUserFriendlyError(error, context);
+      
+      // Get contextual message if action context provided
+      let message = friendlyError.userMessage;
+      if (context) {
+        const actionMap: Record<string, any> = {
+          login: 'login',
+          register: 'register',
+          sync: 'sync',
+          save: 'save',
+          delete: 'delete',
+          fetch: 'fetch',
+          upload: 'upload',
+          download: 'download',
+        };
+        const action = actionMap[context];
+        if (action) {
+          message = getContextualMessage(friendlyError.category, action);
+        }
+      }
 
-    // Show alert on all platforms
-    // On mobile this is native, on web it's blocking but acceptable for errors
-    const buttons: { text: string; onPress?: () => void; style?: 'default' | 'cancel' }[] = [
-      { text: 'OK', onPress: () => setCurrentError(null), style: 'default' },
-    ];
+      setLastError(message);
 
-    if (friendlyError.suggestAction) {
-      buttons.push({ text: 'Learn More', onPress: () => setCurrentError(null), style: 'cancel' });
+      // Show alert to user
+      Alert.alert(
+        'Unable to Complete',
+        message,
+        [
+          {
+            text: friendlyError.shouldRetry ? 'Try Again' : 'OK',
+            onPress: () => setLastError(null),
+          },
+        ],
+        { cancelable: false }
+      );
+
+      // Log the actual error internally
+      logError(error, context);
+    },
+    []
+  );
+
+  const logError = useCallback((error: any, context?: string) => {
+    // Sanitize error for logging
+    const sanitized = sanitizeErrorForLogging(error);
+    
+    // Log to console in development
+    if (__DEV__) {
+      console.error(`[${context || 'Error'}]`, sanitized);
     }
-
-    Alert.alert(friendlyError.title, friendlyError.message, buttons);
+    
+    // TODO: Send to external logging service (Sentry, LogRocket, etc.)
+    // This should NEVER include the original error details, only sanitized info
   }, []);
 
-  const showSuccess = useCallback((message: string) => {
-    // For simple success messages, we can use less intrusive UI
-    if (Platform.OS === 'web') {
-      console.log(`[Success] ${message}`);
-    } else {
-      Alert.alert('Success', message);
-    }
-  }, []);
-
-  const showInfo = useCallback((message: string) => {
-    if (Platform.OS === 'web') {
-      console.log(`[Info] ${message}`);
-    } else {
-      Alert.alert('Info', message);
-    }
+  const showMessage = useCallback((message: string, title: string = 'Notice') => {
+    setLastError(message);
+    Alert.alert(title, message, [
+      {
+        text: 'OK',
+        onPress: () => setLastError(null),
+      },
+    ]);
   }, []);
 
   const clearError = useCallback(() => {
-    setCurrentError(null);
+    setLastError(null);
   }, []);
 
   return (
     <ErrorContext.Provider
       value={{
         showError,
-        showSuccess,
-        showInfo,
-        currentError,
+        logError,
+        showMessage,
         clearError,
       }}
     >
@@ -87,38 +137,10 @@ export function ErrorProvider({ children }: Props) {
   );
 }
 
-/**
- * Hook to use error handling
- */
-export function useError() {
+export function useError(): ErrorContextType {
   const context = useContext(ErrorContext);
   if (!context) {
-    throw new Error('useError must be used within an ErrorProvider');
+    throw new Error('useError must be used within ErrorProvider');
   }
   return context;
-}
-
-/**
- * Hook to safely execute async functions with error handling
- * Automatically shows errors to user
- */
-export function useSafeAsync() {
-  const { showError } = useError();
-
-  return useCallback(
-    async <T,>(
-      fn: () => Promise<T>,
-      context?: string
-    ): Promise<{ data: T | null; error: UserFriendlyError | null }> => {
-      try {
-        const result = await fn();
-        return { data: result, error: null };
-      } catch (error) {
-        const friendlyError = ErrorService.toUserFriendlyError(error, context);
-        showError(error, context);
-        return { data: null, error: friendlyError };
-      }
-    },
-    [showError]
-  );
 }

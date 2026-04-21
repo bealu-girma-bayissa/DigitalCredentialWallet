@@ -2,6 +2,7 @@ import { credentialRequestApi } from '../credentialRequest/credentialRequestApi'
 import { credentialService } from '../credentials';
 import { didService } from '../did';
 import { ISyncModule, SyncOptions } from './types';
+import { backgroundSyncErrorHandler } from '../errorHandling/backgroundSyncErrorHandler';
 
 /**
  * Logic module to synchronize credential requests.
@@ -47,14 +48,24 @@ export class RequestSync implements ISyncModule {
                         await credentialService.acceptOffer(request.id, primaryDid);
                         acceptedCount++;
                     } catch (err) {
-                        console.warn(`Auto-accept failed for request ${request.id}`, err);
+                        // Silent error handling for individual request acceptance
+                        backgroundSyncErrorHandler.handleError(
+                            `auto-accept-request-${request.id}`,
+                            err,
+                            0
+                        );
                     }
                 }
             }
 
             return acceptedCount;
         } catch (error: any) {
-            this.errors.push(error.message || 'Failed to sync requests.');
+            // Silent error handling for sync operation
+            backgroundSyncErrorHandler.handleError(
+                'request-sync',
+                error,
+                0
+            );
             return 0;
         }
     }

@@ -5,6 +5,7 @@
 import { credentialService } from '../credentials';
 import { activityService } from '../activity';
 import { notificationService } from '../notifications/notificationService';
+import { backgroundSyncErrorHandler } from '../errorHandling/backgroundSyncErrorHandler';
 
 class SyncService {
   private isSyncing = false;
@@ -50,12 +51,13 @@ class SyncService {
               issuer: online.render_metadata?.issuer_name || 'Issuer',
             });
           } catch (e) {
-            // Only log actual failures, not expected offline scenarios
-            const errorMsg = `Failed to sync ${online.id}: ${e instanceof Error ? e.message : 'Unknown error'}`;
-            // Don't spam logs for expected errors
-            if (!(e instanceof Error && e.message.includes('offline'))) {
-              console.debug(`[SyncService] ${errorMsg}`);
-            }
+            // Silent error handling for individual credential sync
+            backgroundSyncErrorHandler.handleError(
+              `sync-credential-${online.id}`,
+              e,
+              0
+            );
+            const errorMsg = `Failed to sync ${online.id}`;
             errors.push(errorMsg);
           }
         }
@@ -75,7 +77,7 @@ class SyncService {
           if (idx < 3) {
             notificationService
               .notifyCredentialReceived(cred.title, cred.issuer)
-              .catch((err) => console.debug('[SyncService] Notification failed:', err));
+              .catch(() => {});
           }
         });
 
@@ -99,9 +101,13 @@ class SyncService {
       this.lastSyncResult = { synchronized: syncCount, total: onlineCreds.length, errors };
       return { synchronized: syncCount, total: onlineCreds.length, errors };
     } catch (error) {
-      // Only log unexpected errors (e.g., API failure beyond single credentials)
+      // Silent error handling for full sync failure
+      backgroundSyncErrorHandler.handleError(
+        'full-sync',
+        error,
+        0
+      );
       const errorMsg = error instanceof Error ? error.message : 'Unknown sync error';
-      console.debug('[SyncService] Full sync failed:', errorMsg);
       errors.push(errorMsg);
       this.lastSyncResult = { synchronized: 0, total: 0, errors };
       throw error;

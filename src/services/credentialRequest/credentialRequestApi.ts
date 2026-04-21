@@ -47,7 +47,7 @@ class CredentialRequestApi {
     const token = await this.getToken();
 
     if (!token) {
-      console.debug('[CredentialRequestApi] No token available - offline mode');
+      // Offline - no token available, return empty array silently
       return [];
     }
 
@@ -72,13 +72,8 @@ class CredentialRequestApi {
         credential_option_name: item.credential_option_name || (item.credential_option ? this.formatId(item.credential_option) : null),
       }));
     } catch (error) {
-      const friendly = ErrorService.toUserFriendlyError(error, 'listRequestHistory');
-      // Only log non-offline errors - offline is expected
-      if (friendly.type !== 'offline' && friendly.type !== 'network') {
-        console.warn('[CredentialRequestApi] Failed to fetch requests:', friendly.message);
-      } else {
-        console.debug('[CredentialRequestApi] Offline - cannot fetch requests');
-      }
+      // Silent error handling - don't log technical details
+      // Return empty array and let caller handle via error context if needed
       return [];
     }
   }

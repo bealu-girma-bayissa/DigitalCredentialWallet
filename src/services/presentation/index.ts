@@ -11,8 +11,7 @@ class PresentationService {
         try {
             return await presentationApi.listPresentations();
         } catch (error) {
-            console.error('PresentationService: List presentations error:', error);
-            this.handleError(error, 'list presentations');
+            // Throw error for caller to handle with error context
             throw error;
         }
     }
@@ -73,8 +72,7 @@ class PresentationService {
             if (lastBadRequest) throw lastBadRequest;
             throw new Error('Unsupported request format.');
         } catch (error) {
-            console.error('PresentationService: Create presentation error:', error);
-            this.handleError(error, 'create presentation');
+            // Throw error for caller to handle with error context
             throw error;
         }
     }

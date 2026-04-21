@@ -45,7 +45,7 @@ interface AuthContextType {
    * Step 1: Request OTP for registration
    * @param nationalId - 12-digit National ID
    */
-  requestOTP: (nationalId: string) => Promise<{ maskedPhone: string; otpForTesting?: string }>;
+  requestOTP: (nationalId: string) => Promise<{ maskedPhone: string; otpForTesting?: string; accountExists?: boolean; message?: string }>;
   
   /**
    * Step 2: Register with server using OTP
@@ -198,7 +198,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    * Step 1: Request OTP for registration.
    * Sends OTP to phone number registered with National ID.
    */
-  const requestOTP = async (nationalId: string): Promise<{ maskedPhone: string; otpForTesting?: string }> => {
+  const requestOTP = async (nationalId: string): Promise<{ maskedPhone: string; otpForTesting?: string; accountExists?: boolean; message?: string }> => {
     try {
       const response = await HolderAuth.requestOTP(nationalId);
       
@@ -211,6 +211,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return {
         maskedPhone: response.masked_phone,
         otpForTesting: response.otp_for_testing,
+        accountExists: response.account_exists,
+        message: response.message,
       };
     } catch (error) {
       console.error('[AuthContext] OTP request failed:', error);

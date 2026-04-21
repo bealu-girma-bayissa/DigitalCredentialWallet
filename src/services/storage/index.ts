@@ -1,10 +1,14 @@
 import * as SecureStore from 'expo-secure-store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 class StorageService {
     private readonly SECURE_STORE_OPTIONS = {
         keychainService: 'com.vcwallet.credentials',
     } as const;
+    
+    // SecureStore has a 2048 byte limit per key
+    private readonly SECURE_STORE_SIZE_LIMIT = 2048;
 
     private sanitizeKey(key: string): string {
         return key.replace(/@/g, '_at_').replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -17,10 +21,17 @@ class StorageService {
         if (Platform.OS === 'web') {
             localStorage.setItem(sanitizedKey, serialized);
         } else {
-            try {
-                await SecureStore.setItemAsync(sanitizedKey, serialized, this.SECURE_STORE_OPTIONS);
-            } catch (error) {
-                console.error('Storage error:', error);
+            // Check if data exceeds SecureStore limit
+            if (serialized.length > this.SECURE_STORE_SIZE_LIMIT) {
+                // Store large data in AsyncStorage instead
+                await AsyncStorage.setItem(sanitizedKey, serialized);
+            } else {
+                try {
+                    await SecureStore.setItemAsync(sanitizedKey, serialized, this.SECURE_STORE_OPTIONS);
+                } catch (error) {
+                    // Fallback to AsyncStorage if SecureStore fails
+                    await AsyncStorage.setItem(sanitizedKey, serialized);
+                }
             }
         }
     }
@@ -34,11 +45,18 @@ class StorageService {
             return JSON.parse(data) as T;
         } else {
             try {
-                const data = await SecureStore.getItemAsync(sanitizedKey, this.SECURE_STORE_OPTIONS);
+                // Try SecureStore first
+                let data = await SecureStore.getItemAsync(sanitizedKey, this.SECURE_STORE_OPTIONS);
+                
+                // If not in SecureStore, try AsyncStorage
+                if (!data) {
+                    data = await AsyncStorage.getItem(sanitizedKey);
+                }
+                
                 if (!data) return null;
                 return JSON.parse(data) as T;
             } catch (error) {
-                console.error('Retrieve error:', error);
+                // Silent error handling
                 return null;
             }
         }
@@ -51,9 +69,11 @@ class StorageService {
             localStorage.removeItem(sanitizedKey);
         } else {
             try {
-                await SecureStore.deleteItemAsync(sanitizedKey, this.SECURE_STORE_OPTIONS);
+                // Try to delete from both storages
+                await SecureStore.deleteItemAsync(sanitizedKey, this.SECURE_STORE_OPTIONS).catch(() => {});
+                await AsyncStorage.removeItem(sanitizedKey);
             } catch (error) {
-                console.error('Delete error:', error);
+                // Silent error handling
             }
         }
     }
@@ -61,6 +81,9 @@ class StorageService {
     async clearAll(): Promise<void> {
         if (Platform.OS === 'web') {
             localStorage.clear();
+        } else {
+            // Clear AsyncStorage
+            await AsyncStorage.clear();
         }
     }
 }

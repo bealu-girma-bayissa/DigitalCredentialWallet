@@ -37,7 +37,7 @@ class CredentialService {
             try {
                 listener(event);
             } catch (error) {
-                console.warn('[CredentialService] Sync listener error:', error);
+                // Silent error handling - don't expose technical details
             }
         }
     }
@@ -221,7 +221,7 @@ class CredentialService {
                 ...payload,
             });
         } catch (error) {
-            console.error('CredentialService: Request error:', error);
+            // Throw error for caller to handle with error context
             throw error;
         }
     }
@@ -255,7 +255,7 @@ class CredentialService {
 
             return credential;
         } catch (error) {
-            console.error('CredentialService: Accept error:', error);
+            // Throw error for caller to handle with error context
             throw error;
         }
     }
@@ -267,9 +267,9 @@ class CredentialService {
         const local = await this.storage.getCredentials();
         
         // Trigger background sync to refresh the local vault
-        this.syncAllFromCloud().catch(err => 
-            console.warn('[CredentialService] Background sync failed:', err)
-        );
+        this.syncAllFromCloud().catch(() => {
+            // Silent error handling for background sync
+        });
 
         if (local.length > 0) return local;
 
@@ -278,7 +278,7 @@ class CredentialService {
             const holderCredentials = await credentialApi.listHolderCredentials();
             return holderCredentials.map((item) => this.toCredentialFromSummary(item));
         } catch (error) {
-            console.error('[CredentialService] Failed to fetch credentials:', error);
+            // Silent error handling - return empty array
             return [];
         }
     }
@@ -316,7 +316,6 @@ class CredentialService {
                 const needsUpdate = !localIds.has(summary.credential_id) || existing?.status !== nextStatus;
 
                 if (needsUpdate) {
-                    console.log(`[CredentialService] Syncing detail for ${summary.credential_id}...`);
                     try {
                         const detail = await credentialApi.getHolderCredential(summary.credential_id);
                         const render = await credentialApi.getHolderCredentialRender(summary.credential_id).catch(() => ({ svg: '' }));
@@ -342,7 +341,7 @@ class CredentialService {
                             }
                         }
                     } catch (detailError) {
-                        console.warn(`[CredentialService] Failed to sync ${summary.credential_id}:`, detailError);
+                        // Silent error handling for individual credential sync
                         failed += 1;
                     }
                 }
@@ -366,7 +365,7 @@ class CredentialService {
 
             return event;
         } catch (error) {
-            console.error('[CredentialService] Cloud sync failed:', error);
+            // Silent error handling for full sync
             const event: WalletSyncEvent = {
                 type: 'sync-error',
                 added: 0,

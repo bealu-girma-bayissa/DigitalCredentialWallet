@@ -2,6 +2,7 @@ import { DecentralizedCredential } from '@/src/types/credential';
 import { credentialService } from '../credentials';
 import { credentialApi } from '../credentials/credentialApi';
 import { ISyncModule, SyncOptions } from './types';
+import { backgroundSyncErrorHandler } from '../errorHandling/backgroundSyncErrorHandler';
 
 /**
  * Logic module to reconcile local credential status with the backend.
@@ -43,15 +44,23 @@ export class CredentialSync implements ISyncModule {
                         updatedCount++;
                     }
                 } catch (err) {
-                    // If 404, it might mean the credential was deleted/revoked entirely from the issuer side
-                    console.warn(`Could not sync status for credential ${localCred.id}`, err);
-                    this.errors.push(`Sync failed for ${localCred.render_metadata.title}`);
+                    // Silent error handling for individual credential sync
+                    backgroundSyncErrorHandler.handleError(
+                        `credential-sync-${localCred.id}`,
+                        err,
+                        0
+                    );
                 }
             }
 
             return updatedCount;
         } catch (error) {
-            this.errors.push('Failed to reconcile local vault with the backend.');
+            // Silent error handling for credential sync operation
+            backgroundSyncErrorHandler.handleError(
+                'credential-sync',
+                error,
+                0
+            );
             return 0;
         }
     }

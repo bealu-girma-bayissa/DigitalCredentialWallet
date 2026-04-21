@@ -1,5 +1,6 @@
 import { DecentralizedCredential } from '@/src/types/credential';
 import * as SecureStore from 'expo-secure-store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { authService } from '../auth';
 import { ICredentialStorage } from './types';
@@ -34,7 +35,6 @@ export class CredentialStorage implements ICredentialStorage {
         const fin = await authService.getFin();
         if (!fin) {
             if (!this.hasLoggedMissingNationalId) {
-                console.log('[CredentialStorage] National ID unavailable; using generic storage keys for now');
                 this.hasLoggedMissingNationalId = true;
             }
             return { path: this.STORAGE_PATH, index: this.INDEX_KEY };
@@ -63,12 +63,21 @@ export class CredentialStorage implements ICredentialStorage {
             if (Platform.OS === 'web') {
                 localStorage.setItem(key, data);
             } else {
-                await SecureStore.setItemAsync(key, data, options);
+                // SecureStore has 2048 byte limit, use AsyncStorage for large credentials
+                if (data.length > 2048) {
+                    await AsyncStorage.setItem(key, data);
+                } else {
+                    try {
+                        await SecureStore.setItemAsync(key, data, options);
+                    } catch (error) {
+                        // Fallback to AsyncStorage if SecureStore fails
+                        await AsyncStorage.setItem(key, data);
+                    }
+                }
             }
             
             await this.updateIndex(credential.id, 'ADD');
         } catch (error) {
-            console.error('CredentialStorage: Save failed:', error);
             throw new Error('Encryption error: Could not store credential securely.');
         }
     }
@@ -90,7 +99,6 @@ export class CredentialStorage implements ICredentialStorage {
                 new Date(b.received_at).getTime() - new Date(a.received_at).getTime()
             );
         } catch (error) {
-            console.error('CredentialStorage: Fetch failed:', error);
             return [];
         }
     }
@@ -107,13 +115,18 @@ export class CredentialStorage implements ICredentialStorage {
             if (Platform.OS === 'web') {
                 data = localStorage.getItem(key);
             } else {
+                // Try SecureStore first
                 data = await SecureStore.getItemAsync(key, this.SECURE_OPTIONS);
+                
+                // If not in SecureStore, try AsyncStorage
+                if (!data) {
+                    data = await AsyncStorage.getItem(key);
+                }
             }
             
             if (!data) return null;
             return JSON.parse(data) as DecentralizedCredential;
         } catch (error) {
-            console.error(`CredentialStorage: Get ${id} failed:`, error);
             return null;
         }
     }
@@ -128,11 +141,13 @@ export class CredentialStorage implements ICredentialStorage {
             if (Platform.OS === 'web') {
                 localStorage.removeItem(key);
             } else {
-                await SecureStore.deleteItemAsync(key, this.SECURE_OPTIONS);
+                // Try to delete from both storages
+                await SecureStore.deleteItemAsync(key, this.SECURE_OPTIONS).catch(() => {});
+                await AsyncStorage.removeItem(key);
             }
             await this.updateIndex(id, 'REMOVE');
         } catch (error) {
-            console.error(`CredentialStorage: Delete ${id} failed:`, error);
+            // Silent error handling
         }
     }
 
@@ -173,7 +188,13 @@ export class CredentialStorage implements ICredentialStorage {
         if (Platform.OS === 'web') {
             raw = localStorage.getItem(indexKey);
         } else {
+            // Try SecureStore first
             raw = await SecureStore.getItemAsync(indexKey, this.SECURE_OPTIONS);
+            
+            // If not in SecureStore, try AsyncStorage
+            if (!raw) {
+                raw = await AsyncStorage.getItem(indexKey);
+            }
         }
         return raw ? JSON.parse(raw) : [];
     }
@@ -193,7 +214,17 @@ export class CredentialStorage implements ICredentialStorage {
         if (Platform.OS === 'web') {
             localStorage.setItem(indexKey, data);
         } else {
-            await SecureStore.setItemAsync(indexKey, data, this.SECURE_OPTIONS);
+            // Index is usually small, but use AsyncStorage if it exceeds limit
+            if (data.length > 2048) {
+                await AsyncStorage.setItem(indexKey, data);
+            } else {
+                try {
+                    await SecureStore.setItemAsync(indexKey, data, this.SECURE_OPTIONS);
+                } catch (error) {
+                    // Fallback to AsyncStorage
+                    await AsyncStorage.setItem(indexKey, data);
+                }
+            }
         }
     }
 
@@ -210,18 +241,21 @@ export class CredentialStorage implements ICredentialStorage {
                 if (Platform.OS === 'web') {
                     localStorage.removeItem(key);
                 } else {
-                    await SecureStore.deleteItemAsync(key, this.SECURE_OPTIONS);
+                    // Try to delete from both storages
+                    await SecureStore.deleteItemAsync(key, this.SECURE_OPTIONS).catch(() => {});
+                    await AsyncStorage.removeItem(key);
                 }
             }
 
             if (Platform.OS === 'web') {
                 localStorage.removeItem(indexKey);
             } else {
-                await SecureStore.deleteItemAsync(indexKey, this.SECURE_OPTIONS);
+                // Try to delete from both storages
+                await SecureStore.deleteItemAsync(indexKey, this.SECURE_OPTIONS).catch(() => {});
+                await AsyncStorage.removeItem(indexKey);
             }
-            console.log('[CredentialStorage] Vault cleared.');
         } catch (error) {
-            console.error('CredentialStorage: Clear all failed:', error);
+            // Silent error handling
         }
     }
 }

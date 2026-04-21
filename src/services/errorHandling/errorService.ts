@@ -111,6 +111,53 @@ export class ErrorService {
    */
   private static mapApiError(error: ApiError, context?: string): UserFriendlyError {
     const { status, body } = error;
+    const errorCode = body && typeof body === 'object' && 'error_code' in body
+      ? String((body as Record<string, unknown>).error_code ?? '')
+      : '';
+
+    if (errorCode === 'ACCOUNT_EXISTS_NEED_PHONE') {
+      return {
+        type: ErrorType.VALIDATION,
+        title: 'Account Found',
+        message: 'This National ID is already registered. Please provide your phone number for verification.',
+        technicalDetails: `Status ${status}: ${body?.error || body?.detail || 'Account exists'}`,
+        suggestAction: 'Enter your registered phone number to recover your account.',
+        isRetryable: true,
+      };
+    }
+
+    if (errorCode === 'PHONE_MISMATCH') {
+      return {
+        type: ErrorType.AUTH,
+        title: 'Phone Verification Failed',
+        message: 'The phone number provided does not match our records.',
+        technicalDetails: `Status ${status}: ${body?.error || body?.detail || 'Phone mismatch'}`,
+        suggestAction: 'Verify your registered phone number and try again.',
+        isRetryable: true,
+      };
+    }
+
+    if (errorCode === 'NID_SERVICE_ERROR') {
+      return {
+        type: ErrorType.SERVER,
+        title: 'National ID Service Error',
+        message: 'We could not verify your National ID right now. Please try again shortly.',
+        technicalDetails: `Status ${status}: ${body?.error || body?.detail || 'NID service error'}`,
+        suggestAction: 'Retry in a moment. If this continues, contact support.',
+        isRetryable: true,
+      };
+    }
+
+    if (errorCode === 'VALIDATION_ERROR') {
+      return {
+        type: ErrorType.VALIDATION,
+        title: 'Invalid Input',
+        message: body?.error || body?.detail || 'Please check your input and try again.',
+        technicalDetails: `Status ${status}`,
+        suggestAction: 'Correct the input and retry.',
+        isRetryable: true,
+      };
+    }
 
     // 401 Unauthorized - Token issues
     if (status === 401) {

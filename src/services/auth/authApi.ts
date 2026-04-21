@@ -15,6 +15,8 @@ import { getApiConfig } from '../api/config';
 export interface RequestOTPResponse {
   status: string;
   masked_phone: string;
+  account_exists?: boolean;
+  message?: string;
   otp_for_testing?: string; // Only in development
 }
 
@@ -30,11 +32,14 @@ export interface RequestOTPResponse {
 export interface RegisterHolderResponse {
   success: boolean;
   message: string;
+  is_recovery?: boolean;
   user: {
     id: string;
     national_id: string;
+    phone_number?: string;
     name: string;
     full_name: string;
+    username?: string;
     role: string;
     national_id_verified: boolean;
     // Profile data from National ID system
@@ -44,9 +49,20 @@ export interface RegisterHolderResponse {
     phone?: string;
     photo?: string; // Base64 or URL to profile photo
   };
+  identity?: {
+    id: string;
+    full_name: string;
+    dob: string;
+    gender: string;
+    address: string;
+    photo?: string;
+    ekyc_timestamp?: string;
+  };
   wallet: {
     id: string;
     name: string;
+    device_id?: string;
+    created_at?: string;
   };
   did: string;
   sync_token: string;  // CRITICAL: Store securely, used for all sync requests

@@ -1,6 +1,7 @@
 import { ApiError } from '../api/client';
 import type { HolderRequestHistoryItem } from '../api/types';
 import { credentialRequestApi } from './credentialRequestApi';
+import { ErrorService } from '../errorHandling/errorService';
 
 class CredentialRequestService {
     /**
@@ -10,9 +11,9 @@ class CredentialRequestService {
         try {
             return await credentialRequestApi.listRequests();
         } catch (error) {
-            console.error('CredentialRequestService: List requests error:', error);
-            this.handleError(error, 'list credential requests');
-            throw error;
+            // Silent error handling - don't expose technical details
+            // Caller should use error context to show friendly message if needed
+            return [];
         }
     }
 
@@ -20,9 +21,8 @@ class CredentialRequestService {
         try {
             return await credentialRequestApi.listRequestHistory();
         } catch (error) {
-            console.error('CredentialRequestService: List request history error:', error);
-            this.handleError(error, 'list request history');
-            throw error;
+            // Silent error handling - don't expose technical details
+            return [];
         }
     }
 
@@ -43,8 +43,7 @@ class CredentialRequestService {
                 additionalClaims
             );
         } catch (error) {
-            console.error('CredentialRequestService: Create request error:', error);
-            this.handleError(error, 'create credential request');
+            // Throw error for caller to handle with error context
             throw error;
         }
     }
@@ -56,8 +55,7 @@ class CredentialRequestService {
         try {
             return await credentialRequestApi.getRequest(id);
         } catch (error) {
-            console.error('CredentialRequestService: Get request error:', error);
-            this.handleError(error, 'get credential request');
+            // Throw error for caller to handle with error context
             throw error;
         }
     }

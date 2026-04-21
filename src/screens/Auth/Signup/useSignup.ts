@@ -14,7 +14,11 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useError } from '../../../contexts/ErrorContext';
-import { ErrorService } from '../../../services/errorHandling/errorService';
+import {
+  toUserFriendlyError,
+  getContextualMessage,
+} from '../../../services/errorHandling';
+import { ApiError } from '../../../services/api/client';
 
 export type SignupStep = 'national_id' | 'otp' | 'phone_verification';
 
@@ -36,11 +40,12 @@ export function useSignup() {
 
    // Step 1: Request OTP
    const handleRequestOTP = async (): Promise<void> => {
-     if (!nationalId || nationalId.trim().length !== 12) {
-       setErrors({ nationalId: 'National ID must be exactly 12 digits' });
+     const trimmedNationalId = nationalId.trim();
+     if (!trimmedNationalId || trimmedNationalId.length < 8) {
+       setErrors({ nationalId: 'National ID must be at least 8 digits' });
        return;
      }
-     if (!/^\d+$/.test(nationalId)) {
+     if (!/^\d+$/.test(trimmedNationalId)) {
        setErrors({ nationalId: 'National ID must contain only numbers' });
        return;
      }
@@ -49,25 +54,38 @@ export function useSignup() {
      setIsLoading(true);
 
      try {
-       const response = await requestOTP(nationalId);
+       const response = await requestOTP(trimmedNationalId);
        setMaskedPhone(response.maskedPhone);
 
        if (__DEV__ && response.otpForTesting) {
          setOtp(response.otpForTesting);
        }
 
-       setStep('otp');
-       Alert.alert('OTP Sent', `Verification code sent to ${response.maskedPhone}`);
+       // Check if account exists
+       if (response.accountExists) {
+         // Account recovery flow: go directly to phone verification
+         setAccountRecoveryMode(true);
+         setStep('phone_verification');
+         Alert.alert(
+           'Account Found',
+           'This National ID is already registered. Please verify your phone number to recover your account.'
+         );
+       } else {
+         // New registration flow: go to OTP entry
+         setStep('otp');
+         setAccountRecoveryMode(false);
+         Alert.alert('OTP Sent', `Verification code sent to ${response.maskedPhone}`);
+       }
      } catch (error) {
-       const friendly = ErrorService.toUserFriendlyError(error, 'requestOTP');
-       setErrors({ nationalId: friendly.message });
-       showError(error, 'requestOTP');
+       const friendlyError = toUserFriendlyError(error, 'register');
+       setErrors({ nationalId: friendlyError.userMessage });
+       showError(error, 'register');
      } finally {
        setIsLoading(false);
      }
    };
 
-   // Step 2: Register with OTP
+   // Step 2: Register with OTP (only for new registrations)
    const handleRegister = async (): Promise<void> => {
      if (!otp || otp.trim().length !== 6) {
        setErrors({ otp: 'OTP must be exactly 6 digits' });
@@ -90,9 +108,19 @@ export function useSignup() {
        );
        // Navigation will be handled automatically by app layout based on auth state
      } catch (error) {
-       // Check if this is an account recovery scenario
        const rawMessage = error instanceof Error ? error.message : '';
-       if (rawMessage.toLowerCase().includes('error_national_id_exists_ask_phone')) {
+       const apiErrorCode =
+         error instanceof ApiError && error.body && typeof error.body === 'object' && 'error_code' in error.body
+           ? String((error.body as Record<string, unknown>).error_code ?? '')
+           : '';
+
+       const isRecoveryPrompt =
+         rawMessage.toLowerCase().includes('error_national_id_exists_ask_phone') ||
+         rawMessage.toLowerCase().includes('account already exists') ||
+         rawMessage.toLowerCase().includes('provide your phone number') ||
+         apiErrorCode === 'ACCOUNT_EXISTS_NEED_PHONE';
+
+       if (isRecoveryPrompt) {
          setAccountRecoveryMode(true);
          setStep('phone_verification');
          Alert.alert(
@@ -100,10 +128,10 @@ export function useSignup() {
            'This National ID is already registered. Please verify your phone number to recover your account.'
          );
        } else {
-         const friendly = ErrorService.toUserFriendlyError(error, 'registerWithServer');
-         const message = friendly.message;
+         const friendly = toUserFriendlyError(error, 'register');
+         const message = friendly.userMessage;
          setErrors({ otp: message });
-         showError(error, 'registerWithServer');
+         showError(error, 'register');
        }
      } finally {
        setIsLoading(false);
@@ -111,11 +139,17 @@ export function useSignup() {
    };
 
    // Step 3: Phone Verification for Account Recovery
-   const handlePhoneVerification = async (submittedPhoneNumber?: string): Promise<void> => {
+   const handlePhoneVerification = async (submittedPhoneNumber?: string, submittedOtp?: string): Promise<void> => {
      const phoneToVerify = (submittedPhoneNumber ?? phoneNumber).trim();
+     const otpToVerify = (submittedOtp ?? otp).trim();
 
      if (!phoneToVerify) {
        setErrors({ phoneNumber: 'Phone number is required' });
+       return;
+     }
+
+     if (!otpToVerify || otpToVerify.length !== 6) {
+       setErrors({ otp: 'OTP must be exactly 6 digits' });
        return;
      }
 
@@ -124,8 +158,8 @@ export function useSignup() {
      setIsLoading(true);
 
      try {
-       // Retry registration with phone number
-       const registrationData = await registerWithServer(nationalId, otp, phoneToVerify);
+       // Register with phone number for account recovery
+       const registrationData = await registerWithServer(nationalId, otpToVerify, phoneToVerify);
 
        Alert.alert(
          'Account Recovered!',
@@ -133,10 +167,32 @@ export function useSignup() {
        );
        // Navigation will be handled automatically by app layout based on auth state
      } catch (error) {
-       const friendly = ErrorService.toUserFriendlyError(error, 'phoneVerification');
-       const message = friendly.message;
-       setErrors({ phoneNumber: message });
-       showError(error, 'phoneVerification');
+       const rawMessage = error instanceof Error ? error.message : '';
+       const apiErrorCode =
+         error instanceof ApiError && error.body && typeof error.body === 'object' && 'error_code' in error.body
+           ? String((error.body as Record<string, unknown>).error_code ?? '')
+           : '';
+
+       const isPhoneMismatch =
+         apiErrorCode === 'PHONE_MISMATCH' ||
+         rawMessage.toLowerCase().includes('phone number mismatch') ||
+         rawMessage.toLowerCase().includes('does not match our records');
+
+       const isInvalidOtp =
+         rawMessage.toLowerCase().includes('invalid or expired otp') ||
+         rawMessage.toLowerCase().includes('otp verification failed');
+
+       if (isPhoneMismatch) {
+         setErrors({ phoneNumber: 'Phone number does not match our records. Please try again.' });
+       } else if (isInvalidOtp) {
+         setErrors({ otp: 'Invalid or expired OTP. Please request a new one.' });
+       } else {
+         const friendly = toUserFriendlyError(error, 'register');
+         const message = friendly.userMessage;
+         setErrors({ phoneNumber: message });
+       }
+       
+       showError(error, 'register');
      } finally {
        setIsLoading(false);
      }
@@ -152,10 +208,22 @@ export function useSignup() {
   };
 
   const goBackToOtp = (): void => {
-    setStep('otp');
-    setPhoneNumber('');
-    setErrors({});
-    setAccountRecoveryMode(false);
+    // If coming from phone verification (recovery), go back to national ID
+    // since we skipped the OTP step for recovery flow
+    if (accountRecoveryMode) {
+      setStep('national_id');
+      setPhoneNumber('');
+      setOtp('');
+      setMaskedPhone('');
+      setErrors({});
+      setAccountRecoveryMode(false);
+    } else {
+      // Normal flow: go back to OTP entry
+      setStep('otp');
+      setPhoneNumber('');
+      setErrors({});
+      setAccountRecoveryMode(false);
+    }
   };
 
   return {

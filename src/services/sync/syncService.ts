@@ -79,17 +79,10 @@ export async function syncData(): Promise<SyncResponse> {
       offline_actions: offlineActions,
     };
 
-    console.log('[Sync] Starting sync...', {
-      lastSync,
-      actionsCount: offlineActions.length,
-      // SECURITY: Never log sync_token
-    });
-
     const response = await authApi.syncData(request);
 
     // Update sync token if server provided a new one (token rotation)
     if (response.new_sync_token) {
-      console.log('[Sync] Rotating sync token (security enhancement)');
       await saveSyncToken(response.new_sync_token);
     }
 
@@ -103,20 +96,14 @@ export async function syncData(): Promise<SyncResponse> {
     if (response.updates && response.updates.new_credentials) {
       const newCreds = response.updates.new_credentials;
       if (newCreds.length > 0) {
-        console.log(`[Sync] ${newCreds.length} new credentials received`);
         // Send notification for new credentials
         notificationService.notifySyncComplete(newCreds.length).catch(() => {});
       }
     }
 
-    console.log('[Sync] Completed successfully', {
-      processedActions: response.processed_actions.length,
-      updates: response.updates,
-    });
-
     return response;
   } catch (error) {
-    console.error('[Sync] Failed:', error);
+    // Silent error handling - don't expose technical details
     throw error;
   }
 }
@@ -141,8 +128,6 @@ export async function addOfflineAction(type: string, data: any): Promise<void> {
   queue.push(action);
 
   await AsyncStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue));
-
-  console.log('[Sync] Added offline action:', action.type, action.id);
 }
 
 /**
@@ -161,8 +146,6 @@ async function clearProcessedActions(processedIds: string[]): Promise<void> {
   const remaining = queue.filter(action => !processedIds.includes(action.id));
 
   await AsyncStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(remaining));
-
-  console.log('[Sync] Cleared processed actions:', processedIds.length);
 }
 
 /**
@@ -208,7 +191,6 @@ export async function saveSyncToken(token: string): Promise<void> {
     throw new Error('Invalid sync token - cannot save');
   }
   await AsyncStorage.setItem(SYNC_TOKEN_KEY, token);
-  console.log('[Sync] Sync token saved securely');
 }
 
 /**
@@ -259,5 +241,4 @@ export async function clearSyncData(): Promise<void> {
   await AsyncStorage.removeItem(SYNC_TOKEN_KEY);
   await AsyncStorage.removeItem(LAST_SYNC_KEY);
   await AsyncStorage.removeItem(OFFLINE_QUEUE_KEY);
-  console.log('[Sync] Cleared all sync data (security: sync_token removed)');
 }

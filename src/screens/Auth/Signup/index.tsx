@@ -19,7 +19,6 @@ import { appTheme, normalize } from '@/src/constants/design';
 import { Button, ProgressIndicator } from '../../../components/common';
 import { AuthLayout } from '../components/AuthLayout';
 import { authStyles as styles } from '../components/AuthStyles';
-import { AccountRecoveryModal } from './components/AccountRecoveryModal';
 import { useSignup } from './useSignup';
 
 export default function SignupScreen() {
@@ -33,9 +32,7 @@ export default function SignupScreen() {
     otp,
     setOtp,
     handleRegister,
-    setPhoneNumber,
     handlePhoneVerification,
-    accountRecoveryMode,
     isLoading,
     errors,
     setErrors,
@@ -43,9 +40,19 @@ export default function SignupScreen() {
     goBackToOtp,
   } = useSignup();
 
+  // Refs for all input fields
   const nationalIdRef = useRef<TextInput>(null);
   const otpRef = useRef<TextInput>(null);
+  const phoneRef = useRef<TextInput>(null);
+  const recoveryOtpRef = useRef<TextInput>(null);
+  
+  // State for focused fields
   const [focused, setFocused] = useState<Record<string, boolean>>({});
+  
+  // State for recovery screen (phone + OTP)
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [recoveryOtp, setRecoveryOtp] = useState('');
+  const [validationError, setValidationError] = useState<string>('');
 
   const setFieldFocus = (field: string, value: boolean) =>
     setFocused((prev) => ({ ...prev, [field]: value }));
@@ -70,7 +77,7 @@ export default function SignupScreen() {
     otp: maskedPhone
       ? `Enter the code sent to ${maskedPhone}`
       : 'Enter the verification code from your phone',
-    phone_verification: 'Verify your registered phone number to continue',
+    phone_verification: 'This National ID is already registered. Verify your phone number to recover your account.',
   };
 
   // Step 1 — National ID
@@ -193,6 +200,165 @@ export default function SignupScreen() {
     </View>
   );
 
+  // Step 3 — Phone Verification (Account Recovery)
+  const renderPhoneVerificationStep = () => {
+    const validatePhoneNumber = (phone: string): boolean => {
+      const cleanPhone = phone.replace(/[\s\-()]/g, '');
+      const phoneRegex = /^\+251\d{9}$/;
+      return phoneRegex.test(cleanPhone);
+    };
+
+    const handleRecoverySubmit = () => {
+      const trimmedPhone = phoneNumber.trim();
+      const trimmedOtp = recoveryOtp.trim();
+
+      // Validate phone number
+      if (!trimmedPhone) {
+        setValidationError('Phone number is required');
+        return;
+      }
+
+      if (!validatePhoneNumber(trimmedPhone)) {
+        setValidationError('Please enter a valid phone number (e.g. +251999001122)');
+        return;
+      }
+
+      // Validate OTP
+      if (!trimmedOtp || trimmedOtp.length !== 6) {
+        setValidationError('OTP must be exactly 6 digits');
+        return;
+      }
+
+      if (!/^\d+$/.test(trimmedOtp)) {
+        setValidationError('OTP must contain only numbers');
+        return;
+      }
+
+      setValidationError('');
+      const cleanPhone = trimmedPhone.replace(/[\s\-()]/g, '');
+      handlePhoneVerification(cleanPhone, trimmedOtp);
+    };
+
+    return (
+      <View style={styles.form}>
+        <View style={styles.fieldGroup}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
+            <Ionicons
+              name="shield-checkmark"
+              size={32}
+              color={appTheme.colors.accent}
+              style={{ marginRight: 12 }}
+            />
+            <Text style={{ color: appTheme.colors.accent, fontSize: 14, fontWeight: '600' }}>
+              Account Recovery
+            </Text>
+          </View>
+
+          <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 13, marginBottom: 16 }}>
+            Account found! Enter your phone number and the OTP sent to verify your account.
+          </Text>
+
+          {/* Phone Number Field */}
+          <Text style={styles.fieldLabel}>Registered Phone Number</Text>
+          <Pressable
+            onPress={() => phoneRef.current?.focus()}
+            style={[
+              styles.inputRow,
+              focused.phone && styles.inputFocused,
+              errors.phoneNumber ? styles.inputError : null,
+            ]}
+          >
+            <Ionicons
+              name="call"
+              size={20}
+              color={focused.phone ? appTheme.colors.accent : 'rgba(255,255,255,0.4)'}
+            />
+            <TextInput
+              ref={phoneRef}
+              style={styles.input}
+              placeholder="+251911234567"
+              placeholderTextColor="rgba(255,255,255,0.3)"
+              keyboardType="phone-pad"
+              autoFocus
+              value={phoneNumber}
+              onChangeText={(text) => {
+                setPhoneNumber(text);
+                setValidationError('');
+              }}
+              onFocus={() => setFieldFocus('phone', true)}
+              onBlur={() => setFieldFocus('phone', false)}
+              editable={!isLoading}
+            />
+          </Pressable>
+          {errors.phoneNumber && <Text style={styles.errorText}>{errors.phoneNumber}</Text>}
+          
+          <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12, marginTop: 8, marginBottom: 16 }}>
+            Format: +251999001122 (Ethiopia phone number)
+          </Text>
+
+          {/* OTP Field */}
+          <Text style={styles.fieldLabel}>Verification Code</Text>
+          <Pressable
+            onPress={() => recoveryOtpRef.current?.focus()}
+            style={[
+              styles.inputRow,
+              focused.recoveryOtp && styles.inputFocused,
+              errors.otp ? styles.inputError : null,
+            ]}
+          >
+            <Ionicons
+              name="keypad"
+              size={20}
+              color={focused.recoveryOtp ? appTheme.colors.accent : 'rgba(255,255,255,0.4)'}
+            />
+            <TextInput
+              ref={recoveryOtpRef}
+              style={[styles.input, { fontSize: 20, letterSpacing: 8, textAlign: 'center' }]}
+              placeholder="000000"
+              placeholderTextColor="rgba(255,255,255,0.3)"
+              keyboardType="number-pad"
+              maxLength={6}
+              value={recoveryOtp}
+              onChangeText={(v) => {
+                setRecoveryOtp(v);
+                setValidationError('');
+              }}
+              onFocus={() => setFieldFocus('recoveryOtp', true)}
+              onBlur={() => setFieldFocus('recoveryOtp', false)}
+              editable={!isLoading}
+            />
+          </Pressable>
+          {errors.otp && <Text style={styles.errorText}>{errors.otp}</Text>}
+          
+          {validationError && <Text style={styles.errorText}>{validationError}</Text>}
+          
+          <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12, marginTop: 8 }}>
+            OTP sent to {maskedPhone}
+          </Text>
+        </View>
+
+        <Button
+          title="Recover Account"
+          onPress={handleRecoverySubmit}
+          loading={isLoading}
+          variant="primary"
+          fullWidth
+          size="lg"
+          style={{ marginTop: 8 }}
+          disabled={!phoneNumber.trim() || !recoveryOtp.trim() || isLoading}
+        />
+
+        <TouchableOpacity
+          onPress={goBackToOtp}
+          disabled={isLoading}
+          style={{ alignItems: 'center', marginTop: 16 }}
+        >
+          <Text style={[styles.footerLink, { fontSize: 13 }]}>← Use Different National ID</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
   return (
     <AuthLayout
       title={stepTitles[step]}
@@ -208,17 +374,7 @@ export default function SignupScreen() {
 
       {step === 'national_id' && renderNationalIdStep()}
       {step === 'otp' && renderOtpStep()}
-
-      <AccountRecoveryModal
-        visible={accountRecoveryMode}
-        isLoading={isLoading}
-        error={errors.phoneNumber}
-        onSubmit={(submittedPhoneNumber) => {
-          setPhoneNumber(submittedPhoneNumber);
-          handlePhoneVerification(submittedPhoneNumber);
-        }}
-        onCancel={goBackToOtp}
-      />
+      {step === 'phone_verification' && renderPhoneVerificationStep()}
     </AuthLayout>
   );
 }
