@@ -1,0 +1,181 @@
+import React from 'react';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { 
+  LayoutDashboard, 
+  ShieldCheck, 
+  History,
+  Settings,
+  LogOut,
+  Menu,
+  X,
+  ChevronLeft
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/core/auth/useAuth';
+import { cn } from '@/shared/utils/cn';
+
+const navItems = [
+  { path: '/verifier/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { path: '/verifier/verify', icon: ShieldCheck, label: 'Verify Credential' },
+  { path: '/verifier/history', icon: History, label: 'History' },
+];
+
+const footerItems = [
+  { path: '/verifier/settings', icon: Settings, label: 'Settings' },
+];
+
+export const VerifierLayout: React.FC = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = React.useState(false);
+  const [sidebarExpanded, setSidebarExpanded] = React.useState(true);
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/');
+  };
+
+  const closeSidebar = () => setSidebarOpen(false);
+
+  return (
+    <div className="min-h-screen bg-gray-100 flex">
+      {/* Mobile Overlay */}
+      {sidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={closeSidebar}
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside className={cn(
+        "fixed lg:sticky lg:top-0 z-50 bg-[#0A1628] text-white transition-all duration-300 flex flex-col",
+        "w-64 h-screen overflow-y-auto",
+        sidebarExpanded ? 'lg:w-64' : 'lg:w-20',
+        sidebarOpen ? 'translate-x-0' : "-translate-x-full lg:translate-x-0"
+      )}>
+        {/* Header */}
+        <div className="p-6 border-b border-gray-800/50 flex items-center justify-between flex-shrink-0">
+          {sidebarExpanded ? (
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-3">
+                <div className="h-14 w-14 bg-[#1E2A5E] rounded-xl flex items-center justify-center">
+                  <ShieldCheck size={28} className="text-white" />
+                </div>
+                <div>
+                  <h1 className="text-xl font-bold truncate">Verifier Portal</h1>
+                  <p className="text-sm text-gray-400 truncate">{user?.email}</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="lg:hidden" />
+          )}
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSidebarExpanded(!sidebarExpanded)}
+              className="text-white hover:bg-gray-800/50 hidden lg:flex"
+            >
+              <ChevronLeft size={20} className={cn("transition-transform", !sidebarExpanded && "rotate-180")} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={closeSidebar}
+              className="text-white hover:bg-gray-800/50 lg:hidden"
+            >
+              <X size={20} />
+            </Button>
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = location.pathname === item.path;
+            
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={closeSidebar}
+                className={cn(
+                  "flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-200",
+                  isActive
+                    ? 'bg-[#1E2A5E] text-white'
+                    : 'text-gray-300 hover:bg-gray-800/50 hover:text-white',
+                  !sidebarExpanded && "lg:justify-center lg:px-2"
+                )}
+                title={!sidebarExpanded ? item.label : undefined}
+              >
+                <Icon size={22} className="flex-shrink-0" />
+                {sidebarExpanded && <span className="text-base font-medium truncate">{item.label}</span>}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Footer */}
+        <div className="p-4 border-t border-gray-800/50 space-y-2 flex-shrink-0">
+          {footerItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = location.pathname === item.path;
+            
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={closeSidebar}
+                className={cn(
+                  "flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-200",
+                  isActive
+                    ? 'bg-[#1E2A5E] text-white'
+                    : 'text-gray-300 hover:bg-gray-800/50 hover:text-white',
+                  !sidebarExpanded && "lg:justify-center lg:px-2"
+                )}
+                title={!sidebarExpanded ? item.label : undefined}
+              >
+                <Icon size={22} className="flex-shrink-0" />
+                {sidebarExpanded && <span className="text-base font-medium truncate">{item.label}</span>}
+              </Link>
+            );
+          })}
+          
+          <button
+            onClick={handleLogout}
+            className={cn(
+              "w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-red-400 hover:bg-gray-800/50 hover:text-red-300 transition-all duration-200",
+              !sidebarExpanded && "lg:justify-center lg:px-2"
+            )}
+            title={!sidebarExpanded ? "Logout" : undefined}
+          >
+            <LogOut size={22} className="flex-shrink-0" />
+            {sidebarExpanded && <span className="text-base font-medium">Logout</span>}
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 overflow-auto">
+        {/* Mobile Header */}
+        <div className="lg:hidden bg-white border-b px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setSidebarOpen(true)}
+            className="text-gray-700"
+          >
+            <Menu size={24} />
+          </Button>
+          <h1 className="text-lg font-semibold text-gray-900">Verifier Portal</h1>
+          <div className="w-10" />
+        </div>
+        <Outlet />
+      </main>
+    </div>
+  );
+};

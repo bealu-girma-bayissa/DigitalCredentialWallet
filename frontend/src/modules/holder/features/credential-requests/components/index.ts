@@ -1,0 +1,1 @@
+export { CredentialRequestForm } from './CredentialRequestForm';

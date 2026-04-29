@@ -1,0 +1,97 @@
+"""
+URL configuration for verification app.
+
+Route map (prefix: /api/verification/):
+    Verification Requests (Verifier creates before showing QR):
+        GET/POST  requests/           — list / create verification requests
+        GET       requests/<pk>/      — detail (readable by holders via QR)
+
+    Presentations (Holder shares credentials):
+        GET/POST  presentations/      — list / create presentations
+        GET       presentations/<pk>/ — retrieve one presentation
+
+    Verification (Verifier checks a presentation):
+        POST      (root)              — trigger verification of a presentation
+        GET       results/            — list results for the verifier's orgs
+        GET       results/<pk>/       — full result detail
+        GET       results/<pk>/summary/ — required-claims-only business summary
+"""
+from django.urls import path
+from verification.views import (
+    # Verification Requests
+    VerificationRequestListCreateView,
+    VerificationRequestDetailView,
+    # Presentations
+    PresentationListCreateView,
+    PresentationDetailView,
+    # Verification Results
+    VerificationCreateView,
+    VerificationListView,
+    VerificationDetailView,
+    VerificationResultSummaryView,
+    VerifiedPresentationView,
+    # Analytics
+    VerificationAnalyticsSummaryView,
+    VerificationAnalyticsTrendsView,
+    # Bulk
+    BulkVerificationView,
+    BulkVerificationJobView,
+    BulkVerificationResultsView,
+    # QR
+    VerificationRequestQRView,
+    VerificationRequestQRDownloadView,
+    # Holder-Initiated
+    HolderPresentationGenerateView,
+    VerifierPresentationScanView,
+    HolderVerificationHistoryView,
+    VerifierVerifiedHoldersView,
+    VerifierVerifiedHolderDetailView,
+    # API Keys
+    ApiKeyListCreateView,
+    ApiKeyDetailView,
+    ApiKeyUsageView,
+    ApiKeyRegenerateView,
+)
+
+urlpatterns = [
+    # ── Holder-Initiated Verification ──────────────────────────────────
+    path('holder/generate/', HolderPresentationGenerateView.as_view(), name='holder-presentation-generate'),
+    path('verifier/scan/', VerifierPresentationScanView.as_view(), name='verifier-presentation-scan'),
+    path('holder/history/', HolderVerificationHistoryView.as_view(), name='holder-verification-history'),
+    path('verifier/verified-holders/', VerifierVerifiedHoldersView.as_view(), name='verifier-verified-holders'),
+    path('verifier/verified-holders/<uuid:pk>/', VerifierVerifiedHolderDetailView.as_view(), name='verifier-verified-holder-detail'),
+
+    # ── Verification Requests ──────────────────────────────────────────
+    path('requests/', VerificationRequestListCreateView.as_view(), name='verification-request-list-create'),
+    path('requests/<uuid:pk>/', VerificationRequestDetailView.as_view(), name='verification-request-detail'),
+
+    # ── Presentations ──────────────────────────────────────────────────
+    path('presentations/', PresentationListCreateView.as_view(), name='presentation-list-create'),
+    path('presentations/<uuid:pk>/', PresentationDetailView.as_view(), name='presentation-detail'),
+
+    # ── Verification Results ───────────────────────────────────────────
+    path('', VerificationCreateView.as_view(), name='verification-create'),
+    path('results/', VerificationListView.as_view(), name='verification-list'),
+    path('results/<uuid:pk>/', VerificationDetailView.as_view(), name='verification-detail'),
+    path('results/<uuid:pk>/summary/', VerificationResultSummaryView.as_view(), name='verification-summary'),
+    path('verify/<uuid:presentation_id>/', VerifiedPresentationView.as_view(), name='verify-presentation'),
+
+    # ── Analytics ─────────────────────────────────────────────────────
+    path('analytics/summary/', VerificationAnalyticsSummaryView.as_view(), name='verification-analytics-summary'),
+    path('analytics/trends/', VerificationAnalyticsTrendsView.as_view(), name='verification-analytics-trends'),
+
+    # ── Bulk Verification ──────────────────────────────────────────────
+    path('bulk/', BulkVerificationView.as_view(), name='bulk-verification'),
+    path('bulk/<str:job_id>/', BulkVerificationJobView.as_view(), name='bulk-verification-job'),
+    path('bulk/<str:job_id>/results/', BulkVerificationResultsView.as_view(), name='bulk-verification-results'),
+
+    # ── QR Code Generation ─────────────────────────────────────────────
+    path('requests/<uuid:pk>/qr/', VerificationRequestQRView.as_view(), name='verification-request-qr'),
+    path('requests/<uuid:pk>/qr/download/', VerificationRequestQRDownloadView.as_view(), name='verification-request-qr-download'),
+    
+    # ── API Key Management ─────────────────────────────────────────────
+    path('verifier/api-keys/', ApiKeyListCreateView.as_view(), name='api-key-list-create'),
+    path('verifier/api-keys/<uuid:pk>/', ApiKeyDetailView.as_view(), name='api-key-detail'),
+    path('verifier/api-keys/<uuid:pk>/usage/', ApiKeyUsageView.as_view(), name='api-key-usage'),
+    path('verifier/api-keys/<uuid:pk>/regenerate/', ApiKeyRegenerateView.as_view(), name='api-key-regenerate'),
+]
