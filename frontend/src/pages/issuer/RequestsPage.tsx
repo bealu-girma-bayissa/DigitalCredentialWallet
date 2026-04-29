@@ -72,8 +72,8 @@ export function IssuerRequestsPage() {
     <div className="p-3 xs:p-4 sm:p-6 md:p-8 space-y-4 xs:space-y-5 sm:space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-xl xs:text-2xl sm:text-3xl font-bold text-gray-900">Request Queue</h1>
-        <p className="text-xs xs:text-sm sm:text-base text-gray-500 mt-0.5 xs:mt-1">Manage credential requests from holders</p>
+        <h1 className="text-xl xs:text-2xl sm:text-3xl font-bold text-slate-900">Request Queue</h1>
+        <p className="text-xs xs:text-sm sm:text-base text-slate-600 mt-0.5 xs:mt-1">Manage credential requests from holders</p>
       </div>
 
       {/* Status Overview Cards */}
@@ -87,23 +87,23 @@ export function IssuerRequestsPage() {
               onClick={() => setFilter(id)}
               className={`p-3 xs:p-4 rounded-lg border-2 transition-all ${
                 isActive
-                  ? 'border-[#009A44] bg-[#009A44]/5'
-                  : 'border-gray-200 hover:border-gray-300 bg-white'
+                  ? 'border-violet-600 bg-violet-50'
+                  : 'border-slate-200 hover:border-slate-300 bg-white'
               }`}
             >
-              <Icon className={`w-4 h-4 xs:w-5 xs:h-5 mx-auto mb-1.5 xs:mb-2 ${isActive ? 'text-[#009A44]' : 'text-gray-400'}`} />
-              <p className={`text-[10px] xs:text-xs font-semibold ${isActive ? 'text-[#009A44]' : 'text-gray-600'}`}>{label}</p>
-              <p className={`text-xs xs:text-sm font-bold mt-1 ${isActive ? 'text-[#009A44]' : 'text-gray-900'}`}>{count}</p>
+              <Icon className={`w-4 h-4 xs:w-5 xs:h-5 mx-auto mb-1.5 xs:mb-2 ${isActive ? 'text-violet-600' : 'text-slate-400'}`} />
+              <p className={`text-[10px] xs:text-xs font-semibold ${isActive ? 'text-violet-600' : 'text-slate-600'}`}>{label}</p>
+              <p className={`text-xs xs:text-sm font-bold mt-1 ${isActive ? 'text-violet-600' : 'text-slate-900'}`}>{count}</p>
             </button>
           );
         })}
       </div>
 
-      <Card className="border-gray-200 shadow-sm">
+      <Card className="border-slate-200 shadow-sm bg-white">
         <CardContent className="p-3 xs:p-4 sm:p-6">
           {/* Search */}
           <div className="relative max-w-full sm:max-w-md mb-4 xs:mb-5">
-            <Search className="absolute left-2.5 xs:left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 xs:w-4.5 xs:h-4.5" />
+            <Search className="absolute left-2.5 xs:left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 xs:w-4.5 xs:h-4.5" />
             <Input 
               placeholder="Search by holder, type, or ID..." 
               value={search} 
@@ -126,7 +126,7 @@ export function IssuerRequestsPage() {
                 return (
                   <div 
                     key={r.id} 
-                    className={`p-3 xs:p-4 border-2 rounded-lg xs:rounded-xl transition-all ${config.bg} border-gray-200 hover:border-[#009A44]/30 hover:shadow-md`}
+                    className={`p-3 xs:p-4 border-2 rounded-lg xs:rounded-xl transition-all ${config.bg} border-slate-200 hover:border-violet-600/30 hover:shadow-md`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                       {/* Left: Icon, Type, Holder */}
@@ -135,9 +135,9 @@ export function IssuerRequestsPage() {
                           <Icon className={`w-4 h-4 xs:w-5 xs:h-5 ${config.color}`} />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-sm xs:text-base text-gray-900 truncate">{r.credential_type_name || 'Credential Request'}</p>
-                          <p className="text-xs xs:text-sm text-gray-600 mt-0.5 truncate">Holder: {r.holder_name || 'Unknown'}</p>
-                          <p className="text-[10px] xs:text-xs text-gray-500 mt-1 font-mono truncate">ID: {r.id}</p>
+                          <p className="font-semibold text-sm xs:text-base text-slate-900 truncate">{r.credential_type_name || 'Credential Request'}</p>
+                          <p className="text-xs xs:text-sm text-slate-600 mt-0.5 truncate">Holder: {r.holder_name || 'Unknown'}</p>
+                          <p className="text-[10px] xs:text-xs text-slate-500 mt-1 font-mono truncate">ID: {r.id}</p>
                         </div>
                       </div>
 
@@ -147,7 +147,7 @@ export function IssuerRequestsPage() {
                           <Badge variant={config.badge} className="text-[10px] xs:text-xs whitespace-nowrap">
                             {config.label}
                           </Badge>
-                          <span className="text-[10px] xs:text-xs text-gray-500 whitespace-nowrap">
+                          <span className="text-[10px] xs:text-xs text-slate-500 whitespace-nowrap">
                             {new Date(r.created_at).toLocaleDateString()}
                           </span>
                         </div>
@@ -166,7 +166,7 @@ export function IssuerRequestsPage() {
                               <Button 
                                 size="sm" 
                                 onClick={() => { setSelected(r); setFulfillOpen(true); }} 
-                                className="h-8 xs:h-9 px-2 xs:px-3 text-xs bg-[#009A44] hover:bg-[#007A35]"
+                                className="h-8 xs:h-9 px-2 xs:px-3 text-xs bg-violet-600 hover:bg-violet-700"
                               >
                                 <CheckCircle className="w-3.5 h-3.5 xs:w-4 xs:h-4" />
                                 <span className="ml-1.5 hidden xs:inline">Approve</span>
@@ -193,38 +193,38 @@ export function IssuerRequestsPage() {
         </CardContent>
       </Card>
 
-      {/* View / Reject Dialog */}
+      {/* View Dialog */}
       <Dialog open={viewOpen} onOpenChange={setViewOpen}>
         <DialogContent className="max-w-full xs:max-w-lg sm:max-w-2xl mx-3 xs:mx-auto">
           <DialogHeader>
-            <DialogTitle className="text-base xs:text-lg sm:text-xl">Request Details</DialogTitle>
+            <DialogTitle className="text-base xs:text-lg sm:text-xl text-slate-900">Request Details</DialogTitle>
           </DialogHeader>
           {selected && (
             <div className="space-y-4 py-2">
               {/* Status and Basic Info */}
-              <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-3">
+              <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-gray-600">Status</span>
+                  <span className="text-sm font-semibold text-slate-600">Status</span>
                   <Badge variant={getStatusConfig(selected.status).badge} className="text-xs">
                     {getStatusConfig(selected.status).label}
                   </Badge>
                 </div>
                 <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 text-sm">
                   <div>
-                    <p className="text-gray-500 text-xs font-semibold mb-1">Request ID</p>
-                    <p className="font-mono text-[10px] xs:text-xs break-all text-gray-900">{selected.id}</p>
+                    <p className="text-slate-600 text-xs font-semibold mb-1">Request ID</p>
+                    <p className="font-mono text-[10px] xs:text-xs break-all text-slate-900">{selected.id}</p>
                   </div>
                   <div>
-                    <p className="text-gray-500 text-xs font-semibold mb-1">Credential Type</p>
-                    <p className="text-gray-900">{selected.credential_type_name}</p>
+                    <p className="text-slate-600 text-xs font-semibold mb-1">Credential Type</p>
+                    <p className="text-slate-900">{selected.credential_type_name}</p>
                   </div>
                   <div>
-                    <p className="text-gray-500 text-xs font-semibold mb-1">Holder</p>
-                    <p className="text-gray-900">{selected.holder_name || 'Unknown'}</p>
+                    <p className="text-slate-600 text-xs font-semibold mb-1">Holder</p>
+                    <p className="text-slate-900">{selected.holder_name || 'Unknown'}</p>
                   </div>
                   <div>
-                    <p className="text-gray-500 text-xs font-semibold mb-1">Requested</p>
-                    <p className="text-gray-900">{new Date(selected.created_at).toLocaleDateString()}</p>
+                    <p className="text-slate-600 text-xs font-semibold mb-1">Requested</p>
+                    <p className="text-slate-900">{new Date(selected.created_at).toLocaleDateString()}</p>
                   </div>
                 </div>
               </div>
@@ -232,12 +232,12 @@ export function IssuerRequestsPage() {
               {/* Identity Claims */}
               {selected.identity_claims && Object.keys(selected.identity_claims).length > 0 && (
                 <div className="bg-blue-50 p-4 rounded-lg border border-blue-200 space-y-2">
-                  <p className="text-sm font-semibold text-gray-900">Holder Identity</p>
+                  <p className="text-sm font-semibold text-slate-900">Holder Identity</p>
                   <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 text-xs">
                     {Object.entries(selected.identity_claims).map(([key, value]: [string, any]) => (
                       <div key={key}>
-                        <span className="text-gray-600 font-semibold">{key}:</span>
-                        <p className="text-gray-900 break-words">{String(value)}</p>
+                        <span className="text-slate-600 font-semibold">{key}:</span>
+                        <p className="text-slate-900 break-words">{String(value)}</p>
                       </div>
                     ))}
                   </div>
@@ -247,12 +247,12 @@ export function IssuerRequestsPage() {
               {/* Additional Claims */}
               {selected.additional_claims && Object.keys(selected.additional_claims).length > 0 && (
                 <div className="bg-purple-50 p-4 rounded-lg border border-purple-200 space-y-2">
-                  <p className="text-sm font-semibold text-gray-900">Additional Information</p>
+                  <p className="text-sm font-semibold text-slate-900">Additional Information</p>
                   <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 text-xs">
                     {Object.entries(selected.additional_claims).map(([key, value]: [string, any]) => (
                       <div key={key}>
-                        <span className="text-gray-600 font-semibold">{key}:</span>
-                        <p className="text-gray-900 break-words">{String(value)}</p>
+                        <span className="text-slate-600 font-semibold">{key}:</span>
+                        <p className="text-slate-900 break-words">{String(value)}</p>
                       </div>
                     ))}
                   </div>
@@ -261,8 +261,8 @@ export function IssuerRequestsPage() {
 
               {/* Rejection Reason Input */}
               {selected.status === 'pending' && (
-                <div className="space-y-2 pt-3 border-t">
-                  <label className="text-sm font-semibold text-gray-900">Rejection Reason (if rejecting)</label>
+                <div className="space-y-2 pt-3 border-t border-slate-200">
+                  <label className="text-sm font-semibold text-slate-900">Rejection Reason (if rejecting)</label>
                   <Input 
                     placeholder="Explain why this request is being rejected..." 
                     value={rejectReason} 
@@ -274,9 +274,9 @@ export function IssuerRequestsPage() {
 
               {/* Rejection Reason Display */}
               {selected.status === 'rejected' && selected.rejection_reason && (
-                <div className="bg-red-50 p-4 rounded-lg border border-red-200 space-y-2">
-                  <p className="text-sm font-semibold text-gray-900">Rejection Reason</p>
-                  <p className="text-sm text-gray-700">{selected.rejection_reason}</p>
+                <div className="bg-rose-50 p-4 rounded-lg border border-rose-200 space-y-2">
+                  <p className="text-sm font-semibold text-slate-900">Rejection Reason</p>
+                  <p className="text-sm text-slate-700">{selected.rejection_reason}</p>
                 </div>
               )}
             </div>
@@ -289,7 +289,7 @@ export function IssuerRequestsPage() {
               <>
                 <Button 
                   onClick={handleApprove} 
-                  className="w-full xs:w-auto h-9 xs:h-10 text-xs xs:text-sm bg-[#009A44] hover:bg-[#007A35]"
+                  className="w-full xs:w-auto h-9 xs:h-10 text-xs xs:text-sm bg-violet-600 hover:bg-violet-700"
                 >
                   <CheckCircle className="w-3.5 h-3.5 xs:w-4 xs:h-4 mr-1.5 xs:mr-2" />
                   Approve

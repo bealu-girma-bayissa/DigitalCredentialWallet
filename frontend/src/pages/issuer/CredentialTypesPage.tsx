@@ -132,19 +132,19 @@ export function IssuerCredentialTypesPage() {
       {/* Header - Mobile-first responsive */}
       <div className="flex flex-col xs:flex-row xs:items-center xs:justify-between gap-3 xs:gap-4">
         <div>
-          <h1 className="text-xl xs:text-2xl sm:text-3xl font-bold text-gray-900">Credential Types</h1>
-          <p className="text-xs xs:text-sm sm:text-base text-gray-500 mt-0.5 xs:mt-1">Define credential categories</p>
+          <h1 className="text-xl xs:text-2xl sm:text-3xl font-bold text-slate-900">Credential Types</h1>
+          <p className="text-xs xs:text-sm sm:text-base text-slate-600 mt-0.5 xs:mt-1">Define credential categories</p>
         </div>
-        <Button onClick={() => setCreateOpen(true)} className="w-full xs:w-auto bg-[#009A44] hover:bg-[#007A35] h-9 xs:h-10 sm:h-11 text-xs xs:text-sm">
+        <Button onClick={() => setCreateOpen(true)} className="w-full xs:w-auto bg-violet-600 hover:bg-violet-700 h-9 xs:h-10 sm:h-11 text-xs xs:text-sm">
           <Plus className="w-4 h-4 xs:w-4.5 xs:h-4.5 mr-1.5 xs:mr-2" /> Create Type
         </Button>
       </div>
 
-      <Card className="border-gray-200 shadow-sm">
+      <Card className="border-slate-200 shadow-sm bg-white">
         <CardContent className="p-3 xs:p-4 sm:p-6">
           {/* Search - Responsive */}
           <div className="relative max-w-full sm:max-w-md mb-3 xs:mb-4">
-            <Search className="absolute left-2.5 xs:left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 xs:w-4.5 xs:h-4.5" />
+            <Search className="absolute left-2.5 xs:left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 xs:w-4.5 xs:h-4.5" />
             <Input 
               placeholder="Search types..." 
               value={search} 
@@ -158,11 +158,11 @@ export function IssuerCredentialTypesPage() {
           ) : (
             <div className="space-y-2 xs:space-y-3">
               {filtered.map((t: any) => (
-                <div key={t.id} className="p-3 xs:p-4 border border-gray-200 rounded-lg xs:rounded-xl hover:border-[#009A44]/30 hover:shadow-md transition-all duration-200">
+                <div key={t.id} className="p-3 xs:p-4 border border-slate-200 rounded-lg xs:rounded-xl hover:border-violet-600/30 hover:shadow-md transition-all duration-200">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm xs:text-base text-gray-900 truncate">{t.name}</p>
-                      <p className="text-xs xs:text-sm text-gray-500 mt-1 line-clamp-2">{t.description}</p>
+                      <p className="font-semibold text-sm xs:text-base text-slate-900 truncate">{t.name}</p>
+                      <p className="text-xs xs:text-sm text-slate-600 mt-1 line-clamp-2">{t.description}</p>
                       <div className="flex gap-1.5 xs:gap-2 mt-2 flex-wrap">
                         <Badge variant="outline" className="text-[10px] xs:text-xs">{t.version}</Badge>
                         <Badge className="text-[10px] xs:text-xs">{t.format}</Badge>
@@ -191,23 +191,23 @@ export function IssuerCredentialTypesPage() {
 
       {/* View Dialog */}
       <Dialog open={viewOpen} onOpenChange={setViewOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>Type Details</DialogTitle></DialogHeader>
+        <DialogContent className="max-w-lg bg-white">
+          <DialogHeader><DialogTitle className="text-slate-900">Type Details</DialogTitle></DialogHeader>
           {selected && (
             <div className="space-y-3 py-2">
               <div className="grid grid-cols-2 gap-2 text-sm">
-                <span className="text-gray-500">Name</span><span className="font-medium">{selected.name}</span>
-                <span className="text-gray-500">Description</span><span>{selected.description}</span>
-                <span className="text-gray-500">Version</span><span>{selected.version}</span>
-                <span className="text-gray-500">Format</span><span>{selected.format}</span>
+                <span className="text-slate-600">Name</span><span className="font-medium text-slate-900">{selected.name}</span>
+                <span className="text-slate-600">Description</span><span className="text-slate-900">{selected.description}</span>
+                <span className="text-slate-600">Version</span><span className="text-slate-900">{selected.version}</span>
+                <span className="text-slate-600">Format</span><span className="text-slate-900">{selected.format}</span>
               </div>
               {selected.schema_data?.properties && (
-                <div className="mt-4"><p className="text-gray-500 mb-2">Schema Fields</p>
-                  <div className="bg-gray-50 p-3 rounded-lg border">
+                <div className="mt-4"><p className="text-slate-600 mb-2">Schema Fields</p>
+                  <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
                     {Object.entries(selected.schema_data.properties).map(([name, config]: [string, any]) => (
                       <div key={name} className="flex justify-between text-sm py-1">
-                        <span className="font-medium">{name}</span>
-                        <span className="text-gray-500">{config.type} {(selected.schema_data.required || []).includes(name) && '(required)'}</span>
+                        <span className="font-medium text-slate-900">{name}</span>
+                        <span className="text-slate-600">{config.type} {(selected.schema_data.required || []).includes(name) && '(required)'}</span>
                       </div>
                     ))}
                   </div>
@@ -221,8 +221,8 @@ export function IssuerCredentialTypesPage() {
 
       {/* Edit Dialog */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>Edit Credential Type</DialogTitle></DialogHeader>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto bg-white">
+          <DialogHeader><DialogTitle className="text-slate-900">Edit Credential Type</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({...form, name: e.target.value})} /></div>
@@ -232,7 +232,7 @@ export function IssuerCredentialTypesPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Format</Label>
-                <select className="w-full h-10 px-3 border rounded-lg" value={form.format} onChange={(e) => setForm({...form, format: e.target.value})}>
+                <select className="w-full h-10 px-3 border border-slate-300 rounded-lg bg-white text-slate-900" value={form.format} onChange={(e) => setForm({...form, format: e.target.value})}>
                   <option value="JWT_VC">JWT VC</option>
                   <option value="LDP_VC">JSON-LD</option>
                   <option value="SD_JWT">SD-JWT</option>
@@ -241,7 +241,7 @@ export function IssuerCredentialTypesPage() {
               </div>
               <div className="space-y-2">
                 <Label>Allowed Organization Type *</Label>
-                <select className="w-full h-10 px-3 border rounded-lg" value={form.allowed_organization_type} onChange={(e) => setForm({...form, allowed_organization_type: e.target.value})}>
+                <select className="w-full h-10 px-3 border border-slate-300 rounded-lg bg-white text-slate-900" value={form.allowed_organization_type} onChange={(e) => setForm({...form, allowed_organization_type: e.target.value})}>
                   <option value="">Select Type</option>
                   {orgTypes.map((t: any) => {
                     const optionValue = t?.name ?? t?.id;
@@ -256,15 +256,15 @@ export function IssuerCredentialTypesPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
-            <Button onClick={handleEdit} disabled={saving}>{saving ? 'Saving...' : <>Save <Save size={16} className="ml-2" /></>}</Button>
+            <Button onClick={handleEdit} disabled={saving} className="bg-violet-600 hover:bg-violet-700">{saving ? 'Saving...' : <>Save <Save size={16} className="ml-2" /></>}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Create Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>Create Credential Type</DialogTitle></DialogHeader>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto bg-white">
+          <DialogHeader><DialogTitle className="text-slate-900">Create Credential Type</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({...form, name: e.target.value})} placeholder="Type name" /></div>
@@ -274,7 +274,7 @@ export function IssuerCredentialTypesPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Format</Label>
-                <select className="w-full h-10 px-3 border rounded-lg" value={form.format} onChange={(e) => setForm({...form, format: e.target.value})}>
+                <select className="w-full h-10 px-3 border border-slate-300 rounded-lg bg-white text-slate-900" value={form.format} onChange={(e) => setForm({...form, format: e.target.value})}>
                   <option value="JWT_VC">JWT VC</option>
                   <option value="LDP_VC">JSON-LD</option>
                   <option value="SD_JWT">SD-JWT</option>
@@ -283,7 +283,7 @@ export function IssuerCredentialTypesPage() {
               </div>
               <div className="space-y-2">
                 <Label>Allowed Organization Type *</Label>
-                <select className="w-full h-10 px-3 border rounded-lg" value={form.allowed_organization_type} onChange={(e) => setForm({...form, allowed_organization_type: e.target.value})}>
+                <select className="w-full h-10 px-3 border border-slate-300 rounded-lg bg-white text-slate-900" value={form.allowed_organization_type} onChange={(e) => setForm({...form, allowed_organization_type: e.target.value})}>
                   <option value="">Select Type</option>
                   {orgTypes.map((t: any) => {
                     const optionValue = t?.name ?? t?.id;
@@ -298,7 +298,7 @@ export function IssuerCredentialTypesPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
-            <Button onClick={handleCreate} disabled={saving}>{saving ? 'Saving...' : <>Save <Save size={16} className="ml-2" /></>}</Button>
+            <Button onClick={handleCreate} disabled={saving} className="bg-violet-600 hover:bg-violet-700">{saving ? 'Saving...' : <>Save <Save size={16} className="ml-2" /></>}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

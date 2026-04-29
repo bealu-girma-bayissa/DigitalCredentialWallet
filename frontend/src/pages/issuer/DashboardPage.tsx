@@ -18,7 +18,8 @@ import {
   FileCheck,
   TrendingUp,
   Shield,
-  Users
+  Users,
+  Clock
 } from 'lucide-react';
 
 export function IssuerDashboardPage() {
@@ -40,21 +41,21 @@ export function IssuerDashboardPage() {
   );
 
   return (
-    <div className="space-y-8 p-6 lg:p-8">
+    <div className="space-y-8 p-6 lg:p-8 bg-slate-50 min-h-screen">
       {/* Header Section */}
-      <div className="flex items-start justify-between gap-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-bold text-gray-900">Issuer Dashboard</h1>
-          <p className="text-gray-600 mt-2">
-            Manage and issue verified digital credentials.
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900">Issuer Dashboard</h1>
+          <p className="text-slate-600 mt-2 text-sm sm:text-base">
+            Manage and issue verified digital credentials
           </p>
         </div>
         <Button 
           onClick={() => navigate('/issuer/issue')} 
-          className="gap-2 bg-[#009A44] hover:bg-[#007A35] text-white font-semibold py-6 px-6"
+          className="gap-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold py-5 sm:py-6 px-5 sm:px-6 shadow-lg hover:shadow-xl transition-all"
         >
           <Plus className="w-5 h-5" />
-          Issue Credential
+          <span>Issue Credential</span>
         </Button>
       </div>
 
@@ -67,7 +68,9 @@ export function IssuerDashboardPage() {
                 <p className="text-sm text-blue-600 font-semibold uppercase">Total Credentials</p>
                 <p className="text-3xl font-bold text-blue-900 mt-2">{stats.totalCredentials || 0}</p>
               </div>
-              <div className="text-4xl text-blue-200">📋</div>
+              <div className="p-3 bg-blue-200/50 rounded-full">
+                <FileText className="w-8 h-8 text-blue-600" />
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -79,7 +82,9 @@ export function IssuerDashboardPage() {
                 <p className="text-sm text-green-600 font-semibold uppercase">Active</p>
                 <p className="text-3xl font-bold text-green-900 mt-2">{stats.activeCredentials || 0}</p>
               </div>
-              <div className="text-4xl text-green-200">✅</div>
+              <div className="p-3 bg-green-200/50 rounded-full">
+                <CheckCircle className="w-8 h-8 text-green-600" />
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -91,7 +96,9 @@ export function IssuerDashboardPage() {
                 <p className="text-sm text-red-600 font-semibold uppercase">Revoked</p>
                 <p className="text-3xl font-bold text-red-900 mt-2">{stats.revokedCredentials || 0}</p>
               </div>
-              <div className="text-4xl text-red-200">❌</div>
+              <div className="p-3 bg-red-200/50 rounded-full">
+                <XCircle className="w-8 h-8 text-red-600" />
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -103,7 +110,9 @@ export function IssuerDashboardPage() {
                 <p className="text-sm text-purple-600 font-semibold uppercase">Pending Requests</p>
                 <p className="text-3xl font-bold text-purple-900 mt-2">{stats.pendingRequests || 0}</p>
               </div>
-              <div className="text-4xl text-purple-200">⏳</div>
+              <div className="p-3 bg-purple-200/50 rounded-full">
+                <Clock className="w-8 h-8 text-purple-600" />
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -114,56 +123,56 @@ export function IssuerDashboardPage() {
         {/* Left: Quick Actions & Recent Activity */}
         <div className="lg:col-span-2 space-y-6">
           {/* Quick Actions */}
-          <Card className="border-l-4 border-l-[#009A44] shadow-lg">
-            <CardHeader className="bg-gradient-to-r from-[#009A44]/5 to-transparent pb-6">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-[#009A44]" />
+          <Card className="shadow-sm border-2 border-violet-100 bg-white">
+            <CardHeader className="bg-gradient-to-r from-violet-50 to-transparent pb-6 border-b border-slate-200">
+              <CardTitle className="text-lg flex items-center gap-2 text-slate-900">
+                <TrendingUp className="w-5 h-5 text-violet-600" />
                 Quick Actions
               </CardTitle>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-3">
+            <CardContent className="grid grid-cols-2 gap-3 pt-6">
               <Button
                 variant="outline"
-                className="justify-start gap-2 h-auto py-3 border-[#009A44]/20 hover:bg-[#009A44]/5"
+                className="justify-start gap-2 h-auto py-3 border-violet-200 hover:bg-violet-50 bg-violet-50/50"
                 onClick={() => navigate('/issuer/issue')}
               >
-                <Plus className="w-4 h-4 text-[#009A44]" />
+                <Plus className="w-4 h-4 text-violet-600" />
                 <div className="text-left">
-                  <p className="font-semibold text-sm">Issue Credential</p>
-                  <p className="text-xs text-gray-600">Create new</p>
+                  <p className="font-semibold text-sm text-slate-800">Issue Credential</p>
+                  <p className="text-xs text-slate-600">Create new</p>
                 </div>
               </Button>
               <Button
                 variant="outline"
-                className="justify-start gap-2 h-auto py-3 border-[#009A44]/20 hover:bg-[#009A44]/5"
+                className="justify-start gap-2 h-auto py-3 border-violet-200 hover:bg-violet-50 bg-violet-50/50"
                 onClick={() => navigate('/issuer/requests')}
               >
-                <Activity className="w-4 h-4 text-[#009A44]" />
+                <Activity className="w-4 h-4 text-violet-600" />
                 <div className="text-left">
-                  <p className="font-semibold text-sm">Request Queue</p>
-                  <p className="text-xs text-gray-600">{stats.pendingRequests || 0} pending</p>
+                  <p className="font-semibold text-sm text-slate-800">Request Queue</p>
+                  <p className="text-xs text-slate-600">{stats.pendingRequests || 0} pending</p>
                 </div>
               </Button>
               <Button
                 variant="outline"
-                className="justify-start gap-2 h-auto py-3 border-[#009A44]/20 hover:bg-[#009A44]/5"
+                className="justify-start gap-2 h-auto py-3 border-violet-200 hover:bg-violet-50 bg-violet-50/50"
                 onClick={() => navigate('/issuer/credentials')}
               >
-                <FileText className="w-4 h-4 text-[#009A44]" />
+                <FileText className="w-4 h-4 text-violet-600" />
                 <div className="text-left">
-                  <p className="font-semibold text-sm">View Credentials</p>
-                  <p className="text-xs text-gray-600">Manage all</p>
+                  <p className="font-semibold text-sm text-slate-800">View Credentials</p>
+                  <p className="text-xs text-slate-600">Manage all</p>
                 </div>
               </Button>
               <Button
                 variant="outline"
-                className="justify-start gap-2 h-auto py-3 border-[#009A44]/20 hover:bg-[#009A44]/5"
+                className="justify-start gap-2 h-auto py-3 border-violet-200 hover:bg-violet-50 bg-violet-50/50"
                 onClick={() => navigate('/issuer/reports')}
               >
-                <BarChart3 className="w-4 h-4 text-[#009A44]" />
+                <BarChart3 className="w-4 h-4 text-violet-600" />
                 <div className="text-left">
-                  <p className="font-semibold text-sm">Reports</p>
-                  <p className="text-xs text-gray-600">Analytics</p>
+                  <p className="font-semibold text-sm text-slate-800">Reports</p>
+                  <p className="text-xs text-slate-600">Analytics</p>
                 </div>
               </Button>
             </CardContent>
@@ -171,14 +180,14 @@ export function IssuerDashboardPage() {
 
           {/* Menu Cards */}
           <div className="grid md:grid-cols-2 gap-4">
-            <Card className="border-l-4 border-l-[#009A44]">
-              <CardHeader className="bg-gradient-to-r from-[#009A44]/5 to-transparent pb-4">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-[#009A44]" />
+            <Card className="shadow-sm border-2 border-violet-100 bg-white">
+              <CardHeader className="bg-gradient-to-r from-violet-50 to-transparent pb-4 border-b border-slate-200">
+                <CardTitle className="text-base flex items-center gap-2 text-slate-900">
+                  <FileText className="w-5 h-5 text-violet-600" />
                   Credential Management
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-2">
+              <CardContent className="space-y-2 pt-4">
                 {[
                   { label: 'View All Credentials', path: '/issuer/credentials' },
                   { label: 'Issue New', path: '/issuer/issue' },
@@ -187,7 +196,7 @@ export function IssuerDashboardPage() {
                   <Button 
                     key={i}
                     variant="ghost" 
-                    className="w-full justify-between text-gray-700 hover:text-[#009A44] hover:bg-[#009A44]/5"
+                    className="w-full justify-between text-slate-700 hover:text-violet-600 hover:bg-violet-50"
                     onClick={() => navigate(item.path)}
                   >
                     <span>{item.label}</span>
@@ -197,14 +206,14 @@ export function IssuerDashboardPage() {
               </CardContent>
             </Card>
 
-            <Card className="border-l-4 border-l-[#009A44]">
-              <CardHeader className="bg-gradient-to-r from-[#009A44]/5 to-transparent pb-4">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Layers className="w-5 h-5 text-[#009A44]" />
+            <Card className="shadow-sm border-2 border-violet-100 bg-white">
+              <CardHeader className="bg-gradient-to-r from-violet-50 to-transparent pb-4 border-b border-slate-200">
+                <CardTitle className="text-base flex items-center gap-2 text-slate-900">
+                  <Layers className="w-5 h-5 text-violet-600" />
                   Configuration
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-2">
+              <CardContent className="space-y-2 pt-4">
                 {[
                   { label: 'Credential Types', path: '/issuer/credential-types' },
                   { label: 'Templates', path: '/issuer/templates' },
@@ -213,7 +222,7 @@ export function IssuerDashboardPage() {
                   <Button 
                     key={i}
                     variant="ghost" 
-                    className="w-full justify-between text-gray-700 hover:text-[#009A44] hover:bg-[#009A44]/5"
+                    className="w-full justify-between text-slate-700 hover:text-violet-600 hover:bg-violet-50"
                     onClick={() => navigate(item.path)}
                   >
                     <span>{item.label}</span>
@@ -228,52 +237,52 @@ export function IssuerDashboardPage() {
         {/* Right: Security & Organization Info */}
         <div className="space-y-6">
           {/* Organization Info */}
-          <Card className="border-l-4 border-l-[#009A44]">
-            <CardHeader className="bg-gradient-to-r from-[#009A44]/5 to-transparent pb-4">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Users className="w-5 h-5 text-[#009A44]" />
+          <Card className="shadow-sm border-2 border-violet-100 bg-white">
+            <CardHeader className="bg-gradient-to-r from-violet-50 to-transparent pb-4 border-b border-slate-200">
+              <CardTitle className="text-base flex items-center gap-2 text-slate-900">
+                <Users className="w-5 h-5 text-violet-600" />
                 Organization
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-3 pt-4">
               <div>
-                <p className="text-xs font-semibold text-gray-600 uppercase">Name</p>
-                <p className="text-sm font-medium text-gray-900 mt-1">{user?.organization?.name || 'N/A'}</p>
+                <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Name</p>
+                <p className="text-sm font-medium text-slate-900 mt-1">{user?.organization?.name || 'N/A'}</p>
               </div>
-              <div>
-                <p className="text-xs font-semibold text-gray-600 uppercase">Status</p>
-                <Badge className="mt-1 bg-green-100 text-green-800 font-semibold">Approved</Badge>
+              <div className="pt-3 border-t border-slate-200">
+                <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Status</p>
+                <Badge className="mt-1 bg-emerald-100 text-emerald-800 font-semibold border border-emerald-200">Approved</Badge>
               </div>
-              <div>
-                <p className="text-xs font-semibold text-gray-600 uppercase">Role</p>
-                <p className="text-sm font-medium text-gray-900 mt-1 capitalize">{user?.role || 'N/A'}</p>
+              <div className="pt-3 border-t border-slate-200">
+                <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Role</p>
+                <p className="text-sm font-medium text-slate-900 mt-1 capitalize">{user?.role || 'N/A'}</p>
               </div>
             </CardContent>
           </Card>
 
           {/* Security Card */}
-          <Card className="bg-gradient-to-br from-slate-900 to-slate-800 border-0 text-white">
+          <Card className="bg-gradient-to-br from-violet-600 to-violet-700 border-0 text-white shadow-lg">
             <CardContent className="pt-6 space-y-4">
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <Shield className="w-5 h-5 text-[#009A44]" />
-                  <h3 className="font-bold">Secure Issuance</h3>
+                  <Shield className="w-5 h-5 text-violet-200" />
+                  <h3 className="font-bold text-white">Secure Issuance</h3>
                 </div>
-                <p className="text-sm text-gray-300">
+                <p className="text-sm text-violet-100">
                   All credentials are digitally signed and encrypted for maximum security.
                 </p>
               </div>
-              <div className="pt-4 border-t border-slate-700 space-y-2">
-                <div className="flex items-center gap-2 text-sm">
-                  <CheckCircle className="w-4 h-4 text-[#009A44]" />
+              <div className="pt-4 border-t border-violet-500 space-y-2">
+                <div className="flex items-center gap-2 text-sm text-violet-50">
+                  <CheckCircle className="w-4 h-4 text-violet-200" />
                   <span>Digital signatures</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <CheckCircle className="w-4 h-4 text-[#009A44]" />
+                <div className="flex items-center gap-2 text-sm text-violet-50">
+                  <CheckCircle className="w-4 h-4 text-violet-200" />
                   <span>Audit trail</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <CheckCircle className="w-4 h-4 text-[#009A44]" />
+                <div className="flex items-center gap-2 text-sm text-violet-50">
+                  <CheckCircle className="w-4 h-4 text-violet-200" />
                   <span>Revocation support</span>
                 </div>
               </div>
@@ -284,27 +293,27 @@ export function IssuerDashboardPage() {
 
       {/* Recent Activity */}
       {stats.recentActivity && stats.recentActivity.length > 0 && (
-        <Card className="border-l-4 border-l-[#009A44]">
-          <CardHeader className="bg-gradient-to-r from-[#009A44]/5 to-transparent pb-4">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Activity className="w-5 h-5 text-[#009A44]" />
+        <Card className="shadow-sm border-2 border-violet-100 bg-white">
+          <CardHeader className="bg-gradient-to-r from-violet-50 to-transparent pb-4 border-b border-slate-200">
+            <CardTitle className="text-lg flex items-center gap-2 text-slate-900">
+              <Activity className="w-5 h-5 text-violet-600" />
               Recent Activity
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-3 pt-4">
             {stats.recentActivity.slice(0, 5).map((activity: any, i: number) => (
-              <div key={i} className="flex items-start justify-between py-3 border-b border-gray-200 last:border-b-0">
+              <div key={i} className="flex items-start justify-between py-3 border-b border-slate-200 last:border-b-0">
                 <div className="flex items-start gap-3 flex-1">
-                  {activity.type === 'issued' && <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />}
-                  {activity.type === 'revoked' && <XCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />}
-                  {activity.type === 'request_approved' && <FileCheck className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />}
-                  {activity.type === 'request_rejected' && <XCircle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />}
+                  {activity.type === 'issued' && <CheckCircle className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />}
+                  {activity.type === 'revoked' && <XCircle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />}
+                  {activity.type === 'request_approved' && <FileCheck className="w-5 h-5 text-indigo-600 flex-shrink-0 mt-0.5" />}
+                  {activity.type === 'request_rejected' && <XCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />}
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-900">{activity.description}</p>
-                    {activity.user && <p className="text-xs text-gray-600 mt-1">by {activity.user}</p>}
+                    <p className="text-sm font-medium text-slate-900">{activity.description}</p>
+                    {activity.user && <p className="text-xs text-slate-600 mt-1">by {activity.user}</p>}
                   </div>
                 </div>
-                <span className="text-xs text-gray-500 flex-shrink-0 ml-2">{activity.timestamp}</span>
+                <span className="text-xs text-slate-500 flex-shrink-0 ml-2">{activity.timestamp}</span>
               </div>
             ))}
           </CardContent>

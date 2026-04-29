@@ -68,8 +68,8 @@ export const IssuerSettingsPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#009A44] mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading organization details...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-violet-600 mx-auto mb-4"></div>
+          <p className="text-slate-600">Loading organization details...</p>
         </div>
       </div>
     );
@@ -78,11 +78,11 @@ export const IssuerSettingsPage: React.FC = () => {
   if (!organization) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Card className="w-full max-w-md">
+        <Card className="w-full max-w-md bg-white">
           <CardContent className="pt-6 text-center">
-            <Building2 size={48} className="mx-auto mb-4 text-gray-400" />
-            <p className="text-gray-600 mb-4">No organization found</p>
-            <Button className="bg-[#009A44] hover:bg-[#007A35]">Create Organization</Button>
+            <Building2 size={48} className="mx-auto mb-4 text-slate-400" />
+            <p className="text-slate-600 mb-4">No organization found</p>
+            <Button className="bg-violet-600 hover:bg-violet-700">Create Organization</Button>
           </CardContent>
         </Card>
       </div>
@@ -90,21 +90,21 @@ export const IssuerSettingsPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-screen bg-slate-50 py-8 px-4">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Organization Settings</h1>
-          <p className="text-gray-600">Manage your organization information and details</p>
+          <h1 className="text-3xl font-bold text-slate-900 mb-2">Organization Settings</h1>
+          <p className="text-slate-600">Manage your organization information and details</p>
         </div>
 
         {/* Organization Overview */}
-        <Card className="mb-6 border-l-4 border-l-[#009A44]">
+        <Card className="mb-6 border-l-4 border-l-violet-600 bg-white">
           <CardHeader>
             <div className="flex items-start justify-between">
               <div>
-                <CardTitle className="text-2xl flex items-center gap-2">
-                  <Building2 size={28} className="text-[#009A44]" />
+                <CardTitle className="text-2xl flex items-center gap-2 text-slate-900">
+                  <Building2 size={28} className="text-violet-600" />
                   {organization.name}
                 </CardTitle>
               </div>
@@ -115,54 +115,54 @@ export const IssuerSettingsPage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Organization Type */}
               <div>
-                <p className="text-sm font-semibold text-gray-600 mb-1">Organization Type</p>
-                <p className="text-lg text-gray-900">{organization.organization_type}</p>
+                <p className="text-sm font-semibold text-slate-600 mb-1">Organization Type</p>
+                <p className="text-lg text-slate-900">{organization.organization_type}</p>
               </div>
 
               {/* Registration Number */}
               {organization.registration_number && (
                 <div>
-                  <p className="text-sm font-semibold text-gray-600 mb-1">Registration Number</p>
-                  <p className="text-lg text-gray-900">{organization.registration_number}</p>
+                  <p className="text-sm font-semibold text-slate-600 mb-1">Registration Number</p>
+                  <p className="text-lg text-slate-900">{organization.registration_number}</p>
                 </div>
               )}
 
               {/* Created Date */}
               <div>
-                <p className="text-sm font-semibold text-gray-600 mb-1">Created Date</p>
-                <p className="text-lg text-gray-900">{organization.created_at ? new Date(organization.created_at).toLocaleDateString() : 'N/A'}</p>
+                <p className="text-sm font-semibold text-slate-600 mb-1">Created Date</p>
+                <p className="text-lg text-slate-900">{organization.created_at ? new Date(organization.created_at).toLocaleDateString() : 'N/A'}</p>
               </div>
 
               {/* Status */}
               <div>
-                <p className="text-sm font-semibold text-gray-600 mb-1">Registration Status</p>
-                <p className="text-lg text-gray-900 capitalize">{organization.status ? organization.status.replace('_', ' ') : 'Pending'}</p>
+                <p className="text-sm font-semibold text-slate-600 mb-1">Registration Status</p>
+                <p className="text-lg text-slate-900 capitalize">{organization.status ? organization.status.replace('_', ' ') : 'Pending'}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
         {/* Contact Information */}
-        <Card className="mb-6">
+        <Card className="mb-6 bg-white">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Mail size={20} className="text-[#009A44]" />
+            <CardTitle className="flex items-center gap-2 text-slate-900">
+              <Mail size={20} className="text-violet-600" />
               Contact Information
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <p className="text-sm font-semibold text-gray-600 mb-2">Official Email</p>
-                <a href={`mailto:${organization.official_email}`} className="text-[#009A44] hover:underline flex items-center gap-2">
+                <p className="text-sm font-semibold text-slate-600 mb-2">Official Email</p>
+                <a href={`mailto:${organization.official_email}`} className="text-violet-600 hover:underline flex items-center gap-2">
                   <Mail size={16} />
                   {organization.official_email}
                 </a>
               </div>
 
               <div>
-                <p className="text-sm font-semibold text-gray-600 mb-2">Official Phone</p>
-                <a href={`tel:${organization.official_phone}`} className="text-[#009A44] hover:underline flex items-center gap-2">
+                <p className="text-sm font-semibold text-slate-600 mb-2">Official Phone</p>
+                <a href={`tel:${organization.official_phone}`} className="text-violet-600 hover:underline flex items-center gap-2">
                   <Phone size={16} />
                   {organization.official_phone}
                 </a>
@@ -170,8 +170,8 @@ export const IssuerSettingsPage: React.FC = () => {
 
               {organization.website_url && (
                 <div>
-                  <p className="text-sm font-semibold text-gray-600 mb-2">Website</p>
-                  <a href={organization.website_url} target="_blank" rel="noopener noreferrer" className="text-[#009A44] hover:underline flex items-center gap-2">
+                  <p className="text-sm font-semibold text-slate-600 mb-2">Website</p>
+                  <a href={organization.website_url} target="_blank" rel="noopener noreferrer" className="text-violet-600 hover:underline flex items-center gap-2">
                     <Globe size={16} />
                     {organization.website_url}
                   </a>
@@ -182,28 +182,28 @@ export const IssuerSettingsPage: React.FC = () => {
         </Card>
 
         {/* Location Information */}
-        <Card className="mb-6">
+        <Card className="mb-6 bg-white">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <MapPin size={20} className="text-[#009A44]" />
+            <CardTitle className="flex items-center gap-2 text-slate-900">
+              <MapPin size={20} className="text-violet-600" />
               Location
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <p className="text-sm font-semibold text-gray-600 mb-2">Country</p>
-                <p className="text-gray-900">{organization.country}</p>
+                <p className="text-sm font-semibold text-slate-600 mb-2">Country</p>
+                <p className="text-slate-900">{organization.country}</p>
               </div>
 
               <div>
-                <p className="text-sm font-semibold text-gray-600 mb-2">City</p>
-                <p className="text-gray-900">{organization.city}</p>
+                <p className="text-sm font-semibold text-slate-600 mb-2">City</p>
+                <p className="text-slate-900">{organization.city}</p>
               </div>
 
               <div className="md:col-span-2">
-                <p className="text-sm font-semibold text-gray-600 mb-2">Address</p>
-                <p className="text-gray-900">{organization.address}</p>
+                <p className="text-sm font-semibold text-slate-600 mb-2">Address</p>
+                <p className="text-slate-900">{organization.address}</p>
               </div>
             </div>
           </CardContent>
@@ -211,24 +211,24 @@ export const IssuerSettingsPage: React.FC = () => {
 
         {/* Use Case Information */}
         {organization.use_case_description && (
-          <Card className="mb-6">
+          <Card className="mb-6 bg-white">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileText size={20} className="text-[#009A44]" />
+              <CardTitle className="flex items-center gap-2 text-slate-900">
+                <FileText size={20} className="text-violet-600" />
                 Use Case
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-900 leading-relaxed">{organization.use_case_description}</p>
+              <p className="text-slate-900 leading-relaxed">{organization.use_case_description}</p>
             </CardContent>
           </Card>
         )}
 
         {/* Authorization Status */}
-        <Card>
+        <Card className="bg-white">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CheckCircle2 size={20} className="text-[#009A44]" />
+            <CardTitle className="flex items-center gap-2 text-slate-900">
+              <CheckCircle2 size={20} className="text-violet-600" />
               Authorization Status
             </CardTitle>
           </CardHeader>
@@ -236,18 +236,18 @@ export const IssuerSettingsPage: React.FC = () => {
             <div className="flex items-center gap-3">
               {organization.is_authorized_representative ? (
                 <>
-                  <CheckCircle2 size={24} className="text-green-600" />
+                  <CheckCircle2 size={24} className="text-emerald-600" />
                   <div>
-                    <p className="font-semibold text-green-900">Authorized Representative</p>
-                    <p className="text-sm text-green-700">You are authorized to represent this organization</p>
+                    <p className="font-semibold text-emerald-900">Authorized Representative</p>
+                    <p className="text-sm text-emerald-700">You are authorized to represent this organization</p>
                   </div>
                 </>
               ) : (
                 <>
-                  <Clock size={24} className="text-yellow-600" />
+                  <Clock size={24} className="text-amber-600" />
                   <div>
-                    <p className="font-semibold text-yellow-900">Pending Authorization</p>
-                    <p className="text-sm text-yellow-700">Authorization status pending</p>
+                    <p className="font-semibold text-amber-900">Pending Authorization</p>
+                    <p className="text-sm text-amber-700">Authorization status pending</p>
                   </div>
                 </>
               )}

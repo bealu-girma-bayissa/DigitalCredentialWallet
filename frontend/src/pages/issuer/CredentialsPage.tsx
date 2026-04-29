@@ -70,7 +70,7 @@ export function IssuerCredentialsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div><h1 className="text-2xl font-bold">Credentials</h1><p className="text-gray-500">Manage issued credentials</p></div>
+        <div><h1 className="text-2xl font-bold text-slate-900">Credentials</h1><p className="text-slate-600">Manage issued credentials</p></div>
         <div className="flex gap-2">
           <Button variant="outline"><Download size={16} className="mr-2" />Export</Button>
         </div>
@@ -79,15 +79,15 @@ export function IssuerCredentialsPage() {
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: 'Total', value: stats.total, color: 'text-gray-900', icon: FileText },
-          { label: 'Active', value: stats.active, color: 'text-green-600', icon: CheckCircle },
-          { label: 'Revoked', value: stats.revoked, color: 'text-red-600', icon: XCircle },
-          { label: 'Expired', value: stats.expired, color: 'text-gray-500', icon: Clock },
+          { label: 'Total', value: stats.total, color: 'text-slate-900', icon: FileText },
+          { label: 'Active', value: stats.active, color: 'text-emerald-600', icon: CheckCircle },
+          { label: 'Revoked', value: stats.revoked, color: 'text-rose-600', icon: XCircle },
+          { label: 'Expired', value: stats.expired, color: 'text-slate-500', icon: Clock },
         ].map((stat, i) => (
-          <Card key={i} className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => setFilter(stat.label.toLowerCase())}>
+          <Card key={i} className="hover:shadow-md transition-shadow cursor-pointer bg-white" onClick={() => setFilter(stat.label.toLowerCase())}>
             <CardContent className="pt-4">
               <div className="flex items-center justify-between">
-                <div><p className="text-sm text-gray-500">{stat.label}</p><p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p></div>
+                <div><p className="text-sm text-slate-600">{stat.label}</p><p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p></div>
                 <stat.icon size={20} className={stat.color} />
               </div>
             </CardContent>
@@ -96,12 +96,12 @@ export function IssuerCredentialsPage() {
       </div>
 
       {/* Filters */}
-      <Card>
+      <Card className="bg-white">
         <CardContent className="pt-4">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-              <Input placeholder="Search by ID, type or holder..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+              <Input placeholder="Search by ID, type or holder..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 text-slate-900" />
             </div>
             <div className="flex gap-2">
               {statuses.map(s => (
@@ -116,17 +116,17 @@ export function IssuerCredentialsPage() {
       {!filtered.length ? (
         <EmptyState icon={FileText} title="No credentials" description={search || filter !== 'all' ? 'Adjust filters' : 'No credentials issued yet'} />
       ) : (
-        <Card>
+        <Card className="bg-white">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50 border-b">
+              <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
-                  <th className="text-left px-4 py-3 text-sm font-medium text-gray-500">Credential</th>
-                  <th className="text-left px-4 py-3 text-sm font-medium text-gray-500">Holder</th>
-                  <th className="text-left px-4 py-3 text-sm font-medium text-gray-500">Issued</th>
-                  <th className="text-left px-4 py-3 text-sm font-medium text-gray-500">Expires</th>
-                  <th className="text-left px-4 py-3 text-sm font-medium text-gray-500">Status</th>
-                  <th className="text-right px-4 py-3 text-sm font-medium text-gray-500">Actions</th>
+                  <th className="text-left px-4 py-3 text-sm font-medium text-slate-600">Credential</th>
+                  <th className="text-left px-4 py-3 text-sm font-medium text-slate-600">Holder</th>
+                  <th className="text-left px-4 py-3 text-sm font-medium text-slate-600">Issued</th>
+                  <th className="text-left px-4 py-3 text-sm font-medium text-slate-600">Expires</th>
+                  <th className="text-left px-4 py-3 text-sm font-medium text-slate-600">Status</th>
+                  <th className="text-right px-4 py-3 text-sm font-medium text-slate-600">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -134,18 +134,18 @@ export function IssuerCredentialsPage() {
                   const config = statusConfig(cred.status);
                   const Icon = config.icon;
                   return (
-                    <tr key={cred.id} className="hover:bg-gray-50">
+                    <tr key={cred.id} className="hover:bg-slate-50">
                       <td className="px-4 py-3">
-                        <p className="font-medium">{cred.credential_type_name || 'Credential'}</p>
-                        <p className="text-xs text-gray-400 font-mono">{cred.id.slice(0, 20)}...</p>
+                        <p className="font-medium text-slate-900">{cred.credential_type_name || 'Credential'}</p>
+                        <p className="text-xs text-slate-400 font-mono">{cred.id.slice(0, 20)}...</p>
                       </td>
                       <td className="px-4 py-3">
-                        <p className="text-sm truncate max-w-[150px]">{cred.holder_did || 'N/A'}</p>
+                        <p className="text-sm text-slate-700 truncate max-w-[150px]">{cred.holder_did || 'N/A'}</p>
                       </td>
-                      <td className="px-4 py-3 text-sm">
+                      <td className="px-4 py-3 text-sm text-slate-700">
                         {cred.issued_at ? new Date(cred.issued_at).toLocaleDateString() : '—'}
                       </td>
-                      <td className="px-4 py-3 text-sm">
+                      <td className="px-4 py-3 text-sm text-slate-700">
                         {cred.expires_at ? new Date(cred.expires_at).toLocaleDateString() : '—'}
                       </td>
                       <td className="px-4 py-3">
@@ -175,30 +175,30 @@ export function IssuerCredentialsPage() {
       {/* View Dialog */}
       <Dialog open={viewOpen} onOpenChange={setViewOpen}>
         <DialogContent className="max-w-2xl">
-          <DialogHeader><DialogTitle>Credential Details</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-slate-900">Credential Details</DialogTitle></DialogHeader>
           {selected && (
             <div className="py-2">
-              <div className="flex items-center gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
+              <div className="flex items-center gap-4 mb-6 p-4 bg-slate-50 rounded-lg">
                 <div className={`p-3 rounded-full ${statusConfig(selected.status).color}/10`}>
                   {React.createElement(statusConfig(selected.status).icon, { size: 24, className: statusConfig(selected.status).color })}
                 </div>
                 <div>
-                  <h3 className="font-semibold text-lg">{selected.credential_type_name}</h3>
-                  <p className="text-sm text-gray-500">ID: {selected.id}</p>
+                  <h3 className="font-semibold text-lg text-slate-900">{selected.credential_type_name}</h3>
+                  <p className="text-sm text-slate-600">ID: {selected.id}</p>
                 </div>
                 <Badge variant={statusConfig(selected.status).variant} className="ml-auto">{selected.status}</Badge>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1"><p className="text-sm text-gray-500">Holder DID</p><p className="font-mono text-sm break-all">{selected.holder_did || 'N/A'}</p></div>
-                <div className="space-y-1"><p className="text-sm text-gray-500">Organization</p><p>{selected.organization_name || 'N/A'}</p></div>
-                <div className="space-y-1"><p className="text-sm text-gray-500">Issued Date</p><p>{selected.issued_at ? new Date(selected.issued_at).toLocaleString() : 'N/A'}</p></div>
-                <div className="space-y-1"><p className="text-sm text-gray-500">Expiration</p><p>{selected.expires_at ? new Date(selected.expires_at).toLocaleString() : 'Never'}</p></div>
+                <div className="space-y-1"><p className="text-sm text-slate-600">Holder DID</p><p className="font-mono text-sm text-slate-900 break-all">{selected.holder_did || 'N/A'}</p></div>
+                <div className="space-y-1"><p className="text-sm text-slate-600">Organization</p><p className="text-slate-900">{selected.organization_name || 'N/A'}</p></div>
+                <div className="space-y-1"><p className="text-sm text-slate-600">Issued Date</p><p className="text-slate-900">{selected.issued_at ? new Date(selected.issued_at).toLocaleString() : 'N/A'}</p></div>
+                <div className="space-y-1"><p className="text-sm text-slate-600">Expiration</p><p className="text-slate-900">{selected.expires_at ? new Date(selected.expires_at).toLocaleString() : 'Never'}</p></div>
                 {selected.credential_data && (
                   <>
-                    <p className="text-sm text-gray-500 col-span-2">Credential Data</p>
-                    <div className="col-span-2 bg-gray-50 p-3 rounded-lg">
+                    <p className="text-sm text-slate-600 col-span-2">Credential Data</p>
+                    <div className="col-span-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
                       {Object.entries(selected.credential_data).map(([k, v]) => (
-                        <div key={k} className="flex justify-between text-sm py-1"><span className="text-gray-500">{k}</span><span>{String(v)}</span></div>
+                        <div key={k} className="flex justify-between text-sm py-1"><span className="text-slate-600">{k}</span><span className="text-slate-900">{String(v)}</span></div>
                       ))}
                     </div>
                   </>
@@ -212,9 +212,9 @@ export function IssuerCredentialsPage() {
       {/* Revoke Dialog */}
       <Dialog open={revokeOpen} onOpenChange={setRevokeOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Revoke Credential</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-slate-900">Revoke Credential</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
-            <p className="text-sm text-gray-500">ID: {selected?.id}</p>
+            <p className="text-sm text-slate-600">ID: {selected?.id}</p>
             <div className="space-y-2"><Label>Revocation Code *</Label><Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g., TERM-456" /></div>
             <div className="space-y-2"><Label>Reason *</Label><Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason for revocation" /></div>
           </div>
