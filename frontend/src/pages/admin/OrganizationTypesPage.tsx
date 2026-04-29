@@ -75,11 +75,11 @@ export const AdminOrganizationTypesPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="p-6 sm:p-8 lg:p-10 space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Organization Types</h1>
-          <p className="text-muted-foreground mt-2">Manage the types of organizations that can register.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Organization Types</h1>
+          <p className="text-slate-600 mt-2">Manage the types of organizations that can register.</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
@@ -133,18 +133,18 @@ export const AdminOrganizationTypesPage: React.FC = () => {
         </Dialog>
       </div>
 
-      <Card className="mt-6">
-        <CardHeader>
-          <CardTitle>Existing Types</CardTitle>
-          <CardDescription>All configured organization types available for registration.</CardDescription>
+      <Card className="mt-6 border border-slate-200 shadow-sm bg-white">
+        <CardHeader className="border-b border-slate-100 bg-slate-50">
+          <CardTitle className="text-slate-900">Existing Types</CardTitle>
+          <CardDescription className="text-slate-600">All configured organization types available for registration.</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="flex justify-center p-8">Loading...</div>
+            <div className="flex justify-center p-8 text-slate-600">Loading...</div>
           ) : error ? (
-            <div className="text-red-500">Failed to load organization types.</div>
+            <div className="text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-4">Failed to load organization types.</div>
           ) : !orgTypes || orgTypes.length === 0 ? (
-            <div className="text-center p-8 text-muted-foreground">No organization types found.</div>
+            <div className="text-center p-8 text-slate-500">No organization types found.</div>
           ) : (
             <Table>
               <TableHeader>
@@ -161,9 +161,9 @@ export const AdminOrganizationTypesPage: React.FC = () => {
                     <TableCell>{type.description || '-'}</TableCell>
                     <TableCell>
                       {type.is_active ? (
-                        <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Active</span>
+                        <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs font-medium rounded-full border border-emerald-200">Active</span>
                       ) : (
-                        <span className="px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Inactive</span>
+                        <span className="px-2.5 py-1 bg-slate-100 text-slate-700 text-xs font-medium rounded-full border border-slate-200">Inactive</span>
                       )}
                     </TableCell>
                   </TableRow>

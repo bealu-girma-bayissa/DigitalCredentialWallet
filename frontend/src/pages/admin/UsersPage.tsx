@@ -85,16 +85,16 @@ export function AdminUsersPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8">
+    <div className="p-6 sm:p-8 lg:p-10">
       <div className="mb-6 sm:mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">User Management</h1>
-        <p className="text-gray-600 mt-1 sm:mt-2 text-sm sm:text-base">View, search, and manage system users</p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">User Management</h1>
+        <p className="text-slate-600 mt-1 sm:mt-2 text-sm sm:text-base">View, search, and manage system users</p>
       </div>
 
       {/* Search and Filters */}
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
+      <Card className="mb-6 border border-slate-200 shadow-sm bg-white">
+        <CardHeader className="border-b border-slate-100 bg-slate-50">
+          <CardTitle className="flex items-center gap-2 text-lg sm:text-xl text-slate-900">
             <Filter size={20} />
             Search & Filter
           </CardTitle>
@@ -145,47 +145,47 @@ export function AdminUsersPage() {
       </Card>
 
       {/* Users Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
+      <Card className="border border-slate-200 shadow-sm bg-white">
+        <CardHeader className="border-b border-slate-100 bg-slate-50">
+          <CardTitle className="flex items-center gap-2 text-lg sm:text-xl text-slate-900">
             <UsersIcon size={20} />
             Users ({filteredUsers.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {filteredUsers.length === 0 ? (
-            <div className="text-center py-8 sm:py-12 text-gray-500">
-              <UsersIcon className="h-10 sm:h-12 w-10 sm:w-12 mx-auto mb-4 text-gray-300" />
+            <div className="text-center py-8 sm:py-12 text-slate-500">
+              <UsersIcon className="h-10 sm:h-12 w-10 sm:w-12 mx-auto mb-4 text-slate-300" />
               <p>No users found</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-gray-50 border-b">
+                <thead className="bg-slate-50 border-b border-slate-200">
                   <tr>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">User</th>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden md:table-cell">National ID</th>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden lg:table-cell">Phone</th>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase">User</th>
+                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase hidden md:table-cell">National ID</th>
+                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase hidden lg:table-cell">Phone</th>
+                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase">Role</th>
+                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase">Status</th>
+                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody className="divide-y divide-slate-200">
                   {filteredUsers.map((user) => (
-                    <tr key={user.id} className="hover:bg-gray-50">
+                    <tr key={user.id} className="hover:bg-slate-50">
                       <td className="px-2 sm:px-4 py-4">
                         <div>
-                          <p className="font-medium text-gray-900 text-sm sm:text-base">
+                          <p className="font-medium text-slate-900 text-sm sm:text-base">
                             {user.identity?.full_name || user.username}
                           </p>
-                          <p className="text-xs sm:text-sm text-gray-500">{user.email}</p>
+                          <p className="text-xs sm:text-sm text-slate-500">{user.email}</p>
                         </div>
                       </td>
-                      <td className="px-2 sm:px-4 py-4 text-sm text-gray-900 hidden md:table-cell">
+                      <td className="px-2 sm:px-4 py-4 text-sm text-slate-900 hidden md:table-cell">
                         {user.national_id || '-'}
                       </td>
-                      <td className="px-2 sm:px-4 py-4 text-sm text-gray-900 hidden lg:table-cell">
+                      <td className="px-2 sm:px-4 py-4 text-sm text-slate-900 hidden lg:table-cell">
                         {user.phone_number || '-'}
                       </td>
                       <td className="px-2 sm:px-4 py-4">
@@ -246,41 +246,41 @@ export function AdminUsersPage() {
 
       {/* Summary Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
-        <Card>
+        <Card className="border border-slate-200 shadow-sm bg-white">
           <CardContent className="pt-4 sm:pt-6">
             <div className="text-center">
-              <p className="text-xl sm:text-2xl font-bold text-gray-900">{users.length}</p>
-              <p className="text-xs sm:text-sm text-gray-600">Total Users</p>
+              <p className="text-xl sm:text-2xl font-bold text-slate-900">{users.length}</p>
+              <p className="text-xs sm:text-sm text-slate-600">Total Users</p>
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border border-emerald-200 shadow-sm bg-white">
           <CardContent className="pt-4 sm:pt-6">
             <div className="text-center">
-              <p className="text-xl sm:text-2xl font-bold text-green-600">
+              <p className="text-xl sm:text-2xl font-bold text-emerald-600">
                 {users.filter(u => u.is_active).length}
               </p>
-              <p className="text-xs sm:text-sm text-gray-600">Active</p>
+              <p className="text-xs sm:text-sm text-slate-600">Active</p>
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border border-rose-200 shadow-sm bg-white">
           <CardContent className="pt-4 sm:pt-6">
             <div className="text-center">
-              <p className="text-xl sm:text-2xl font-bold text-red-600">
+              <p className="text-xl sm:text-2xl font-bold text-rose-600">
                 {users.filter(u => !u.is_active).length}
               </p>
-              <p className="text-xs sm:text-sm text-gray-600">Suspended</p>
+              <p className="text-xs sm:text-sm text-slate-600">Suspended</p>
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border border-indigo-200 shadow-sm bg-white">
           <CardContent className="pt-4 sm:pt-6">
             <div className="text-center">
-              <p className="text-xl sm:text-2xl font-bold text-blue-600">
+              <p className="text-xl sm:text-2xl font-bold text-indigo-600">
                 {users.filter(u => u.role === 'holder').length}
               </p>
-              <p className="text-xs sm:text-sm text-gray-600">Holders</p>
+              <p className="text-xs sm:text-sm text-slate-600">Holders</p>
             </div>
           </CardContent>
         </Card>

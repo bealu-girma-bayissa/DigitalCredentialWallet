@@ -19,59 +19,59 @@ export function AdminOrganizationsPage() {
   }
 
   return (
-    <div className="p-8">
+    <div className="p-6 sm:p-8 lg:p-10">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Organization Management</h1>
-        <p className="text-gray-600 mt-2">Review and manage organization applications</p>
+        <h1 className="text-3xl font-bold text-slate-900">Organization Management</h1>
+        <p className="text-slate-600 mt-2">Review and manage organization applications</p>
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <Card>
+        <Card className="border border-slate-200 shadow-sm bg-white">
           <CardContent className="pt-6">
             <div className="text-center">
-              <Building2 className="h-8 w-8 mx-auto mb-2 text-gray-600" />
-              <p className="text-3xl font-bold text-gray-900">{organizations.length}</p>
-              <p className="text-sm text-gray-600">Total Organizations</p>
+              <Building2 className="h-8 w-8 mx-auto mb-2 text-slate-600" />
+              <p className="text-3xl font-bold text-slate-900">{organizations.length}</p>
+              <p className="text-sm text-slate-600">Total Organizations</p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => navigate('/admin/organizations/pending')}>
+        <Card className="cursor-pointer hover:shadow-md transition-shadow border border-amber-200 shadow-sm bg-white" onClick={() => navigate('/admin/organizations/pending')}>
           <CardContent className="pt-6">
             <div className="text-center">
-              <Clock className="h-8 w-8 mx-auto mb-2 text-yellow-600" />
-              <p className="text-3xl font-bold text-yellow-600">{pendingCount}</p>
-              <p className="text-sm text-gray-600">Pending Review</p>
+              <Clock className="h-8 w-8 mx-auto mb-2 text-amber-600" />
+              <p className="text-3xl font-bold text-amber-600">{pendingCount}</p>
+              <p className="text-sm text-slate-600">Pending Review</p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => navigate('/admin/organizations/approved')}>
+        <Card className="cursor-pointer hover:shadow-md transition-shadow border border-emerald-200 shadow-sm bg-white" onClick={() => navigate('/admin/organizations/approved')}>
           <CardContent className="pt-6">
             <div className="text-center">
-              <CheckCircle className="h-8 w-8 mx-auto mb-2 text-green-600" />
-              <p className="text-3xl font-bold text-green-600">{approvedCount}</p>
-              <p className="text-sm text-gray-600">Approved</p>
+              <CheckCircle className="h-8 w-8 mx-auto mb-2 text-emerald-600" />
+              <p className="text-3xl font-bold text-emerald-600">{approvedCount}</p>
+              <p className="text-sm text-slate-600">Approved</p>
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border border-slate-200 shadow-sm bg-white">
           <CardContent className="pt-6">
             <div className="text-center">
-              <XCircle className="h-8 w-8 mx-auto mb-2 text-red-600" />
-              <p className="text-3xl font-bold text-red-600">{rejectedCount}</p>
-              <p className="text-sm text-gray-600">Rejected</p>
+              <XCircle className="h-8 w-8 mx-auto mb-2 text-rose-600" />
+              <p className="text-3xl font-bold text-rose-600">{rejectedCount}</p>
+              <p className="text-sm text-slate-600">Rejected</p>
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Quick Actions */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Quick Actions</CardTitle>
+      <Card className="border border-slate-200 shadow-sm bg-white">
+        <CardHeader className="border-b border-slate-100 bg-slate-50">
+          <CardTitle className="text-slate-900">Quick Actions</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -104,22 +104,22 @@ export function AdminOrganizationsPage() {
       </Card>
 
       {/* Recent Activity */}
-      <Card className="mt-6">
-        <CardHeader>
-          <CardTitle>Recent Applications</CardTitle>
+      <Card className="mt-6 border border-slate-200 shadow-sm bg-white">
+        <CardHeader className="border-b border-slate-100 bg-slate-50">
+          <CardTitle className="text-slate-900">Recent Applications</CardTitle>
         </CardHeader>
         <CardContent>
           {organizations.length === 0 ? (
-            <p className="text-center text-gray-500 py-8">No organizations yet</p>
+            <p className="text-center text-slate-500 py-8">No organizations yet</p>
           ) : (
             <div className="space-y-3">
               {organizations.slice(0, 5).map((org) => (
-                <div key={org.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50">
+                <div key={org.id} className="flex items-center justify-between p-3 border border-slate-100 rounded-lg hover:bg-slate-50">
                   <div className="flex items-center gap-3">
-                    <Building2 className="h-5 w-5 text-gray-400" />
+                    <Building2 className="h-5 w-5 text-slate-400" />
                     <div>
-                      <p className="font-medium">{org.name}</p>
-                      <p className="text-sm text-gray-500">
+                      <p className="font-medium text-slate-900">{org.name}</p>
+                      <p className="text-sm text-slate-500">
                         {new Date(org.created_at).toLocaleDateString()}
                       </p>
                     </div>

@@ -52,17 +52,17 @@ export function AdminSettingsPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8">
+    <div className="p-6 sm:p-8 lg:p-10">
       <div className="mb-6 sm:mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">System Configuration</h1>
-        <p className="text-gray-600 mt-1 sm:mt-2 text-sm sm:text-base">Manage system settings and preferences</p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">System Configuration</h1>
+        <p className="text-slate-600 mt-1 sm:mt-2 text-sm sm:text-base">Manage system settings and preferences</p>
       </div>
 
       <div className="space-y-6 max-w-4xl">
         {/* Security Settings */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
+        <Card className="border border-slate-200 shadow-sm bg-white">
+          <CardHeader className="border-b border-slate-100 bg-slate-50">
+            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl text-slate-900">
               <Shield size={20} />
               Security Settings
             </CardTitle>
@@ -71,7 +71,7 @@ export function AdminSettingsPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <Label className="text-base">Two-Factor Authentication</Label>
-                <p className="text-sm text-gray-500">Require 2FA for admin accounts</p>
+                <p className="text-sm text-slate-500">Require 2FA for admin accounts</p>
               </div>
               <Switch 
                 checked={settings.twoFactorAuth}
@@ -80,12 +80,12 @@ export function AdminSettingsPage() {
             </div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <Label className="text-base">Session Timeout</Label>
-                <p className="text-sm text-gray-500">Auto-logout after inactivity (minutes)</p>
+                <Label className="text-base text-slate-900">Session Timeout</Label>
+                <p className="text-sm text-slate-500">Auto-logout after inactivity (minutes)</p>
               </div>
               <Input 
                 type="number" 
-                className="w-full sm:w-32" 
+                className="w-full sm:w-32 border-slate-300" 
                 placeholder="30"
                 value={settings.sessionTimeout}
                 onChange={(e) => handleSettingChange('sessionTimeout', parseInt(e.target.value) || 30)}
@@ -93,8 +93,8 @@ export function AdminSettingsPage() {
             </div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <Label className="text-base">Password Expiry</Label>
-                <p className="text-sm text-gray-500">Days until password reset required</p>
+                <Label className="text-base text-slate-900">Password Expiry</Label>
+                <p className="text-sm text-slate-500">Days until password reset required</p>
               </div>
               <Input 
                 type="number" 
@@ -108,9 +108,9 @@ export function AdminSettingsPage() {
         </Card>
 
         {/* Notification Settings */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
+        <Card className="border border-slate-200 shadow-sm bg-white">
+          <CardHeader className="border-b border-slate-100 bg-slate-50">
+            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl text-slate-900">
               <Bell size={20} />
               Notification Settings
             </CardTitle>
@@ -150,9 +150,9 @@ export function AdminSettingsPage() {
         </Card>
 
         {/* Email Configuration */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
+        <Card className="border border-slate-200 shadow-sm bg-white">
+          <CardHeader className="border-b border-slate-100 bg-slate-50">
+            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl text-slate-900">
               <Mail size={20} />
               Email Configuration
             </CardTitle>
@@ -207,9 +207,9 @@ export function AdminSettingsPage() {
         </Card>
 
         {/* API Configuration */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
+        <Card className="border border-slate-200 shadow-sm bg-white">
+          <CardHeader className="border-b border-slate-100 bg-slate-50">
+            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl text-slate-900">
               <Key size={20} />
               API Configuration
             </CardTitle>
@@ -245,9 +245,9 @@ export function AdminSettingsPage() {
         </Card>
 
         {/* Database Settings */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
+        <Card className="border border-slate-200 shadow-sm bg-white">
+          <CardHeader className="border-b border-slate-100 bg-slate-50">
+            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl text-slate-900">
               <Database size={20} />
               Database Settings
             </CardTitle>
@@ -294,7 +294,7 @@ export function AdminSettingsPage() {
 
         {/* Save Button */}
         <div className="flex justify-end">
-          <Button size="lg" onClick={handleSave} disabled={isSaving}>
+          <Button size="lg" onClick={handleSave} disabled={isSaving} className="bg-indigo-600 hover:bg-indigo-700">
             <Save className="h-4 w-4 mr-2" />
             {isSaving ? 'Saving...' : 'Save Configuration'}
           </Button>

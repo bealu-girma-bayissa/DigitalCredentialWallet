@@ -94,22 +94,22 @@ export function AdminAuditLogsPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8">
+    <div className="p-6 sm:p-8 lg:p-10">
       <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Audit Logs</h1>
-          <p className="text-gray-600 mt-1 sm:mt-2 text-sm sm:text-base">Track all system activities and changes</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Audit Logs</h1>
+          <p className="text-slate-600 mt-1 sm:mt-2 text-sm sm:text-base">Track all system activities and changes</p>
         </div>
-        <Button onClick={handleExport} variant="outline" className="w-full sm:w-auto">
+        <Button onClick={handleExport} variant="outline" className="w-full sm:w-auto border-slate-300 text-slate-700 hover:bg-slate-50">
           <Download className="h-4 w-4 mr-2" />
           Export Logs
         </Button>
       </div>
 
       {/* Search and Filters */}
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
+      <Card className="mb-6 border border-slate-200 shadow-sm bg-white">
+        <CardHeader className="border-b border-slate-100 bg-slate-50">
+          <CardTitle className="flex items-center gap-2 text-lg sm:text-xl text-slate-900">
             <Filter size={20} />
             Search & Filter
           </CardTitle>
@@ -172,98 +172,98 @@ export function AdminAuditLogsPage() {
 
       {/* Summary Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-        <Card>
+        <Card className="border border-slate-200 shadow-sm bg-white">
           <CardContent className="pt-4 sm:pt-6">
             <div className="text-center">
-              <p className="text-xl sm:text-2xl font-bold text-gray-900">{logs.length}</p>
-              <p className="text-xs sm:text-sm text-gray-600">Total Logs</p>
+              <p className="text-xl sm:text-2xl font-bold text-slate-900">{logs.length}</p>
+              <p className="text-xs sm:text-sm text-slate-600">Total Logs</p>
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border border-indigo-200 shadow-sm bg-white">
           <CardContent className="pt-4 sm:pt-6">
             <div className="text-center">
-              <p className="text-xl sm:text-2xl font-bold text-blue-600">
+              <p className="text-xl sm:text-2xl font-bold text-indigo-600">
                 {logs.filter(l => l.action_type?.toLowerCase().includes('create')).length}
               </p>
-              <p className="text-xs sm:text-sm text-gray-600">Create Actions</p>
+              <p className="text-xs sm:text-sm text-slate-600">Create Actions</p>
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border border-amber-200 shadow-sm bg-white">
           <CardContent className="pt-4 sm:pt-6">
             <div className="text-center">
-              <p className="text-xl sm:text-2xl font-bold text-yellow-600">
+              <p className="text-xl sm:text-2xl font-bold text-amber-600">
                 {logs.filter(l => l.action_type?.toLowerCase().includes('update')).length}
               </p>
-              <p className="text-xs sm:text-sm text-gray-600">Update Actions</p>
+              <p className="text-xs sm:text-sm text-slate-600">Update Actions</p>
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border border-rose-200 shadow-sm bg-white">
           <CardContent className="pt-4 sm:pt-6">
             <div className="text-center">
-              <p className="text-xl sm:text-2xl font-bold text-red-600">
+              <p className="text-xl sm:text-2xl font-bold text-rose-600">
                 {logs.filter(l => l.action_type?.toLowerCase().includes('delete')).length}
               </p>
-              <p className="text-xs sm:text-sm text-gray-600">Delete Actions</p>
+              <p className="text-xs sm:text-sm text-slate-600">Delete Actions</p>
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Audit Logs Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
+      <Card className="border border-slate-200 shadow-sm bg-white">
+        <CardHeader className="border-b border-slate-100 bg-slate-50">
+          <CardTitle className="flex items-center gap-2 text-lg sm:text-xl text-slate-900">
             <FileText size={20} />
             Audit Logs ({filteredLogs.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {filteredLogs.length === 0 ? (
-            <div className="text-center py-8 sm:py-12 text-gray-500">
-              <FileText className="h-10 sm:h-12 w-10 sm:w-12 mx-auto mb-4 text-gray-300" />
+            <div className="text-center py-8 sm:py-12 text-slate-500">
+              <FileText className="h-10 sm:h-12 w-10 sm:w-12 mx-auto mb-4 text-slate-300" />
               <p>No audit logs found</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-gray-50 border-b">
+                <thead className="bg-slate-50 border-b border-slate-200">
                   <tr>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Timestamp</th>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden md:table-cell">User</th>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden lg:table-cell">Action</th>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden xl:table-cell">Resource</th>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden lg:table-cell">IP Address</th>
+                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase">Timestamp</th>
+                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase hidden md:table-cell">User</th>
+                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase hidden lg:table-cell">Action</th>
+                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase hidden xl:table-cell">Resource</th>
+                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase hidden lg:table-cell">IP Address</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody className="divide-y divide-slate-200">
                   {filteredLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-gray-50">
-                      <td className="px-2 sm:px-4 py-4 text-sm text-gray-900">
+                    <tr key={log.id} className="hover:bg-slate-50">
+                      <td className="px-2 sm:px-4 py-4 text-sm text-slate-900">
                         <div className="flex items-center gap-2">
-                          <Calendar size={14} className="text-gray-400 flex-shrink-0" />
+                          <Calendar size={14} className="text-slate-400 flex-shrink-0" />
                           <span className="text-xs">{new Date(log.timestamp).toLocaleString()}</span>
                         </div>
                       </td>
-                      <td className="px-2 sm:px-4 py-4 text-sm text-gray-900 hidden md:table-cell">
+                      <td className="px-2 sm:px-4 py-4 text-sm text-slate-900 hidden md:table-cell">
                         {log.actor_email || log.actor || '-'}
                       </td>
                       <td className="px-2 sm:px-4 py-4 hidden lg:table-cell">
                         {getActionBadge(log.action_type)}
                       </td>
-                      <td className="px-2 sm:px-4 py-4 text-sm text-gray-900 hidden xl:table-cell">
+                      <td className="px-2 sm:px-4 py-4 text-sm text-slate-900 hidden xl:table-cell">
                         <div>
                           <p className="font-medium">{log.target_table || '-'}</p>
                           {log.target_id && (
-                            <p className="text-xs text-gray-500 truncate max-w-[150px]">
+                            <p className="text-xs text-slate-500 truncate max-w-[150px]">
                               {log.target_id}
                             </p>
                           )}
                         </div>
                       </td>
-                      <td className="px-2 sm:px-4 py-4 text-sm text-gray-500 hidden lg:table-cell">
+                      <td className="px-2 sm:px-4 py-4 text-sm text-slate-500 hidden lg:table-cell">
                         {log.ip_address || '-'}
                       </td>
                     </tr>
