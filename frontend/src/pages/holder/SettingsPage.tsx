@@ -101,28 +101,28 @@ export const SettingsPage: React.FC = () => {
     <div className="space-y-8">
       {/* Header Section */}
       <div>
-        <h1 className="text-4xl font-bold text-gray-900">Settings</h1>
-        <p className="text-gray-600 mt-2">
+        <h1 className="text-4xl font-bold text-slate-900">Settings</h1>
+        <p className="text-slate-600 mt-2">
           Manage your account, preferences, and security settings.
         </p>
       </div>
 
       {/* Settings tabs */}
       <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="grid w-full grid-cols-4 bg-gray-100 p-1 rounded-lg">
-          <TabsTrigger value="profile" className="gap-2 data-[state=active]:bg-white data-[state=active]:text-[#009A44]">
+        <TabsList className="grid w-full grid-cols-4 bg-slate-100 p-1 rounded-lg">
+          <TabsTrigger value="profile" className="gap-2 data-[state=active]:bg-white data-[state=active]:text-indigo-600">
             <User className="w-4 h-4" />
             <span className="hidden sm:inline">Profile</span>
           </TabsTrigger>
-          <TabsTrigger value="notifications" className="gap-2 data-[state=active]:bg-white data-[state=active]:text-[#009A44]">
+          <TabsTrigger value="notifications" className="gap-2 data-[state=active]:bg-white data-[state=active]:text-indigo-600">
             <Bell className="w-4 h-4" />
             <span className="hidden sm:inline">Notifications</span>
           </TabsTrigger>
-          <TabsTrigger value="privacy" className="gap-2 data-[state=active]:bg-white data-[state=active]:text-[#009A44]">
+          <TabsTrigger value="privacy" className="gap-2 data-[state=active]:bg-white data-[state=active]:text-indigo-600">
             <Lock className="w-4 h-4" />
             <span className="hidden sm:inline">Privacy</span>
           </TabsTrigger>
-          <TabsTrigger value="danger" className="gap-2 data-[state=active]:bg-white data-[state=active]:text-red-600">
+          <TabsTrigger value="danger" className="gap-2 data-[state=active]:bg-white data-[state=active]:text-rose-600">
             <Trash2 className="w-4 h-4" />
             <span className="hidden sm:inline">Danger</span>
           </TabsTrigger>
@@ -156,10 +156,10 @@ export const SettingsPage: React.FC = () => {
           )}
 
           {/* National ID Information */}
-          <Card className="border-l-4 border-l-[#009A44]">
-            <CardHeader className="bg-gradient-to-r from-[#009A44]/5 to-transparent pb-4">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Shield className="w-5 h-5 text-[#009A44]" />
+          <Card className="border-2 border-indigo-100 bg-white">
+            <CardHeader className="bg-gradient-to-r from-indigo-50 to-transparent pb-4">
+              <CardTitle className="text-lg flex items-center gap-2 text-slate-900">
+                <Shield className="w-5 h-5 text-indigo-600" />
                 National ID Information
               </CardTitle>
             </CardHeader>
@@ -168,9 +168,9 @@ export const SettingsPage: React.FC = () => {
                 {/* National ID */}
                 {profile?.national_id && (
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-gray-600 uppercase">National ID</label>
+                    <label className="text-sm font-semibold text-slate-600 uppercase">National ID</label>
                     <div className="flex items-center gap-2">
-                      <div className="flex-1 px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 font-mono font-semibold text-gray-900">
+                      <div className="flex-1 px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 font-mono font-semibold text-slate-900">
                         {profile.national_id}
                       </div>
                       <Button
@@ -188,11 +188,11 @@ export const SettingsPage: React.FC = () => {
                 {/* Phone Number */}
                 {profile?.phone_number && (
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-gray-600 uppercase flex items-center gap-2">
+                    <label className="text-sm font-semibold text-slate-600 uppercase flex items-center gap-2">
                       <Phone className="w-4 h-4" />
                       Phone Number
                     </label>
-                    <div className="px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 text-gray-900">
+                    <div className="px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-900">
                       {profile.phone_number}
                     </div>
                   </div>
@@ -203,10 +203,10 @@ export const SettingsPage: React.FC = () => {
 
           {/* Identity Information */}
           {profile?.identity && (
-            <Card className="border-l-4 border-l-[#009A44]">
-              <CardHeader className="bg-gradient-to-r from-[#009A44]/5 to-transparent pb-4">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <User className="w-5 h-5 text-[#009A44]" />
+            <Card className="border-2 border-indigo-100 bg-white">
+              <CardHeader className="bg-gradient-to-r from-indigo-50 to-transparent pb-4">
+                <CardTitle className="text-lg flex items-center gap-2 text-slate-900">
+                  <User className="w-5 h-5 text-indigo-600" />
                   Identity Information
                 </CardTitle>
               </CardHeader>
@@ -214,7 +214,7 @@ export const SettingsPage: React.FC = () => {
                 {/* Profile Photo */}
                 {profile.identity.photo && (
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-gray-600 uppercase flex items-center gap-2">
+                    <label className="text-sm font-semibold text-slate-600 uppercase flex items-center gap-2">
                       <Camera className="w-4 h-4" />
                       Profile Photo
                     </label>
@@ -222,7 +222,7 @@ export const SettingsPage: React.FC = () => {
                       <img 
                         src={profile.identity.photo} 
                         alt="Profile" 
-                        className="w-32 h-32 rounded-lg border-2 border-[#009A44]/20 object-cover"
+                        className="w-32 h-32 rounded-lg border-2 border-indigo-200 object-cover"
                       />
                     </div>
                   </div>
@@ -231,36 +231,36 @@ export const SettingsPage: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Full Name */}
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-gray-600 uppercase">Full Name</label>
-                    <div className="px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 font-semibold text-gray-900">
+                    <label className="text-sm font-semibold text-slate-600 uppercase">Full Name</label>
+                    <div className="px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 font-semibold text-slate-900">
                       {profile.identity.full_name}
                     </div>
                   </div>
 
                   {/* Date of Birth */}
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-gray-600 uppercase flex items-center gap-2">
+                    <label className="text-sm font-semibold text-slate-600 uppercase flex items-center gap-2">
                       <Calendar className="w-4 h-4" />
                       Date of Birth
                     </label>
-                    <div className="px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 text-gray-900">
+                    <div className="px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-900">
                       {profile.identity.dob ? new Date(profile.identity.dob).toLocaleDateString() : 'Not provided'}
                     </div>
                   </div>
 
                   {/* Gender */}
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-gray-600 uppercase">Gender</label>
-                    <div className="px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 text-gray-900 capitalize">
+                    <label className="text-sm font-semibold text-slate-600 uppercase">Gender</label>
+                    <div className="px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-900 capitalize">
                       {profile.identity.gender || 'Not provided'}
                     </div>
                   </div>
 
                   {/* FAYDA Sub */}
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold text-gray-600 uppercase">FAYDA Subject ID</label>
+                    <label className="text-sm font-semibold text-slate-600 uppercase">FAYDA Subject ID</label>
                     <div className="flex items-center gap-2">
-                      <div className="flex-1 px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 font-mono text-sm text-gray-900 truncate">
+                      <div className="flex-1 px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 font-mono text-sm text-slate-900 truncate">
                         {profile.identity?.fayda_sub}
                       </div>
                       <Button
@@ -277,19 +277,19 @@ export const SettingsPage: React.FC = () => {
 
                 {/* Address */}
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-600 uppercase flex items-center gap-2">
+                  <label className="text-sm font-semibold text-slate-600 uppercase flex items-center gap-2">
                     <MapPin className="w-4 h-4" />
                     Address
                   </label>
-                  <div className="px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 text-gray-900 whitespace-pre-wrap">
+                  <div className="px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-900 whitespace-pre-wrap">
                     {profile.identity.address || 'Not provided'}
                   </div>
                 </div>
 
                 {/* eKYC Timestamp */}
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-600 uppercase">eKYC Verified At</label>
-                  <div className="px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 text-gray-900">
+                  <label className="text-sm font-semibold text-slate-600 uppercase">eKYC Verified At</label>
+                  <div className="px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-900">
                     {new Date(profile.identity.ekyc_timestamp).toLocaleString()}
                   </div>
                 </div>
@@ -450,19 +450,19 @@ export const SettingsPage: React.FC = () => {
 
         {/* Notifications tab */}
         <TabsContent value="notifications" className="space-y-6 mt-6">
-          <Card className="border-l-4 border-l-[#009A44]">
-            <CardHeader className="bg-gradient-to-r from-[#009A44]/5 to-transparent pb-4">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Bell className="w-5 h-5 text-[#009A44]" />
+          <Card className="border-2 border-indigo-100 bg-white">
+            <CardHeader className="bg-gradient-to-r from-indigo-50 to-transparent pb-4">
+              <CardTitle className="text-lg flex items-center gap-2 text-slate-900">
+                <Bell className="w-5 h-5 text-indigo-600" />
                 Notification Preferences
               </CardTitle>
-              <p className="text-sm text-gray-600 mt-2">Control how you receive updates</p>
+              <p className="text-sm text-slate-600 mt-2">Control how you receive updates</p>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
+              <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200">
                 <div>
-                  <Label className="text-base font-semibold text-gray-900">Enable Notifications</Label>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <Label className="text-base font-semibold text-slate-900">Enable Notifications</Label>
+                  <p className="text-sm text-slate-600 mt-1">
                     Receive notifications about your credentials and shares
                   </p>
                 </div>
@@ -477,10 +477,10 @@ export const SettingsPage: React.FC = () => {
                 />
               </div>
 
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
+              <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200">
                 <div>
-                  <Label className="text-base font-semibold text-gray-900">Email Notifications</Label>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <Label className="text-base font-semibold text-slate-900">Email Notifications</Label>
+                  <p className="text-sm text-slate-600 mt-1">
                     Receive important updates via email
                   </p>
                 </div>
@@ -495,10 +495,10 @@ export const SettingsPage: React.FC = () => {
                 />
               </div>
 
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
+              <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200">
                 <div>
-                  <Label className="text-base font-semibold text-gray-900">Push Notifications</Label>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <Label className="text-base font-semibold text-slate-900">Push Notifications</Label>
+                  <p className="text-sm text-slate-600 mt-1">
                     Receive browser notifications for real-time updates
                   </p>
                 </div>
@@ -513,7 +513,7 @@ export const SettingsPage: React.FC = () => {
                 />
               </div>
 
-              <Button onClick={handleNotificationsSave} className="bg-[#009A44] hover:bg-[#007A35] font-semibold w-full">
+              <Button onClick={handleNotificationsSave} className="bg-indigo-600 hover:bg-indigo-700 font-semibold w-full">
                 Save Preferences
               </Button>
             </CardContent>
@@ -522,17 +522,17 @@ export const SettingsPage: React.FC = () => {
 
         {/* Privacy tab */}
         <TabsContent value="privacy" className="space-y-6 mt-6">
-          <Card className="border-l-4 border-l-[#009A44]">
-            <CardHeader className="bg-gradient-to-r from-[#009A44]/5 to-transparent pb-4">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Lock className="w-5 h-5 text-[#009A44]" />
+          <Card className="border-2 border-indigo-100 bg-white">
+            <CardHeader className="bg-gradient-to-r from-indigo-50 to-transparent pb-4">
+              <CardTitle className="text-lg flex items-center gap-2 text-slate-900">
+                <Lock className="w-5 h-5 text-indigo-600" />
                 Privacy Settings
               </CardTitle>
-              <p className="text-sm text-gray-600 mt-2">Control your data visibility and sharing</p>
+              <p className="text-sm text-slate-600 mt-2">Control your data visibility and sharing</p>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="privacy-level" className="font-semibold">Privacy Level</Label>
+                <Label htmlFor="privacy-level" className="font-semibold text-slate-900">Privacy Level</Label>
                 <select
                   id="privacy-level"
                   value={privacyForm.privacyLevel}
@@ -542,19 +542,19 @@ export const SettingsPage: React.FC = () => {
                       privacyLevel: e.target.value as 'public' | 'private' | 'restricted',
                     })
                   }
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:border-[#009A44] focus:ring-[#009A44]"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:border-indigo-600 focus:ring-indigo-600 bg-white text-slate-900"
                 >
                   <option value="public">Public - Anyone can see your profile</option>
                   <option value="private">Private - Only you can see your data</option>
                   <option value="restricted">Restricted - Only trusted verifiers can access</option>
                 </select>
-                <p className="text-xs text-gray-600 mt-2">Choose who can access your credential information</p>
+                <p className="text-xs text-slate-600 mt-2">Choose who can access your credential information</p>
               </div>
 
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
+              <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200">
                 <div>
-                  <Label className="text-base font-semibold text-gray-900">Auto-Share Credentials</Label>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <Label className="text-base font-semibold text-slate-900">Auto-Share Credentials</Label>
+                  <p className="text-sm text-slate-600 mt-1">
                     Automatically share credentials with trusted verifiers
                   </p>
                 </div>
@@ -569,7 +569,7 @@ export const SettingsPage: React.FC = () => {
                 />
               </div>
 
-              <Button onClick={handlePrivacySave} className="bg-[#009A44] hover:bg-[#007A35] font-semibold w-full">
+              <Button onClick={handlePrivacySave} className="bg-indigo-600 hover:bg-indigo-700 font-semibold w-full">
                 Save Privacy Settings
               </Button>
             </CardContent>

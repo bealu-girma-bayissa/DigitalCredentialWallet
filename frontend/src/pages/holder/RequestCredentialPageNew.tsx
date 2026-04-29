@@ -72,30 +72,30 @@ export const RequestCredentialPageNew: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 lg:p-8">
+    <div className="min-h-screen bg-slate-50 p-4 lg:p-8">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-bold text-gray-900">Request Credential</h1>
-          <p className="text-gray-600">Select an institution and credential type to submit your request.</p>
+          <h1 className="text-3xl font-bold text-slate-900">Request Credential</h1>
+          <p className="text-slate-600">Select an institution and credential type to submit your request.</p>
         </div>
 
         {/* Intro Card */}
         {step === 'select' && (
-          <Card className="border-l-4 border-l-[#2EC4B6]">
+          <Card className="border-2 border-indigo-100 bg-white">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Plus className="w-5 h-5 text-[#2EC4B6]" />
+              <CardTitle className="flex items-center gap-2 text-slate-900">
+                <Plus className="w-5 h-5 text-indigo-600" />
                 Start New Request
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-gray-600">
+              <p className="text-slate-600">
                 Choose the issuing organization and credential type. Your request will be reviewed by the institution.
               </p>
               <Button
                 onClick={() => setStep('orgType')}
-                className="bg-[#2EC4B6] hover:bg-[#1ABC9C] gap-2"
+                className="bg-indigo-600 hover:bg-indigo-700 gap-2"
               >
                 Begin Request
                 <ArrowRight className="w-4 h-4" />
@@ -106,14 +106,14 @@ export const RequestCredentialPageNew: React.FC = () => {
 
         {/* Step 1: Organization Type */}
         <Dialog open={step === 'orgType'} onOpenChange={(open) => !open && handleReset()}>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-2xl bg-white">
             <DialogHeader>
-              <DialogTitle>Select Organization Type</DialogTitle>
-              <DialogDescription>Choose the sector of the issuing institution</DialogDescription>
+              <DialogTitle className="text-slate-900">Select Organization Type</DialogTitle>
+              <DialogDescription className="text-slate-600">Choose the sector of the issuing institution</DialogDescription>
             </DialogHeader>
             <div className="grid grid-cols-2 gap-4 py-4">
               {isLoadingTypes ? (
-                <div className="col-span-2 text-center text-gray-500">Loading...</div>
+                <div className="col-span-2 text-center text-slate-500">Loading...</div>
               ) : (
                 orgTypes.map(type => (
                   <div
@@ -122,13 +122,13 @@ export const RequestCredentialPageNew: React.FC = () => {
                       setSelectedOrgType(type.id);
                       setStep('org');
                     }}
-                    className="p-4 border-2 rounded-lg cursor-pointer hover:border-[#2EC4B6] hover:bg-[#2EC4B6]/5 transition-all"
+                    className="p-4 border-2 border-slate-200 rounded-lg cursor-pointer hover:border-indigo-300 hover:bg-indigo-50 transition-all bg-white"
                   >
                     <div className="flex items-center gap-3">
-                      <Building2 size={24} className="text-[#2EC4B6]" />
+                      <Building2 size={24} className="text-indigo-600" />
                       <div>
-                        <p className="font-semibold text-gray-900">{type.name}</p>
-                        <p className="text-xs text-gray-600">{type.description}</p>
+                        <p className="font-semibold text-slate-900">{type.name}</p>
+                        <p className="text-xs text-slate-600">{type.description}</p>
                       </div>
                     </div>
                   </div>
@@ -140,18 +140,18 @@ export const RequestCredentialPageNew: React.FC = () => {
 
         {/* Step 2: Organization */}
         <Dialog open={step === 'org'} onOpenChange={(open) => !open && setStep('orgType')}>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-2xl bg-white">
             <DialogHeader>
-              <DialogTitle>Select Organization</DialogTitle>
-              <DialogDescription>
+              <DialogTitle className="text-slate-900">Select Organization</DialogTitle>
+              <DialogDescription className="text-slate-600">
                 Choose from {selectedOrgTypeData?.name || ''} institutions
               </DialogDescription>
             </DialogHeader>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
               {isLoadingOrgs ? (
-                <div className="col-span-2 text-center text-gray-500">Loading...</div>
+                <div className="col-span-2 text-center text-slate-500">Loading...</div>
               ) : organizations.length === 0 ? (
-                <div className="col-span-2 text-center text-gray-500">No organizations available</div>
+                <div className="col-span-2 text-center text-slate-500">No organizations available</div>
               ) : (
                 organizations.map(org => (
                   <div
@@ -160,9 +160,9 @@ export const RequestCredentialPageNew: React.FC = () => {
                       setSelectedOrg(org.id);
                       setStep('credType');
                     }}
-                    className="p-4 border-2 rounded-lg cursor-pointer hover:border-[#2EC4B6] hover:bg-[#2EC4B6]/5 transition-all"
+                    className="p-4 border-2 border-slate-200 rounded-lg cursor-pointer hover:border-indigo-300 hover:bg-indigo-50 transition-all bg-white"
                   >
-                    <p className="font-semibold text-gray-900">{org.name}</p>
+                    <p className="font-semibold text-slate-900">{org.name}</p>
                   </div>
                 ))
               )}
@@ -175,40 +175,34 @@ export const RequestCredentialPageNew: React.FC = () => {
 
         {/* Step 3: Credential Type */}
         <Dialog open={step === 'credType'} onOpenChange={(open) => !open && setStep('org')}>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-2xl bg-white">
             <DialogHeader>
-              <DialogTitle>Select Credential Type</DialogTitle>
-              <DialogDescription>
+              <DialogTitle className="text-slate-900">Select Credential Type</DialogTitle>
+              <DialogDescription className="text-slate-600">
                 Choose the credential to request from {selectedOrgData?.name}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-3 py-4">
               {isLoadingCredTypes ? (
-                <div className="text-center text-gray-500">Loading...</div>
+                <div className="text-center text-slate-500">Loading...</div>
               ) : credentialTypes.length === 0 ? (
-                <div className="text-center text-gray-500">No credential types available</div>
+                <div className="text-center text-slate-500">No credential types available</div>
               ) : (
                 credentialTypes.map(credType => (
                   <div
                     key={credType.id}
                     onClick={() => setSelectedCredType(credType.id)}
-                    className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    className={`p-4 border-2 rounded-lg cursor-pointer transition-all bg-white ${
                       selectedCredType === credType.id
-                        ? 'border-[#2EC4B6] bg-[#2EC4B6]/5'
-                        : 'hover:border-[#2EC4B6] hover:bg-[#2EC4B6]/5'
+                        ? 'border-indigo-300 bg-indigo-50'
+                        : 'border-slate-200 hover:border-indigo-300 hover:bg-indigo-50'
                     }`}
                   >
                     <div className="flex items-start gap-3">
-                      <FileText size={24} className="text-[#2EC4B6] mt-1" />
+                      <FileText size={24} className="text-indigo-600 mt-1" />
                       <div className="flex-1">
-                        <p className="font-semibold text-gray-900">{credType.name}</p>
-                        <p className="text-xs text-gray-600 mt-1">{credType.description}</p>
-                        {/*
-                        If 'version' is not a property of credType, remove or adjust this line. 
-                        If you want to display a version, ensure the property exists in the type.
-                        */}
-                        {/* {credType.version && <Badge variant="outline" className="mt-2 text-xs">{credType.version}</Badge>} */}
-                                              {/* If you want to display additional info, add it here if available in credType */}
+                        <p className="font-semibold text-slate-900">{credType.name}</p>
+                        <p className="text-xs text-slate-600 mt-1">{credType.description}</p>
                       </div>
                     </div>
                   </div>
@@ -220,7 +214,7 @@ export const RequestCredentialPageNew: React.FC = () => {
               <Button
                 onClick={handleSubmit}
                 disabled={!selectedCredType || isSubmitting}
-                className="bg-[#2EC4B6] hover:bg-[#1ABC9C]"
+                className="bg-indigo-600 hover:bg-indigo-700"
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Request'}
               </Button>
@@ -230,14 +224,14 @@ export const RequestCredentialPageNew: React.FC = () => {
 
         {/* Success */}
         <Dialog open={step === 'success'} onOpenChange={() => {}}>
-          <DialogContent className="max-w-md text-center">
+          <DialogContent className="max-w-md text-center bg-white">
             <div className="py-12 space-y-6">
-              <div className="h-20 w-20 rounded-full bg-[#2EC4B6]/10 flex items-center justify-center mx-auto">
-                <CheckCircle2 size={40} className="text-[#2EC4B6]" />
+              <div className="h-20 w-20 rounded-full bg-indigo-100 flex items-center justify-center mx-auto">
+                <CheckCircle2 size={40} className="text-indigo-600" />
               </div>
               <div className="space-y-2">
-                <h3 className="text-2xl font-bold text-gray-900">Request Submitted!</h3>
-                <p className="text-gray-600">Redirecting to your credentials...</p>
+                <h3 className="text-2xl font-bold text-slate-900">Request Submitted!</h3>
+                <p className="text-slate-600">Redirecting to your credentials...</p>
               </div>
             </div>
           </DialogContent>
