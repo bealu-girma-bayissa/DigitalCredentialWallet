@@ -176,25 +176,6 @@ export const AdminLayout: React.FC = () => {
             <LogOut size={20} className="flex-shrink-0" />
             {sidebarExpanded && <span className="text-sm font-medium">Logout</span>}
           </button>
-
-          {/* Keyboard Shortcuts Hint */}
-          {sidebarExpanded && (
-            <div className="mt-4 pt-4 border-t border-slate-700">
-              <div className="px-3 py-2 bg-slate-700/50 rounded-lg">
-                <p className="text-xs text-slate-400 mb-2 font-medium">Keyboard Shortcuts</p>
-                <div className="space-y-1 text-xs text-slate-500">
-                  <div className="flex items-center justify-between">
-                    <span>Dashboard</span>
-                    <kbd className="px-1.5 py-0.5 bg-slate-600 rounded text-slate-300">Alt+D</kbd>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span>Search</span>
-                    <kbd className="px-1.5 py-0.5 bg-slate-600 rounded text-slate-300">Ctrl+K</kbd>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </aside>
 

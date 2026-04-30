@@ -14,7 +14,7 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none"
         style={{
-          backgroundImage: 'url(/image.png)',
+          backgroundImage: 'url(/image1.png)',
           opacity: 0.6
         }}
       />

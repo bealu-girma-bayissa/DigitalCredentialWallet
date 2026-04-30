@@ -171,25 +171,6 @@ export const IssuerLayout: React.FC = () => {
             <LogOut className="w-5 h-5 xs:w-5 xs:h-5 sm:w-5 sm:h-5 flex-shrink-0" />
             {sidebarExpanded && <span className="text-xs xs:text-sm sm:text-sm font-medium">Logout</span>}
           </button>
-
-          {/* Keyboard Shortcuts Hint */}
-          {sidebarExpanded && (
-            <div className="mt-4 pt-4 border-t border-purple-800/50">
-              <div className="px-3 py-2 bg-purple-800/50 rounded-lg">
-                <p className="text-xs text-purple-300 mb-2 font-medium">Keyboard Shortcuts</p>
-                <div className="space-y-1 text-xs text-purple-400">
-                  <div className="flex items-center justify-between">
-                    <span>Dashboard</span>
-                    <kbd className="px-1.5 py-0.5 bg-purple-700 rounded text-purple-200">Alt+D</kbd>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span>Issue</span>
-                    <kbd className="px-1.5 py-0.5 bg-purple-700 rounded text-purple-200">Alt+I</kbd>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </aside>
 
