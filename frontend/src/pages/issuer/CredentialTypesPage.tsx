@@ -2,13 +2,13 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/core/auth/useAuth';
 import { useCredentialTypes } from '@/modules/issuer/features/credential-types/credential-types.hook';
 import { organizationsApi } from '@/modules/admin/features/organizations/organizations.api';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Loader } from '@/shared/components/Loader';
 import { EmptyState } from '@/shared/components/EmptyState';
-import { Search, Eye, Trash2, Plus, Save, Edit } from 'lucide-react';
+import { Search, Eye, Trash2, Plus, Save, Edit, FileText, Layers, Sparkles, TrendingUp } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
@@ -29,12 +29,9 @@ export function IssuerCredentialTypesPage() {
 
   const resolveAllowedOrgTypeForPayload = (selectedValue: string) => {
     if (!selectedValue) return selectedValue;
-
     const matched = orgTypes.find(
       (t: any) => String(t?.id) === selectedValue || String(t?.name) === selectedValue
     );
-
-    // Backend expects a type string in this field, so prefer the name when available.
     if (matched?.name) return String(matched.name);
     return selectedValue;
   };
@@ -44,23 +41,19 @@ export function IssuerCredentialTypesPage() {
       toast.error('Name and Allowed Organization Type are required');
       return false;
     }
-
     const parsedVersion = parseInt(form.version as string, 10);
     if (!Number.isInteger(parsedVersion) || parsedVersion < 1) {
       toast.error('Version must be a positive integer');
       return false;
     }
-
     if (!schema?.properties || Object.keys(schema.properties).length === 0) {
       toast.error('Add at least one schema field before saving');
       return false;
     }
-
     if (form.allowed_organization_type === 'undefined' || form.allowed_organization_type === 'null') {
       toast.error('Please choose a valid organization type');
       return false;
     }
-
     return true;
   };
 
@@ -128,180 +121,412 @@ export function IssuerCredentialTypesPage() {
   if (isLoading) return <Loader />;
 
   return (
-    <div className="p-3 xs:p-4 sm:p-6 md:p-8 space-y-4 xs:space-y-5 sm:space-y-6">
-      {/* Header - Mobile-first responsive */}
-      <div className="flex flex-col xs:flex-row xs:items-center xs:justify-between gap-3 xs:gap-4">
-        <div>
-          <h1 className="text-xl xs:text-2xl sm:text-3xl font-bold text-slate-900">Credential Types</h1>
-          <p className="text-xs xs:text-sm sm:text-base text-slate-600 mt-0.5 xs:mt-1">Define credential categories</p>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-violet-50/30 to-slate-50">
+      <div className="max-w-[1600px] mx-auto p-8 space-y-8">
+        {/* Hero Header */}
+        <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-violet-950 to-slate-900 rounded-2xl p-8 shadow-2xl">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32" />
+          <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full -ml-24 -mb-24" />
+          <div className="relative z-10">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
+                  <Layers className="w-8 h-8 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-4xl font-bold text-white">Credential Types</h1>
+                  <p className="text-violet-100 mt-1">Define and manage credential categories</p>
+                </div>
+              </div>
+              <Button 
+                onClick={() => setCreateOpen(true)} 
+                className="bg-white text-violet-700 hover:bg-violet-50 shadow-lg hover:shadow-xl transition-all"
+              >
+                <Plus className="w-5 h-5 mr-2" />
+                Create Type
+              </Button>
+            </div>
+          </div>
         </div>
-        <Button onClick={() => setCreateOpen(true)} className="w-full xs:w-auto bg-violet-600 hover:bg-violet-700 h-9 xs:h-10 sm:h-11 text-xs xs:text-sm">
-          <Plus className="w-4 h-4 xs:w-4.5 xs:h-4.5 mr-1.5 xs:mr-2" /> Create Type
-        </Button>
+
+        {/* Stats Overview */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Card className="relative overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 group bg-white">
+            <div className="absolute inset-0 bg-gradient-to-br from-violet-500 to-purple-600 opacity-0 group-hover:opacity-10 transition-opacity duration-500" />
+            <CardContent className="p-6 relative z-10">
+              <div className="flex items-start justify-between mb-4">
+                <div className="p-4 bg-gradient-to-br from-violet-500 to-purple-600 rounded-2xl shadow-lg group-hover:scale-110 transition-transform duration-500">
+                  <FileText className="w-7 h-7 text-white" />
+                </div>
+                <div className="flex items-center gap-1 text-emerald-600 text-sm font-semibold">
+                  <TrendingUp size={14} />
+                  +5%
+                </div>
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-slate-600">Total Types</p>
+                <p className="text-4xl font-bold text-slate-800">{credentialTypes?.length || 0}</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="relative overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 group bg-white">
+            <div className="absolute inset-0 bg-gradient-to-br from-emerald-500 to-teal-600 opacity-0 group-hover:opacity-10 transition-opacity duration-500" />
+            <CardContent className="p-6 relative z-10">
+              <div className="flex items-start justify-between mb-4">
+                <div className="p-4 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl shadow-lg group-hover:scale-110 transition-transform duration-500">
+                  <Sparkles className="w-7 h-7 text-white" />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-slate-600">Active Schemas</p>
+                <p className="text-4xl font-bold text-slate-800">{credentialTypes?.length || 0}</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="relative overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 group bg-white">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-500 to-indigo-600 opacity-0 group-hover:opacity-10 transition-opacity duration-500" />
+            <CardContent className="p-6 relative z-10">
+              <div className="flex items-start justify-between mb-4">
+                <div className="p-4 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl shadow-lg group-hover:scale-110 transition-transform duration-500">
+                  <Layers className="w-7 h-7 text-white" />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-slate-600">Formats</p>
+                <p className="text-4xl font-bold text-slate-800">4</p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Search & Types List */}
+        <Card className="border-0 shadow-xl bg-white">
+          <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white pb-4">
+            <CardTitle className="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <div className="p-2 bg-violet-100 rounded-lg">
+                <FileText className="w-5 h-5 text-violet-600" />
+              </div>
+              All Credential Types
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6 bg-white">
+            {/* Search */}
+            <div className="relative max-w-md mb-6">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+              <Input 
+                placeholder="Search types..." 
+                value={search} 
+                onChange={(e) => setSearch(e.target.value)} 
+                className="pl-12 h-12 text-slate-800 border-slate-200 rounded-xl focus:ring-2 focus:ring-violet-500" 
+              />
+            </div>
+            
+            {!filtered.length ? (
+              <div className="py-12">
+                <EmptyState title="No types" description="Create your first credential type" />
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {filtered.map((t: any) => (
+                  <div 
+                    key={t.id} 
+                    className="group relative p-6 rounded-2xl border-2 hover:border-violet-300 bg-white hover:bg-gradient-to-r hover:from-violet-50/50 hover:to-purple-50/50 transition-all duration-300 hover:shadow-xl border-slate-200"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-3 mb-2">
+                          <div className="p-2 bg-gradient-to-br from-violet-500 to-purple-600 rounded-lg">
+                            <FileText className="w-5 h-5 text-white" />
+                          </div>
+                          <p className="font-bold text-lg text-slate-800 truncate">{t.name}</p>
+                        </div>
+                        <p className="text-sm text-slate-600 mb-3 line-clamp-2">{t.description}</p>
+                        <div className="flex gap-2 flex-wrap">
+                          <Badge className="bg-violet-100 text-violet-700 border-violet-200 px-3 py-1">
+                            Version {t.version}
+                          </Badge>
+                          <Badge className="bg-blue-100 text-blue-700 border-blue-200 px-3 py-1">
+                            {t.format}
+                          </Badge>
+                        </div>
+                      </div>
+                      <div className="flex gap-2 flex-wrap sm:flex-nowrap">
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => { setSelected(t); setViewOpen(true); }} 
+                          className="hover:bg-violet-100 hover:border-violet-300 transition-all rounded-xl h-10 px-4"
+                        >
+                          <Eye className="w-4 h-4 mr-2" />
+                          View
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => openEdit(t)} 
+                          className="hover:bg-violet-100 hover:border-violet-300 transition-all rounded-xl h-10 px-4"
+                        >
+                          <Edit className="w-4 h-4 mr-2" />
+                          Edit
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => handleDelete(t.id)} 
+                          className="hover:bg-rose-100 hover:text-rose-700 transition-all rounded-xl h-10 px-4"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* View Dialog */}
+        <Dialog open={viewOpen} onOpenChange={setViewOpen}>
+          <DialogContent className="max-w-3xl bg-white">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-bold text-slate-800">Type Details</DialogTitle>
+            </DialogHeader>
+            {selected && (
+              <div className="space-y-4 py-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-4 bg-gradient-to-br from-violet-50 to-purple-50 rounded-xl border border-violet-100">
+                    <p className="text-sm font-semibold text-slate-600 mb-2">Name</p>
+                    <p className="font-bold text-lg text-slate-800">{selected.name}</p>
+                  </div>
+                  <div className="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-100">
+                    <p className="text-sm font-semibold text-slate-600 mb-2">Version</p>
+                    <p className="font-bold text-lg text-slate-800">{selected.version}</p>
+                  </div>
+                  <div className="col-span-2 p-4 bg-slate-50 rounded-xl">
+                    <p className="text-sm font-semibold text-slate-600 mb-2">Description</p>
+                    <p className="text-slate-800">{selected.description}</p>
+                  </div>
+                  <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                    <p className="text-sm font-semibold text-slate-600 mb-2">Format</p>
+                    <p className="font-bold text-slate-800">{selected.format}</p>
+                  </div>
+                </div>
+                {selected.schema_data?.properties && (
+                  <div className="mt-6">
+                    <p className="text-lg font-bold text-slate-800 mb-4">Schema Fields</p>
+                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                      {Object.entries(selected.schema_data.properties).map(([name, config]: [string, any]) => (
+                        <div key={name} className="flex justify-between items-center p-3 bg-white rounded-lg border border-slate-200">
+                          <span className="font-semibold text-slate-800">{name}</span>
+                          <div className="flex gap-2">
+                            <Badge variant="outline" className="text-xs">{config.type}</Badge>
+                            {(selected.schema_data.required || []).includes(name) && (
+                              <Badge className="bg-rose-100 text-rose-700 text-xs">Required</Badge>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setViewOpen(false)} className="rounded-xl">
+                Close
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Dialog */}
+        <Dialog open={editOpen} onOpenChange={setEditOpen}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-white">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-bold text-slate-800">Edit Credential Type</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-6 py-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-sm font-semibold text-slate-700">Name *</Label>
+                  <Input 
+                    value={form.name} 
+                    onChange={(e) => setForm({...form, name: e.target.value})} 
+                    className="h-11 rounded-xl text-slate-800"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-sm font-semibold text-slate-700">Version *</Label>
+                  <Input 
+                    value={form.version} 
+                    onChange={(e) => setForm({...form, version: e.target.value})} 
+                    className="h-11 rounded-xl text-slate-800"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-semibold text-slate-700">Description</Label>
+                <Input 
+                  value={form.description} 
+                  onChange={(e) => setForm({...form, description: e.target.value})} 
+                  className="h-11 rounded-xl text-slate-800"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-sm font-semibold text-slate-700">Format *</Label>
+                  <select 
+                    className="w-full h-11 px-4 border border-slate-300 rounded-xl bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500" 
+                    value={form.format} 
+                    onChange={(e) => setForm({...form, format: e.target.value})}
+                  >
+                    <option value="JWT_VC">JWT VC</option>
+                    <option value="LDP_VC">JSON-LD</option>
+                    <option value="SD_JWT">SD-JWT</option>
+                    <option value="MDOC">MDOC</option>
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-sm font-semibold text-slate-700">Allowed Organization Type *</Label>
+                  <select 
+                    className="w-full h-11 px-4 border border-slate-300 rounded-xl bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500" 
+                    value={form.allowed_organization_type} 
+                    onChange={(e) => setForm({...form, allowed_organization_type: e.target.value})}
+                  >
+                    <option value="">Select Type</option>
+                    {orgTypes.map((t: any) => {
+                      const optionValue = t?.name ?? t?.id;
+                      if (!optionValue) return null;
+                      return <option key={String(optionValue)} value={String(optionValue)}>{t.name || String(optionValue)}</option>;
+                    })}
+                  </select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-semibold text-slate-700">Schema Fields *</Label>
+                <div className="p-4 bg-violet-50 rounded-xl border border-violet-200">
+                  <SchemaFieldBuilder value={schema} onChange={setSchema} mode="standard" />
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setEditOpen(false)} className="rounded-xl">
+                Cancel
+              </Button>
+              <Button 
+                onClick={handleEdit} 
+                disabled={saving} 
+                className="rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700"
+              >
+                {saving ? 'Saving...' : (
+                  <>
+                    <Save size={16} className="mr-2" />
+                    Save Changes
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Create Dialog */}
+        <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-white">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-bold text-slate-800">Create Credential Type</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-6 py-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-sm font-semibold text-slate-700">Name *</Label>
+                  <Input 
+                    value={form.name} 
+                    onChange={(e) => setForm({...form, name: e.target.value})} 
+                    placeholder="Type name" 
+                    className="h-11 rounded-xl text-slate-800"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-sm font-semibold text-slate-700">Version (Integer) *</Label>
+                  <Input 
+                    type="number" 
+                    min="1" 
+                    value={form.version} 
+                    onChange={(e) => setForm({...form, version: e.target.value})} 
+                    placeholder="1" 
+                    className="h-11 rounded-xl text-slate-800"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-semibold text-slate-700">Description</Label>
+                <Input 
+                  value={form.description} 
+                  onChange={(e) => setForm({...form, description: e.target.value})} 
+                  placeholder="Description" 
+                  className="h-11 rounded-xl text-slate-800"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-sm font-semibold text-slate-700">Format *</Label>
+                  <select 
+                    className="w-full h-11 px-4 border border-slate-300 rounded-xl bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500" 
+                    value={form.format} 
+                    onChange={(e) => setForm({...form, format: e.target.value})}
+                  >
+                    <option value="JWT_VC">JWT VC</option>
+                    <option value="LDP_VC">JSON-LD</option>
+                    <option value="SD_JWT">SD-JWT</option>
+                    <option value="MDOC">MDOC</option>
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-sm font-semibold text-slate-700">Allowed Organization Type *</Label>
+                  <select 
+                    className="w-full h-11 px-4 border border-slate-300 rounded-xl bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500" 
+                    value={form.allowed_organization_type} 
+                    onChange={(e) => setForm({...form, allowed_organization_type: e.target.value})}
+                  >
+                    <option value="">Select Type</option>
+                    {orgTypes.map((t: any) => {
+                      const optionValue = t?.name ?? t?.id;
+                      if (!optionValue) return null;
+                      return <option key={String(optionValue)} value={String(optionValue)}>{t.name || String(optionValue)}</option>;
+                    })}
+                  </select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-semibold text-slate-700">Schema Fields *</Label>
+                <div className="p-4 bg-violet-50 rounded-xl border border-violet-200">
+                  <SchemaFieldBuilder value={schema} onChange={setSchema} mode="standard" />
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setCreateOpen(false)} className="rounded-xl">
+                Cancel
+              </Button>
+              <Button 
+                onClick={handleCreate} 
+                disabled={saving} 
+                className="rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700"
+              >
+                {saving ? 'Saving...' : (
+                  <>
+                    <Save size={16} className="mr-2" />
+                    Create Type
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
-
-      <Card className="border-slate-200 shadow-sm bg-white">
-        <CardContent className="p-3 xs:p-4 sm:p-6">
-          {/* Search - Responsive */}
-          <div className="relative max-w-full sm:max-w-md mb-3 xs:mb-4">
-            <Search className="absolute left-2.5 xs:left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 xs:w-4.5 xs:h-4.5" />
-            <Input 
-              placeholder="Search types..." 
-              value={search} 
-              onChange={(e) => setSearch(e.target.value)} 
-              className="pl-8 xs:pl-10 h-9 xs:h-10 text-xs xs:text-sm" 
-            />
-          </div>
-          
-          {!filtered.length ? (
-            <EmptyState title="No types" description="Create your first credential type" />
-          ) : (
-            <div className="space-y-2 xs:space-y-3">
-              {filtered.map((t: any) => (
-                <div key={t.id} className="p-3 xs:p-4 border border-slate-200 rounded-lg xs:rounded-xl hover:border-violet-600/30 hover:shadow-md transition-all duration-200">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm xs:text-base text-slate-900 truncate">{t.name}</p>
-                      <p className="text-xs xs:text-sm text-slate-600 mt-1 line-clamp-2">{t.description}</p>
-                      <div className="flex gap-1.5 xs:gap-2 mt-2 flex-wrap">
-                        <Badge variant="outline" className="text-[10px] xs:text-xs">{t.version}</Badge>
-                        <Badge className="text-[10px] xs:text-xs">{t.format}</Badge>
-                      </div>
-                    </div>
-                    <div className="flex gap-1.5 xs:gap-2 flex-wrap sm:flex-nowrap">
-                      <Button variant="outline" size="sm" onClick={() => { setSelected(t); setViewOpen(true); }} className="h-8 xs:h-9 px-2 xs:px-3 text-xs">
-                        <Eye className="w-3.5 h-3.5 xs:w-4 xs:h-4" />
-                        <span className="ml-1.5 hidden xs:inline">View</span>
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => openEdit(t)} className="h-8 xs:h-9 px-2 xs:px-3 text-xs">
-                        <Edit className="w-3.5 h-3.5 xs:w-4 xs:h-4" />
-                        <span className="ml-1.5 hidden xs:inline">Edit</span>
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => handleDelete(t.id)} className="h-8 xs:h-9 px-2 xs:px-3">
-                        <Trash2 className="w-3.5 h-3.5 xs:w-4 xs:h-4 text-red-500" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* View Dialog */}
-      <Dialog open={viewOpen} onOpenChange={setViewOpen}>
-        <DialogContent className="max-w-lg bg-white">
-          <DialogHeader><DialogTitle className="text-slate-900">Type Details</DialogTitle></DialogHeader>
-          {selected && (
-            <div className="space-y-3 py-2">
-              <div className="grid grid-cols-2 gap-2 text-sm">
-                <span className="text-slate-600">Name</span><span className="font-medium text-slate-900">{selected.name}</span>
-                <span className="text-slate-600">Description</span><span className="text-slate-900">{selected.description}</span>
-                <span className="text-slate-600">Version</span><span className="text-slate-900">{selected.version}</span>
-                <span className="text-slate-600">Format</span><span className="text-slate-900">{selected.format}</span>
-              </div>
-              {selected.schema_data?.properties && (
-                <div className="mt-4"><p className="text-slate-600 mb-2">Schema Fields</p>
-                  <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-                    {Object.entries(selected.schema_data.properties).map(([name, config]: [string, any]) => (
-                      <div key={name} className="flex justify-between text-sm py-1">
-                        <span className="font-medium text-slate-900">{name}</span>
-                        <span className="text-slate-600">{config.type} {(selected.schema_data.required || []).includes(name) && '(required)'}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-          <DialogFooter><Button variant="outline" onClick={() => setViewOpen(false)}>Close</Button></DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Edit Dialog */}
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto bg-white">
-          <DialogHeader><DialogTitle className="text-slate-900">Edit Credential Type</DialogTitle></DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({...form, name: e.target.value})} /></div>
-              <div className="space-y-2"><Label>Version</Label><Input value={form.version} onChange={(e) => setForm({...form, version: e.target.value})} /></div>
-            </div>
-            <div className="space-y-2"><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} /></div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Format</Label>
-                <select className="w-full h-10 px-3 border border-slate-300 rounded-lg bg-white text-slate-900" value={form.format} onChange={(e) => setForm({...form, format: e.target.value})}>
-                  <option value="JWT_VC">JWT VC</option>
-                  <option value="LDP_VC">JSON-LD</option>
-                  <option value="SD_JWT">SD-JWT</option>
-                  <option value="MDOC">MDOC</option>
-                </select>
-              </div>
-              <div className="space-y-2">
-                <Label>Allowed Organization Type *</Label>
-                <select className="w-full h-10 px-3 border border-slate-300 rounded-lg bg-white text-slate-900" value={form.allowed_organization_type} onChange={(e) => setForm({...form, allowed_organization_type: e.target.value})}>
-                  <option value="">Select Type</option>
-                  {orgTypes.map((t: any) => {
-                    const optionValue = t?.name ?? t?.id;
-                    if (!optionValue) return null;
-
-                    return <option key={String(optionValue)} value={String(optionValue)}>{t.name || String(optionValue)}</option>;
-                  })}
-                </select>
-              </div>
-            </div>
-            <div className="space-y-2"><Label>Schema Fields</Label><SchemaFieldBuilder value={schema} onChange={setSchema} mode="standard" /></div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
-            <Button onClick={handleEdit} disabled={saving} className="bg-violet-600 hover:bg-violet-700">{saving ? 'Saving...' : <>Save <Save size={16} className="ml-2" /></>}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Create Dialog */}
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto bg-white">
-          <DialogHeader><DialogTitle className="text-slate-900">Create Credential Type</DialogTitle></DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({...form, name: e.target.value})} placeholder="Type name" /></div>
-              <div className="space-y-2"><Label>Version (Integer)</Label><Input type="number" min="1" value={form.version} onChange={(e) => setForm({...form, version: e.target.value})} placeholder="1" /></div>
-            </div>
-            <div className="space-y-2"><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} placeholder="Description" /></div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Format</Label>
-                <select className="w-full h-10 px-3 border border-slate-300 rounded-lg bg-white text-slate-900" value={form.format} onChange={(e) => setForm({...form, format: e.target.value})}>
-                  <option value="JWT_VC">JWT VC</option>
-                  <option value="LDP_VC">JSON-LD</option>
-                  <option value="SD_JWT">SD-JWT</option>
-                  <option value="MDOC">MDOC</option>
-                </select>
-              </div>
-              <div className="space-y-2">
-                <Label>Allowed Organization Type *</Label>
-                <select className="w-full h-10 px-3 border border-slate-300 rounded-lg bg-white text-slate-900" value={form.allowed_organization_type} onChange={(e) => setForm({...form, allowed_organization_type: e.target.value})}>
-                  <option value="">Select Type</option>
-                  {orgTypes.map((t: any) => {
-                    const optionValue = t?.name ?? t?.id;
-                    if (!optionValue) return null;
-
-                    return <option key={String(optionValue)} value={String(optionValue)}>{t.name || String(optionValue)}</option>;
-                  })}
-                </select>
-              </div>
-            </div>
-            <div className="space-y-2"><Label>Schema Fields</Label><SchemaFieldBuilder value={schema} onChange={setSchema} mode="standard" /></div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
-            <Button onClick={handleCreate} disabled={saving} className="bg-violet-600 hover:bg-violet-700">{saving ? 'Saving...' : <>Save <Save size={16} className="ml-2" /></>}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

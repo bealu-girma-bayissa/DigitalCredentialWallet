@@ -59,22 +59,22 @@ export const HolderLayout: React.FC = () => {
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed lg:relative z-50 bg-gradient-to-b from-indigo-900 to-indigo-950 text-white transition-all duration-300 flex flex-col border-r border-indigo-800',
+          'fixed lg:relative z-50 bg-slate-900 text-white transition-all duration-300 flex flex-col border-r border-slate-800',
           'w-64 h-screen overflow-y-auto',
           sidebarExpanded ? 'lg:w-64' : 'lg:w-20',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
       >
-        <div className="p-4 border-b border-indigo-800 flex items-center justify-between bg-indigo-950">
+        <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950">
           {sidebarExpanded ? (
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-md">
+                <div className="h-10 w-10 bg-gradient-to-br from-violet-500 to-violet-600 rounded-lg flex items-center justify-center shadow-md">
                   <Wallet size={20} className="text-white" />
                 </div>
                 <div>
                   <h1 className="text-lg font-bold text-white truncate">My Wallet</h1>
-                  <p className="text-xs text-indigo-300 truncate">{user?.email}</p>
+                  <p className="text-xs text-slate-300 truncate">{user?.email}</p>
                 </div>
               </div>
             </div>
@@ -86,7 +86,7 @@ export const HolderLayout: React.FC = () => {
               variant="ghost"
               size="icon"
               onClick={() => setSidebarExpanded(!sidebarExpanded)}
-              className="text-indigo-300 hover:bg-indigo-800 hidden lg:flex"
+              className="text-slate-300 hover:bg-slate-800 hidden lg:flex"
             >
               <ChevronLeft
                 size={20}
@@ -97,7 +97,7 @@ export const HolderLayout: React.FC = () => {
               variant="ghost"
               size="icon"
               onClick={closeSidebar}
-              className="text-indigo-300 hover:bg-indigo-800 lg:hidden"
+              className="text-slate-300 hover:bg-slate-800 lg:hidden"
             >
               <X size={20} />
             </Button>
@@ -116,8 +116,8 @@ export const HolderLayout: React.FC = () => {
                 className={cn(
                   'flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200',
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-md'
-                    : 'text-indigo-200 hover:bg-indigo-800/50 hover:text-white',
+                    ? 'bg-violet-600 text-white shadow-md'
+                    : 'text-slate-300 hover:bg-slate-800/50 hover:text-white',
                   !sidebarExpanded && 'lg:justify-center lg:px-2'
                 )}
                 title={!sidebarExpanded ? item.label : undefined}
@@ -131,11 +131,11 @@ export const HolderLayout: React.FC = () => {
           })}
         </nav>
 
-        <div className="p-2 lg:p-4 border-t border-indigo-800 mt-auto bg-indigo-950">
+        <div className="p-2 lg:p-4 border-t border-slate-800 mt-auto bg-slate-950">
           <button
             onClick={handleLogout}
             className={cn(
-              'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-indigo-200 hover:bg-rose-900/20 hover:text-rose-400 transition-all duration-200',
+              'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-rose-900/20 hover:text-rose-400 transition-all duration-200',
               !sidebarExpanded && 'lg:justify-center lg:px-2'
             )}
             title={!sidebarExpanded ? 'Logout' : undefined}

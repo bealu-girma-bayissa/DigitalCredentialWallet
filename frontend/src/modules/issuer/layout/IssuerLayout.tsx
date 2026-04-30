@@ -56,13 +56,13 @@ export const IssuerLayout: React.FC = () => {
 
       {/* Sidebar - Mobile-first responsive */}
       <aside className={cn(
-        "fixed lg:sticky lg:top-0 z-50 bg-gradient-to-b from-purple-900 to-purple-950 text-white transition-all duration-300 flex flex-col shadow-2xl border-r border-purple-800",
+        "fixed lg:sticky lg:top-0 z-50 bg-slate-900 text-white transition-all duration-300 flex flex-col shadow-2xl border-r border-slate-800",
         "h-screen overflow-y-auto",
         sidebarExpanded ? 'w-64 lg:w-72' : 'w-64 lg:w-20',
         sidebarOpen ? 'translate-x-0' : "-translate-x-full lg:translate-x-0"
       )}>
         {/* Header - Responsive sizing */}
-        <div className="p-4 xs:p-5 sm:p-6 border-b border-purple-800/50 flex items-center justify-between flex-shrink-0">
+        <div className="p-4 xs:p-5 sm:p-6 border-b border-slate-800/50 flex items-center justify-between flex-shrink-0">
           {sidebarExpanded ? (
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 xs:gap-2.5 sm:gap-3">
@@ -92,7 +92,7 @@ export const IssuerLayout: React.FC = () => {
               variant="ghost"
               size="icon"
               onClick={() => setSidebarExpanded(!sidebarExpanded)}
-              className="text-purple-200 hover:text-white hover:bg-purple-800/50 hidden lg:flex h-8 w-8 xs:h-9 xs:w-9"
+              className="text-slate-300 hover:text-white hover:bg-slate-800/50 hidden lg:flex h-8 w-8 xs:h-9 xs:w-9"
             >
               <ChevronLeft className="w-4 h-4 xs:w-5 xs:h-5 transition-transform" style={{ transform: !sidebarExpanded ? 'rotate(180deg)' : 'none' }} />
             </Button>
@@ -100,7 +100,7 @@ export const IssuerLayout: React.FC = () => {
               variant="ghost"
               size="icon"
               onClick={closeSidebar}
-              className="text-purple-200 hover:text-white hover:bg-purple-800/50 lg:hidden h-8 w-8 xs:h-9 xs:w-9"
+              className="text-slate-300 hover:text-white hover:bg-slate-800/50 lg:hidden h-8 w-8 xs:h-9 xs:w-9"
             >
               <X className="w-4 h-4 xs:w-5 xs:h-5" />
             </Button>
@@ -122,7 +122,7 @@ export const IssuerLayout: React.FC = () => {
                   "flex items-center gap-3 xs:gap-3 sm:gap-3 px-3 xs:px-3 py-2.5 xs:py-3 sm:py-3 rounded-lg transition-all duration-200 relative group",
                   isActive
                     ? 'bg-violet-600 text-white shadow-md'
-                    : 'text-purple-200 hover:bg-purple-800/50 hover:text-white',
+                    : 'text-slate-300 hover:bg-slate-800/50 hover:text-white',
                   !sidebarExpanded && "lg:justify-center lg:px-2"
                 )}
                 title={!sidebarExpanded ? item.label : undefined}
@@ -135,7 +135,7 @@ export const IssuerLayout: React.FC = () => {
         </nav>
 
         {/* Footer - Responsive sizing */}
-        <div className="p-3 xs:p-4 border-t border-purple-800/50 space-y-1.5 xs:space-y-1.5 flex-shrink-0">
+        <div className="p-3 xs:p-4 border-t border-slate-800/50 space-y-1.5 xs:space-y-1.5 flex-shrink-0">
           {footerItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -149,7 +149,7 @@ export const IssuerLayout: React.FC = () => {
                   "flex items-center gap-3 xs:gap-3 sm:gap-3 px-3 xs:px-3 py-2.5 xs:py-3 sm:py-3 rounded-lg transition-all duration-200 relative group",
                   isActive
                     ? 'bg-violet-600 text-white shadow-md'
-                    : 'text-purple-200 hover:bg-purple-800/50 hover:text-white',
+                    : 'text-slate-300 hover:bg-slate-800/50 hover:text-white',
                   !sidebarExpanded && "lg:justify-center lg:px-2"
                 )}
                 title={!sidebarExpanded ? item.label : undefined}
