@@ -9,15 +9,12 @@ import React from 'react';
 import {
   useVerificationHistory,
   usePendingVerificationRequests,
-  useApproveVerificationRequest,
-  useRejectVerificationRequest,
   useRequestManager,
 } from '@/modules/holder';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { CheckCircle, XCircle, Clock, AlertCircle, Eye, Lock, TrendingUp, BarChart3, FileText, Shield, Clipboard, CheckCircle2, AlertTriangle, HourglassIcon } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, AlertCircle, Eye, Lock, Clipboard, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 export const VerificationHistoryPage: React.FC = () => {
   const { data: history = [], isLoading: historyLoading } =
@@ -25,8 +22,6 @@ export const VerificationHistoryPage: React.FC = () => {
   const { data: pendingRequests = [], isLoading: requestsLoading } =
     usePendingVerificationRequests();
   const { requestHistory = [], isLoadingHistory } = useRequestManager();
-  const { mutate: approveRequest } = useApproveVerificationRequest();
-  const { mutate: rejectRequest } = useRejectVerificationRequest();
 
   // Get approved credential requests
   const approvedRequests = requestHistory.filter(r => r.status === 'approved');
@@ -157,7 +152,7 @@ export const VerificationHistoryPage: React.FC = () => {
                     <div>
                       <p className="text-sm font-semibold text-slate-700 mb-2 uppercase">Requested Credentials:</p>
                       <div className="flex flex-wrap gap-2">
-                        {(request.credential_types || []).map((type) => (
+                        {(request.credential_types || []).map((type: string) => (
                           <Badge key={type} variant="outline" className="text-xs bg-slate-50">
                             {type}
                           </Badge>
@@ -185,36 +180,6 @@ export const VerificationHistoryPage: React.FC = () => {
                           <span>{new Date(request.expires_at).toLocaleDateString()}</span>
                         </div>
                       )}
-                    </div>
-
-                    {/* Action buttons */}
-                    <div className="flex gap-2 pt-3 border-t">
-                      <Button
-                        size="sm"
-                        onClick={() =>
-                          approveRequest({
-                            requestId: request.id,
-                            credentialIds: [],
-                          })
-                        }
-                        className="flex-1 bg-indigo-600 hover:bg-indigo-700 gap-1 font-semibold"
-                      >
-                        <CheckCircle className="w-4 h-4" />
-                        Approve
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                          rejectRequest({
-                            requestId: request.id,
-                          })
-                        }
-                        className="flex-1 border-rose-300 text-rose-600 hover:bg-rose-50 gap-1 font-semibold"
-                      >
-                        <XCircle className="w-4 h-4" />
-                        Reject
-                      </Button>
                     </div>
                   </CardContent>
                 </Card>
