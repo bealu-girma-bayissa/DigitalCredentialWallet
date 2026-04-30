@@ -97,7 +97,7 @@ export const DashboardPage: React.FC = () => {
                  <div className="flex items-center justify-between">
                    <div>
                      <p className="text-sm text-indigo-600 font-semibold uppercase tracking-wide">Total Credentials</p>
-                     <p className="text-3xl font-bold text-slate-900 mt-2">{stats?.totalCredentials || 0}</p>
+                     <p className="text-3xl font-bold text-slate-900 mt-2">{credentials.length}</p>
                    </div>
                    <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center shadow-lg">
                      <Wallet className="text-white" size={32} />
@@ -111,7 +111,7 @@ export const DashboardPage: React.FC = () => {
                  <div className="flex items-center justify-between">
                    <div>
                      <p className="text-sm text-emerald-600 font-semibold uppercase tracking-wide">Active</p>
-                     <p className="text-3xl font-bold text-slate-900 mt-2">{stats?.activeCredentials || 0}</p>
+                     <p className="text-3xl font-bold text-slate-900 mt-2">{credentials.filter(c => c.status === 'active').length}</p>
                    </div>
                    <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-lg">
                      <CheckCircle className="text-white" size={32} />
@@ -125,7 +125,13 @@ export const DashboardPage: React.FC = () => {
                  <div className="flex items-center justify-between">
                    <div>
                      <p className="text-sm text-amber-600 font-semibold uppercase tracking-wide">Expiring Soon</p>
-                     <p className="text-3xl font-bold text-slate-900 mt-2">{stats?.expiredCredentials || 0}</p>
+                     <p className="text-3xl font-bold text-slate-900 mt-2">
+                       {credentials.filter(c => {
+                         const expiryDate = new Date(c.expires_at || c.expiry_date || '');
+                         const daysUntilExpiry = (expiryDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24);
+                         return daysUntilExpiry > 0 && daysUntilExpiry <= 30;
+                       }).length}
+                     </p>
                    </div>
                    <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center shadow-lg">
                      <AlertCircle className="text-white" size={32} />
