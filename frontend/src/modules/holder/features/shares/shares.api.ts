@@ -42,8 +42,9 @@ export const sharesApi = {
   async shareCredential(request: ShareCredentialRequest): Promise<PresentationData> {
     return this.createPresentation(
       request.credentialIds,
-      request.disclosedClaims,
-      request.expiresInMinutes
+      request.disclosedClaims || [],
+      request.expiresInMinutes,
+      request.callbackUrl
     );
   },
 
@@ -53,15 +54,18 @@ export const sharesApi = {
    */
   async createPresentation(
     credentialIds: string[],
-    disclosedClaims: string[],
-    expiresInMinutes: number = 10080 // 7 days
+    disclosedClaims: string[] = [],
+    expiresInMinutes: number = 10080, // 7 days
+    callbackUrl?: string
   ): Promise<PresentationData> {
     try {
-      const response = await baseClient.post('/verification/holder/generate/', {
+      const payload: any = {
         credential_ids: credentialIds,
         disclosed_claims: disclosedClaims,
         expires_in_minutes: expiresInMinutes,
-      });
+      };
+      if (callbackUrl) payload.callback_url = callbackUrl;
+      const response = await baseClient.post('/verification/holder/generate/', payload);
       return response.data;
     } catch (error) {
       console.error('Failed to create presentation:', error);

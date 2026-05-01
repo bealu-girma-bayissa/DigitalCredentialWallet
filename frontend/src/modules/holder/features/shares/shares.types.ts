@@ -3,10 +3,10 @@
  */
 
 export interface ShareCredentialRequest {
-  credentialId: string;
-  verifierId: string;
-  purpose?: string;
-  expiresIn?: number;
+  credentialIds: string[];
+  disclosedClaims?: string[];
+  expiresInMinutes?: number;
+  callbackUrl?: string;
 }
 
 export interface CredentialShare {
