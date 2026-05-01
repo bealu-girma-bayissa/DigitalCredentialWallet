@@ -1,0 +1,317 @@
+/**
+ * AuthService — Offline-First Authentication
+ *
+ * Design goals:
+ *   1. First registration MUST be online (NID verification + backend register).
+ *   2. After registration, the wallet works 100% offline.
+ *   3. When the device is online, tokens are refreshed and the profile is synced.
+ *   4. For now only profile + session are managed here (no credentials / VC).
+ *
+ * All sensitive data (tokens, user) is stored in the device's secure storage
+ * via storageService (expo-secure-store on native, localStorage on web).
+ * 
+ * Security: Uses bcrypt for password hashing (not SHA-256).
+ */
+import { ApiError } from '../api/client';
+import { storageService } from '../storage';
+import { authApi } from './authApi';
+import { AUTH_KEYS } from './constants';
+import * as HolderAuth from './holderAuth';
+import type { AuthState, User } from './types';
+import { mapApiResponseToUser, normalizeEmail } from './utils';
+
+// ── Connectivity helper ───────────────────────────────────────────────────────
+
+/**
+ * Returns true when the device has an active internet connection.
+ * Uses the browser navigator.onLine flag which works on both web and RN.
+ */
+function isOnline(): boolean {
+  if (typeof navigator !== 'undefined' && 'onLine' in navigator) {
+    return navigator.onLine;
+  }
+  // Assume online when we cannot detect (fail-open for first registration).
+  return true;
+}
+
+// ── Service ───────────────────────────────────────────────────────────────────
+
+class AuthService {
+  // ── Read auth state from local storage ──────────────────────────────────
+
+  /**
+   * Load the current authentication state from secure storage.
+   * Does NOT make any network call — safe to call at app startup offline.
+   */
+  async getAuthState(): Promise<AuthState> {
+    try {
+      const accessToken = await storageService.retrieveData<string>(AUTH_KEYS.TOKEN);
+      let user = await storageService.retrieveData<User>(AUTH_KEYS.USER);
+      
+      // Auto-heal existing session data if missing the new profilePicture field
+      if (user && !user.profilePicture && user.identity?.photo) {
+        user.profilePicture = user.identity.photo;
+        // Silently update storage so it's ready next time
+        await storageService.storeData(AUTH_KEYS.USER, user).catch(() => {});
+      }
+
+      return {
+        isAuthenticated: !!accessToken && !!user,
+        user: user ?? null,
+        accessToken: accessToken ?? null,
+      };
+    } catch (error) {
+      console.error('[AuthService] getAuthState error:', error);
+      return { isAuthenticated: false, user: null, accessToken: null };
+    }
+  }
+
+  // ── First-time registration (ONLINE required) ────────────────────────────
+
+  // ── First-time registration (ONLINE required) ────────────────────────────
+  // Deprecated: Email/password registration is replaced by National ID + OTP.
+  // See holdAuth.ts
+
+  // ── Login ────────────────────────────────────────────────────────────────
+
+  // ── Login ────────────────────────────────────────────────────────────────
+  // Deprecated: Email/password login is replaced by National ID + Local PIN.
+  // See holdAuth.ts
+
+  // ── Token refresh ────────────────────────────────────────────────────────
+
+  /**
+   * Attempt to get a fresh access token using the stored refresh token.
+   * Called automatically when the device comes online.
+   * Returns the new access token, or null if the refresh token is expired.
+   */
+  async refreshTokenIfOnline(): Promise<string | null> {
+    if (!isOnline()) return null;
+
+    const refresh = await storageService.retrieveData<string>(AUTH_KEYS.REFRESH_TOKEN);
+    if (!refresh) return null;
+
+    try {
+      const response = await authApi.refreshToken(refresh);
+      if (!response || !response.access) {
+          console.warn('[AuthService] No access token in refresh response.');
+          return null;
+      }
+      await storageService.storeData(AUTH_KEYS.TOKEN, response.access);
+      if (response.refresh) {
+        await storageService.storeData(AUTH_KEYS.REFRESH_TOKEN, response.refresh);
+      }
+      return response.access;
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        // Refresh token is expired — clear local session so user re-registers.
+        await this.clearLocalSession();
+      }
+      return null;
+    }
+  }
+
+  // ── Profile sync ─────────────────────────────────────────────────────────
+
+  /**
+   * Fetch the latest profile from the backend and update local storage.
+   * Called when the wallet comes online after being offline.
+   * Silently no-ops if offline or unauthenticated.
+   */
+  async syncProfile(): Promise<User | null> {
+    if (!isOnline()) return null;
+
+    const accessToken = await this.getAccessToken();
+    if (!accessToken) return null;
+
+    try {
+      const response = await authApi.getProfile(accessToken);
+      const user = mapApiResponseToUser(response);
+      await storageService.storeData(AUTH_KEYS.USER, user);
+      return user;
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        // Try to refresh then retry once.
+        const freshToken = await this.refreshTokenIfOnline();
+        if (!freshToken) return null;
+
+        try {
+          const retryResponse = await authApi.getProfile(freshToken);
+          const user = mapApiResponseToUser(retryResponse);
+          await storageService.storeData(AUTH_KEYS.USER, user);
+          return user;
+        } catch {
+          return null;
+        }
+      }
+      console.warn('[AuthService] syncProfile failed:', error);
+      return null;
+    }
+  }
+
+  // ── Logout ───────────────────────────────────────────────────────────────
+
+  /**
+   * Sign out: notifies the backend (if online) and clears all local data.
+   * The wallet cannot be used offline after logout — user must re-register.
+   */
+  async logout(): Promise<void> {
+    try {
+      if (isOnline()) {
+        const token = await this.getAccessToken();
+        if (token) {
+          await authApi.logout(token).catch((e) =>
+            console.warn('[AuthService] Server logout failed (ignored):', e),
+          );
+        }
+      }
+    } finally {
+      await this.clearLocalSession();
+    }
+  }
+
+  // ── Token helpers ────────────────────────────────────────────────────────
+
+  /** Return the current access token from storage, or null. */
+  async getAccessToken(): Promise<string | null> {
+    try {
+      // Try new holder auth first
+      try {
+        const token = await HolderAuth.getAccessToken();
+        if (token) {
+          console.log('[AuthService] Using holder auth token');
+          return token;
+        }
+      } catch (error) {
+        console.warn('[AuthService] Holder auth token retrieval failed:', error);
+      }
+      
+      // Fall back to old auth storage
+      const legacyToken = await storageService.retrieveData<string>(AUTH_KEYS.TOKEN);
+      if (legacyToken) {
+        console.log('[AuthService] Using legacy auth token');
+        return legacyToken;
+      }
+      
+      console.warn('[AuthService] No access token available in either storage');
+      return null;
+    } catch (error) {
+      console.error('[AuthService] getAccessToken error:', error);
+      return null;
+    }
+  }
+
+  /**
+   * @deprecated Use getAccessToken() instead.
+   * Shortcut to maintain compatibility with other services.
+   */
+  async getToken(): Promise<string | null> {
+    return this.getAccessToken();
+  }
+
+  /** Return the stored User object, or null. */
+  async getStoredUser(): Promise<User | null> {
+    return storageService.retrieveData<User>(AUTH_KEYS.USER);
+  }
+
+  /** Return the stored FIN identifier, or null. */
+  async getFin(): Promise<string | null> {
+    // 1) Legacy key used by older auth flow
+    const legacyFin = await storageService.retrieveData<string>(AUTH_KEYS.FIN);
+    if (legacyFin) return legacyFin;
+
+    // 2) New holder auth storage key
+    const holderNationalId = await HolderAuth.getStoredNationalId();
+    if (holderNationalId) return holderNationalId;
+
+    // 3) Last fallback: user profile payload
+    const holderUser = await HolderAuth.getStoredUser();
+    if (holderUser?.national_id) return holderUser.national_id;
+
+    return null;
+  }
+
+  // ── Password management ──────────────────────────────────────────────────
+
+  // ── Password management ──────────────────────────────────────────────────
+  // Deprecated: Password endpoints have been removed. Use PIN/Biometric instead.
+  
+  async changePassword(oldPassword: string, newPassword: string): Promise<void> {
+    throw new Error('Not supported. Authentication has migrated to PIN/Biometric.');
+  }
+
+  async forgotPassword(email: string): Promise<void> {
+    throw new Error('Not supported. Authentication has migrated to PIN/Biometric.');
+  }
+
+  async resetPassword(email: string, verificationCode: string, newPassword: string): Promise<void> {
+    throw new Error('Not supported. Authentication has migrated to PIN/Biometric.');
+  }
+
+  // ── Private helpers ──────────────────────────────────────────────────────
+
+  /**
+   * Persist all session data to secure local storage.
+   * This is what makes offline mode possible after first registration.
+   */
+  private async saveSession(
+    user: User,
+    accessToken: string,
+    refreshToken: string,
+    fin: string,
+  ): Promise<void> {
+    await storageService.storeData(AUTH_KEYS.USER, user);
+    await storageService.storeData(AUTH_KEYS.TOKEN, accessToken);
+    await storageService.storeData(AUTH_KEYS.REFRESH_TOKEN, refreshToken);
+    await storageService.storeData(AUTH_KEYS.FIN, fin);
+  }
+
+  /** Delete all locally stored session data. */
+  private async clearLocalSession(): Promise<void> {
+    await storageService.deleteData(AUTH_KEYS.USER);
+    await storageService.deleteData(AUTH_KEYS.TOKEN);
+    await storageService.deleteData(AUTH_KEYS.REFRESH_TOKEN);
+    await storageService.deleteData(AUTH_KEYS.FIN);
+    await storageService.deleteData(AUTH_KEYS.PASSWORD_HASH);
+  }
+
+  /** Throw a descriptive error if a required field is empty. */
+  private assertNotEmpty(value: string, fieldName: string): void {
+    if (!value?.trim()) {
+      throw new Error(`${fieldName} is required.`);
+    }
+  }
+
+  /**
+   * Convert an API error into a human-readable Error.
+   * DRF returns field errors as { errors: { field: ["message"] } } or { detail: "..." }.
+   */
+  private parseApiError(error: unknown, context: string): Error {
+    if (error instanceof ApiError && error.body) {
+      const body = error.body as Record<string, unknown>;
+      const errors = body.errors as Record<string, string[]> | undefined;
+
+      if (errors && typeof errors === 'object' && !Array.isArray(errors)) {
+        const msg = Object.entries(errors)
+          .map(([field, msgs]) =>
+            `${field}: ${Array.isArray(msgs) ? msgs.join(', ') : msgs}`,
+          )
+          .join('; ');
+        return new Error(`${context} failed: ${msg}`);
+      }
+
+      if (body.detail) return new Error(String(body.detail));
+      if (body.error) return new Error(String(body.error));
+    }
+
+    if (error instanceof Error) return error;
+    return new Error(`${context} failed. Please try again.`);
+  }
+}
+
+export const authService = new AuthService();
+
+// Named exports for convenient imports
+export * from './constants';
+export * from './types';
+
