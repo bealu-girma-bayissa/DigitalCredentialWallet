@@ -1,58 +1,58 @@
-<<<<<<< HEAD
-digital wallet
-=======
 # fullPortal
 
-fullPortal is a monorepo that contains a Django-based backend, a Vite + React web frontend, and a mobile "holder" app. It is organized to support development, testing, and integration across all three platforms.
+fullPortal is a multi-platform digital wallet project with three main parts:
 
-Contents
-- [backend2](backend2) — Django project (APIs, auth, services)
-- [frontend](frontend) — Web client (Vite + React + TypeScript)
-- [holderapp](holderapp) — Mobile app (React Native / Expo style)
-- [test_integration](test_integration) — Integration test environment
+- A Django backend for APIs, authentication, and core business logic
+- A Vite + React web frontend
+- An Expo / React Native mobile app
 
-Key goals
-- Provide a single repository for backend, web, and mobile development.
-- Keep development setup simple (SQLite for local backend).
-- Maintain clear boundaries between services (serializers, services, views).
+The repository is organized to support local development, integration testing, and future deployment work from a single codebase.
 
-Prerequisites
-- Python 3.9+ (backend)
-- Node.js 16+ and npm or pnpm (frontend, holderapp)
+## Repository Layout
+
+- `backend2/` - Django project and apps
+- `frontend/` - Web client built with Vite, React, and TypeScript
+- `holderapp/` - Mobile app built with Expo and React Native
+- `test_integration/` - Integration test environment
+- `doc/` and `frontend/doc/` - Architecture and project notes
+
+## Requirements
+
+- Python 3.9 or newer
+- Node.js 16 or newer
+- npm or pnpm
 - Git
 
-Quickstart — Backend (development)
+## Backend Setup
+
 1. Create and activate a virtual environment:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 ```
-2. Install Python dependencies:
+
+2. Install backend dependencies:
 
 ```bash
 pip install -r backend2/requirements.txt
 ```
-3. Configure environment variables (recommended):
 
-```bash
-export DJANGO_SETTINGS_MODULE=digital_wallet.settings
-export DJANGO_SECRET_KEY='dev-secret'  # use a secure value in non-dev
-```
-4. Run migrations and start the development server:
+3. Run migrations and start the backend:
 
 ```bash
 cd backend2
 python manage.py migrate
-python manage.py createsuperuser  # optional
 python manage.py runserver
 ```
 
-Notes
-- A `db.sqlite3` file is present for local development. For production, configure `DATABASE_URL` or your preferred DB.
+If you need an admin account, create one with:
 
-Quickstart — Frontend (development)
-1. Install dependencies and run the dev server:
+```bash
+python manage.py createsuperuser
+```
+
+## Frontend Setup
 
 ```bash
 cd frontend
@@ -60,51 +60,78 @@ npm install
 npm run dev
 ```
 
-See `frontend/package.json` for available scripts (build, lint, test).
+Useful frontend scripts are defined in `frontend/package.json`:
 
-Quickstart — Holder Mobile App (development)
-1. Install dependencies and run per the app scripts:
+- `npm run dev` - start the development server
+- `npm run build` - create a production build
+- `npm run lint` - run ESLint
+- `npm run preview` - preview the production build
+
+## Mobile App Setup
 
 ```bash
 cd holderapp
 npm install
-# Example: npm run start
+npm run start
 ```
 
-Running tests
-- Backend tests (Django):
+Additional mobile scripts in `holderapp/package.json`:
+
+- `npm run android`
+- `npm run ios`
+- `npm run web`
+- `npm run lint`
+
+## Testing
+
+- Backend tests:
 
 ```bash
 cd backend2
 python manage.py test
 ```
-- Frontend tests: see `frontend/package.json` (if tests are configured):
+
+- Frontend lint/build checks:
 
 ```bash
 cd frontend
-npm test
+npm run lint
+npm run build
 ```
 
-Environment variables (common)
-- `DJANGO_SECRET_KEY` — Django secret key (required for production)
-- `DATABASE_URL` — Optional production DB URL
-- `DEBUG` — `0` or `1`
-- `FRONTEND_API_URL` — API base URL used by frontend in non-dev setups
+- Mobile lint checks:
 
-Development tips
-- Keep migrations in source control and review them in PRs.
-- Use virtual environments for Python work and lock Node versions with an `.nvmrc` or similar.
-- Follow existing app patterns: `serializers`, `services`, and `views` directories inside Django apps.
+```bash
+cd holderapp
+npm run lint
+```
 
-Contributing
-- Fork the repo, create a feature branch, add tests where appropriate, and open a pull request with a clear description.
+## Environment Variables
 
-License
-- MIT (update to your organisation's preferred license)
+Common variables you may want to configure:
 
-Maintainers / Contact
-- Add project maintainer contact information here.
+- `DJANGO_SECRET_KEY` - Django secret key
+- `DJANGO_SETTINGS_MODULE` - Django settings module
+- `DEBUG` - enable or disable debug mode
+- `DATABASE_URL` - production database connection string
+- `FRONTEND_API_URL` - API base URL used by the frontend
 
-Further work
-- I can add: Docker development scripts, CI configuration, example `.env` files, or an expanded developer onboarding guide. Tell me which you'd like next.
->>>>>>> 068ac86 (added readme)
+Store secrets outside source control and use a local `.env` file for development.
+
+## Development Notes
+
+- The backend includes a local SQLite database for convenience during development.
+- Keep migrations committed and reviewed with code changes.
+- Follow the existing `serializers`, `services`, and `views` structure inside Django apps.
+- Check each subproject's package file before adding new scripts or tooling.
+
+## Contributing
+
+1. Create a feature branch.
+2. Make your changes.
+3. Run the relevant tests or checks.
+4. Open a pull request with a clear summary of the change.
+
+## License
+
+Add the appropriate license information for your project here.
