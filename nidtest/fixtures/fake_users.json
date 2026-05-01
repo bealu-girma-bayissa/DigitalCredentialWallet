@@ -1,0 +1,132 @@
+[
+  {
+    "model": "nidtest.fakeuser",
+    "pk": 1,
+    "fields": {
+      "fin": "587302914653",
+      "full_name": "Aman Kebede Hailu",
+      "gender": "Male",
+      "dob": "1994-06-12",
+      "nationality": "Ethiopian",
+      "address": "Addis Ababa, Bole",
+      "phone": "+251911223344"
+    }
+  },
+  {
+    "model": "nidtest.fakeuser",
+    "pk": 2,
+    "fields": {
+      "fin": "903847510286",
+      "full_name": "Sara Meklit Bekele",
+      "gender": "Female",
+      "dob": "1998-11-03",
+      "nationality": "Ethiopian",
+      "address": "Adama, Oromia",
+      "phone": "+251922334455"
+    }
+  },
+  {
+    "model": "nidtest.fakeuser",
+    "pk": 3,
+    "fields": {
+      "fin": "120495873660",
+      "full_name": "Yonas Biruk Alemu",
+      "gender": "Male",
+      "dob": "1990-01-27",
+      "nationality": "Ethiopian",
+      "address": "Bahir Dar, Amhara",
+      "phone": "+251930001122"
+    }
+  },
+  {
+    "model": "nidtest.fakeuser",
+    "pk": 4,
+    "fields": {
+      "fin": "314209857631",
+      "full_name": "Lulit Tesfaye Getachew",
+      "gender": "Female",
+      "dob": "1996-03-18",
+      "nationality": "Ethiopian",
+      "address": "Hawassa, Sidama",
+      "phone": "+251933445566"
+    }
+  },
+  {
+    "model": "nidtest.fakeuser",
+    "pk": 5,
+    "fields": {
+      "fin": "748291056374",
+      "full_name": "Kenean Tadesse Fekadu",
+      "gender": "Male",
+      "dob": "1992-09-05",
+      "nationality": "Ethiopian",
+      "address": "Dire Dawa",
+      "phone": "+251944556677"
+    }
+  },
+  {
+    "model": "nidtest.fakeuser",
+    "pk": 6,
+    "fields": {
+      "fin": "659203847512",
+      "full_name": "Mahiya Abebe Worku",
+      "gender": "Female",
+      "dob": "2000-12-21",
+      "nationality": "Ethiopian",
+      "address": "Mekelle, Tigray",
+      "phone": "+251955667788"
+    }
+  },
+  {
+    "model": "nidtest.fakeuser",
+    "pk": 7,
+    "fields": {
+      "fin": "802394756120",
+      "full_name": "Bereket Samuel Tulu",
+      "gender": "Male",
+      "dob": "1988-04-14",
+      "nationality": "Ethiopian",
+      "address": "Gondar, Amhara",
+      "phone": "+251966778899"
+    }
+  },
+  {
+    "model": "nidtest.fakeuser",
+    "pk": 8,
+    "fields": {
+      "fin": "923840176523",
+      "full_name": "Rediet Solomon Wondimu",
+      "gender": "Female",
+      "dob": "1995-07-30",
+      "nationality": "Ethiopian",
+      "address": "Addis Ababa, Yeka",
+      "phone": "+251977889900"
+    }
+  },
+  {
+    "model": "nidtest.fakeuser",
+    "pk": 9,
+    "fields": {
+      "fin": "571209384765",
+      "full_name": "Nahom Girma Belay",
+      "gender": "Male",
+      "dob": "1991-02-09",
+      "nationality": "Ethiopian",
+      "address": "Jimma, Oromia",
+      "phone": "+251988990011"
+    }
+  },
+  {
+    "model": "nidtest.fakeuser",
+    "pk": 10,
+    "fields": {
+      "fin": "690182745390",
+      "full_name": "Hanna Dereje Mesfin",
+      "gender": "Female",
+      "dob": "1999-10-26",
+      "nationality": "Ethiopian",
+      "address": "Harar, Harari",
+      "phone": "+251999001122"
+    }
+  }
+]
