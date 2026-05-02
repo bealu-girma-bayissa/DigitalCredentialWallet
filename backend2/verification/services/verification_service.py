@@ -1,0 +1,188 @@
+"""
+verification/services/verification_service.py  —  Layer 5: The Trust Verification Layer
+
+Responsibility: Verify every credential inside a Presentation and record a pass/fail result.
+
+The Four Checks (run per credential):
+    1. Signature   — re-derive signature from payload and compare to stored proof.
+    2. Revocation  — query the Revocation blacklist table directly (not status field).
+    3. Expiration  — compare expires_at with timezone.now().
+    4. Issuer Trust — check issuing organisation is_active flag.
+
+Why check the Revocation table rather than Credential.status?
+    The status field can be stale in a cached queryset.  The Revocation table
+    is the canonical kill-switch, so we always hit it with a fresh SELECT.
+
+Cryptography note:
+    The MVP re-derives the same SHA-256 HMAC that was applied during issuance
+    using common.crypto_utils.sign_data.  A production system would verify an
+    Ed25519 signature without needing access to the private key.
+"""
+import json
+
+from django.db import transaction
+from django.utils import timezone
+
+from verification.models import Presentation, VerificationResult
+from .engine import VerificationEngine
+
+
+class VerificationService:
+    """Verifies Presentations using the modular VerificationEngine."""
+
+    def __init__(self, engine: VerificationEngine | None = None):
+        self.engine = engine or VerificationEngine()
+
+    @transaction.atomic
+    def verify_presentation(
+        self,
+        verifier_user=None,
+        verifier_org=None,
+        presentation_id=None,
+    ) -> VerificationResult:
+        """
+        Run the modular verification pipeline on every credential in the given Presentation.
+
+        Returns:
+            VerificationResult: The persisted verification result record.
+        """
+        presentation = self._fetch_presentation(presentation_id)
+
+        # Accumulate a structured audit of every check performed.
+        is_overall_valid = True
+        verification_log = []
+        verified_claims = {}
+
+        presentation_creds = presentation.credentials.select_related(
+            "credential",
+            "credential__organization",
+            "credential__credential_type",
+        ).prefetch_related(
+            "credential__claim_values",
+        ).all()
+
+        if not presentation_creds.exists():
+            is_overall_valid = False
+            verification_log.append({
+                "status": "error",
+                "message": "Presentation contains no credentials."
+            })
+
+        for pc in presentation_creds:
+            credential = pc.credential
+            # Run all rules from the engine with verifier context
+            rules_results = self.engine.verify(credential, context={
+                "verifier_user": verifier_user,
+                "verifier_org": verifier_org
+            })
+            
+            # Record results per credential
+            cred_log = {
+                "credential_id": str(credential.id),
+                "credential_type": credential.credential_type.name,
+                "issuer": credential.organization.name,
+                "checks": [r.to_dict() for r in rules_results]
+            }
+            verification_log.append(cred_log)
+
+            # Check if any rule failed
+            if any(not r.success for r in rules_results):
+                is_overall_valid = False
+            else:
+                # Capture claims only from valid credentials
+                # Selective disclosure logic is already handled by presentation metadata
+                allowed_claims = set(pc.disclosed_claims or [])
+                for claim_name, claim_value in self._extract_claim_map(credential).items():
+                    if allowed_claims and claim_name not in allowed_claims:
+                        continue
+                    verified_claims[claim_name] = claim_value
+
+        # Determine overall success status
+        result_status = (
+            VerificationResult.VerificationStatus.SUCCESS 
+            if is_overall_valid 
+            else VerificationResult.VerificationStatus.FAILURE
+        )
+
+        # Create or update result record (presentation is OneToOne).
+        # Re-scans should refresh the same result row instead of crashing.
+        result, _created = VerificationResult.objects.update_or_create(
+            presentation=presentation,
+            defaults={
+                "verification_request": presentation.verification_request,
+                "verifier_user": verifier_user,
+                "verifier_org": verifier_org,
+                "status": result_status,
+                "verified_claims": verified_claims,
+                "verification_log": verification_log,
+            },
+        )
+
+        # Log audit history
+        if verifier_user:
+            self._log_audit(
+                user=verifier_user,
+                action="credential_verified",
+                entity_type="VerificationResult",
+                entity_id=result.id,
+                metadata={"status": result_status, "is_valid": is_overall_valid}
+            )
+        else:
+            # Handle anonymous/unregistered verification logging if needed
+            # For now, we just skip the audit log if there's no user, or log as None
+            self._log_audit(
+                user=None,
+                action="anonymous_credential_verified",
+                entity_type="VerificationResult",
+                entity_id=result.id,
+                metadata={"status": result_status, "is_valid": is_overall_valid}
+            )
+
+        return result
+
+    def _fetch_presentation(self, presentation_id) -> Presentation:
+        """Fetch a Presentation by primary key."""
+        try:
+            return Presentation.objects.get(id=presentation_id)
+        except Presentation.DoesNotExist:
+            raise ValueError("Presentation does not exist.")
+
+    def _extract_claim_map(self, credential) -> dict:
+        """Return a flat claim map from JWT payload, with indexed claim fallback."""
+        claims: dict = {}
+        try:
+            token = json.loads(credential.credential_jwt or "{}")
+            payload = token.get("payload", {})
+            subject = payload.get("credentialSubject", {})
+            if isinstance(subject, dict):
+                claims.update({k: v for k, v in subject.items() if k != "id"})
+
+                holder_info = subject.get("holder_info")
+                if isinstance(holder_info, dict):
+                    claims.update({k: v for k, v in holder_info.items() if k != "id"})
+
+                credential_data = subject.get("credential_data")
+                if isinstance(credential_data, dict):
+                    claims.update({k: v for k, v in credential_data.items() if k != "id"})
+        except (TypeError, json.JSONDecodeError):
+            pass
+
+        for cv in credential.claim_values.all():
+            claims.setdefault(cv.claim_path, cv.value)
+
+        return claims
+
+    def _log_audit(self, user, action: str, entity_type: str, entity_id, metadata: dict | None = None) -> None:
+        """Write an audit trail entry for every verification event."""
+        # Skip audit logging if user is None (anonymous verification)
+        if user is None:
+            return
+            
+        from audit.services.logger import AuditService
+        AuditService.log(
+            user=user,
+            action=action,
+            entity_type=entity_type,
+            entity_id=entity_id,
+            metadata=metadata
+        )

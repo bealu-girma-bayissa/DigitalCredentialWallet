@@ -1,0 +1,43 @@
+"""
+URL configuration for organizations app.
+"""
+from django.urls import path
+from . import views
+from .views import admin_org_views, registration_views
+
+urlpatterns = [
+    # --- LANDING PAGES ---
+    path('register/issuer/landing/', registration_views.IssuerLandingView.as_view(), name='issuer-landing'),
+    path('register/verifier/landing/', registration_views.VerifierLandingView.as_view(), name='verifier-landing'),
+    
+    # --- REGISTRATION FLOW ---
+    path('register/account-creation/', registration_views.AccountCreationView.as_view(), name='account-creation'),
+    path('register/organization-details/', registration_views.OrganizationDetailsView.as_view(), name='organization-details'),
+    path('register/use-case/', registration_views.UseCaseDefinitionView.as_view(), name='use-case'),
+    path('register/authorization/', registration_views.AuthorizationConfirmationView.as_view(), name='authorization'),
+    path('register/upload-document/', registration_views.DocumentUploadView.as_view(), name='upload-document'),
+    path('register/submit-application/', registration_views.ApplicationSubmissionView.as_view(), name='submit-application'),
+    path('register/status/<uuid:organization_id>/', registration_views.RegistrationStatusView.as_view(), name='registration-status'),
+    
+    # --- PUBLIC ENDPOINTS ---
+    path('register/types/', registration_views.OrganizationTypesPublicView.as_view(), name='register-types'),
+    
+    # --- ADMIN API (Matching Specification) ---
+    path('admin/organizations/pending-list/', admin_org_views.AdminOrgPendingView.as_view(), name='admin-org-pending-list'),
+    path('admin/organizations/verifier-list/', admin_org_views.AdminVerifierOrgListView.as_view(), name='admin-org-verifier-list'),
+    path('admin/organizations/issuer-list/', admin_org_views.AdminIssuerOrgListView.as_view(), name='admin-org-issuer-list'),
+    path('admin/organizations/<uuid:pk>/detail/', admin_org_views.AdminOrgDetailView.as_view(), name='admin-org-detail-view'),
+    path('admin/organizations/<uuid:pk>/approve/', admin_org_views.AdminOrgApproveView.as_view(), name='admin-org-approve'),
+    path('admin/organizations/<uuid:pk>/reject/', admin_org_views.AdminOrgRejectView.as_view(), name='admin-org-reject'),
+    path('admin/organizations/<uuid:pk>/members/', admin_org_views.AdminOrgMemberView.as_view(), name='admin-org-members'),
+    path('admin/organizations/<uuid:pk>/members/<uuid:user_id>/', admin_org_views.AdminOrgMemberView.as_view(), name='admin-org-member-detail'),
+
+    # Organization Type endpoints
+    path('types/', views.OrganizationTypeListCreateView.as_view(), name='organization-type-list-create'),
+    path('types/<uuid:pk>/', views.OrganizationTypeDetailView.as_view(), name='organization-type-detail'),
+
+    # Organization endpoints
+    path('', views.OrganizationListCreateView.as_view(), name='organization-list-create'),
+    path('<uuid:pk>/', views.OrganizationDetailView.as_view(), name='organization-detail'),
+    path('<uuid:pk>/stats/', views.OrganizationStatsView.as_view(), name='organization-stats'),
+]

@@ -1,0 +1,70 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+Digital_Verifiable_Credential_Wallet.docx
+DEMO_CREDENTIALS.md
+documentation.md
+ENDPOINT_VERIFICATION.md
+FLOW_AND_IMPLEMENTATION.md
+PROJECT_DOCUMENTATION.docx
+PROJECT_DOCUMENTATION.md
+QR_CODE_FIX.md
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+app-example
+
+# generated native folders
+/ios
+/android
+
+# documents (keep README)
+*.md
+*.markdown
+*.mdx
+*.doc
+*.docx
+*.pdf
+*.rtf
+*.txt
+!README.md
+# kiro
+.kiro/
+**/.kiro/
+*.kiro
+.expo/
+expo/
+.vscode/
+.idea/
+C:\Users\hp\Downloads\wallet\DigitalCredentialWallet\.kiro\specs\backend-api-integration/

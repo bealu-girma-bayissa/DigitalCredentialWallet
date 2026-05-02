@@ -1,0 +1,185 @@
+import React, { Suspense, lazy } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ProtectedRoute } from '@/core/routing/ProtectedRoute';
+import { Loader } from '@/shared/components/Loader';
+import { authStore } from '@/core/auth/authStore';
+import { getRedirectPath } from '@/core/routing/redirection';
+
+// Lazy Loaded Pages
+const HomePage = lazy(() => import('@/pages/HomePage'));
+const VerifyPage = lazy(() => import('@/pages/VerifyPage'));
+const UnauthorizedPage = lazy(() => import('@/pages/UnauthorizedPage'));
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
+
+/**
+ * RoleBasedHome — If the user is already authenticated, redirect them
+ * straight to their role-specific portal. Otherwise render the public landing page.
+ */
+function RoleBasedHome() {
+  const session = authStore.getSession();
+  if (session?.user?.role) {
+    return <Navigate to={getRedirectPath(session.user.role)} replace />;
+  }
+  return <HomePage />;
+}
+
+// Admin Pages
+const AdminDashboard = lazy(() => import('@/pages/admin/DashboardPage').then(m => ({ default: m.AdminDashboardPage })));
+const AdminOrganizations = lazy(() => import('@/pages/admin/OrganizationsSeparatedPage').then(m => ({ default: m.AdminOrganizationsSeparatedPage })));
+const OrganizationReview = lazy(() => import('@/pages/admin/organizations/OrganizationReviewPage').then(m => ({ default: m.OrganizationReviewPage })));
+const OrganizationDetails = lazy(() => import('@/pages/admin/organizations/OrganizationDetailsPage').then(m => ({ default: m.OrganizationDetailsPage })));
+const OrganizationMembers = lazy(() => import('@/pages/admin/organizations/OrganizationMembersPage').then(m => ({ default: m.OrganizationMembersPage })));
+const AdminUsers = lazy(() => import('@/pages/admin/UsersPage').then(m => ({ default: m.AdminUsersPage })));
+const AdminAuditLogs = lazy(() => import('@/pages/admin/AuditLogsPage').then(m => ({ default: m.AdminAuditLogsPage })));
+const AdminReports = lazy(() => import('@/pages/admin/ReportsPage').then(m => ({ default: m.AdminReportsPage })));
+const AdminSettings = lazy(() => import('@/pages/admin/SettingsPage').then(m => ({ default: m.AdminSettingsPage })));
+const AdminOrganizationTypes = lazy(() => import('@/pages/admin/OrganizationTypesPage').then(m => ({ default: m.AdminOrganizationTypesPage })));
+
+// Issuer Pages
+const IssuerLanding = lazy(() => import('@/pages/auth/IssuerLandingPage').then(m => ({ default: m.IssuerLandingPage })));
+const IssuerRegistration = lazy(() => import('@/pages/auth/IssuerRegistrationPage').then(m => ({ default: m.IssuerRegistrationPage })));
+
+// Verifier Pages - Landing & Registration
+const VerifierLanding = lazy(() => import('@/pages/auth/VerifierLandingPage').then(m => ({ default: m.VerifierLandingPage })));
+const VerifierRegistration = lazy(() => import('@/pages/auth/VerifierRegistrationPage').then(m => ({ default: m.VerifierRegistrationPage })));
+const IssuerDashboard = lazy(() => import('@/pages/issuer/DashboardPage').then(m => ({ default: m.IssuerDashboardPage })));
+const IssueCredential = lazy(() => import('@/pages/issuer/IssueCredentialPage').then(m => ({ default: m.IssueCredentialPage })));
+const IssuerCredentials = lazy(() => import('@/pages/issuer/CredentialsPage').then(m => ({ default: m.IssuerCredentialsPage })));
+const IssuerCredentialTypes = lazy(() => import('@/pages/issuer/CredentialTypesPage').then(m => ({ default: m.IssuerCredentialTypesPage })));
+const IssuerTemplates = lazy(() => import('@/pages/issuer/TemplatesPage').then(m => ({ default: m.IssuerTemplatesPage })));
+const IssuerRequests = lazy(() => import('@/pages/issuer/RequestsPage').then(m => ({ default: m.IssuerRequestsPage })));
+const IssuerSettings = lazy(() => import('@/pages/issuer/IssuerSettingsPage').then(m => ({ default: m.IssuerSettingsPage })));
+
+// Verifier Pages - Portal
+const VerifierDashboard = lazy(() => import('@/pages/verifier/DashboardPage').then(m => ({ default: m.VerifierDashboardPage })));
+const VerifyCredential = lazy(() => import('@/pages/verifier/VerifyCredentialPage').then(m => ({ default: m.VerifyCredentialPage })));
+const VerifierHistory = lazy(() => import('@/pages/verifier/HistoryPage').then(m => ({ default: m.VerifierHistoryPage })));
+const VerifierHistoryDetail = lazy(() => import('@/pages/verifier/HistoryDetailPage').then(m => ({ default: m.VerifierHistoryDetailPage })));
+const VerifierSettings = lazy(() => import('@/pages/verifier/SettingsPage').then(m => ({ default: m.VerifierSettingsPage })));
+
+// Holder Pages
+const HolderDashboard = lazy(() => import('@/pages/holder/DashboardPage').then(m => ({ default: m.DashboardPage })));
+const HolderCredentials = lazy(() => import('@/pages/holder/CredentialsPage').then(m => ({ default: m.CredentialsPage })));
+const HolderCredentialDetail = lazy(() => import('@/pages/holder/CredentialDetailPage').then(m => ({ default: m.CredentialDetailPage })));
+const HolderShares = lazy(() => import('@/pages/holder/SharesPage').then(m => ({ default: m.SharesPage })));
+const HolderVerificationHistory = lazy(() => import('@/pages/holder/VerificationHistoryPage').then(m => ({ default: m.VerificationHistoryPage })));
+const HolderSettings = lazy(() => import('@/pages/holder/SettingsPage').then(m => ({ default: m.SettingsPage })));
+const HolderRequestCredential = lazy(() => import('@/pages/holder/RequestCredentialPageNew').then(m => ({ default: m.RequestCredentialPageNew })));
+const HolderShareLink = lazy(() => import('@/pages/holder/ShareLinkPage').then(m => ({ default: m.ShareLinkPage })));
+
+// Public Pages
+const PublicVerify = lazy(() => import('@/pages/PublicVerifyPage').then(m => ({ default: m.PublicVerifyPage })));
+
+// Layouts
+const PortalLayout = lazy(() => import('@/shared/layouts/PortalLayout').then(m => ({ default: m.PortalLayout })));
+const AdminLayout = lazy(() => import('@/modules/admin/layout/AdminLayout').then(m => ({ default: m.AdminLayout })));
+const IssuerLayout = lazy(() => import('@/modules/issuer/layout/IssuerLayout').then(m => ({ default: m.IssuerLayout })));
+const VerifierLayout = lazy(() => import('@/modules/verifier/layout/VerifierLayout').then(m => ({ default: m.VerifierLayout })));
+const HolderLayout = lazy(() => import('@/modules/holder/layout/HolderLayout').then(m => ({ default: m.HolderLayout })));
+
+const App: React.FC = () => {
+  return (
+    <BrowserRouter future={{ v7_relativeSplatPath: true }}>
+      <Suspense fallback={<Loader fullScreen />}>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<RoleBasedHome />} />
+          <Route path="/verify" element={<VerifyPage />} />
+          <Route path="/login" element={<Navigate to="/?openLogin=true" replace />} />
+          <Route path="/register" element={<Navigate to="/" replace />} />
+          <Route path="/unauthorized" element={<UnauthorizedPage />} />
+          <Route path="/holder/share/:requestId" element={<HolderShareLink />} />
+          <Route path="/verify/p/:presentationId" element={<PublicVerify />} />
+          
+          {/* Auth Pages */}
+          <Route path="/auth/issuer-landing" element={<IssuerLanding />} />
+          <Route path="/auth/issuer-register" element={<IssuerRegistration />} />
+          <Route path="/auth/verifier-landing" element={<VerifierLanding />} />
+          <Route path="/auth/verifier-register" element={<VerifierRegistration />} />
+
+          {/* Admin Portal */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requiredRoles={['admin']}>
+                <AdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<AdminDashboard />} />
+            <Route path="organizations" element={<AdminOrganizations />} />
+            <Route path="organizations/:id/review" element={<OrganizationReview />} />
+            <Route path="organizations/:id/details" element={<OrganizationDetails />} />
+            <Route path="organizations/:id/members" element={<OrganizationMembers />} />
+            <Route path="organization-types" element={<AdminOrganizationTypes />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="audit" element={<AdminAuditLogs />} />
+            <Route path="reports" element={<AdminReports />} />
+            <Route path="configuration" element={<AdminSettings />} />
+          </Route>
+
+          {/* Issuer Portal */}
+          <Route
+            path="/issuer"
+            element={
+              <ProtectedRoute requiredRoles={['issuer']}>
+                <IssuerLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<IssuerDashboard />} />
+            <Route path="issue" element={<IssueCredential />} />
+            <Route path="credentials" element={<IssuerCredentials />} />
+            <Route path="credential-types" element={<IssuerCredentialTypes />} />
+            <Route path="templates" element={<IssuerTemplates />} />
+            <Route path="requests" element={<IssuerRequests />} />
+            <Route path="settings" element={<IssuerSettings />} />
+          </Route>
+
+          {/* Verifier Portal */}
+          <Route
+            path="/verifier"
+            element={
+              <ProtectedRoute requiredRoles={['verifier']}>
+                <VerifierLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<VerifierDashboard />} />
+            <Route path="verify" element={<VerifyCredential />} />
+            <Route path="history" element={<VerifierHistory />} />
+            <Route path="history/:resultId" element={<VerifierHistoryDetail />} />
+            <Route path="settings" element={<VerifierSettings />} />
+          </Route>
+
+          {/* Holder Portal */}
+          <Route
+            path="/holder"
+            element={
+              <ProtectedRoute requiredRoles={['holder']}>
+                <HolderLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<HolderDashboard />} />
+            <Route path="credentials" element={<HolderCredentials />} />
+            <Route path="credentials/:credentialId" element={<HolderCredentialDetail />} />
+            <Route path="shares" element={<HolderShares />} />
+            <Route path="request-credential" element={<HolderRequestCredential />} />
+            <Route path="verification-history" element={<HolderVerificationHistory />} />
+            <Route path="settings" element={<HolderSettings />} />
+          </Route>
+
+          {/* Catch All */}
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
+};
+
+export default App;
