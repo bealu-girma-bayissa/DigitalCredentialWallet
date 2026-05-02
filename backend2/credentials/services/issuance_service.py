@@ -59,6 +59,10 @@ class IssuanceService:
         if request_id:
             request_obj = CredentialRequest.objects.filter(id=request_id).first()
             if request_obj:
+                # If the request is already issued and linked to a credential, return it (idempotent)
+                if request_obj.status == CredentialRequest.Status.ISSUED and request_obj.credential:
+                    return request_obj.credential
+
                 # Allow issuing from PENDING or APPROVED requests
                 if request_obj.status not in [CredentialRequest.Status.PENDING, CredentialRequest.Status.APPROVED]:
                     raise ValueError(f"Cannot issue credential from request with status: {request_obj.status}")

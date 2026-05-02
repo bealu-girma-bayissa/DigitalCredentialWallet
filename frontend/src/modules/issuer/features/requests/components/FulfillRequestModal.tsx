@@ -87,10 +87,7 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
   const handleFinalize = async () => {
     setIsProcessing(true);
     try {
-      // First approve the request
-      await approveRequest(request.id);
-      
-      // Then issue the credential
+      // Issue the credential for the request (this will mark the request as issued)
       const payload: any = {
         organization_id: selectedTemplate?.organization_id || selectedTemplate?.organization?.id || (user?.organization_id ? String(user.organization_id) : undefined),
         credential_type_id: selectedTemplate?.credential_type_id || selectedTemplate?.credential_type?.id || selectedTemplate?.type_id || request.credential_type?.id,
