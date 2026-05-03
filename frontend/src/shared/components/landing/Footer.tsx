@@ -1,5 +1,5 @@
 import React from "react";
-import { ShieldCheck, Mail, Phone, MapPin } from "lucide-react";
+import { ShieldCheck, Mail, Phone, MapPin, Twitter, Linkedin, Github, ArrowUpCircle } from "lucide-react";
 
 const links = {
   Platform: [
@@ -23,36 +23,37 @@ const links = {
 };
 
 export function Footer() {
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <footer id="contact" className="bg-white text-gray-700">
-      {/* CTA Banner - Enhanced mobile-first responsive */}
-      <div className="border-b border-gray-200 bg-white">
-        <div className="max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 md:px-8 py-10 xs:py-12 sm:py-14 md:py-16 lg:py-20">
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 xs:gap-8 sm:gap-10">
-            {/* Left Content - Better text wrapping */}
-            <div className="flex-1 max-w-2xl">
-              <h3 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 xs:mb-4 leading-tight font-poppins">
-                Ready to secure your digital future?
+    <footer id="contact" className="bg-[#0B1120] text-gray-400">
+      {/* CTA Banner - Premium Gradient Overlay */}
+      <div className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-[#2EC4B6]/10 via-transparent to-[#1ABC9C]/10 pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 xs:py-16 sm:py-20 border-b border-gray-800">
+          <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-10">
+            <div className="flex-1 text-center lg:text-left max-w-2xl">
+              <h3 className="text-2xl xs:text-3xl sm:text-4xl font-bold text-white mb-4 leading-tight font-poppins">
+                Ready to secure your <span className="text-[#2EC4B6]">digital future</span>?
               </h3>
-              <p className="text-gray-300 text-sm xs:text-base sm:text-lg leading-relaxed font-roboto">
+              <p className="text-gray-400 text-base sm:text-lg leading-relaxed font-roboto">
                 Join millions of Ethiopians who trust our platform for their most important documents. 
                 Create your digital wallet today — it's free and takes just minutes.
               </p>
             </div>
             
-            {/* Right Buttons - Responsive layout */}
-            <div className="flex flex-col xs:flex-row gap-3 xs:gap-4 w-full lg:w-auto lg:flex-shrink-0">
+            <div className="flex flex-col xs:flex-row gap-4 w-full lg:w-auto">
               <a
                 href="#role-selection"
-                className="inline-flex items-center justify-center gap-2 h-12 xs:h-13 sm:h-14 px-6 xs:px-8 bg-gradient-to-r from-[#2EC4B6] to-[#1ABC9C] hover:from-[#1ABC9C] hover:to-[#0FA89A] text-white text-sm xs:text-base font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105 font-poppins"
-                aria-label="Create your digital wallet"
+                className="inline-flex items-center justify-center gap-2 h-14 px-8 bg-[#2EC4B6] hover:bg-[#1ABC9C] text-white font-semibold rounded-xl transition-all duration-300 shadow-lg shadow-[#2EC4B6]/20 hover:shadow-[#2EC4B6]/40 hover:-translate-y-1 font-poppins"
               >
                 Create Digital Wallet
               </a>
               <a
                 href="#contact"
-                className="inline-flex items-center justify-center gap-2 h-12 xs:h-13 sm:h-14 px-6 xs:px-8 bg-gray-100 hover:bg-gray-200 border border-gray-300 hover:border-gray-400 text-gray-900 text-sm xs:text-base font-semibold rounded-xl transition-all duration-200 font-poppins"
-                aria-label="Contact our support team"
+                className="inline-flex items-center justify-center gap-2 h-14 px-8 bg-white/5 hover:bg-white/10 border border-gray-700 hover:border-gray-500 text-white font-semibold rounded-xl transition-all duration-300 font-poppins"
               >
                 Get Help
               </a>
@@ -61,57 +62,50 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Main footer - Mobile-first responsive grid */}
-      <div className="max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 lg:px-8 py-8 xs:py-10 sm:py-12 md:py-16 grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-5 gap-6 xs:gap-8 sm:gap-10 md:gap-12 border-b border-gray-200">
-        {/* Brand - Spans 2 columns on large screens */}
-        <div className="xs:col-span-2 lg:col-span-2 space-y-4 xs:space-y-5 sm:space-y-6">
-          <div className="flex items-center gap-2 xs:gap-2.5 sm:gap-3">
-            <div className="h-8 w-8 xs:h-9 xs:w-9 sm:h-10 sm:w-10 bg-[#2EC4B6] flex items-center justify-center rounded-lg">
-              <ShieldCheck className="w-4 h-4 xs:w-5 xs:h-5 text-white" />
+      {/* Main footer section */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 border-b border-gray-800">
+        {/* Brand Section */}
+        <div className="md:col-span-2 space-y-8">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 bg-[#2EC4B6] flex items-center justify-center rounded-xl shadow-lg shadow-[#2EC4B6]/20">
+              <ShieldCheck className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h3 className="text-sm xs:text-base font-bold text-gray-900 leading-none font-poppins">Digital Wallet</h3>
-              <p className="text-[10px] xs:text-xs text-[#2EC4B6] font-semibold mt-0.5">Ethiopia</p>
+              <h3 className="text-lg font-bold text-white font-poppins leading-none">Digital Wallet</h3>
+              <p className="text-xs text-[#2EC4B6] font-semibold mt-1 uppercase tracking-wider">Ethiopia</p>
             </div>
           </div>
-          <p className="text-xs xs:text-sm text-gray-700 leading-relaxed max-w-sm font-roboto">
+          
+          <p className="text-sm leading-relaxed max-w-sm font-roboto">
             Ethiopia's official digital credential platform — secure, accessible, and trusted by millions. 
             Built with the same standards as the Ethiopian National ID System.
           </p>
 
-          {/* Contact - Responsive spacing */}
-          <div className="space-y-2 xs:space-y-2.5 sm:space-y-3">
-            <div className="flex items-center gap-2 xs:gap-2.5 sm:gap-3 text-xs xs:text-sm text-gray-700">
-              <MapPin className="w-3 h-3 xs:w-3.5 xs:h-3.5 text-[#2EC4B6] shrink-0" aria-hidden="true" />
-              <span>Addis Ababa, Ethiopia</span>
-            </div>
-            <div className="flex items-center gap-2 xs:gap-2.5 sm:gap-3 text-xs xs:text-sm text-gray-700">
-              <Mail className="w-3 h-3 xs:w-3.5 xs:h-3.5 text-[#2EC4B6] shrink-0" aria-hidden="true" />
-              <span>support@digitalwallet.et</span>
-            </div>
-            <div className="flex items-center gap-2 xs:gap-2.5 sm:gap-3 text-xs xs:text-sm text-gray-700">
-              <Phone className="w-3 h-3 xs:w-3.5 xs:h-3.5 text-[#2EC4B6] shrink-0" aria-hidden="true" />
-              <span>+251 (0) 1 234 5678</span>
-            </div>
-            <div className="flex items-center gap-2 xs:gap-2.5 sm:gap-3 text-xs xs:text-sm text-gray-700">
-              <ShieldCheck className="w-3 h-3 xs:w-3.5 xs:h-3.5 text-[#2EC4B6] shrink-0" aria-hidden="true" />
-              <span>Government Certified Platform</span>
-            </div>
+          <div className="flex gap-4">
+            {[
+              { icon: Twitter, href: "#" },
+              { icon: Linkedin, href: "#" },
+              { icon: Github, href: "#" }
+            ].map((social, i) => (
+              <a key={i} href={social.href} className="p-2 rounded-lg bg-white/5 hover:bg-[#2EC4B6]/20 hover:text-[#2EC4B6] transition-all border border-gray-800 hover:border-[#2EC4B6]/30">
+                <social.icon className="w-5 h-5" />
+              </a>
+            ))}
           </div>
         </div>
 
-        {/* Links - Responsive columns */}
+        {/* Links Sections */}
         {Object.entries(links).map(([category, items]) => (
-          <div key={category} className="space-y-3 xs:space-y-4 sm:space-y-5">
-            <h4 className="text-[10px] xs:text-xs font-bold text-gray-900 uppercase tracking-widest font-poppins">
+          <div key={category} className="space-y-6">
+            <h4 className="text-xs font-bold text-white uppercase tracking-widest font-poppins">
               {category}
             </h4>
-            <ul className="space-y-2 xs:space-y-2.5 sm:space-y-3">
+            <ul className="space-y-4">
               {items.map((item) => (
                 <li key={item.label}>
                   <a
                     href={item.href}
-                    className="text-xs xs:text-sm text-gray-700 hover:text-[#2EC4B6] transition-colors duration-200 font-roboto"
+                    className="text-sm hover:text-[#2EC4B6] transition-all duration-200 font-roboto"
                   >
                     {item.label}
                   </a>
@@ -122,15 +116,43 @@ export function Footer() {
         ))}
       </div>
 
-      {/* Bottom bar - Mobile-first responsive */}
-      <div className="border-t border-gray-200">
-        <div className="max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 lg:px-8 py-3 xs:py-4 sm:py-5 md:py-6 flex flex-col sm:flex-row justify-between items-center gap-3 xs:gap-4">
-          <p className="text-[10px] xs:text-xs text-gray-600 text-center sm:text-left font-roboto">
-            © {new Date().getFullYear()} Federal Democratic Republic of Ethiopia. All rights reserved.
+      {/* Contact & Info Bar */}
+      <div className="bg-black/20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row justify-between items-center gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full md:w-auto text-gray-400">
+            <div className="flex items-center gap-3 text-sm">
+              <MapPin className="w-4 h-4 text-[#2EC4B6]" />
+              <span>Addis Ababa, Ethiopia</span>
+            </div>
+            <div className="flex items-center gap-3 text-sm">
+              <Mail className="w-4 h-4 text-[#2EC4B6]" />
+              <span>support@digitalwallet.et</span>
+            </div>
+            <div className="flex items-center gap-3 text-sm">
+              <Phone className="w-4 h-4 text-[#2EC4B6]" />
+              <span>+251 (0) 1 234 5678</span>
+            </div>
+          </div>
+          
+          <button 
+            onClick={scrollToTop}
+            className="group flex items-center gap-2 text-sm font-semibold text-white hover:text-[#2EC4B6] transition-colors"
+          >
+            <span>Back to top</span>
+            <ArrowUpCircle className="w-5 h-5 group-hover:-translate-y-1 transition-transform" />
+          </button>
+        </div>
+      </div>
+
+      {/* Bottom Legal Bar */}
+      <div className="border-t border-gray-800 bg-[#070B14]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+          <p className="text-[11px] font-roboto tracking-wide">
+            © {new Date().getFullYear()} FEDERAL DEMOCRATIC REPUBLIC OF ETHIOPIA. ALL RIGHTS RESERVED.
           </p>
-          <div className="flex items-center gap-1.5 xs:gap-2">
-            <span className="w-1.5 h-1.5 xs:w-2 xs:h-2 rounded-full bg-[#2EC4B6] animate-pulse" />
-            <span className="text-[10px] xs:text-xs text-gray-600 font-roboto">All systems operational</span>
+          <div className="flex items-center gap-3">
+            <span className="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)] animate-pulse" />
+            <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest">Systems Operational</span>
           </div>
         </div>
       </div>
