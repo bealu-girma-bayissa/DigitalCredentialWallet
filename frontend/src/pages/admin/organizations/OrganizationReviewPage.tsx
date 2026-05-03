@@ -519,5 +519,6 @@ export function OrganizationReviewPage() {
         </DialogContent>
       </Dialog>
     </div>
+    </div>
   );
 }

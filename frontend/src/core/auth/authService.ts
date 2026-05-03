@@ -145,4 +145,14 @@ export const authService = {
   getStoredUser: () => {
     return authStore.getUser();
   },
+
+  /**
+   * Change User Password
+   */
+  changePassword: async (currentPassword: string, newPassword: string): Promise<void> => {
+    await baseClient.post('/auth/change-password/', {
+      current_password: currentPassword,
+      new_password: newPassword,
+    });
+  },
 };

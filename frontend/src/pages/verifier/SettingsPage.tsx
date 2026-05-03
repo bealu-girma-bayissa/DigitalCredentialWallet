@@ -21,12 +21,18 @@ import {
   Activity,
   LogIn,
   Settings2,
+  Volume2,
+  Vibrate,
+  Smartphone,
+  Eye,
+  History,
+  Lock
 } from 'lucide-react';
 import { useAuth } from '@/core/auth/useAuth';
 import { toast } from 'sonner';
 
 export function VerifierSettingsPage() {
-  const { user } = useAuth();
+  const { user, changePassword } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -36,12 +42,22 @@ export function VerifierSettingsPage() {
     email: user?.email || '',
     phone: '',
     organization: user?.organization?.name || '',
+    bio: 'Professional Verifier',
+  });
+
+  const [verification, setVerification] = useState({
+    audioFeedback: true,
+    hapticFeedback: true,
+    autoProcess: true,
+    strictMode: false,
+    historyRetention: '90',
+    maskPII: true,
   });
 
   const [notifications, setNotifications] = useState({
     emailVerifications: true,
     emailReports: true,
-    emailAlerts: false,
+    emailAlerts: true,
     pushNotifications: true,
   });
 
@@ -120,6 +136,18 @@ export function VerifierSettingsPage() {
     }
   };
 
+  const handleSaveVerification = async () => {
+    setIsSaving(true);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      toast.success('Verification preferences updated');
+    } catch (error) {
+      toast.error('Failed to update verification settings');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleChangePassword = async () => {
     if (!security.currentPassword || !security.newPassword || !security.confirmPassword) {
       toast.error('Please fill in all password fields');
@@ -138,7 +166,7 @@ export function VerifierSettingsPage() {
 
     setIsSaving(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await changePassword(security.currentPassword, security.newPassword);
       
       setSecurity(prev => ({
         ...prev,
@@ -146,10 +174,8 @@ export function VerifierSettingsPage() {
         newPassword: '',
         confirmPassword: '',
       }));
-      
-      toast.success('Password changed successfully');
     } catch (error) {
-      toast.error('Failed to change password. Please check your current password.');
+      // Error is already handled by toast in useAuth
     } finally {
       setIsSaving(false);
     }
@@ -186,16 +212,20 @@ export function VerifierSettingsPage() {
       </div>
 
       <Tabs defaultValue="profile" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3 lg:w-auto">
-          <TabsTrigger value="profile" className="gap-2">
+        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 lg:w-auto gap-2 bg-transparent h-auto p-0">
+          <TabsTrigger value="profile" className="gap-2 data-[state=active]:bg-[#009A44] data-[state=active]:text-white border border-gray-200 py-3 rounded-xl shadow-sm transition-all">
             <User className="h-4 w-4" />
             <span className="hidden sm:inline">Profile</span>
           </TabsTrigger>
-          <TabsTrigger value="notifications" className="gap-2">
+          <TabsTrigger value="verification" className="gap-2 data-[state=active]:bg-[#009A44] data-[state=active]:text-white border border-gray-200 py-3 rounded-xl shadow-sm transition-all">
+            <CheckCircle2 className="h-4 w-4" />
+            <span className="hidden sm:inline">Verification</span>
+          </TabsTrigger>
+          <TabsTrigger value="notifications" className="gap-2 data-[state=active]:bg-[#009A44] data-[state=active]:text-white border border-gray-200 py-3 rounded-xl shadow-sm transition-all">
             <Bell className="h-4 w-4" />
             <span className="hidden sm:inline">Notifications</span>
           </TabsTrigger>
-          <TabsTrigger value="security" className="gap-2">
+          <TabsTrigger value="security" className="gap-2 data-[state=active]:bg-[#009A44] data-[state=active]:text-white border border-gray-200 py-3 rounded-xl shadow-sm transition-all">
             <Shield className="h-4 w-4" />
             <span className="hidden sm:inline">Security</span>
           </TabsTrigger>
@@ -214,8 +244,12 @@ export function VerifierSettingsPage() {
               {/* Avatar */}
               <div className="flex items-center gap-6">
                 <div className="relative">
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#009A44] to-[#007A35] flex items-center justify-center">
-                    <User className="h-10 w-10 text-white" />
+                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#009A44] to-[#007A35] flex items-center justify-center overflow-hidden">
+                    {avatarPreview ? (
+                      <img src={avatarPreview} alt="Avatar" className="w-full h-full object-cover" />
+                    ) : (
+                      <User className="h-10 w-10 text-white" />
+                    )}
                   </div>
                   <Button 
                     size="icon" 
@@ -289,6 +323,114 @@ export function VerifierSettingsPage() {
                 <Button onClick={handleSaveProfile} disabled={isSaving} className="bg-[#009A44] hover:bg-[#007A35] gap-2">
                   <Save className="h-4 w-4" />
                   {isSaving ? 'Saving...' : 'Save Profile'}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Verification Tab */}
+        <TabsContent value="verification" className="space-y-6">
+          <Card className="border-2 border-[#009A44]/10">
+            <CardHeader className="bg-gradient-to-r from-[#009A44]/10 to-transparent">
+              <CardTitle className="flex items-center gap-2">
+                <CheckCircle2 className="h-5 w-5 text-[#009A44]" />
+                Verification Preferences
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6 space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex items-center justify-between p-4 rounded-xl border border-gray-100 hover:border-[#009A44]/30 transition-all">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-green-50 text-[#009A44]">
+                      <Volume2 className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <Label className="font-semibold">Audio Feedback</Label>
+                      <p className="text-xs text-gray-500">Beep on successful scan</p>
+                    </div>
+                  </div>
+                  <Switch 
+                    checked={verification.audioFeedback}
+                    onCheckedChange={(checked) => setVerification(prev => ({ ...prev, audioFeedback: checked }))}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between p-4 rounded-xl border border-gray-100 hover:border-[#009A44]/30 transition-all">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-green-50 text-[#009A44]">
+                      <Vibrate className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <Label className="font-semibold">Haptic Feedback</Label>
+                      <p className="text-xs text-gray-500">Vibrate on success (Mobile)</p>
+                    </div>
+                  </div>
+                  <Switch 
+                    checked={verification.hapticFeedback}
+                    onCheckedChange={(checked) => setVerification(prev => ({ ...prev, hapticFeedback: checked }))}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between p-4 rounded-xl border border-gray-100 hover:border-[#009A44]/30 transition-all">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-green-50 text-[#009A44]">
+                      <Smartphone className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <Label className="font-semibold">Auto-Process Scan</Label>
+                      <p className="text-xs text-gray-500">Skip manual "Verify" click</p>
+                    </div>
+                  </div>
+                  <Switch 
+                    checked={verification.autoProcess}
+                    onCheckedChange={(checked) => setVerification(prev => ({ ...prev, autoProcess: checked }))}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between p-4 rounded-xl border border-gray-100 hover:border-[#009A44]/30 transition-all">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-green-50 text-[#009A44]">
+                      <Eye className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <Label className="font-semibold">Mask Sensitive Info</Label>
+                      <p className="text-xs text-gray-500">Blur PII after initial check</p>
+                    </div>
+                  </div>
+                  <Switch 
+                    checked={verification.maskPII}
+                    onCheckedChange={(checked) => setVerification(prev => ({ ...prev, maskPII: checked }))}
+                  />
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl border border-gray-100">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="p-2 rounded-lg bg-green-50 text-[#009A44]">
+                    <History className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <Label className="font-semibold">History Retention</Label>
+                    <p className="text-xs text-gray-500">How long to store verification logs</p>
+                  </div>
+                </div>
+                <select 
+                  className="w-full p-2.5 rounded-lg border border-gray-200 bg-white focus:ring-[#009A44] focus:border-[#009A44] transition-all outline-none"
+                  value={verification.historyRetention}
+                  onChange={(e) => setVerification(prev => ({ ...prev, historyRetention: e.target.value }))}
+                >
+                  <option value="30">30 Days</option>
+                  <option value="90">90 Days (Recommended)</option>
+                  <option value="365">1 Year</option>
+                  <option value="0">Forever</option>
+                </select>
+              </div>
+
+              <div className="flex justify-end pt-4 border-t">
+                <Button onClick={handleSaveVerification} disabled={isSaving} className="bg-[#009A44] hover:bg-[#007A35] gap-2">
+                  <Save className="h-4 w-4" />
+                  {isSaving ? 'Saving...' : 'Save Preferences'}
                 </Button>
               </div>
             </CardContent>

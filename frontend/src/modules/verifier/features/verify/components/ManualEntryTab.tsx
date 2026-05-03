@@ -42,7 +42,7 @@ export function ManualEntryTab({ value, onChange, onSubmit, isProcessing, error 
       <Button
         onClick={onSubmit}
         disabled={!value.trim() || isProcessing}
-        className="w-full bg-[#2EC4B6] hover:bg-[#1fa39f] text-white"
+        className="w-full bg-[#009A44] hover:bg-[#007a36] text-white"
       >
         {isProcessing ? 'Verifying...' : 'Verify Credential'}
       </Button>

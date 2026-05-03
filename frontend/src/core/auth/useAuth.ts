@@ -66,6 +66,19 @@ export function useAuth() {
     [user]
   );
 
+  const changePassword = async (current: string, next: string) => {
+    setIsLoading(true);
+    try {
+      await authService.changePassword(current, next);
+      toast.success('Password updated successfully');
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || 'Failed to update password');
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return {
     user,
     token,
@@ -75,5 +88,6 @@ export function useAuth() {
     logout,
     hasRole,
     checkPermission,
+    changePassword,
   };
 }

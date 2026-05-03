@@ -48,6 +48,33 @@ export function VerificationResult({
 }: VerificationResultProps) {
   const isVerified = status === 'verified';
 
+  const renderClaimValue = (value: any): React.ReactNode => {
+    if (value === null || value === undefined) return <span className="text-gray-400">N/A</span>;
+    if (typeof value === 'boolean') return <span>{value ? 'Yes' : 'No'}</span>;
+    if (Array.isArray(value)) {
+      return (
+        <div className="flex flex-wrap gap-1">
+          {value.map((v, i) => (
+            <Badge key={i} variant="secondary" className="text-[10px] py-0">{String(v)}</Badge>
+          ))}
+        </div>
+      );
+    }
+    if (typeof value === 'object') {
+      return (
+        <div className="space-y-1 pl-2 border-l-2 border-gray-100">
+          {Object.entries(value).map(([k, v]) => (
+            <div key={k} className="text-xs">
+              <span className="font-semibold text-gray-500">{k}: </span>
+              {renderClaimValue(v)}
+            </div>
+          ))}
+        </div>
+      );
+    }
+    return <span>{String(value)}</span>;
+  };
+
   return (
     <div className="space-y-6">
       {/* Status Header */}
@@ -161,7 +188,7 @@ export function VerificationResult({
                 <div key={key} className="flex justify-between items-start py-2 border-b last:border-b-0">
                   <span className="font-medium text-gray-700">{key}</span>
                   <span className="text-gray-600 text-right max-w-xs break-words">
-                    {typeof value === 'object' ? JSON.stringify(value) : String(value)}
+                    {renderClaimValue(value)}
                   </span>
                 </div>
               ))}

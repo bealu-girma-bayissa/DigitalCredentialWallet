@@ -31,14 +31,14 @@ export function QRUploadTab({ uploadedImage, onImageUpload, onClear, isProcessin
 
   return (
     <div className="space-y-4">
-      <div className="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center hover:border-[#2EC4B6] transition-colors">
+      <div className="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center hover:border-[#009A44] transition-colors">
         {uploadedImage ? (
           <div className="space-y-4">
             <div className="flex justify-center">
               <img 
                 src={uploadedImage} 
                 alt="QR Code" 
-                className="max-h-64 rounded-lg border-2 border-[#2EC4B6] shadow-md"
+                className="max-h-64 rounded-lg border-2 border-[#009A44] shadow-md"
               />
             </div>
             <p className="text-sm text-gray-600">Image uploaded successfully</p>
@@ -47,7 +47,7 @@ export function QRUploadTab({ uploadedImage, onImageUpload, onClear, isProcessin
               size="sm"
               onClick={onClear}
               disabled={isProcessing}
-              className="gap-2 border-[#2EC4B6] text-[#2EC4B6] hover:bg-[#2EC4B6] hover:text-white"
+              className="gap-2 border-[#009A44] text-[#009A44] hover:bg-[#009A44] hover:text-white"
             >
               <X className="h-4 w-4" />
               Clear Image
@@ -63,7 +63,7 @@ export function QRUploadTab({ uploadedImage, onImageUpload, onClear, isProcessin
             <Button
               onClick={() => fileInputRef.current?.click()}
               disabled={isProcessing}
-              className="bg-[#2EC4B6] hover:bg-[#1fa39f] text-white"
+              className="bg-[#009A44] hover:bg-[#007a36] text-white"
             >
               Choose File
             </Button>

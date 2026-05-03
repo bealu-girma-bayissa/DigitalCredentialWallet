@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Camera, X } from 'lucide-react';
-import { Html5QrcodeScanner } from 'html5-qrcode';
+import { Camera, X, AlertTriangle, Loader2 } from 'lucide-react';
+import { Html5Qrcode } from 'html5-qrcode';
 
 interface QRCameraTabProps {
   onScanSuccess: (decodedText: string) => void;
@@ -10,135 +10,165 @@ interface QRCameraTabProps {
 }
 
 export function QRCameraTab({ onScanSuccess, onError, isProcessing }: QRCameraTabProps) {
-  const scannerRef = useRef<Html5QrcodeScanner | null>(null);
+  const html5QrCodeScanner = useRef<Html5Qrcode | null>(null);
   const [isCameraActive, setIsCameraActive] = useState(false);
+  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
+  const [isInitializing, setIsInitializing] = useState(false);
 
+  // Stop camera on unmount
   useEffect(() => {
     return () => {
-      stopCamera();
+      if (html5QrCodeScanner.current && html5QrCodeScanner.current.isScanning) {
+        html5QrCodeScanner.current.stop().catch(err => console.error('Cleanup Error:', err));
+      }
     };
   }, []);
 
-  const startCamera = async () => {
-    try {
-      // Check if camera access is available
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      const hasCamera = devices.some(device => device.kind === 'videoinput');
-      
-      if (!hasCamera) {
-        onError?.('No camera device found. Please connect a camera and try again.');
-        return;
-      }
+  // Effect to start camera after UI is rendered
+  useEffect(() => {
+    if (isCameraActive && !html5QrCodeScanner.current?.isScanning) {
+      const initScanner = async () => {
+        try {
+          // Small delay to ensure DOM is ready
+          await new Promise(r => setTimeout(r, 100));
+          
+          if (!document.getElementById('qr-reader')) {
+            throw new Error('Scanner container not found');
+          }
 
-      scannerRef.current = new Html5QrcodeScanner(
-        'qr-scanner',
-        {
-          fps: 10,
-          qrbox: { width: 350, height: 350 },
-          aspectRatio: 1,
-          disableFlip: false,
-          showTorchButtonIfSupported: true,
-          rememberLastUsedCamera: true,
-          supportedScanTypes: ['IMAGE', 'CAMERA'],
-        },
-        false
-      );
+          if (!html5QrCodeScanner.current) {
+            html5QrCodeScanner.current = new Html5Qrcode('qr-reader');
+          }
 
-      scannerRef.current.render(
-        (decodedText) => {
-          onScanSuccess(decodedText);
-          stopCamera();
-        },
-        (error) => {
-          // Ignore scanning errors during scanning
-          console.debug('Scanning error:', error);
+          const config = { 
+            fps: 10, 
+            qrbox: { width: 250, height: 250 },
+            aspectRatio: 1.0
+          };
+
+          await html5QrCodeScanner.current.start(
+            { facingMode: "environment" }, 
+            config,
+            (decodedText) => {
+              onScanSuccess(decodedText);
+              handleStop();
+            },
+            () => {} // Silent scan failures
+          );
+          
+          setIsInitializing(false);
+        } catch (err: any) {
+          console.error('Scanner Init Error:', err);
+          onError?.(err.message || 'Failed to initialize scanner');
+          setIsCameraActive(false);
+          setIsInitializing(false);
         }
-      );
+      };
 
-      setIsCameraActive(true);
-    } catch (error: any) {
-      console.error('Camera error:', error);
-      
-      let errorMsg = 'Failed to start camera';
-      
-      if (error.name === 'NotAllowedError' || error.name === 'PermissionDenied') {
-        errorMsg = 'Camera permission denied. Please allow camera access in your browser settings.';
-      } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
-        errorMsg = 'No camera device found. Please connect a camera and try again.';
-      } else if (error.name === 'NotSupportedError') {
-        errorMsg = 'Camera is not supported in your browser. Please use a modern browser like Chrome, Firefox, or Safari.';
-      } else if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
-        errorMsg = 'Camera is already in use by another application. Please close other apps using the camera.';
-      } else if (error.message) {
-        errorMsg = error.message;
-      }
-      
-      onError?.(errorMsg);
-      setIsCameraActive(false);
+      initScanner();
     }
+  }, [isCameraActive]);
+
+  const handleStart = () => {
+    if (!window.isSecureContext && window.location.hostname !== 'localhost') {
+      onError?.('Camera access requires HTTPS or localhost.');
+      return;
+    }
+    setIsInitializing(true);
+    setIsCameraActive(true);
   };
 
-  const stopCamera = () => {
-    if (scannerRef.current) {
+  const handleStop = async () => {
+    if (html5QrCodeScanner.current && html5QrCodeScanner.current.isScanning) {
       try {
-        scannerRef.current.clear();
-      } catch (error) {
-        console.error('Error stopping camera:', error);
+        await html5QrCodeScanner.current.stop();
+      } catch (err) {
+        console.error('Stop Error:', err);
       }
-      scannerRef.current = null;
     }
     setIsCameraActive(false);
+    setIsInitializing(false);
   };
 
   return (
     <div className="space-y-4">
       {!isCameraActive ? (
-        <div className="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center hover:border-[#2EC4B6] transition-colors">
-          <Camera className="h-12 w-12 mx-auto text-slate-400 mb-4" />
-          <p className="font-semibold text-gray-900 mb-4">Scan QR Code with Camera</p>
-          <div className="text-sm text-gray-600 mb-4">
-            <p>Make sure:</p>
-            <ul className="text-left inline-block mt-2 space-y-1">
-              <li>✓ Camera is connected</li>
-              <li>✓ Browser has camera permission</li>
-              <li>✓ Using HTTPS or localhost</li>
-            </ul>
+        <div className="border-2 border-dashed border-slate-200 rounded-xl p-10 text-center hover:border-[#009A44] hover:bg-green-50/30 transition-all group">
+          <div className="mx-auto w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mb-6 group-hover:bg-green-100 transition-colors">
+            <Camera className="h-10 w-10 text-slate-400 group-hover:text-[#009A44]" />
           </div>
+          
+          <h3 className="text-xl font-bold text-gray-900 mb-2">Scan with Camera</h3>
+          <p className="text-gray-500 max-w-xs mx-auto mb-8">
+            Point your camera at a credential QR code to verify it instantly.
+          </p>
+
           <Button
-            onClick={startCamera}
-            disabled={isProcessing}
-            className="bg-[#2EC4B6] hover:bg-[#1fa39f] text-white"
+            onClick={handleStart}
+            disabled={isProcessing || isInitializing}
+            className="w-full max-w-xs bg-[#009A44] hover:bg-[#007a36] text-white h-12 text-lg shadow-md"
           >
-            Start Camera
+            {isInitializing ? 'Starting...' : 'Open Scanner'}
           </Button>
+          
+          {hasPermission === false && (
+            <div className="mt-4 flex items-center justify-center gap-2 text-red-600 text-sm font-medium">
+              <AlertTriangle className="h-4 w-4" />
+              Permission blocked. Please check site settings.
+            </div>
+          )}
         </div>
       ) : (
-        <div className="space-y-4">
-          <div className="flex justify-center">
-            <div 
-              id="qr-scanner" 
-              className="rounded-lg overflow-hidden border-4 border-[#2EC4B6] shadow-lg"
-              style={{ 
-                width: '100%', 
-                maxWidth: '450px',
-                aspectRatio: '1 / 1'
-              }}
-            />
+        <div className="space-y-6">
+          <div className="relative mx-auto max-w-[500px] aspect-square rounded-2xl overflow-hidden border-4 border-[#009A44] shadow-2xl bg-black">
+            <div id="qr-reader" className="w-full h-full" />
+            
+            {isInitializing && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-white gap-4 z-10">
+                <Loader2 className="h-8 w-8 animate-spin text-[#009A44]" />
+                <p className="text-sm font-medium">Initializing camera...</p>
+              </div>
+            )}
+
+            {/* Scanning Overlay */}
+            {!isInitializing && (
+              <div className="absolute inset-0 pointer-events-none border-[40px] border-black/40">
+                <div className="w-full h-full border-2 border-[#009A44]/50 relative">
+                  <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-[#009A44]"></div>
+                  <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-[#009A44]"></div>
+                  <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-[#009A44]"></div>
+                  <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-[#009A44]"></div>
+                  
+                  <div className="absolute top-0 left-0 right-0 h-1 bg-[#009A44] shadow-[0_0_15px_#009A44] animate-[scan_2s_linear_infinite]"></div>
+                </div>
+              </div>
+            )}
           </div>
-          <div className="text-center text-sm text-gray-600 mb-4">
-            Position the QR code within the square frame to scan
+
+          <div className="text-center">
+            <Button
+              variant="outline"
+              onClick={handleStop}
+              className="gap-2 border-red-200 text-red-600 hover:bg-red-50"
+            >
+              <X className="h-4 w-4" />
+              Close Scanner
+            </Button>
           </div>
-          <Button
-            variant="outline"
-            onClick={stopCamera}
-            disabled={isProcessing}
-            className="w-full gap-2 border-[#2EC4B6] text-[#2EC4B6] hover:bg-[#2EC4B6] hover:text-white"
-          >
-            <X className="h-4 w-4" />
-            Stop Camera
-          </Button>
         </div>
       )}
+
+      <style dangerouslySetInnerHTML={{ __html: `
+        @keyframes scan {
+          0% { top: 0; }
+          100% { top: 100%; }
+        }
+        #qr-reader video {
+          object-fit: cover !important;
+          width: 100% !important;
+          height: 100% !important;
+        }
+      `}} />
     </div>
   );
 }

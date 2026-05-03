@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import jsQR from 'jsqr';
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, Lock, Zap, ArrowRight, Home, Camera, Trash2, Clock, Eye, EyeOff, X } from 'lucide-react';
+import { CheckCircle2, Lock, Zap, ArrowRight, Home, Camera, Upload, Clock, Eye, EyeOff, X, Loader2 } from 'lucide-react';
+import { Html5Qrcode } from 'html5-qrcode';
 
 interface ScanHistory {
   id: string;
@@ -17,14 +17,9 @@ export default function VerifyPage() {
   const [scanHistory, setScanHistory] = useState<ScanHistory[]>([]);
   const [showHistory, setShowHistory] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
-  const [isScanning, setIsScanning] = useState(false);
-  const [detectedQR, setDetectedQR] = useState<string | null>(null);
-  const [qrData, setQrData] = useState<string | null>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const scanIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const lastDetectedRef = useRef<string | null>(null);
+  const [isInitializing, setIsInitializing] = useState(false);
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const scannerRef = useRef<Html5Qrcode | null>(null);
 
   // Load scan history from localStorage on mount
   useEffect(() => {
@@ -46,86 +41,82 @@ export default function VerifyPage() {
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      if (scanIntervalRef.current) {
-        clearInterval(scanIntervalRef.current);
+      if (scannerRef.current && scannerRef.current.isScanning) {
+        scannerRef.current.stop().catch(console.error);
       }
-      stopCamera();
     };
   }, []);
 
-  const startCamera = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { 
-          facingMode: 'environment',
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
+  // Effect to start scanner when UI is ready
+  useEffect(() => {
+    if (showScanner && !scannerRef.current?.isScanning) {
+      const startScanner = async () => {
+        try {
+          await new Promise(r => setTimeout(r, 200)); // Ensure DOM is ready
+          
+          if (!document.getElementById('public-qr-reader')) return;
+
+          if (!scannerRef.current) {
+            scannerRef.current = new Html5Qrcode('public-qr-reader');
+          }
+
+          await scannerRef.current.start(
+            { facingMode: 'environment' },
+            { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0 },
+            (decodedText) => {
+              processQRCode(decodedText);
+            },
+            () => {}
+          );
+          setIsInitializing(false);
+        } catch (err) {
+          console.error('Scanner start error:', err);
+          alert('Failed to start camera. Please check permissions.');
+          setShowScanner(false);
+          setIsInitializing(false);
         }
-      });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        streamRef.current = stream;
-        setShowScanner(true);
-        setIsScanning(true);
-        startLiveScanning();
-      }
-    } catch (err) {
-      console.error('Failed to access camera:', err);
-      alert('Unable to access camera. Please check permissions.');
+      };
+      startScanner();
     }
+  }, [showScanner]);
+
+  const handleStartScanner = () => {
+    setIsInitializing(true);
+    setShowScanner(true);
   };
 
-  const stopCamera = () => {
-    if (scanIntervalRef.current) {
-      clearInterval(scanIntervalRef.current);
-      scanIntervalRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
+  const stopScanner = async () => {
+    if (scannerRef.current && scannerRef.current.isScanning) {
+      try {
+        await scannerRef.current.stop();
+      } catch (err) {
+        console.error('Stop error:', err);
+      }
     }
     setShowScanner(false);
-    setIsScanning(false);
-    setDetectedQR(null);
-    setQrData(null);
-    lastDetectedRef.current = null;
+    setIsInitializing(false);
   };
 
-  const startLiveScanning = () => {
-    if (scanIntervalRef.current) {
-      clearInterval(scanIntervalRef.current);
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      // 1. Show preview
+      const reader = new FileReader();
+      reader.onload = (e) => setUploadedImage(e.target?.result as string);
+      reader.readAsDataURL(file);
+
+      // 2. Scan QR from image
+      const html5QrCode = new Html5Qrcode("public-qr-reader-hidden");
+      const decodedText = await html5QrCode.scanFile(file, true);
+      processQRCode(decodedText);
+      html5QrCode.clear();
+    } catch (err) {
+      console.error('Image scan error:', err);
+      alert('Could not find a valid QR code in this image.');
+      setUploadedImage(null);
     }
-
-    scanIntervalRef.current = setInterval(() => {
-      if (videoRef.current && canvasRef.current && videoRef.current.readyState === videoRef.current.HAVE_ENOUGH_DATA) {
-        const context = canvasRef.current.getContext('2d');
-        if (context) {
-          canvasRef.current.width = videoRef.current.videoWidth;
-          canvasRef.current.height = videoRef.current.videoHeight;
-          context.drawImage(videoRef.current, 0, 0, canvasRef.current.width, canvasRef.current.height);
-
-          // Use jsQR to detect QR code
-          const imageData = context.getImageData(0, 0, canvasRef.current.width, canvasRef.current.height);
-          const code = jsQR(imageData.data, imageData.width, imageData.height);
-
-          if (code) {
-            // Only process if it's a new QR code
-            if (lastDetectedRef.current !== code.data) {
-              setDetectedQR('detected');
-              setQrData(code.data);
-              lastDetectedRef.current = code.data;
-              
-              // Auto-process the QR code
-              setTimeout(() => {
-                processQRCode(code.data);
-              }, 500);
-            }
-          } else {
-            setDetectedQR(null);
-          }
-        }
-      }
-    }, 100); // Scan every 100ms
   };
 
   const processQRCode = (data: string) => {
@@ -134,52 +125,24 @@ export default function VerifyPage() {
       
       // Case 1: QR contains a URL with /verify/p/{id}
       if (data.includes('/verify/p/')) {
-        id = data.split('/verify/p/')[1].split('?')[0].split('#')[0]; // Remove query params
+        id = data.split('/verify/p/')[1].split('?')[0].split('#')[0];
       } 
-      // Case 2: QR contains just the ID
-      else if (data.includes('verify/')) {
-        id = data.split('verify/')[1].split('?')[0].split('#')[0];
-      }
-      // Case 3: QR contains JSON credential object - extract the id field
-      else if (data.startsWith('{') && data.includes('"id"')) {
-        try {
-          const jsonData = JSON.parse(data);
-          if (jsonData.id) {
-            id = jsonData.id;
-          } else {
-            console.error('JSON QR code does not contain id field');
-            return;
-          }
-        } catch (parseErr) {
-          console.error('Failed to parse JSON from QR code:', parseErr);
-          return;
-        }
+      // Case 2: Direct UUID extraction
+      const uuidMatch = data.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+      if (uuidMatch) {
+        id = uuidMatch[0];
       }
 
-      // Validate ID format (UUID or alphanumeric)
-      if (!id || id.length < 8) {
-        console.error('Invalid presentation ID extracted from QR code');
-        return;
-      }
+      if (!id || id.length < 8) return;
 
       setPresentationId(id);
       addToHistory(id);
       
-      // Show success and navigate
-      setTimeout(() => {
-        stopCamera();
-        navigate(`/verify/p/${id}`);
-      }, 1000);
+      // Stop scanner and navigate
+      stopScanner();
+      navigate(`/verify/p/${id}`);
     } catch (err) {
       console.error('Failed to process QR code:', err);
-    }
-  };
-
-  const captureQRCode = async () => {
-    if (qrData) {
-      processQRCode(qrData);
-    } else {
-      alert('No QR code detected. Please try again.');
     }
   };
 
@@ -190,34 +153,14 @@ export default function VerifyPage() {
       timestamp: Date.now(),
       status: 'pending'
     };
-    setScanHistory([newEntry, ...scanHistory.slice(0, 9)]); // Keep last 10 scans
+    setScanHistory([newEntry, ...scanHistory.slice(0, 9)]);
   };
 
   const handleVerify = () => {
     if (presentationId.trim()) {
       let id = presentationId;
-      
-      // Handle URL input
-      if (id.includes('/verify/p/')) {
-        id = id.split('/verify/p/')[1].split('?')[0].split('#')[0];
-      } else if (id.includes('verify/')) {
-        id = id.split('verify/')[1].split('?')[0].split('#')[0];
-      }
-      // Handle JSON input
-      else if (id.startsWith('{') && id.includes('"id"')) {
-        try {
-          const jsonData = JSON.parse(id);
-          if (jsonData.id) {
-            id = jsonData.id;
-          } else {
-            alert('Invalid credential format: missing id field');
-            return;
-          }
-        } catch (parseErr) {
-          alert('Invalid JSON format. Please paste a valid verification link or ID.');
-          return;
-        }
-      }
+      const uuidMatch = id.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+      if (uuidMatch) id = uuidMatch[0];
 
       if (!id || id.length < 8) {
         alert('Invalid presentation ID');
@@ -263,7 +206,7 @@ export default function VerifyPage() {
       <header className="border-b border-gray-200 bg-white sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 py-3 xs:py-4 flex items-center justify-between">
           <div className="flex items-center gap-2 xs:gap-2.5 sm:gap-3 cursor-pointer" onClick={() => navigate('/')}>
-            <div className="h-8 w-8 xs:h-9 xs:w-9 sm:h-10 sm:w-10 rounded-lg bg-[#2EC4B6] flex items-center justify-center">
+            <div className="h-8 w-8 xs:h-9 xs:w-9 sm:h-10 sm:w-10 rounded-lg bg-[#009A44] flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6 text-white" />
             </div>
             <span className="text-base xs:text-lg sm:text-xl font-bold text-gray-900 font-poppins">DigitalWallet</span>
@@ -278,7 +221,7 @@ export default function VerifyPage() {
       <div className="max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 lg:px-8 py-6 xs:py-8 sm:py-12 md:py-16 lg:py-20 space-y-6 xs:space-y-8 sm:space-y-10 md:space-y-12">
         {/* Hero Section */}
         <div className="text-center space-y-2 xs:space-y-3 sm:space-y-4 mb-6 xs:mb-8 sm:mb-10 md:mb-12">
-          <span className="text-[10px] xs:text-xs sm:text-sm font-bold text-[#2EC4B6] uppercase tracking-widest inline-block font-poppins">
+          <span className="text-[10px] xs:text-xs sm:text-sm font-bold text-[#009A44] uppercase tracking-widest inline-block font-poppins">
             Verify Instantly
           </span>
           <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mt-2 xs:mt-3 mb-2 xs:mb-3 sm:mb-4 leading-tight font-poppins">
@@ -314,8 +257,8 @@ export default function VerifyPage() {
               desc: "Share via email, WhatsApp, or copy the verification link"
             }
           ].map((feature, idx) => (
-            <div key={idx} className="flex flex-col gap-2 xs:gap-3 sm:gap-4 p-3 xs:p-4 sm:p-6 bg-white/95 rounded-lg xs:rounded-xl border border-gray-200 hover:border-[#2EC4B6]/30 hover:shadow-lg hover:shadow-[#2EC4B6]/5 transition-all duration-300 backdrop-blur-sm">
-              <feature.icon className="w-5 xs:w-6 sm:w-8 h-5 xs:h-6 sm:h-8 text-[#2EC4B6]" />
+            <div key={idx} className="flex flex-col gap-2 xs:gap-3 sm:gap-4 p-3 xs:p-4 sm:p-6 bg-white/95 rounded-lg xs:rounded-xl border border-gray-200 hover:border-[#009A44]/30 hover:shadow-lg hover:shadow-[#009A44]/5 transition-all duration-300 backdrop-blur-sm">
+              <feature.icon className="w-5 xs:w-6 sm:w-8 h-5 xs:h-6 sm:h-8 text-[#009A44]" />
               <div>
                 <h4 className="font-semibold text-gray-900 text-xs xs:text-sm sm:text-base leading-tight font-poppins">{feature.title}</h4>
                 <p className="text-[10px] xs:text-xs sm:text-sm text-gray-600 mt-0.5 xs:mt-1 sm:mt-2 leading-relaxed font-roboto">{feature.desc}</p>
@@ -345,95 +288,83 @@ export default function VerifyPage() {
                     placeholder="Paste your presentation ID or link"
                     value={presentationId}
                     onChange={(e) => setPresentationId(e.target.value)}
-                    className="flex-1 px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-500 text-xs xs:text-sm sm:text-base focus:outline-none focus:border-[#2EC4B6] transition-colors font-roboto"
+                    className="flex-1 px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-500 text-xs xs:text-sm sm:text-base focus:outline-none focus:border-[#009A44] transition-colors font-roboto"
                     onKeyPress={(e) => {
                       if (e.key === 'Enter') {
                         handleVerify();
                       }
                     }}
                   />
-                  <Button
-                    onClick={startCamera}
-                    disabled={showScanner}
-                    className="bg-gray-200 hover:bg-gray-300 disabled:bg-gray-300 text-gray-900 px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 rounded-lg flex items-center gap-1.5 text-xs xs:text-sm flex-shrink-0 font-poppins"
-                  >
-                    <Camera className="w-3.5 h-3.5 xs:w-4 xs:h-4" />
-                    <span className="hidden xs:inline">Scan</span>
-                  </Button>
+                  <div className="flex gap-1 xs:gap-2">
+                    <Button
+                      onClick={handleStartScanner}
+                      disabled={showScanner}
+                      className="bg-gray-200 hover:bg-gray-300 disabled:bg-gray-300 text-gray-900 px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 rounded-lg flex items-center gap-1.5 text-xs xs:text-sm flex-shrink-0 font-poppins"
+                    >
+                      <Camera className="w-3.5 h-3.5 xs:w-4 xs:h-4" />
+                      <span className="hidden xs:inline">Scan</span>
+                    </Button>
+                    
+                    <label className="cursor-pointer">
+                      <div className="bg-gray-200 hover:bg-gray-300 text-gray-900 px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 sm:py-3 rounded-lg flex items-center gap-1.5 text-xs xs:text-sm flex-shrink-0 font-poppins h-full">
+                        <Upload className="w-3.5 h-3.5 xs:w-4 xs:h-4" />
+                        <span className="hidden xs:inline">Upload</span>
+                      </div>
+                      <input 
+                        type="file" 
+                        accept="image/*" 
+                        className="hidden" 
+                        onChange={handleImageUpload} 
+                      />
+                    </label>
+                  </div>
                 </div>
               </div>
 
-              {/* QR Scanner */}
+              {/* Hidden container for file scanning */}
+              <div id="public-qr-reader-hidden" className="hidden"></div>
+
+              {/* QR Scanner Container */}
               {showScanner && (
-                <div className="relative bg-gray-100 rounded-lg border border-gray-300 overflow-hidden">
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    playsInline
-                    className="w-full aspect-square object-cover"
-                  />
-                  <canvas
-                    ref={canvasRef}
-                    className="hidden"
-                  />
+                <div className="relative bg-black rounded-2xl border-4 border-[#009A44] overflow-hidden aspect-square max-w-md mx-auto shadow-2xl">
+                  <div id="public-qr-reader" className="w-full h-full" />
                   
-                  {/* Scanning Frame */}
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className={`w-48 h-48 border-2 rounded-lg transition-all duration-200 ${
-                      detectedQR 
-                        ? 'border-green-400 bg-green-400/10 shadow-lg shadow-green-400/50' 
-                        : 'border-[#2EC4B6] opacity-50'
-                    }`}>
-                      {/* Corner markers */}
-                      <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-[#2EC4B6]"></div>
-                      <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-[#2EC4B6]"></div>
-                      <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-[#2EC4B6]"></div>
-                      <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-[#2EC4B6]"></div>
-                    </div>
-                  </div>
-
-                  {/* Status Indicator */}
-                  <div className="absolute top-3 left-3 flex items-center gap-2 bg-white/80 px-3 py-2 rounded-lg backdrop-blur-sm">
-                    <div className={`w-2 h-2 rounded-full ${isScanning ? 'bg-green-400 animate-pulse' : 'bg-gray-400'}`}></div>
-                    <span className="text-xs text-gray-700 font-roboto">{isScanning ? 'Scanning...' : 'Ready'}</span>
-                  </div>
-
-                  {/* Detection Indicator */}
-                  {detectedQR && (
-                    <div className="absolute top-3 right-3 bg-green-500/90 text-white px-3 py-2 rounded-lg text-xs font-semibold animate-pulse font-poppins">
-                      ✓ QR Code Detected
+                  {isInitializing && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-white gap-4 z-10">
+                      <Loader2 className="h-8 w-8 animate-spin text-[#009A44]" />
+                      <p className="text-sm font-medium">Starting camera...</p>
                     </div>
                   )}
 
-                  {/* Controls */}
-                  <div className="absolute bottom-3 left-3 right-3 flex gap-2">
-                    <Button
-                      onClick={captureQRCode}
-                      className="flex-1 bg-[#2EC4B6] hover:bg-[#1ABC9C] text-white px-3 py-2 rounded-lg text-xs xs:text-sm font-semibold font-poppins"
-                    >
-                      Capture QR
-                    </Button>
-                    <Button
-                      onClick={stopCamera}
-                      className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg"
-                    >
-                      <X className="w-4 h-4" />
-                    </Button>
-                  </div>
+                  {!isInitializing && (
+                    <div className="absolute inset-0 pointer-events-none border-[40px] border-black/40">
+                      <div className="w-full h-full border-2 border-[#009A44]/30 relative">
+                        {/* Corners */}
+                        <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-[#009A44]"></div>
+                        <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-[#009A44]"></div>
+                        <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-[#009A44]"></div>
+                        <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-[#009A44]"></div>
+                        
+                        {/* Laser Line */}
+                        <div className="absolute top-0 left-0 right-0 h-1 bg-[#009A44] shadow-[0_0_15px_#009A44] animate-[scan_2s_linear_infinite]"></div>
+                      </div>
+                    </div>
+                  )}
 
-                  {/* Info Message */}
-                  <div className="absolute bottom-16 left-3 right-3 bg-blue-50/95 border border-blue-200 rounded-lg p-2.5 backdrop-blur-sm">
-                    <p className="text-xs text-blue-900 font-roboto">
-                      <strong>Tip:</strong> Make sure the QR code is from a verification link, not a credential data QR code.
-                    </p>
-                  </div>
+                  <Button
+                    onClick={stopScanner}
+                    className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-red-600 hover:bg-red-700 text-white gap-2 px-6"
+                  >
+                    <X className="w-4 h-4" />
+                    Close Scanner
+                  </Button>
                 </div>
               )}
 
               <Button
                 onClick={handleVerify}
                 disabled={!presentationId.trim()}
-                className="w-full bg-gradient-to-r from-[#2EC4B6] to-[#1ABC9C] hover:from-[#1ABC9C] hover:to-[#0FA89A] active:from-[#0FA89A] active:to-[#0D9B8A] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 xs:py-4 sm:py-6 rounded-lg xs:rounded-xl flex items-center justify-center gap-1.5 xs:gap-2 text-xs xs:text-sm sm:text-base transition-all duration-200 font-poppins"
+                className="w-full bg-[#009A44] hover:bg-[#007a36] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 xs:py-4 sm:py-6 rounded-lg xs:rounded-xl flex items-center justify-center gap-1.5 xs:gap-2 text-xs xs:text-sm sm:text-base transition-all duration-200 font-poppins"
               >
                 Verify Credentials <ArrowRight className="w-3.5 h-3.5 xs:w-4 xs:h-4 sm:w-5 sm:h-5" />
               </Button>
@@ -448,7 +379,7 @@ export default function VerifyPage() {
               >
                 {showHistory ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 <span>{showHistory ? 'Hide' : 'Show'} History</span>
-                {scanHistory.length > 0 && <span className="ml-1 text-[#2EC4B6]">({scanHistory.length})</span>}
+                {scanHistory.length > 0 && <span className="ml-1 text-[#009A44]">({scanHistory.length})</span>}
               </Button>
               {scanHistory.length > 0 && (
                 <Button
@@ -469,23 +400,16 @@ export default function VerifyPage() {
                 {scanHistory.map((item) => (
                   <button
                     key={item.id}
-                    onClick={() => handleHistoryItemClick(item.presentationId)}
-                    className="w-full p-2 xs:p-3 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 hover:border-[#2EC4B6]/50 transition-all text-left"
+                    onClick={() => navigate(`/verify/p/${item.presentationId}`)}
+                    className="w-full p-2 xs:p-3 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 hover:border-[#009A44]/50 transition-all text-left"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <p className="text-[10px] xs:text-xs text-gray-700 font-mono truncate font-roboto">{item.presentationId}</p>
                         <div className="flex items-center gap-1 mt-1">
                           <Clock className="w-3 h-3 text-gray-500 flex-shrink-0" />
-                          <span className="text-[10px] text-gray-600 font-roboto">{formatTime(item.timestamp)}</span>
+                          <span className="text-[10px] text-gray-600 font-roboto">{new Date(item.timestamp).toLocaleString()}</span>
                         </div>
-                      </div>
-                      <div className={`px-2 py-1 rounded text-[10px] font-semibold flex-shrink-0 ${
-                        item.status === 'success' ? 'bg-green-100 text-green-700' :
-                        item.status === 'error' ? 'bg-red-100 text-red-700' :
-                        'bg-blue-100 text-blue-700'
-                      }`}>
-                        {item.status}
                       </div>
                     </div>
                   </button>
@@ -530,21 +454,21 @@ export default function VerifyPage() {
             ].map((item, idx) => (
               <div key={idx} className="relative">
                 <div className="flex flex-col items-center text-center">
-                  <div className="h-9 w-9 xs:h-10 xs:w-10 sm:h-12 sm:w-12 rounded-full bg-gradient-to-r from-[#2EC4B6] to-[#1ABC9C] flex items-center justify-center mb-2 xs:mb-3 sm:mb-4 flex-shrink-0">
+                  <div className="h-9 w-9 xs:h-10 xs:w-10 sm:h-12 sm:w-12 rounded-full bg-gradient-to-r from-[#009A44] to-[#007a36] flex items-center justify-center mb-2 xs:mb-3 sm:mb-4 flex-shrink-0">
                     <span className="text-white font-bold text-sm xs:text-base sm:text-lg font-poppins">{item.step}</span>
                   </div>
                   <h4 className="font-semibold text-gray-900 mb-1 xs:mb-1.5 sm:mb-2 text-xs xs:text-sm sm:text-base leading-tight font-poppins">{item.title}</h4>
                   <p className="text-[10px] xs:text-xs sm:text-sm text-gray-600 leading-relaxed font-roboto">{item.desc}</p>
                 </div>
                 {idx < 3 && (
-                  <div className="hidden lg:block absolute top-4.5 sm:top-6 -right-3 w-6 h-0.5 bg-gradient-to-r from-[#2EC4B6] to-transparent"></div>
+                  <div className="hidden lg:block absolute top-4.5 sm:top-6 -right-3 w-6 h-0.5 bg-gradient-to-r from-[#009A44] to-transparent"></div>
                 )}
               </div>
             ))}
           </div>
 
-          <div className="mt-4 xs:mt-6 sm:mt-8 p-3 xs:p-4 sm:p-6 bg-blue-50 border border-blue-200 rounded-lg xs:rounded-xl">
-            <p className="text-[10px] xs:text-xs sm:text-sm text-blue-900 text-center leading-relaxed font-roboto">
+          <div className="mt-4 xs:mt-6 sm:mt-8 p-3 xs:p-4 sm:p-6 bg-green-50 border border-green-200 rounded-lg xs:rounded-xl">
+            <p className="text-[10px] xs:text-xs sm:text-sm text-green-900 text-center leading-relaxed font-roboto">
               <span className="font-semibold">💡 Tip:</span> You can verify credentials anytime, anywhere, without creating an account. 
               Just paste the verification link or ID above and instantly see if the credential is authentic.
             </p>
@@ -552,13 +476,25 @@ export default function VerifyPage() {
         </div>
       </div>
 
+      <style dangerouslySetInnerHTML={{ __html: `
+        @keyframes scan {
+          0% { top: 0; }
+          100% { top: 100%; }
+        }
+        #public-qr-reader video {
+          object-fit: cover !important;
+          width: 100% !important;
+          height: 100% !important;
+        }
+      `}} />
+
       {/* Footer */}
       <footer className="border-t border-gray-200 bg-white mt-8 xs:mt-12 sm:mt-16">
         <div className="max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 lg:px-8 py-6 xs:py-8 sm:py-12">
           <div className="grid grid-cols-2 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 xs:gap-4 sm:gap-6 md:gap-8 mb-4 xs:mb-6 sm:mb-8">
             <div className="col-span-2 xs:col-span-1">
               <div className="flex items-center gap-1.5 xs:gap-2 mb-2 xs:mb-3 sm:mb-4">
-                <div className="h-7 xs:h-8 w-7 xs:w-8 rounded-lg bg-[#2EC4B6] flex items-center justify-center flex-shrink-0">
+                <div className="h-7 xs:h-8 w-7 xs:w-8 rounded-lg bg-[#009A44] flex items-center justify-center flex-shrink-0">
                   <CheckCircle2 className="w-4 xs:w-5 h-4 xs:h-5 text-white" />
                 </div>
                 <span className="font-bold text-gray-900 text-xs xs:text-sm sm:text-base font-poppins">DigitalWallet</span>
@@ -568,25 +504,9 @@ export default function VerifyPage() {
             <div>
               <h4 className="font-semibold text-gray-900 mb-2 xs:mb-3 sm:mb-4 text-xs xs:text-sm sm:text-base font-poppins">Features</h4>
               <ul className="space-y-1 xs:space-y-1.5 sm:space-y-2 text-[10px] xs:text-xs sm:text-sm text-gray-600 font-roboto">
-                <li><a href="#" className="hover:text-[#2EC4B6] transition">Instant Verification</a></li>
-                <li><a href="#" className="hover:text-[#2EC4B6] transition">Secure Storage</a></li>
-                <li><a href="#" className="hover:text-[#2EC4B6] transition">Easy Sharing</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold text-gray-900 mb-2 xs:mb-3 sm:mb-4 text-xs xs:text-sm sm:text-base font-poppins">Security</h4>
-              <ul className="space-y-1 xs:space-y-1.5 sm:space-y-2 text-[10px] xs:text-xs sm:text-sm text-gray-600 font-roboto">
-                <li>End-to-End Encrypted</li>
-                <li>W3C Standards</li>
-                <li>Blockchain Verified</li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold text-gray-900 mb-2 xs:mb-3 sm:mb-4 text-xs xs:text-sm sm:text-base font-poppins">Legal</h4>
-              <ul className="space-y-1 xs:space-y-1.5 sm:space-y-2 text-[10px] xs:text-xs sm:text-sm text-gray-600 font-roboto">
-                <li><a href="/terms" className="hover:text-[#2EC4B6] transition">Terms of Service</a></li>
-                <li><a href="/privacy" className="hover:text-[#2EC4B6] transition">Privacy Policy</a></li>
-                <li><a href="/contact" className="hover:text-[#2EC4B6] transition">Contact Us</a></li>
+                <li><a href="#" className="hover:text-[#009A44] transition">Instant Verification</a></li>
+                <li><a href="#" className="hover:text-[#009A44] transition">Secure Storage</a></li>
+                <li><a href="#" className="hover:text-[#009A44] transition">Easy Sharing</a></li>
               </ul>
             </div>
           </div>

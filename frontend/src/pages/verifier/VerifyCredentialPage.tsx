@@ -64,37 +64,26 @@ export function VerifyCredentialPage() {
 
   // Extract presentation ID from URL or text
   const extractPresentationId = (input: string): string | null => {
+    if (!input) return null;
+    
     // Case 1: Direct UUID format
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (uuidRegex.test(input.trim())) {
-      return input.trim();
+    const uuidRegex = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+    const uuidMatch = input.match(uuidRegex);
+    if (uuidMatch) {
+      return uuidMatch[0];
     }
 
-    // Case 2: URL format with /verify/p/{id}
-    const urlMatch = input.match(/\/verify\/p\/([0-9a-f-]+)/i);
-    if (urlMatch && urlMatch[1]) {
-      return urlMatch[1];
-    }
-
-    // Case 3: Legacy URL format with query parameter
-    const legacyMatch = input.match(/[?&]id=([0-9a-f-]+)/i);
-    if (legacyMatch && legacyMatch[1]) {
-      return legacyMatch[1];
-    }
-
-    // Case 4: JSON credential object - extract id field
-    if (input.startsWith('{') && input.includes('"id"')) {
+    // Case 2: JSON credential object - extract id field
+    if (input.trim().startsWith('{')) {
       try {
         const jsonData = JSON.parse(input);
-        if (jsonData.id && typeof jsonData.id === 'string') {
-          // Validate it's a UUID
-          if (uuidRegex.test(jsonData.id)) {
-            return jsonData.id;
-          }
+        const id = jsonData.id || jsonData.presentation_id || jsonData.credential_id;
+        if (id && typeof id === 'string') {
+          const match = id.match(uuidRegex);
+          if (match) return match[0];
         }
       } catch (parseErr) {
         console.error('Failed to parse JSON:', parseErr);
-        return null;
       }
     }
 
@@ -231,7 +220,7 @@ export function VerifyCredentialPage() {
     <div className="p-6 lg:p-8 max-w-4xl mx-auto">
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <ShieldCheck className="h-8 w-8 text-[#2EC4B6]" />
+          <ShieldCheck className="h-8 w-8 text-[#009A44]" />
           <h1 className="text-3xl font-bold text-gray-900">Verify Credential</h1>
         </div>
         <p className="text-gray-600">Scan or enter a credential to verify its authenticity</p>
