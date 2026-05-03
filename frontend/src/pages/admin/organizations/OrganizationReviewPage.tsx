@@ -14,13 +14,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
   ArrowLeft,
   Building2,
   User,
@@ -34,11 +27,16 @@ import {
   Eye,
   Clock,
   RefreshCw,
+  Sparkles,
+  Shield,
+  Calendar,
+  AlertCircle
 } from 'lucide-react';
 import { organizationsApi } from '@/modules/admin/features/organizations/organizations.api';
 import { Organization } from '@/modules/admin/features/organizations/organizations.types';
 import { Loader } from '@/shared/components/Loader';
 import { toast } from 'sonner';
+import { cn } from '@/shared/utils/cn';
 
 export function OrganizationReviewPage() {
   const { id } = useParams<{ id: string }>();
@@ -106,15 +104,19 @@ export function OrganizationReviewPage() {
   };
 
   if (isLoading) {
-    return <Loader fullScreen />;
+    return <Loader />;
   }
 
   if (!organization) {
     return (
-      <div className="p-4 sm:p-6 lg:p-8">
-        <div className="text-center py-12">
-          <p className="text-gray-500">Organization not found</p>
-          <Button onClick={() => navigate('/admin/organizations')} className="mt-4">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-8">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Building2 className="h-8 w-8 text-slate-400" />
+          </div>
+          <p className="text-slate-600 font-medium mb-4">Organization not found</p>
+          <Button onClick={() => navigate('/admin/organizations')}>
+            <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Pending Applications
           </Button>
         </div>
@@ -123,250 +125,304 @@ export function OrganizationReviewPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8">
-      {/* Header */}
-      <div className="mb-6 sm:mb-8">
-        <Button variant="ghost" onClick={() => navigate('/admin/organizations')} className="mb-4 pl-0 hover:bg-transparent hover:text-primary">
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Pending
-        </Button>
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-          <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">Reviewing: {organization.name}</h1>
-            <div className="flex items-center gap-2 mt-2">
-              <span className="text-gray-600 text-sm">Status:</span>
-              <Badge variant="secondary">
-                <Clock className="h-3 w-3 mr-1" />
-                Pending Review
-              </Badge>
+    <div className="min-h-screen bg-slate-50">
+      <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+        
+        {/* Header with Gradient */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-amber-950 to-slate-900 p-8 shadow-xl">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-48 h-48 bg-amber-500/20 rounded-full -ml-24 -mb-24 blur-2xl" />
+          
+          <div className="relative z-10">
+            <Button 
+              variant="ghost" 
+              onClick={() => navigate('/admin/organizations')} 
+              className="mb-4 text-white hover:bg-white/10 -ml-2"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Pending
+            </Button>
+            
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 mb-2">
+                <Sparkles className="w-5 h-5 text-amber-200" />
+                <span className="text-amber-200 text-sm font-medium">Application Review</span>
+              </div>
+              <h1 className="text-3xl md:text-4xl font-bold text-white">
+                {organization.name}
+              </h1>
+              <div className="flex items-center gap-2">
+                <Badge className="bg-amber-500 text-white">
+                  <Clock className="h-3 w-3 mr-1" />
+                  Pending Review
+                </Badge>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Organization Info and Submitter Info */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-6">
-        {/* Organization Info */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
-              <Building2 className="h-5 w-5" />
-              Organization Info
+        {/* Organization Info and Submitter Info */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Organization Info */}
+          <Card className="border-0 shadow-lg">
+            <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Building2 className="h-5 w-5 text-indigo-600" />
+                Organization Info
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6 space-y-4">
+              <div>
+                <Label className="text-slate-500 text-xs font-bold uppercase">Name</Label>
+                <p className="font-semibold text-slate-800 mt-1">{organization.name}</p>
+              </div>
+              <div>
+                <Label className="text-slate-500 text-xs font-bold uppercase">Type</Label>
+                <p className="font-semibold text-slate-800 mt-1">{organization.organization_type || 'Not specified'}</p>
+              </div>
+              <div>
+                <Label className="text-slate-500 text-xs font-bold uppercase">Email</Label>
+                <p className="flex items-center gap-2 text-sm text-slate-700 mt-1">
+                  <Mail className="h-4 w-4 text-slate-400 flex-shrink-0" />
+                  <span className="truncate">{organization.official_email || 'Not provided'}</span>
+                </p>
+              </div>
+              <div>
+                <Label className="text-slate-500 text-xs font-bold uppercase">Phone</Label>
+                <p className="flex items-center gap-2 text-sm text-slate-700 mt-1">
+                  <Phone className="h-4 w-4 text-slate-400 flex-shrink-0" />
+                  <span>{organization.official_phone || 'Not provided'}</span>
+                </p>
+              </div>
+              <div>
+                <Label className="text-slate-500 text-xs font-bold uppercase">Location</Label>
+                <p className="flex items-center gap-2 text-sm text-slate-700 mt-1">
+                  <MapPin className="h-4 w-4 text-slate-400 flex-shrink-0" />
+                  <span>{organization.city && organization.country
+                    ? `${organization.city}, ${organization.country}`
+                    : 'Not provided'}</span>
+                </p>
+              </div>
+              {organization.address && (
+                <div>
+                  <Label className="text-slate-500 text-xs font-bold uppercase">Address</Label>
+                  <p className="text-sm text-slate-700 mt-1">{organization.address}</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Submitter Info */}
+          <Card className="border-0 shadow-lg">
+            <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <User className="h-5 w-5 text-indigo-600" />
+                Submitter Info
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6 space-y-4">
+              <div>
+                <Label className="text-slate-500 text-xs font-bold uppercase">Created By</Label>
+                <p className="font-semibold text-slate-800 mt-1">{organization.created_by || 'Unknown'}</p>
+              </div>
+              <div>
+                <Label className="text-slate-500 text-xs font-bold uppercase">Submission Date</Label>
+                <p className="text-sm text-slate-700 mt-1 flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-slate-400" />
+                  {new Date(organization.created_at).toLocaleDateString()}
+                </p>
+              </div>
+              {organization.members && organization.members.length > 0 && (
+                <>
+                  <div>
+                    <Label className="text-slate-500 text-xs font-bold uppercase">Primary Contact</Label>
+                    <p className="text-sm text-slate-700 mt-1">{organization.members[0].user_email}</p>
+                  </div>
+                  <div>
+                    <Label className="text-slate-500 text-xs font-bold uppercase">Role in Organization</Label>
+                    <p className="font-semibold text-slate-800 mt-1 capitalize">{organization.members[0].role_in_org}</p>
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Documents */}
+        <Card className="border-0 shadow-lg">
+          <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <FileText className="h-5 w-5 text-indigo-600" />
+              Documents ({organization.documents?.length || 0})
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <div>
-              <Label className="text-gray-500">Name</Label>
-              <p className="font-medium">{organization.name}</p>
-            </div>
-            <div>
-              <Label className="text-gray-500">Type</Label>
-              <p>{organization.organization_type || 'Not specified'}</p>
-            </div>
-            <div>
-              <Label className="text-gray-500">Email</Label>
-              <p className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-gray-400 flex-shrink-0" />
-                <span className="truncate">{organization.official_email || 'Not provided'}</span>
-              </p>
-            </div>
-            <div>
-              <Label className="text-gray-500">Phone</Label>
-              <p className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-gray-400 flex-shrink-0" />
-                <span>{organization.official_phone || 'Not provided'}</span>
-              </p>
-            </div>
-            <div>
-              <Label className="text-gray-500">Location</Label>
-              <p className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-gray-400 flex-shrink-0" />
-                <span>{organization.city && organization.country
-                  ? `${organization.city}, ${organization.country}`
-                  : 'Not provided'}</span>
-              </p>
-            </div>
-            {organization.address && (
-              <div>
-                <Label className="text-gray-500">Address</Label>
-                <p>{organization.address}</p>
+          <CardContent className="p-6">
+            {!organization.documents || organization.documents.length === 0 ? (
+              <div className="text-center py-12">
+                <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <FileText className="h-8 w-8 text-slate-400" />
+                </div>
+                <p className="text-slate-600 font-medium mb-1">No documents uploaded</p>
+                <p className="text-sm text-slate-500">No verification documents provided</p>
+              </div>
+            ) : (
+              <div className="grid gap-4">
+                {organization.documents.map((doc) => (
+                  <div key={doc.id} className="p-4 border-2 border-slate-200 rounded-xl hover:border-indigo-300 transition-all bg-white">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                      <div className="flex items-start gap-4 flex-1">
+                        <div className="p-3 bg-indigo-100 rounded-xl">
+                          <FileText className="h-6 w-6 text-indigo-600" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold text-slate-800 uppercase">{doc.document_type}</p>
+                          <p className="text-sm text-slate-600 truncate">{doc.file_name}</p>
+                          <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                            <Calendar className="h-3 w-3" />
+                            Uploaded: {new Date(doc.uploaded_at).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <Badge variant={doc.is_verified ? 'default' : 'secondary'} className={cn(
+                          doc.is_verified ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                        )}>
+                          {doc.is_verified ? (
+                            <>
+                              <CheckCircle className="h-3 w-3 mr-1" />
+                              Verified
+                            </>
+                          ) : (
+                            <>
+                              <Clock className="h-3 w-3 mr-1" />
+                              Pending
+                            </>
+                          )}
+                        </Badge>
+                        <Button size="sm" variant="outline" className="flex-1 sm:flex-none">
+                          <Eye className="h-4 w-4 mr-1" />
+                          View
+                        </Button>
+                        <Button size="sm" variant="outline" className="flex-1 sm:flex-none">
+                          <Download className="h-4 w-4 mr-1" />
+                          Download
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </CardContent>
         </Card>
 
-        {/* Submitter Info */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
-              <User className="h-5 w-5" />
-              Submitter Info
-            </CardTitle>
+        {/* Verification Notes */}
+        <Card className="border-0 shadow-lg">
+          <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
+            <CardTitle className="text-lg">Verification Notes</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <div>
-              <Label className="text-gray-500">Created By</Label>
-              <p>{organization.created_by || 'Unknown'}</p>
-            </div>
-            <div>
-              <Label className="text-gray-500">Submission Date</Label>
-              <p>{new Date(organization.created_at).toLocaleString()}</p>
-            </div>
-            {organization.members && organization.members.length > 0 && (
-              <>
-                <div>
-                  <Label className="text-gray-500">Primary Contact</Label>
-                  <p>{organization.members[0].user_email}</p>
-                </div>
-                <div>
-                  <Label className="text-gray-500">Role in Organization</Label>
-                  <p className="capitalize">{organization.members[0].role_in_org}</p>
-                </div>
-              </>
-            )}
+          <CardContent className="p-6">
+            <Textarea
+              placeholder="Add your verification notes here..."
+              value={verificationNotes}
+              onChange={(e) => setVerificationNotes(e.target.value)}
+              rows={4}
+              className="resize-none"
+            />
           </CardContent>
         </Card>
-      </div>
 
-      {/* Documents */}
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
-            <FileText className="h-5 w-5" />
-            Documents ({organization.documents?.length || 0})
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {!organization.documents || organization.documents.length === 0 ? (
-            <p className="text-gray-500 text-center py-8">No documents uploaded</p>
-          ) : (
-            <div className="space-y-3">
-              {organization.documents.map((doc) => (
-                <div key={doc.id} className="border rounded-lg p-4">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start gap-2">
-                        <FileText className="h-5 w-5 text-gray-400 flex-shrink-0 mt-1" />
-                        <div className="min-w-0">
-                          <p className="font-medium">{doc.document_type.toUpperCase()}</p>
-                          <p className="text-sm text-gray-500 truncate">{doc.file_name}</p>
-                          <p className="text-xs text-gray-400">
-                            Uploaded: {new Date(doc.uploaded_at).toLocaleDateString()}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                      <Badge variant={doc.is_verified ? 'default' : 'secondary'}>
-                        {doc.is_verified ? (
-                          <>
-                            <CheckCircle className="h-3 w-3 mr-1" />
-                            Verified
-                          </>
-                        ) : (
-                          <>
-                            <Clock className="h-3 w-3 mr-1" />
-                            Pending
-                          </>
-                        )}
-                      </Badge>
-                      <Button size="sm" variant="outline" className="flex-1 sm:flex-none">
-                        <Eye className="h-4 w-4 mr-1" />
-                        View
-                      </Button>
-                      <Button size="sm" variant="outline" className="flex-1 sm:flex-none">
-                        <Download className="h-4 w-4 mr-1" />
-                        Download
-                      </Button>
-                    </div>
-                  </div>
+        {/* Trust Level Selection */}
+        <Card className="border-0 shadow-lg">
+          <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Shield className="h-5 w-5 text-indigo-600" />
+              Trust Level
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <button
+                onClick={() => setTrustLevel('high')}
+                className={cn(
+                  "p-6 border-2 rounded-xl text-center transition-all",
+                  trustLevel === 'high'
+                    ? 'border-emerald-500 bg-emerald-50 shadow-lg'
+                    : 'border-slate-200 hover:border-slate-300 bg-white'
+                )}
+              >
+                <div className="w-12 h-12 mx-auto mb-3 bg-emerald-100 rounded-full flex items-center justify-center">
+                  <Shield className="w-6 h-6 text-emerald-600" />
                 </div>
-              ))}
+                <div className="font-bold text-lg text-slate-800">HIGH</div>
+                <div className="text-sm text-slate-600 mt-1">University/Government</div>
+              </button>
+              <button
+                onClick={() => setTrustLevel('medium')}
+                className={cn(
+                  "p-6 border-2 rounded-xl text-center transition-all",
+                  trustLevel === 'medium'
+                    ? 'border-indigo-500 bg-indigo-50 shadow-lg'
+                    : 'border-slate-200 hover:border-slate-300 bg-white'
+                )}
+              >
+                <div className="w-12 h-12 mx-auto mb-3 bg-indigo-100 rounded-full flex items-center justify-center">
+                  <Shield className="w-6 h-6 text-indigo-600" />
+                </div>
+                <div className="font-bold text-lg text-slate-800">MEDIUM</div>
+                <div className="text-sm text-slate-600 mt-1">Company/NGO</div>
+              </button>
+              <button
+                onClick={() => setTrustLevel('low')}
+                className={cn(
+                  "p-6 border-2 rounded-xl text-center transition-all",
+                  trustLevel === 'low'
+                    ? 'border-amber-500 bg-amber-50 shadow-lg'
+                    : 'border-slate-200 hover:border-slate-300 bg-white'
+                )}
+              >
+                <div className="w-12 h-12 mx-auto mb-3 bg-amber-100 rounded-full flex items-center justify-center">
+                  <AlertCircle className="w-6 h-6 text-amber-600" />
+                </div>
+                <div className="font-bold text-lg text-slate-800">LOW</div>
+                <div className="text-sm text-slate-600 mt-1">Limited Trust</div>
+              </button>
             </div>
-          )}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      {/* Verification Notes */}
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle className="text-lg sm:text-xl">Verification Notes</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Textarea
-            placeholder="Add your verification notes here..."
-            value={verificationNotes}
-            onChange={(e) => setVerificationNotes(e.target.value)}
-            rows={4}
-          />
-        </CardContent>
-      </Card>
-
-      {/* Trust Level Selection */}
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle className="text-lg sm:text-xl">Trust Level</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <button
-              onClick={() => setTrustLevel('high')}
-              className={`p-4 border-2 rounded-lg text-center transition-all ${
-                trustLevel === 'high'
-                  ? 'border-green-500 bg-green-50'
-                  : 'border-gray-200 hover:border-gray-300'
-              }`}
-            >
-              <div className="text-2xl mb-2 text-green-500">●</div>
-              <div className="font-semibold">HIGH</div>
-              <div className="text-sm text-gray-600">University/Government</div>
-            </button>
-            <button
-              onClick={() => setTrustLevel('medium')}
-              className={`p-4 border-2 rounded-lg text-center transition-all ${
-                trustLevel === 'medium'
-                  ? 'border-blue-500 bg-blue-50'
-                  : 'border-gray-200 hover:border-gray-300'
-              }`}
-            >
-              <div className="text-2xl mb-2 text-blue-500">●</div>
-              <div className="font-semibold">MEDIUM</div>
-              <div className="text-sm text-gray-600">Company/NGO</div>
-            </button>
-            <button
-              onClick={() => setTrustLevel('low')}
-              className={`p-4 border-2 rounded-lg text-center transition-all ${
-                trustLevel === 'low'
-                  ? 'border-yellow-500 bg-yellow-50'
-                  : 'border-gray-200 hover:border-gray-300'
-              }`}
-            >
-              <div className="text-2xl mb-2 text-yellow-500">●</div>
-              <div className="font-semibold">LOW</div>
-              <div className="text-sm text-gray-600">Limited Trust</div>
-            </button>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Action Buttons */}
-      <Card>
-        <CardContent className="pt-4 sm:pt-6">
-          <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
-            <Button size="lg" onClick={() => setIsApproveDialogOpen(true)} className="w-full sm:w-auto">
-              <CheckCircle className="h-5 w-5 mr-2" />
-              Approve
-            </Button>
-            <Button size="lg" variant="destructive" onClick={() => setIsRejectDialogOpen(true)} className="w-full sm:w-auto">
-              <XCircle className="h-5 w-5 mr-2" />
-              Reject
-            </Button>
-            <Button size="lg" variant="outline" onClick={() => navigate('/admin/organizations')} className="w-full sm:w-auto">
-              Cancel
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+        {/* Action Buttons */}
+        <Card className="border-0 shadow-lg">
+          <CardContent className="p-6">
+            <div className="flex flex-col sm:flex-row justify-center gap-3">
+              <Button 
+                size="lg" 
+                onClick={() => setIsApproveDialogOpen(true)} 
+                className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700"
+              >
+                <CheckCircle className="h-5 w-5 mr-2" />
+                Approve
+              </Button>
+              <Button 
+                size="lg" 
+                variant="destructive" 
+                onClick={() => setIsRejectDialogOpen(true)} 
+                className="w-full sm:w-auto bg-rose-600 hover:bg-rose-700"
+              >
+                <XCircle className="h-5 w-5 mr-2" />
+                Reject
+              </Button>
+              <Button 
+                size="lg" 
+                variant="outline" 
+                onClick={() => navigate('/admin/organizations')} 
+                className="w-full sm:w-auto"
+              >
+                Cancel
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
       {/* Approve Dialog */}
       <Dialog open={isApproveDialogOpen} onOpenChange={setIsApproveDialogOpen}>

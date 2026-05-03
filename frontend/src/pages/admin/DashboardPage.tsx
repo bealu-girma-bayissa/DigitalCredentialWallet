@@ -1,255 +1,253 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building2, Users, FileCheck, Activity, TrendingUp, Clock, UserCheck, Plus, Settings, FileText, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Building2, Users, FileCheck, Activity, TrendingUp, Clock, UserCheck, Settings, FileText, ArrowRight, ShieldCheck, Sparkles, ChevronRight, AlertCircle, Zap, Award, Layers, BarChart3 } from 'lucide-react';
 import { useDashboard } from '@/modules/admin/features/dashboard/dashboard.hook';
 import { Loader } from '@/shared/components/Loader';
-import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 
 export function AdminDashboardPage() {
   const { stats, isLoading, error } = useDashboard();
   const navigate = useNavigate();
 
-  if (isLoading) {
-    return <Loader fullScreen />;
-  }
-
+  if (isLoading) return <Loader />;
+  
   if (error) {
     return (
-      <div className="p-6 sm:p-8 lg:p-10">
-        <div className="bg-rose-50 border border-rose-200 rounded-lg p-6 flex items-start gap-4">
-          <div className="w-10 h-10 bg-rose-100 rounded-lg flex items-center justify-center flex-shrink-0">
-            <Activity className="h-5 w-5 text-rose-600" />
-          </div>
-          <div>
-            <h3 className="font-semibold text-rose-900 mb-1">Unable to load dashboard</h3>
-            <p className="text-sm text-rose-700">{error}</p>
-          </div>
-        </div>
+      <div className="p-8 text-center">
+        <div className="text-red-500 font-semibold mb-4">Error: {error}</div>
+        <Button onClick={() => window.location.reload()}>Retry</Button>
       </div>
     );
   }
 
-  const statsCards = [
-    {
-      title: 'Organizations',
-      value: stats?.totalOrganizations?.toString() || '0',
-      icon: Building2,
-      description: 'Active organizations',
-      iconBg: 'bg-indigo-50',
-      iconColor: 'text-indigo-600',
-    },
-    {
-      title: 'Total Users',
-      value: stats?.totalUsers?.toString() || '0',
-      icon: Users,
-      description: `${stats?.activeUsers || 0} currently active`,
-      iconBg: 'bg-emerald-50',
-      iconColor: 'text-emerald-600',
-    },
-    {
-      title: 'Credential Issuers',
-      value: stats?.totalIssuers?.toString() || '0',
-      icon: FileCheck,
-      description: 'Authorized to issue',
-      iconBg: 'bg-violet-50',
-      iconColor: 'text-violet-600',
-    },
-    {
-      title: 'Verifiers',
-      value: stats?.totalVerifiers?.toString() || '0',
-      icon: ShieldCheck,
-      description: 'Credential verifiers',
-      iconBg: 'bg-amber-50',
-      iconColor: 'text-amber-600',
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-slate-50">
-      <div className="p-6 sm:p-8 lg:p-10">
-        {/* Header Section */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="h-10 w-10 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-lg">
-              <TrendingUp className="h-5 w-5 text-white" />
+      <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+        
+        {/* Welcome Header with Gradient */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-8 shadow-xl">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-48 h-48 bg-indigo-500/20 rounded-full -ml-24 -mb-24 blur-2xl" />
+          
+          <div className="relative z-10">
+            <div className="flex items-center gap-2 mb-2">
+              <Sparkles className="w-5 h-5 text-indigo-200" />
+              <span className="text-indigo-200 text-sm font-medium">Welcome back</span>
             </div>
-            <div>
-              <h1 className="text-3xl font-bold text-slate-900">System Overview</h1>
-              <p className="text-slate-600 text-sm mt-0.5">Monitor and manage the Ethiopia Digital Credential Platform</p>
-            </div>
+            <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
+              System Overview
+            </h1>
+            <p className="text-indigo-100 text-sm md:text-base max-w-2xl">
+              Monitor and manage the Ethiopia Digital Credential Platform
+            </p>
           </div>
         </div>
 
-        {/* Stats Grid - Enhanced Design */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          {statsCards.map((stat) => {
-            const Icon = stat.icon;
-            return (
-              <Card 
-                key={stat.title} 
-                className="border border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group bg-white cursor-pointer"
-                title={`View ${stat.title.toLowerCase()} details`}
-              >
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <CardTitle className="text-sm font-medium text-slate-600 mb-3">
-                        {stat.title}
-                      </CardTitle>
-                      <div className="text-3xl font-bold text-slate-900 mb-1">{stat.value}</div>
-                      <p className="text-xs text-slate-500 flex items-center gap-1">
-                        <UserCheck className="h-3 w-3" />
-                        {stat.description}
-                      </p>
-                    </div>
-                    <div className={`${stat.iconBg} p-3 rounded-lg group-hover:scale-110 transition-transform duration-300`}>
-                      <Icon className={`h-6 w-6 ${stat.iconColor}`} />
-                    </div>
-                  </div>
-                </CardHeader>
-              </Card>
-            );
-          })}
-        </div>
-
-        {/* Quick Actions Section */}
-        <Card className="border border-slate-200 shadow-sm bg-white mb-8">
-          <CardHeader className="border-b border-slate-100 bg-slate-50">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-xl font-bold text-slate-900">Quick Actions</CardTitle>
-                <p className="text-sm text-slate-600 mt-1">Common administrative tasks</p>
+        {/* Stats Grid - Modern Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Organizations */}
+          <Card className="relative overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 group cursor-pointer bg-gradient-to-br from-white to-indigo-50/50">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500" />
+            <CardContent className="p-6 relative z-10">
+              <div className="flex items-start justify-between mb-4">
+                <div className="p-3 bg-indigo-100 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                  <Building2 className="w-6 h-6 text-indigo-600" />
+                </div>
+                <TrendingUp className="w-5 h-5 text-emerald-500" />
               </div>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Button
-                variant="outline"
-                className="h-auto flex flex-col items-start p-4 bg-indigo-50 border-indigo-200 hover:border-indigo-300 hover:bg-indigo-100 transition-all group"
-                onClick={() => navigate('/admin/organizations')}
-              >
-                <div className="flex items-center gap-2 mb-2 w-full">
-                  <div className="h-8 w-8 bg-indigo-200 rounded-lg flex items-center justify-center group-hover:bg-indigo-300 transition-colors">
-                    <Building2 className="h-4 w-4 text-indigo-700" />
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-indigo-400 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
-                <span className="font-semibold text-indigo-900 text-sm">Review Organizations</span>
-                <span className="text-xs text-indigo-700 mt-1">Approve pending requests</span>
-              </Button>
-
-              <Button
-                variant="outline"
-                className="h-auto flex flex-col items-start p-4 bg-emerald-50 border-emerald-200 hover:border-emerald-300 hover:bg-emerald-100 transition-all group"
-                onClick={() => navigate('/admin/users')}
-              >
-                <div className="flex items-center gap-2 mb-2 w-full">
-                  <div className="h-8 w-8 bg-emerald-200 rounded-lg flex items-center justify-center group-hover:bg-emerald-300 transition-colors">
-                    <Users className="h-4 w-4 text-emerald-700" />
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-emerald-400 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
-                <span className="font-semibold text-emerald-900 text-sm">Manage Users</span>
-                <span className="text-xs text-emerald-700 mt-1">View and edit user accounts</span>
-              </Button>
-
-              <Button
-                variant="outline"
-                className="h-auto flex flex-col items-start p-4 bg-violet-50 border-violet-200 hover:border-violet-300 hover:bg-violet-100 transition-all group"
-                onClick={() => navigate('/admin/audit')}
-              >
-                <div className="flex items-center gap-2 mb-2 w-full">
-                  <div className="h-8 w-8 bg-violet-200 rounded-lg flex items-center justify-center group-hover:bg-violet-300 transition-colors">
-                    <FileText className="h-4 w-4 text-violet-700" />
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-violet-400 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
-                <span className="font-semibold text-violet-900 text-sm">View Audit Logs</span>
-                <span className="text-xs text-violet-700 mt-1">Track system activities</span>
-              </Button>
-
-              <Button
-                variant="outline"
-                className="h-auto flex flex-col items-start p-4 bg-amber-50 border-amber-200 hover:border-amber-300 hover:bg-amber-100 transition-all group"
-                onClick={() => navigate('/admin/configuration')}
-              >
-                <div className="flex items-center gap-2 mb-2 w-full">
-                  <div className="h-8 w-8 bg-amber-200 rounded-lg flex items-center justify-center group-hover:bg-amber-300 transition-colors">
-                    <Settings className="h-4 w-4 text-amber-700" />
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-amber-400 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
-                <span className="font-semibold text-amber-900 text-sm">System Settings</span>
-                <span className="text-xs text-amber-700 mt-1">Configure platform</span>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          {/* User Roles Distribution - Takes 2 columns */}
-          <Card className="lg:col-span-2 border border-slate-200 shadow-sm bg-white">
-            <CardHeader className="border-b border-slate-100 bg-slate-50">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-xl font-bold text-slate-900">User Roles Distribution</CardTitle>
-                  <p className="text-sm text-slate-600 mt-1">Breakdown of users by role type</p>
-                </div>
-                <div className="h-10 w-10 bg-indigo-50 rounded-lg flex items-center justify-center">
-                  <Users className="h-5 w-5 text-indigo-600" />
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="pt-6">
-              <div className="space-y-5">
-                {[
-                  { role: 'System Admins', count: stats?.totalAdmins || 0, color: 'bg-rose-500', icon: '👑' },
-                  { role: 'Credential Issuers', count: stats?.totalIssuers || 0, color: 'bg-violet-500', icon: '📝' },
-                  { role: 'Verifiers', count: stats?.totalVerifiers || 0, color: 'bg-amber-500', icon: '✓' },
-                  { role: 'Credential Holders', count: stats?.totalHolders || 0, color: 'bg-indigo-500', icon: '👤' },
-                ].map((item) => {
-                  const total = stats?.totalUsers || 1;
-                  const percentage = ((item.count / total) * 100).toFixed(1);
-                  return (
-                    <div key={item.role} className="group">
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg">{item.icon}</span>
-                          <span className="font-semibold text-slate-800">{item.role}</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span className="text-sm font-medium text-slate-600">{item.count} users</span>
-                          <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">{percentage}%</span>
-                        </div>
-                      </div>
-                      <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                        <div
-                          className={`${item.color} h-2.5 rounded-full transition-all duration-500 ease-out`}
-                          style={{ width: `${percentage}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-slate-600">Organizations</p>
+                <p className="text-3xl font-bold text-slate-800">{stats?.totalOrganizations || 0}</p>
+                <p className="text-xs text-slate-500">Registered entities</p>
               </div>
             </CardContent>
           </Card>
 
-          {/* Quick Stats Summary */}
-          <Card className="border border-slate-200 shadow-sm bg-white">
-            <CardHeader className="border-b border-slate-100 bg-slate-50">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-xl font-bold text-slate-900">Quick Stats</CardTitle>
-                <div className="h-10 w-10 bg-emerald-50 rounded-lg flex items-center justify-center">
-                  <TrendingUp className="h-5 w-5 text-emerald-600" />
+          {/* Total Users */}
+          <Card className="relative overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 group cursor-pointer bg-gradient-to-br from-white to-emerald-50/50">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500" />
+            <CardContent className="p-6 relative z-10">
+              <div className="flex items-start justify-between mb-4">
+                <div className="p-3 bg-emerald-100 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                  <Users className="w-6 h-6 text-emerald-600" />
                 </div>
+                <Badge className="bg-emerald-100 text-emerald-700 border-0">Active</Badge>
               </div>
-            </CardHeader>
-            <CardContent className="pt-6">
-              <div className="space-y-4">
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-slate-600">Total Users</p>
+                <p className="text-3xl font-bold text-slate-800">{stats?.totalUsers || 0}</p>
+                <p className="text-xs text-slate-500">{stats?.activeUsers || 0} currently active</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Credential Issuers */}
+          <Card className="relative overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 group cursor-pointer bg-gradient-to-br from-white to-violet-50/50">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-violet-500/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500" />
+            <CardContent className="p-6 relative z-10">
+              <div className="flex items-start justify-between mb-4">
+                <div className="p-3 bg-violet-100 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                  <FileCheck className="w-6 h-6 text-violet-600" />
+                </div>
+                <AlertCircle className="w-5 h-5 text-violet-500" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-slate-600">Credential Issuers</p>
+                <p className="text-3xl font-bold text-slate-800">{stats?.totalIssuers || 0}</p>
+                <p className="text-xs text-slate-500">Authorized to issue</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Verifiers */}
+          <Card className="relative overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 group cursor-pointer bg-gradient-to-br from-white to-amber-50/50">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500" />
+            <CardContent className="p-6 relative z-10">
+              <div className="flex items-start justify-between mb-4">
+                <div className="p-3 bg-amber-100 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                  <ShieldCheck className="w-6 h-6 text-amber-600" />
+                </div>
+                <Badge className="bg-amber-100 text-amber-700 border-0">{stats?.totalVerifiers || 0}</Badge>
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-slate-600">Verifiers</p>
+                <p className="text-3xl font-bold text-slate-800">{stats?.totalVerifiers || 0}</p>
+                <p className="text-xs text-slate-500">Credential verifiers</p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          {/* Left Column - Quick Actions & Management */}
+          <div className="lg:col-span-2 space-y-6">
+            
+            {/* Quick Actions - Modern Grid */}
+            <Card className="border-0 shadow-lg">
+              <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <Zap className="w-5 h-5 text-indigo-600" />
+                    Quick Actions
+                  </CardTitle>
+                  <Badge variant="outline" className="text-xs">4 shortcuts</Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="p-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[
+                    { 
+                      icon: Building2, 
+                      label: 'Review Organizations', 
+                      desc: 'Approve pending requests',
+                      color: 'indigo',
+                      path: '/admin/organizations'
+                    },
+                    { 
+                      icon: Users, 
+                      label: 'Manage Users', 
+                      desc: 'View and edit accounts',
+                      color: 'emerald',
+                      path: '/admin/users'
+                    },
+                    { 
+                      icon: FileText, 
+                      label: 'Audit Logs', 
+                      desc: 'Track activities',
+                      color: 'violet',
+                      path: '/admin/audit'
+                    },
+                    { 
+                      icon: BarChart3, 
+                      label: 'Reports', 
+                      desc: 'View analytics',
+                      color: 'amber',
+                      path: '/admin/reports'
+                    }
+                  ].map((action, i) => (
+                    <button
+                      key={i}
+                      onClick={() => navigate(action.path)}
+                      className="group relative p-4 rounded-xl border-2 hover:border-indigo-300 bg-white hover:bg-indigo-50/50 transition-all duration-200 text-left hover:shadow-md border-slate-200"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="p-2.5 bg-indigo-100 rounded-lg group-hover:scale-110 transition-transform">
+                          <action.icon className="w-5 h-5 text-indigo-600" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-slate-800 text-sm mb-0.5">{action.label}</p>
+                          <p className="text-xs text-slate-600">{action.desc}</p>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all flex-shrink-0" />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* User Roles Distribution */}
+            <Card className="border-0 shadow-lg">
+              <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <Users className="w-5 h-5 text-indigo-600" />
+                    User Roles Distribution
+                  </CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent className="p-6">
+                <div className="space-y-5">
+                  {[
+                    { role: 'System Admins', count: stats?.totalAdmins || 0, color: 'bg-rose-500', icon: '👑' },
+                    { role: 'Credential Issuers', count: stats?.totalIssuers || 0, color: 'bg-violet-500', icon: '📝' },
+                    { role: 'Verifiers', count: stats?.totalVerifiers || 0, color: 'bg-amber-500', icon: '✓' },
+                    { role: 'Credential Holders', count: stats?.totalHolders || 0, color: 'bg-indigo-500', icon: '👤' },
+                  ].map((item) => {
+                    const total = stats?.totalUsers || 1;
+                    const percentage = ((item.count / total) * 100).toFixed(1);
+                    return (
+                      <div key={item.role}>
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-lg">{item.icon}</span>
+                            <span className="font-semibold text-slate-800 text-sm">{item.role}</span>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="text-sm font-medium text-slate-600">{item.count} users</span>
+                            <Badge variant="outline" className="text-xs">{percentage}%</Badge>
+                          </div>
+                        </div>
+                        <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                          <div
+                            className={`${item.color} h-2.5 rounded-full transition-all duration-500`}
+                            style={{ width: `${percentage}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Right Column - Info & Stats */}
+          <div className="space-y-6">
+            
+            {/* Quick Stats */}
+            <Card className="border-0 shadow-lg bg-white">
+              <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
+                <CardTitle className="text-base font-bold text-slate-800 flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-indigo-600" />
+                  Quick Stats
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-6 space-y-4 bg-white">
                 <div className="p-4 bg-indigo-50 rounded-lg border border-indigo-100">
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-sm font-medium text-indigo-900">Organizations</span>
@@ -274,66 +272,85 @@ export function AdminDashboardPage() {
                     <Users className="h-4 w-4 text-violet-600" />
                   </div>
                   <p className="text-2xl font-bold text-violet-900">{stats?.totalUsers || 0}</p>
-                  <p className="text-xs text-violet-700 mt-1">All registered users</p>
+                  <p className="text-xs text-violet-700 mt-1">All registered</p>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+
+            {/* Security Badge */}
+            <Card className="border-0 shadow-lg bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-700 text-white overflow-hidden relative">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16" />
+              <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full -ml-12 -mb-12" />
+              <CardContent className="p-6 relative z-10">
+                <div className="flex items-start gap-3 mb-4">
+                  <div className="p-2.5 bg-white/20 rounded-lg backdrop-blur-sm">
+                    <ShieldCheck className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-white text-lg mb-1">Secure Platform</h3>
+                    <p className="text-sm text-indigo-100">Enterprise-grade security</p>
+                  </div>
+                </div>
+                <div className="space-y-2.5 pt-4 border-t border-white/20">
+                  {['Digital signatures', 'Blockchain verified', 'Audit trail'].map((feature, i) => (
+                    <div key={i} className="flex items-center gap-2 text-sm text-white/90">
+                      <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      <span>{feature}</span>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Performance Badge */}
+            <Card className="border-0 shadow-lg bg-gradient-to-br from-emerald-500 to-emerald-600 text-white">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <Award className="w-8 h-8 text-white/90" />
+                  <Badge className="bg-white/20 text-white border-0 backdrop-blur-sm">Platform</Badge>
+                </div>
+                <p className="text-3xl font-bold mb-1">{stats?.totalOrganizations || 0}</p>
+                <p className="text-sm text-emerald-100">Organizations registered</p>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
         {/* Recent Activity */}
-        <Card className="border border-slate-200 shadow-sm bg-white">
-          <CardHeader className="border-b border-slate-100 bg-slate-50">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-xl font-bold text-slate-900">Recent System Activity</CardTitle>
-                <p className="text-sm text-slate-600 mt-1">Latest actions across the platform</p>
+        {stats?.recentActivity && stats.recentActivity.length > 0 && (
+          <Card className="border-0 shadow-lg">
+            <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                  <Activity className="w-5 h-5 text-indigo-600" />
+                  Recent Activity
+                </CardTitle>
+                <Button variant="ghost" size="sm" className="text-indigo-600 hover:text-indigo-700">
+                  View all
+                  <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
               </div>
-              <div className="h-10 w-10 bg-amber-50 rounded-lg flex items-center justify-center">
-                <Clock className="h-5 w-5 text-amber-600" />
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-6">
-            {stats?.recentActivity && stats.recentActivity.length > 0 ? (
-              <div className="space-y-3">
-                {stats.recentActivity.slice(0, 6).map((activity, index) => (
-                  <div 
-                    key={activity.id} 
-                    className="flex items-start gap-4 p-4 rounded-lg hover:bg-slate-50 transition-colors duration-200 border border-slate-100"
-                  >
-                    <div className="flex-shrink-0 mt-1">
-                      <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-sm">
-                        <span className="text-white text-xs font-bold">{index + 1}</span>
-                      </div>
+            </CardHeader>
+            <CardContent className="p-6">
+              <div className="space-y-4">
+                {stats.recentActivity.slice(0, 5).map((activity: any, i: number) => (
+                  <div key={i} className="flex items-start gap-4 p-4 rounded-xl hover:bg-slate-50 transition-colors">
+                    <div className="p-2 rounded-lg flex-shrink-0 bg-indigo-100">
+                      <Activity className="w-4 h-4 text-indigo-600" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-slate-900 mb-1">{activity.action_type}</p>
-                      <p className="text-sm text-slate-600 truncate">{activity.actor_email}</p>
+                      <p className="text-sm font-medium text-slate-800 mb-1">{activity.action_type}</p>
+                      <p className="text-xs text-slate-500">{activity.actor_email}</p>
                     </div>
-                    <div className="flex-shrink-0 text-right">
-                      <div className="flex items-center gap-1 text-xs text-slate-600 bg-slate-100 px-2 py-1 rounded">
-                        <Clock className="h-3 w-3" />
-                        {new Date(activity.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </div>
-                      <p className="text-xs text-slate-500 mt-1">
-                        {new Date(activity.timestamp).toLocaleDateString()}
-                      </p>
-                    </div>
+                    <span className="text-xs text-slate-400 font-medium flex-shrink-0">
+                      {new Date(activity.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
                   </div>
                 ))}
               </div>
-            ) : (
-              <div className="text-center py-12">
-                <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Activity className="h-8 w-8 text-slate-400" />
-                </div>
-                <p className="text-slate-600 font-medium mb-1">No recent activity</p>
-                <p className="text-sm text-slate-500">System activity will appear here once users start interacting</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
