@@ -43,7 +43,6 @@ const IssuerRegistration = lazy(() => import('@/pages/auth/IssuerRegistrationPag
 const VerifierLanding = lazy(() => import('@/pages/auth/VerifierLandingPage').then(m => ({ default: m.VerifierLandingPage })));
 const VerifierRegistration = lazy(() => import('@/pages/auth/VerifierRegistrationPage').then(m => ({ default: m.VerifierRegistrationPage })));
 const IssuerDashboard = lazy(() => import('@/pages/issuer/DashboardPage').then(m => ({ default: m.IssuerDashboardPage })));
-const IssueCredential = lazy(() => import('@/pages/issuer/IssueCredentialPage').then(m => ({ default: m.IssueCredentialPage })));
 const IssuerCredentials = lazy(() => import('@/pages/issuer/CredentialsPage').then(m => ({ default: m.IssuerCredentialsPage })));
 const IssuerCredentialTypes = lazy(() => import('@/pages/issuer/CredentialTypesPage').then(m => ({ default: m.IssuerCredentialTypesPage })));
 const IssuerTemplates = lazy(() => import('@/pages/issuer/TemplatesPage').then(m => ({ default: m.IssuerTemplatesPage })));
@@ -130,7 +129,6 @@ const App: React.FC = () => {
           >
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<IssuerDashboard />} />
-            <Route path="issue" element={<IssueCredential />} />
             <Route path="credentials" element={<IssuerCredentials />} />
             <Route path="credential-types" element={<IssuerCredentialTypes />} />
             <Route path="templates" element={<IssuerTemplates />} />

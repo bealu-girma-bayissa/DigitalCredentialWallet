@@ -14,7 +14,12 @@ export function useRequests(filters?: RequestFilters) {
     setIsLoading(true);
     setError(null);
     try {
-      const organizationId = user?.organization_id ? String(user.organization_id) : undefined;
+      // Get organization ID and filter out "None" string
+      const organizationId = user?.organization?.id && String(user.organization.id) !== 'None'
+        ? String(user.organization.id)
+        : user?.organization_id && String(user.organization_id) !== 'None'
+        ? String(user.organization_id)
+        : undefined;
       const data = await requestsApi.getRequests(organizationId, filters);
       setRequests(data);
     } catch (error: any) {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/core/auth/useAuth';
 import { useDashboard } from '@/modules/issuer/features/dashboard/dashboard.hook';
@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Loader } from '@/shared/components/Loader';
+import { IssueCredentialModal } from '@/modules/issuer/features/issue/components/IssueCredentialModal';
 import { 
   FileText, 
   CheckCircle, 
@@ -31,6 +32,7 @@ export function IssuerDashboardPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { stats, isLoading, error } = useDashboard(user?.organization_id ? String(user.organization_id) : undefined);
+  const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
 
   if (isLoading) return <Loader />;
   if (error) return (
@@ -69,7 +71,7 @@ export function IssuerDashboardPage() {
             </div>
             
             <Button 
-              onClick={() => navigate('/issuer/issue')}
+              onClick={() => setIsIssueModalOpen(true)}
               size="lg"
               className="bg-white text-violet-700 hover:bg-violet-50 font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-105 gap-2 px-6 py-6 rounded-xl"
             >
@@ -181,33 +183,33 @@ export function IssuerDashboardPage() {
                       label: 'Issue Credential', 
                       desc: 'Create new credential',
                       color: 'violet',
-                      path: '/issuer/issue'
+                      action: () => setIsIssueModalOpen(true)
                     },
                     { 
                       icon: Activity, 
                       label: 'Request Queue', 
                       desc: `${stats.pendingRequests || 0} pending`,
                       color: 'amber',
-                      path: '/issuer/requests'
+                      action: () => navigate('/issuer/requests')
                     },
                     { 
                       icon: FileText, 
                       label: 'All Credentials', 
                       desc: 'View & manage',
                       color: 'emerald',
-                      path: '/issuer/credentials'
+                      action: () => navigate('/issuer/credentials')
                     },
                     { 
                       icon: BarChart3, 
                       label: 'Analytics', 
                       desc: 'View reports',
                       color: 'indigo',
-                      path: '/issuer/reports'
+                      action: () => navigate('/issuer/reports')
                     }
                   ].map((action, i) => (
                     <button
                       key={i}
-                      onClick={() => navigate(action.path)}
+                      onClick={action.action}
                       className="group relative p-4 rounded-xl border-2 hover:border-violet-300 bg-white hover:bg-violet-50/50 transition-all duration-200 text-left hover:shadow-md border-slate-200"
                     >
                       <div className="flex items-start gap-3">
@@ -239,12 +241,12 @@ export function IssuerDashboardPage() {
                 <CardContent className="p-4 space-y-1">
                   {[
                     { label: 'View All', path: '/issuer/credentials', count: stats.totalCredentials },
-                    { label: 'Issue New', path: '/issuer/issue' },
+                    { label: 'Issue New', action: () => setIsIssueModalOpen(true) },
                     { label: 'Requests', path: '/issuer/requests', count: stats.pendingRequests }
                   ].map((item, i) => (
                     <button
                       key={i}
-                      onClick={() => navigate(item.path)}
+                      onClick={item.action || (() => navigate(item.path!))}
                       className="w-full flex items-center justify-between p-3 rounded-lg hover:bg-violet-50 transition-colors group text-left bg-white"
                     >
                       <span className="text-sm font-medium text-slate-700 group-hover:text-violet-700">{item.label}</span>
@@ -400,6 +402,9 @@ export function IssuerDashboardPage() {
           </Card>
         )}
       </div>
+
+      {/* Issue Credential Modal */}
+      <IssueCredentialModal open={isIssueModalOpen} onOpenChange={setIsIssueModalOpen} />
     </div>
   );
 }

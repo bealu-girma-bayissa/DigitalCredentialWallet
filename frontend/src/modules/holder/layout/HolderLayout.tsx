@@ -59,34 +59,43 @@ export const HolderLayout: React.FC = () => {
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed lg:relative z-50 bg-slate-900 text-white transition-all duration-300 flex flex-col border-r border-slate-800',
+          'fixed lg:sticky lg:top-0 z-50 bg-slate-900 text-white transition-all duration-300 flex flex-col shadow-2xl border-r border-slate-800',
           'w-64 h-screen overflow-y-auto',
           sidebarExpanded ? 'lg:w-64' : 'lg:w-20',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
       >
-        <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950">
+        <div className="p-6 border-b border-slate-800/50 flex items-center justify-between flex-shrink-0">
           {sidebarExpanded ? (
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 bg-gradient-to-br from-violet-500 to-violet-600 rounded-lg flex items-center justify-center shadow-md">
-                  <Wallet size={20} className="text-white" />
+                <div className="h-12 w-12 bg-gradient-to-br from-violet-500 to-violet-600 rounded-lg flex items-center justify-center shadow-lg">
+                  <Wallet size={24} className="text-white" />
                 </div>
                 <div>
-                  <h1 className="text-lg font-bold text-white truncate">My Wallet</h1>
-                  <p className="text-xs text-slate-300 truncate">{user?.email}</p>
+                  <div className="flex items-center gap-2 mb-1">
+                    <h1 className="text-lg font-bold text-white">My Wallet</h1>
+                    <span className="px-2 py-0.5 bg-violet-500/20 text-violet-300 text-xs font-semibold rounded border border-violet-500/30">
+                      HOLDER
+                    </span>
+                  </div>
+                  <p className="text-xs text-purple-300 truncate">{user?.email}</p>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="lg:hidden" />
+            <div className="flex items-center justify-center w-full">
+              <div className="h-10 w-10 bg-gradient-to-br from-violet-500 to-violet-600 rounded-lg flex items-center justify-center shadow-lg">
+                <Wallet size={20} className="text-white" />
+              </div>
+            </div>
           )}
           <div className="flex items-center gap-2">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setSidebarExpanded(!sidebarExpanded)}
-              className="text-slate-300 hover:bg-slate-800 hidden lg:flex"
+              className="text-slate-300 hover:text-white hover:bg-slate-800/50 hidden lg:flex"
             >
               <ChevronLeft
                 size={20}
@@ -97,14 +106,14 @@ export const HolderLayout: React.FC = () => {
               variant="ghost"
               size="icon"
               onClick={closeSidebar}
-              className="text-slate-300 hover:bg-slate-800 lg:hidden"
+              className="text-slate-300 hover:text-white hover:bg-slate-800/50 lg:hidden"
             >
               <X size={20} />
             </Button>
           </div>
         </div>
 
-        <nav className="p-2 lg:p-4 space-y-1">
+        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -114,7 +123,7 @@ export const HolderLayout: React.FC = () => {
                 to={item.path}
                 onClick={closeSidebar}
                 className={cn(
-                  'flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200',
+                  'flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200',
                   isActive
                     ? 'bg-violet-600 text-white shadow-md'
                     : 'text-slate-300 hover:bg-slate-800/50 hover:text-white',
@@ -131,11 +140,11 @@ export const HolderLayout: React.FC = () => {
           })}
         </nav>
 
-        <div className="p-2 lg:p-4 border-t border-slate-800 mt-auto bg-slate-950">
+        <div className="p-4 border-t border-slate-800/50 flex-shrink-0">
           <button
             onClick={handleLogout}
             className={cn(
-              'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-rose-900/20 hover:text-rose-400 transition-all duration-200',
+              'w-full flex items-center gap-3 px-3 py-3 rounded-lg text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 transition-all duration-200 border border-transparent hover:border-rose-500/20',
               !sidebarExpanded && 'lg:justify-center lg:px-2'
             )}
             title={!sidebarExpanded ? 'Logout' : undefined}
@@ -149,21 +158,24 @@ export const HolderLayout: React.FC = () => {
       {/* Main Content */}
       <main className="flex-1 overflow-auto bg-slate-50">
         {/* Mobile Header */}
-        <div className="lg:hidden bg-white border-b px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+        <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-sm">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setSidebarOpen(true)}
-            className="text-slate-700"
+            className="text-slate-700 hover:bg-slate-100"
           >
             <Menu size={24} />
           </Button>
-          <h1 className="text-lg font-semibold text-slate-900">My Wallet</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-base font-semibold text-slate-900">My Wallet</h1>
+            <span className="px-2 py-0.5 bg-violet-50 text-violet-600 text-xs font-semibold rounded border border-violet-200">
+              HOLDER
+            </span>
+          </div>
           <div className="w-10" />
         </div>
-        <div className="p-6 lg:p-8">
-          <Outlet />
-        </div>
+        <Outlet />
       </main>
     </div>
   );

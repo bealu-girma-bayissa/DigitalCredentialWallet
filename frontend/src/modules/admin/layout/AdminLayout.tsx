@@ -58,13 +58,13 @@ export const AdminLayout: React.FC = () => {
 
       {/* Sidebar */}
       <aside className={cn(
-        "fixed lg:sticky lg:top-0 z-50 bg-slate-800 text-white transition-all duration-300 flex flex-col shadow-xl border-r border-slate-700",
+        "fixed lg:sticky lg:top-0 z-50 bg-slate-900 text-white transition-all duration-300 flex flex-col shadow-2xl border-r border-slate-800",
         "w-64 h-screen overflow-y-auto",
         sidebarExpanded ? 'lg:w-64' : 'lg:w-20',
         sidebarOpen ? 'translate-x-0' : "-translate-x-full lg:translate-x-0"
       )}>
         {/* Header */}
-        <div className="p-6 border-b border-slate-700 flex items-center justify-between flex-shrink-0">
+        <div className="p-6 border-b border-slate-800/50 flex items-center justify-between flex-shrink-0">
           {sidebarExpanded ? (
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3">
@@ -78,7 +78,7 @@ export const AdminLayout: React.FC = () => {
                       ADMIN
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 truncate">{user?.email}</p>
+                  <p className="text-xs text-purple-300 truncate">{user?.email}</p>
                 </div>
               </div>
             </div>
@@ -94,7 +94,7 @@ export const AdminLayout: React.FC = () => {
               variant="ghost"
               size="icon"
               onClick={() => setSidebarExpanded(!sidebarExpanded)}
-              className="text-slate-300 hover:text-white hover:bg-slate-700 hidden lg:flex"
+              className="text-slate-300 hover:text-white hover:bg-slate-800/50 hidden lg:flex"
             >
               <ChevronLeft size={20} className={cn("transition-transform", !sidebarExpanded && "rotate-180")} />
             </Button>
@@ -102,7 +102,7 @@ export const AdminLayout: React.FC = () => {
               variant="ghost"
               size="icon"
               onClick={closeSidebar}
-              className="text-slate-300 hover:text-white hover:bg-slate-700 lg:hidden"
+              className="text-slate-300 hover:text-white hover:bg-slate-800/50 lg:hidden"
             >
               <X size={20} />
             </Button>
@@ -124,23 +124,20 @@ export const AdminLayout: React.FC = () => {
                   "flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200 relative group",
                   isActive
                     ? 'bg-indigo-600 text-white shadow-md'
-                    : 'text-slate-300 hover:bg-slate-700 hover:text-white',
+                    : 'text-slate-300 hover:bg-slate-800/50 hover:text-white',
                   !sidebarExpanded && "lg:justify-center lg:px-2"
                 )}
                 title={!sidebarExpanded ? item.label : undefined}
               >
                 <Icon size={20} className="flex-shrink-0" />
                 {sidebarExpanded && <span className="text-sm font-medium truncate">{item.label}</span>}
-                {isActive && sidebarExpanded && (
-                  <div className="absolute right-3 w-1.5 h-1.5 bg-white rounded-full" />
-                )}
               </Link>
             );
           })}
         </nav>
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-700 space-y-1.5 flex-shrink-0">
+        <div className="p-4 border-t border-slate-800/50 space-y-1.5 flex-shrink-0">
           {footerItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -154,7 +151,7 @@ export const AdminLayout: React.FC = () => {
                   "flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200 relative group",
                   isActive
                     ? 'bg-indigo-600 text-white shadow-md'
-                    : 'text-slate-300 hover:bg-slate-700 hover:text-white',
+                    : 'text-slate-300 hover:bg-slate-800/50 hover:text-white',
                   !sidebarExpanded && "lg:justify-center lg:px-2"
                 )}
                 title={!sidebarExpanded ? item.label : undefined}

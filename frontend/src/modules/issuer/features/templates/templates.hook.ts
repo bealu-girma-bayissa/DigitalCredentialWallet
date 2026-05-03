@@ -25,7 +25,7 @@ export function useTemplates(filters?: TemplateFilters) {
 
   useEffect(() => {
     loadTemplates();
-  }, [filters?.organization_id, filters?.type_id, filters?.option_id]);
+  }, [filters?.organization_id, filters?.type_id, filters?.option_id, filters?.is_active]);
 
   const createTemplate = async (payload: CreateTemplatePayload) => {
     try {
