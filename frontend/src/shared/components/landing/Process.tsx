@@ -44,7 +44,7 @@ export function Process() {
         className="absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none"
         style={{
           backgroundImage: 'url(/image1.png)',
-          opacity: 0.12
+          opacity: 0.04
         }}
       />
 
@@ -65,29 +65,31 @@ export function Process() {
         {/* Steps - Mobile-first: 1 col → 2 cols → 4 cols */}
         <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-6 xs:gap-8 sm:gap-10 relative">
           {/* Connecting line (desktop only) */}
-          <div className="hidden lg:block absolute top-8 md:top-10 left-[12.5%] right-[12.5%] h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent" />
+          <div className="hidden lg:block absolute top-1/2 left-[12.5%] right-[12.5%] h-px bg-gradient-to-r from-transparent via-[#2EC4B6]/30 to-transparent -translate-y-1/2 z-0" />
 
           {steps.map((step, idx) => (
-            <div key={idx} className="relative group">
-              {/* Step icon - Responsive sizing */}
-              <div className="relative mb-4 xs:mb-5 sm:mb-6">
-                <div className="h-14 w-14 xs:h-16 xs:w-16 sm:h-18 sm:w-18 md:h-20 md:w-20 rounded-xl xs:rounded-2xl bg-white/95 border border-gray-300 flex items-center justify-center group-hover:bg-[#2EC4B6] group-hover:border-[#2EC4B6] transition-all duration-300 shadow-sm group-hover:shadow-md group-hover:shadow-[#2EC4B6]/20 backdrop-blur-sm">
+            <div key={idx} className="relative group z-10">
+              <div className="h-full bg-white/95 backdrop-blur-sm rounded-2xl p-6 shadow-sm border border-gray-100 hover:border-[#2EC4B6]/30 hover:shadow-xl transition-all duration-300 flex flex-col items-center text-center">
+                
+                {/* Step number badge (overlapping top center) */}
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 h-7 w-7 rounded-full bg-[#2EC4B6] text-white text-xs font-bold flex items-center justify-center shadow-md border-2 border-white">
+                  {step.step}
+                </div>
+
+                {/* Step icon */}
+                <div className="h-16 w-16 mt-2 mb-5 rounded-2xl bg-[#2EC4B6]/10 flex items-center justify-center group-hover:bg-[#2EC4B6] transition-colors duration-300">
                   <step.icon
-                    className="w-5 h-5 xs:w-6 xs:h-6 sm:w-7 sm:h-7 text-[#2EC4B6] group-hover:text-white transition-colors duration-300"
+                    className="w-8 h-8 text-[#2EC4B6] group-hover:text-white transition-colors duration-300"
                   />
                 </div>
-                <span className="absolute -top-1.5 xs:-top-2 -right-1.5 xs:-right-2 h-5 w-5 xs:h-6 xs:w-6 rounded-full bg-[#2EC4B6] text-white text-[9px] xs:text-[10px] font-bold flex items-center justify-center">
-                  {step.step}
-                </span>
-              </div>
 
-              <div className="space-y-1.5 xs:space-y-2">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm xs:text-base font-bold text-gray-900 leading-tight">{step.title}</h3>
-                </div>
-                <p className="text-xs xs:text-sm text-gray-600 leading-relaxed">{step.description}</p>
-                <div className="pt-1.5 xs:pt-2">
-                  <span className="inline-flex items-center gap-1 text-[10px] xs:text-xs font-semibold text-[#2EC4B6] bg-[#2EC4B6]/10 px-2 xs:px-3 py-1 rounded-full font-poppins">
+                {/* Text content */}
+                <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-3 font-poppins">{step.title}</h3>
+                <p className="text-sm text-gray-600 leading-relaxed flex-grow mb-6">{step.description}</p>
+                
+                {/* Time badge */}
+                <div className="mt-auto">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2EC4B6] bg-[#2EC4B6]/10 px-3 py-1.5 rounded-full font-poppins transition-colors group-hover:bg-[#2EC4B6]/20">
                     ⏱ {step.time}
                   </span>
                 </div>
@@ -95,8 +97,8 @@ export function Process() {
 
               {/* Mobile arrow between steps */}
               {idx < steps.length - 1 && (
-                <div className="lg:hidden flex justify-start mt-4 xs:mt-6 text-[#2EC4B6]">
-                  <ArrowRight className="w-4 h-4 xs:w-5 xs:h-5 rotate-90" />
+                <div className="lg:hidden absolute -bottom-6 xs:-bottom-8 left-1/2 -translate-x-1/2 text-[#2EC4B6]/40 z-0">
+                  <ArrowRight className="w-5 h-5 rotate-90" />
                 </div>
               )}
             </div>
