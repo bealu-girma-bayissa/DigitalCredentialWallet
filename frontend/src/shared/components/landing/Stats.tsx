@@ -98,27 +98,39 @@ export function Stats() {
           ))}
         </div>
 
-        {/* Roles section - Mobile-first responsive */}
-        <div className="rounded-xl xs:rounded-2xl border border-gray-200 overflow-hidden bg-white/95 backdrop-blur-sm">
-          <div className="bg-gray-50 px-4 xs:px-5 sm:px-6 md:px-8 py-3 xs:py-4 sm:py-5 border-b border-gray-200">
-            <h3 className="text-xs xs:text-sm sm:text-base font-bold text-gray-900">Who uses the platform?</h3>
+        {/* Roles section - Modernized */}
+        <div className="mt-12 sm:mt-16 border-t border-gray-100 pt-12 sm:pt-16">
+          <div className="text-center mb-10">
+            <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 font-poppins">Who uses the platform?</h3>
+            <p className="text-sm sm:text-base text-gray-500 mt-3 max-w-2xl mx-auto">
+              Our ecosystem is built to support all stakeholders in the credentialing lifecycle.
+            </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x lg:divide-x divide-gray-200">
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
             {roles.map((item, idx) => (
-              <div key={idx} className="p-4 xs:p-5 sm:p-6 md:p-8 space-y-3 xs:space-y-4">
-                <div className="flex items-center gap-2 xs:gap-2.5 sm:gap-3">
-                  <span className={`h-2.5 w-2.5 xs:h-3 xs:w-3 rounded-full ${item.color} flex-shrink-0`} />
-                  <h4 className="text-xs xs:text-sm font-bold text-gray-900 leading-tight">{item.role}</h4>
+              <div key={idx} className="bg-gray-50/50 rounded-2xl p-6 sm:p-8 border border-gray-100 hover:bg-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className={`h-10 w-10 rounded-xl ${item.color.replace('bg-', 'bg-opacity-10 text-').replace('-600', '-600 bg-')} flex items-center justify-center`}>
+                    <span className={`h-3 w-3 rounded-full ${item.color} flex-shrink-0`} />
+                  </div>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 font-poppins leading-tight group-hover:text-[#2EC4B6] transition-colors">{item.role}</h4>
                 </div>
-                <p className="text-[10px] xs:text-xs sm:text-sm text-gray-600 leading-relaxed">{item.description}</p>
-                <ul className="space-y-1">
-                  {item.examples.map((ex) => (
-                    <li key={ex} className="text-[10px] xs:text-xs text-gray-500 flex items-center gap-1.5 xs:gap-2">
-                      <span className="w-1 h-1 rounded-full bg-gray-300 flex-shrink-0" />
-                      <span>{ex}</span>
-                    </li>
-                  ))}
-                </ul>
+                
+                <p className="text-sm text-gray-600 leading-relaxed mb-6 h-auto md:h-20 lg:h-16">
+                  {item.description}
+                </p>
+                
+                <div className="pt-5 border-t border-gray-200/60">
+                  <ul className="space-y-3">
+                    {item.examples.map((ex) => (
+                      <li key={ex} className="text-sm text-gray-700 flex items-start gap-2.5">
+                        <ShieldCheck className="w-4 h-4 text-[#2EC4B6] shrink-0 mt-0.5" />
+                        <span className="font-medium">{ex}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             ))}
           </div>
