@@ -105,23 +105,38 @@ export function Process() {
           ))}
         </div>
 
-        {/* Bottom callout - Mobile-first responsive */}
-        <div className="mt-10 xs:mt-12 sm:mt-16 md:mt-20 rounded-xl xs:rounded-2xl bg-[#2EC4B6] text-white p-4 xs:p-6 sm:p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-4 xs:gap-5 sm:gap-6 md:gap-8">
-          <div className="max-w-xl space-y-2 xs:space-y-3 text-center md:text-left">
-            <h4 className="text-base xs:text-lg sm:text-xl font-bold font-poppins">Need help with the process?</h4>
-            <p className="text-white/80 text-xs xs:text-sm leading-relaxed font-roboto">
-              Our dedicated support team is available to guide you through every step.
+        {/* Bottom callout - Modernized */}
+        <div className="mt-12 sm:mt-16 md:mt-24 rounded-2xl bg-gradient-to-r from-[#2EC4B6] to-[#1ABC9C] shadow-lg shadow-[#2EC4B6]/20 text-white p-8 md:p-10 flex flex-col lg:flex-row items-center justify-between gap-8 relative overflow-hidden">
+          {/* Decorative background elements */}
+          <div className="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 -mb-10 -ml-10 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none" />
+
+          {/* Text Content */}
+          <div className="max-w-xl space-y-3 text-center lg:text-left relative z-10 flex-1">
+            <h4 className="text-2xl sm:text-3xl font-bold font-poppins">Need help with the process?</h4>
+            <p className="text-white/90 text-sm sm:text-base leading-relaxed font-roboto max-w-md mx-auto lg:mx-0">
+              Our dedicated support team is available around the clock to guide you through every step of getting your digital wallet ready.
             </p>
           </div>
-          <div className="flex flex-col xs:flex-row items-center gap-4 xs:gap-6 shrink-0">
+
+          {/* Action Button */}
+          <div className="relative z-10">
+            <a href="#contact" className="inline-flex items-center gap-2 bg-white text-[#2EC4B6] px-6 py-3.5 rounded-xl font-bold hover:bg-gray-50 transition-colors shadow-sm whitespace-nowrap">
+              Contact Support
+              <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
+
+          {/* Stats Container */}
+          <div className="flex flex-row items-center justify-center lg:justify-end gap-6 sm:gap-10 shrink-0 relative z-10">
             <div className="text-center">
-              <div className="text-2xl xs:text-3xl sm:text-4xl font-bold text-white">99.9%</div>
-              <div className="text-[10px] xs:text-xs text-white/70 mt-1 font-medium">System Uptime</div>
+              <div className="text-3xl sm:text-4xl font-bold text-white tracking-tight">99.9%</div>
+              <div className="text-xs sm:text-sm text-white/80 mt-1 font-medium">System Uptime</div>
             </div>
-            <div className="w-px h-10 xs:h-12 bg-white/20 hidden xs:block" />
+            <div className="w-px h-12 sm:h-16 bg-white/20" />
             <div className="text-center">
-              <div className="text-2xl xs:text-3xl sm:text-4xl font-bold text-white">24/7</div>
-              <div className="text-[10px] xs:text-xs text-white/70 mt-1 font-medium">Support Available</div>
+              <div className="text-3xl sm:text-4xl font-bold text-white tracking-tight">24/7</div>
+              <div className="text-xs sm:text-sm text-white/80 mt-1 font-medium">Support Available</div>
             </div>
           </div>
         </div>
