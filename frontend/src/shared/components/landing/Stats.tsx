@@ -3,14 +3,26 @@ import { TrendingUp, Award, Users2, ShieldCheck } from "lucide-react";
 
 const stats = [
   {
+    icon: ShieldCheck,
+    value: "100%",
+    label: "Verifiable",
+    description: "Every digital credential is cryptographically secured.",
+  },
+  {
+    icon: Users2,
+    value: "50k+",
+    label: "Active Citizens",
+    description: "Trusted by thousands of residents across the nation.",
+  },
+  {
     icon: TrendingUp,
-   
+    value: "99.9%",
     label: "System Reliability",
-    description: "High-availability infrastructure designed to keep your credentials accessible.",
+    description: "High-availability infrastructure to keep credentials accessible.",
   },
   {
     icon: Award,
-
+    value: "24/7",
     label: "Support Available",
     description: "Continuous support for users and partner organizations.",
   },
@@ -42,13 +54,13 @@ const roles = [
 
 export function Stats() {
   return (
-    <section id="stats" className="relative py-12 xs:py-16 sm:py-20 md:py-24 lg:py-28 bg-white overflow-hidden">
+    <section id="stats" className="relative pt-8 sm:pt-12 lg:pt-16 pb-12 xs:pb-16 sm:pb-20 md:pb-24 lg:pb-28 bg-white overflow-hidden">
       {/* Background Image - Subtle but visible */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none"
         style={{
           backgroundImage: 'url(/image1.png)',
-          opacity: 0.12
+          opacity: 0.04
         }}
       />
 
@@ -68,19 +80,19 @@ export function Stats() {
         </div>
 
         {/* Stats grid - Mobile-first: 1 col → 2 cols → 4 cols */}
-        <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 xs:gap-4 sm:gap-5 md:gap-6 mb-10 xs:mb-12 sm:mb-16 md:mb-20">
+        <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-4 xs:gap-5 sm:gap-6 md:gap-8 mb-10 xs:mb-12 sm:mb-16 md:mb-20">
           {stats.map((stat, idx) => (
             <div
               key={idx}
-              className="rounded-xl xs:rounded-2xl bg-[#2EC4B6] text-white p-4 xs:p-5 sm:p-6 md:p-8 flex flex-col gap-3 xs:gap-4 hover:scale-[1.02] transition-transform duration-300"
+              className="rounded-2xl bg-white p-5 sm:p-6 flex flex-col items-center text-center gap-2.5 sm:gap-3 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-gray-100 group"
             >
-              <div className="h-8 w-8 xs:h-9 xs:w-9 sm:h-10 sm:w-10 rounded-lg xs:rounded-xl bg-white/15 flex items-center justify-center">
-                <stat.icon className="w-4 h-4 xs:w-5 xs:h-5 text-white" />
+              <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-[#2EC4B6]/10 flex items-center justify-center group-hover:bg-[#2EC4B6] transition-colors duration-300 mb-1">
+                <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-[#2EC4B6] group-hover:text-white transition-colors duration-300" />
               </div>
               <div>
-                <div className="text-2xl xs:text-3xl sm:text-4xl font-bold text-white">{stat.value}</div>
-                <div className="text-xs xs:text-sm font-semibold text-white/90 mt-1">{stat.label}</div>
-                <p className="text-[10px] xs:text-xs text-white/70 mt-1.5 xs:mt-2 leading-relaxed">{stat.description}</p>
+                <div className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight leading-none">{stat.value}</div>
+                <div className="text-sm sm:text-base font-bold text-[#2EC4B6] mt-1 mb-1 font-poppins">{stat.label}</div>
+                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">{stat.description}</p>
               </div>
             </div>
           ))}

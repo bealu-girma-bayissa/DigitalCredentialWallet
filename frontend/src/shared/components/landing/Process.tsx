@@ -38,7 +38,7 @@ const steps = [
 
 export function Process() {
   return (
-    <section id="process" className="relative py-12 xs:py-16 sm:py-20 md:py-24 lg:py-28 bg-white overflow-hidden">
+    <section id="process" className="relative pt-12 xs:pt-16 sm:pt-20 md:pt-24 lg:pt-28 pb-8 sm:pb-12 lg:pb-16 bg-white overflow-hidden">
       {/* Background Image - Subtle but visible */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none"
