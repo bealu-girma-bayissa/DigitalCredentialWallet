@@ -160,18 +160,18 @@ export default function HomePage() {
                 Share verification links with anyone. They can instantly verify the authenticity of credentials 
                 without creating an account or logging in.
               </p>
-              <div className="flex flex-col xs:flex-row xs:flex-wrap gap-1.5 xs:gap-2 sm:gap-3 text-xs sm:text-sm text-gray-700">
-                <span className="flex items-center gap-1 xs:gap-1.5 sm:gap-2 bg-gray-100 px-2 xs:px-2.5 py-1 xs:py-1.5 rounded-lg">
-                  <CheckCircle2 className="w-3 h-3 xs:w-3.5 xs:h-3.5 sm:w-4 sm:h-4 text-[#2EC4B6] flex-shrink-0" />
-                  <span>No account</span>
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm text-gray-700 mt-2">
+                <span className="flex items-center gap-1.5 sm:gap-2 bg-gray-100 px-2.5 py-1.5 rounded-lg w-max border border-gray-200">
+                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#2EC4B6] flex-shrink-0" />
+                  <span className="font-medium">No account</span>
                 </span>
-                <span className="flex items-center gap-1 xs:gap-1.5 sm:gap-2 bg-gray-100 px-2 xs:px-2.5 py-1 xs:py-1.5 rounded-lg">
-                  <Lock className="w-3 h-3 xs:w-3.5 xs:h-3.5 sm:w-4 sm:h-4 text-[#2EC4B6] flex-shrink-0" />
-                  <span>Secure</span>
+                <span className="flex items-center gap-1.5 sm:gap-2 bg-gray-100 px-2.5 py-1.5 rounded-lg w-max border border-gray-200">
+                  <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#2EC4B6] flex-shrink-0" />
+                  <span className="font-medium">Secure</span>
                 </span>
-                <span className="flex items-center gap-1 xs:gap-1.5 sm:gap-2 bg-gray-100 px-2 xs:px-2.5 py-1 xs:py-1.5 rounded-lg">
-                  <Zap className="w-3 h-3 xs:w-3.5 xs:h-3.5 sm:w-4 sm:h-4 text-[#2EC4B6] flex-shrink-0" />
-                  <span>Instant</span>
+                <span className="flex items-center gap-1.5 sm:gap-2 bg-gray-100 px-2.5 py-1.5 rounded-lg w-max border border-gray-200">
+                  <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#2EC4B6] flex-shrink-0" />
+                  <span className="font-medium">Instant</span>
                 </span>
               </div>
             </div>
