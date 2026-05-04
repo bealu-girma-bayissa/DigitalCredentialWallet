@@ -1,5 +1,5 @@
-import type { VerificationRequestDetail } from '@/holderapp/src/services/api/types';
-import type { DecentralizedCredential } from '@/holderapp/src/types/credential';
+import type { VerificationRequestDetail } from '@/services/api/types';
+import type { DecentralizedCredential } from '@/types/credential';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useMemo, useState } from 'react';
 import { Linking, Share } from 'react-native';
