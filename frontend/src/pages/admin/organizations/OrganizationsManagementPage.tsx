@@ -657,12 +657,12 @@ function SuspendDialog({ isOpen, onClose, onConfirm, orgName, reason, setReason,
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="w-[95vw] sm:max-w-[600px] p-0 overflow-hidden border-none rounded-2xl sm:rounded-[32px] shadow-2xl">
-        <div className="bg-slate-900 p-6 sm:p-8 text-white relative">
-           <div className="absolute top-0 right-0 p-6 sm:p-8 opacity-20">
-              <AlertTriangle className="w-16 h-16 sm:w-24 sm:h-24" />
+        <div className="bg-white border-b-2 border-slate-200 p-6 sm:p-8 text-slate-900 relative">
+           <div className="absolute top-0 right-0 p-6 sm:p-8 opacity-10">
+              <AlertTriangle className="w-16 h-16 sm:w-24 sm:h-24 text-amber-500" />
            </div>
-           <h2 className="text-2xl sm:text-3xl font-black tracking-tighter uppercase mb-2">Suspend Operation</h2>
-           <p className="text-slate-400 font-bold text-sm sm:text-base">Target: {orgName}</p>
+           <h2 className="text-2xl sm:text-3xl font-black tracking-tighter uppercase mb-2 text-slate-900">Suspend Operation</h2>
+           <p className="text-slate-600 font-bold text-sm sm:text-base">Target: {orgName}</p>
         </div>
         <div className="p-6 sm:p-8 bg-white">
           <Label htmlFor="suspend-reason" className="mb-4 block text-[10px] sm:text-xs font-black text-slate-400 uppercase tracking-widest">Suspension Log Entry</Label>
@@ -678,7 +678,7 @@ function SuspendDialog({ isOpen, onClose, onConfirm, orgName, reason, setReason,
             <Button variant="outline" className="h-12 sm:h-14 flex-1 rounded-xl sm:rounded-2xl font-black border-slate-200 text-slate-600 hover:bg-slate-50 text-sm" onClick={onClose} disabled={isProcessing}>
                Cancel
             </Button>
-            <Button variant="destructive" className="h-12 sm:h-14 flex-1 bg-slate-900 hover:bg-black text-white font-black rounded-xl sm:rounded-2xl shadow-xl shadow-slate-200 text-sm" onClick={onConfirm} disabled={isProcessing}>
+            <Button variant="destructive" className="h-12 sm:h-14 flex-1 bg-red-600 hover:bg-red-700 text-white font-black rounded-xl sm:rounded-2xl shadow-xl shadow-red-200 text-sm" onClick={onConfirm} disabled={isProcessing}>
               {isProcessing ? 'Processing...' : 'Enforce'}
             </Button>
           </div>

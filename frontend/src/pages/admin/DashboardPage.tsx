@@ -27,19 +27,19 @@ export function AdminDashboardPage() {
       <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
         
         {/* Welcome Header with Gradient */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-8 shadow-xl">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-indigo-500/20 rounded-full -ml-24 -mb-24 blur-2xl" />
+        <div className="relative overflow-hidden rounded-2xl bg-white border-2 border-slate-200 p-8 shadow-xl">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full -mr-32 -mt-32 blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-48 h-48 bg-indigo-100/50 rounded-full -ml-24 -mb-24 blur-2xl" />
           
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-2">
-              <Sparkles className="w-5 h-5 text-indigo-200" />
-              <span className="text-indigo-200 text-sm font-medium">Welcome back</span>
+              <Sparkles className="w-5 h-5 text-indigo-600" />
+              <span className="text-indigo-600 text-sm font-medium">Welcome back</span>
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
+            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
               System Overview
             </h1>
-            <p className="text-indigo-100 text-sm md:text-base max-w-2xl">
+            <p className="text-slate-600 text-sm md:text-base max-w-2xl">
               Monitor and manage the Ethiopia Digital Credential Platform
             </p>
           </div>
@@ -191,7 +191,7 @@ export function AdminDashboardPage() {
             </Card>
 
             {/* User Roles Distribution */}
-            <Card className="border-0 shadow-lg">
+            <Card className="border-0 shadow-lg !bg-white">
               <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -200,7 +200,7 @@ export function AdminDashboardPage() {
                   </CardTitle>
                 </div>
               </CardHeader>
-              <CardContent className="p-6">
+              <CardContent className="p-6 !bg-white">
                 <div className="space-y-5">
                   {[
                     { role: 'System Admins', count: stats?.totalAdmins || 0, color: 'bg-rose-500', icon: '👑' },
@@ -318,7 +318,7 @@ export function AdminDashboardPage() {
 
         {/* Recent Activity */}
         {stats?.recentActivity && stats.recentActivity.length > 0 && (
-          <Card className="border-0 shadow-lg">
+          <Card className="border-0 shadow-lg !bg-white">
             <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -331,10 +331,10 @@ export function AdminDashboardPage() {
                 </Button>
               </div>
             </CardHeader>
-            <CardContent className="p-6">
+            <CardContent className="p-6 !bg-white">
               <div className="space-y-4">
                 {stats.recentActivity.slice(0, 5).map((activity: any, i: number) => (
-                  <div key={i} className="flex items-start gap-4 p-4 rounded-xl hover:bg-slate-50 transition-colors">
+                  <div key={i} className="flex items-start gap-4 p-4 rounded-xl hover:bg-slate-50 transition-colors !bg-white border border-slate-100">
                     <div className="p-2 rounded-lg flex-shrink-0 bg-indigo-100">
                       <Activity className="w-4 h-4 text-indigo-600" />
                     </div>

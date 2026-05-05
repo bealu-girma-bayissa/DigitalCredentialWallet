@@ -198,15 +198,15 @@ export function OrganizationDetailsPage() {
       <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
         
         {/* Header with Gradient */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-8 shadow-xl">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-indigo-500/20 rounded-full -ml-24 -mb-24 blur-2xl" />
+        <div className="relative overflow-hidden rounded-2xl bg-white border-2 border-slate-200 p-8 shadow-xl">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full -mr-32 -mt-32 blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-48 h-48 bg-indigo-100/50 rounded-full -ml-24 -mb-24 blur-2xl" />
           
           <div className="relative z-10">
             <Button 
               variant="ghost" 
               onClick={() => navigate('/admin/organizations')} 
-              className="mb-4 text-white hover:bg-white/10 -ml-2"
+              className="mb-4 text-slate-700 hover:bg-slate-100 -ml-2"
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Organizations
@@ -215,10 +215,10 @@ export function OrganizationDetailsPage() {
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
               <div className="space-y-2">
                 <div className="flex items-center gap-2 mb-2">
-                  <Sparkles className="w-5 h-5 text-indigo-200" />
-                  <span className="text-indigo-200 text-sm font-medium">Organization Details</span>
+                  <Sparkles className="w-5 h-5 text-indigo-600" />
+                  <span className="text-indigo-600 text-sm font-medium">Organization Details</span>
                 </div>
-                <h1 className="text-3xl md:text-4xl font-bold text-white">
+                <h1 className="text-3xl md:text-4xl font-bold text-slate-900">
                   {organization.name}
                 </h1>
                 <div className="flex flex-wrap items-center gap-2">
@@ -239,7 +239,7 @@ export function OrganizationDetailsPage() {
                 onClick={loadOrganizationData}
                 size="lg"
                 variant="outline"
-                className="bg-white/10 text-white border-white/20 hover:bg-white/20 backdrop-blur-sm"
+                className="bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100"
               >
                 <RefreshCw className="w-4 h-4 mr-2" />
                 Refresh
@@ -249,7 +249,7 @@ export function OrganizationDetailsPage() {
         </div>
 
         {/* Tabs */}
-        <Card className="border-0 shadow-lg">
+        <Card className="border-0 shadow-lg !bg-white">
           <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
             <div className="flex items-center gap-3 overflow-x-auto">
               {[
@@ -284,14 +284,14 @@ export function OrganizationDetailsPage() {
               <div className="space-y-6">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Organization Info */}
-                  <Card className="border-0 shadow-md">
+                  <Card className="border-0 shadow-md !bg-white">
                     <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
                       <CardTitle className="flex items-center gap-2 text-lg">
                         <Building2 className="h-5 w-5 text-indigo-600" />
                         Organization Information
                       </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-6 space-y-4">
+                    <CardContent className="p-6 space-y-4 !bg-white">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <Label className="text-slate-500 text-xs font-bold uppercase">Organization Name</Label>
@@ -339,14 +339,14 @@ export function OrganizationDetailsPage() {
                   </Card>
 
                   {/* Application Info */}
-                  <Card className="border-0 shadow-md">
+                  <Card className="border-0 shadow-md !bg-white">
                     <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
                       <CardTitle className="flex items-center gap-2 text-lg">
                         <FileText className="h-5 w-5 text-indigo-600" />
                         Application Details
                       </CardTitle>
                     </CardHeader>
-                    <CardContent className="p-6 space-y-4">
+                    <CardContent className="p-6 space-y-4 !bg-white">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <Label className="text-slate-500 text-xs font-bold uppercase">Application Submitted</Label>
@@ -381,14 +381,14 @@ export function OrganizationDetailsPage() {
                 </div>
 
                 {/* Members Summary */}
-                <Card className="border-0 shadow-md">
+                <Card className="border-0 shadow-md !bg-white">
                   <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
                     <CardTitle className="flex items-center gap-2 text-lg">
                       <Users className="h-5 w-5 text-indigo-600" />
                       Members ({organization.members?.length || 0})
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="p-6">
+                  <CardContent className="p-6 !bg-white">
                     {organization.members && organization.members.length > 0 ? (
                       <div className="grid gap-3">
                         {organization.members.map((member) => (
@@ -840,36 +840,6 @@ export function OrganizationDetailsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
-  );
-}
-              <p><strong>Issuer Staff:</strong> Can issue credentials</p>
-              <p><strong>Verifier Staff:</strong> Can verify credentials</p>
-            </div>
-          </div>
-          <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
-            <Button variant="outline" onClick={() => setIsAddDialogOpen(false)} className="w-full sm:w-auto">
-              Cancel
-            </Button>
-            <Button onClick={handleAddMember} disabled={isProcessing} className="w-full sm:w-auto">
-              {isProcessing ? (
-                <>
-                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                  Adding...
-                </>
-              ) : (
-                <>
-                  <UserPlus className="h-4 w-4 mr-2" />
-                  Add Member
-                </>
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-          </div>
-        </TabsContent>
-      </Tabs>
     </div>
   );
 }

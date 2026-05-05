@@ -59,7 +59,7 @@ export function LoginDialog({
                           type="email" 
                           disabled={isLoading} 
                           {...field} 
-                          className="h-12 pl-12 pr-4 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-slate-400" 
+                          className="h-12 pl-12 pr-4 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-slate-400 text-slate-900" 
                         />
                       </div>
                     </FormControl>
@@ -91,7 +91,7 @@ export function LoginDialog({
                           type={showPassword ? "text" : "password"}
                           disabled={isLoading}
                           {...field}
-                          className="h-12 pl-12 pr-12 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-slate-400"
+                          className="h-12 pl-12 pr-12 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-slate-400 text-slate-900"
                         />
                         <button
                           type="button"

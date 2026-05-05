@@ -71,17 +71,21 @@ export default function HomePage() {
       <Stats />
 
       {/* Role Selection Section - Mobile-First Responsive */}
-      <section id="role-selection" className="py-12 xs:py-16 sm:py-20 md:py-24 lg:py-28 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 lg:px-8">
+      <section id="role-selection" className="py-16 xs:py-20 sm:py-24 md:py-28 lg:py-32 bg-gradient-to-b from-gray-50 via-white to-gray-50 relative overflow-hidden">
+        {/* Modern gradient mesh background */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-[#2EC4B6]/5 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-blue-500/5 via-transparent to-transparent pointer-events-none" />
+        
+        <div className="max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 lg:px-8 relative z-10">
           {/* Header - Responsive Text Sizing */}
-          <div className="text-center mb-8 xs:mb-10 sm:mb-12 md:mb-16">
-            <span className="text-[10px] xs:text-xs sm:text-sm font-bold text-[#2EC4B6] uppercase tracking-widest inline-block">
+          <div className="text-center mb-10 xs:mb-12 sm:mb-14 md:mb-18">
+            <span className="text-xs xs:text-sm sm:text-base font-extrabold text-[#2EC4B6] uppercase tracking-widest inline-block mb-4">
               Get Started
             </span>
-            <h2 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mt-2 xs:mt-3 mb-2 xs:mb-4 leading-tight font-poppins">
+            <h2 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-extrabold text-gray-900 mb-5 xs:mb-6 leading-tight font-poppins tracking-tight">
               Choose Your Path
             </h2>
-            <p className="text-gray-600 max-w-2xl mx-auto text-xs xs:text-sm sm:text-base md:text-lg leading-relaxed px-1 font-roboto">
+            <p className="text-gray-600 max-w-3xl mx-auto text-sm xs:text-base sm:text-lg md:text-xl leading-relaxed px-1 font-roboto font-medium">
               Whether you're a citizen managing your documents or an organization issuing credentials, 
               we have a secure solution designed for your needs.
             </p>
@@ -90,59 +94,74 @@ export default function HomePage() {
           {/* Cards Grid - Mobile-First: 1 col → 2 cols (tablet) → 3 cols (desktop) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 xs:gap-5 sm:gap-6 md:gap-8">
             {/* Citizens Card */}
-            <div className="group bg-white rounded-xl xs:rounded-2xl p-4 xs:p-6 sm:p-8 hover:shadow-xl transition-all duration-300 border border-gray-200 hover:border-[#2EC4B6]/30 flex flex-col">
-              <div className="h-12 xs:h-14 sm:h-16 w-12 xs:w-14 sm:w-16 rounded-lg xs:rounded-xl sm:rounded-2xl bg-[#2EC4B6]/10 flex items-center justify-center mb-4 xs:mb-5 sm:mb-6 group-hover:bg-[#2EC4B6] transition-colors duration-300">
-                <User className="h-6 xs:h-7 sm:h-8 w-6 xs:w-7 sm:w-8 text-[#2EC4B6] group-hover:text-white transition-colors duration-300" />
+            <div className="group bg-white/90 backdrop-blur-sm rounded-2xl xs:rounded-3xl p-6 xs:p-7 sm:p-9 hover:shadow-2xl transition-all duration-500 border-2 border-gray-100 hover:border-[#2EC4B6]/40 flex flex-col relative overflow-hidden hover:-translate-y-2">
+              {/* Gradient overlay on hover */}
+              <div className="absolute inset-0 bg-gradient-to-br from-[#2EC4B6]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
+              
+              <div className="relative z-10">
+                <div className="h-14 xs:h-16 sm:h-18 w-14 xs:w-16 sm:w-18 rounded-xl xs:rounded-2xl bg-gradient-to-br from-[#2EC4B6]/10 to-[#1ABC9C]/5 flex items-center justify-center mb-5 xs:mb-6 sm:mb-7 group-hover:from-[#2EC4B6] group-hover:to-[#1ABC9C] transition-all duration-500 shadow-lg group-hover:shadow-xl group-hover:shadow-[#2EC4B6]/30 group-hover:scale-110 transform">
+                  <User className="h-7 xs:h-8 sm:h-9 w-7 xs:w-8 sm:w-9 text-[#2EC4B6] group-hover:text-white transition-colors duration-500" />
+                </div>
+                <h3 className="text-xl xs:text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3 xs:mb-4 font-poppins">For Citizens</h3>
+                <p className="text-gray-600 mb-6 xs:mb-7 sm:mb-9 flex-grow text-sm xs:text-base sm:text-lg leading-relaxed font-roboto">
+                  Create your digital wallet to store and share educational certificates, licenses, 
+                  and government documents securely. Perfect for students, professionals, and residents.
+                </p>
+                <Button 
+                  onClick={openHolderRegistration} 
+                  className="w-full bg-gradient-to-r from-[#2EC4B6] to-[#1ABC9C] hover:from-[#1ABC9C] hover:to-[#0FA89A] text-white font-bold py-4 xs:py-4.5 sm:py-5 rounded-xl xs:rounded-2xl flex items-center justify-center gap-2.5 text-sm xs:text-base sm:text-lg transition-all font-poppins shadow-lg shadow-[#2EC4B6]/30 hover:shadow-xl hover:shadow-[#2EC4B6]/40 hover:scale-105 transform"
+                >
+                  Create Digital Wallet <ArrowRight className="w-4.5 h-4.5 xs:w-5 xs:h-5 sm:w-6 sm:h-6" />
+                </Button>
               </div>
-              <h3 className="text-lg xs:text-xl sm:text-2xl font-bold text-gray-900 mb-2 xs:mb-3 font-poppins">For Citizens</h3>
-              <p className="text-gray-600 mb-4 xs:mb-6 sm:mb-8 flex-grow text-xs xs:text-sm sm:text-base leading-relaxed font-roboto">
-                Create your digital wallet to store and share educational certificates, licenses, 
-                and government documents securely. Perfect for students, professionals, and residents.
-              </p>
-              <Button 
-                onClick={openHolderRegistration} 
-                className="w-full bg-[#2EC4B6] hover:bg-[#1ABC9C] text-white font-semibold py-3 xs:py-3.5 sm:py-4 rounded-lg xs:rounded-xl flex items-center justify-center gap-2 text-xs xs:text-sm sm:text-base transition-all font-poppins"
-              >
-                Create Digital Wallet <ArrowRight className="w-3.5 h-3.5 xs:w-4 xs:h-4 sm:w-5 sm:h-5" />
-              </Button>
             </div>
 
             {/* Institutions Card */}
-            <div className="group bg-white rounded-xl xs:rounded-2xl p-4 xs:p-6 sm:p-8 hover:shadow-xl transition-all duration-300 border border-gray-200 hover:border-blue-500/30 flex flex-col">
-              <div className="h-12 xs:h-14 sm:h-16 w-12 xs:w-14 sm:w-16 rounded-lg xs:rounded-xl sm:rounded-2xl bg-blue-100 flex items-center justify-center mb-4 xs:mb-5 sm:mb-6 group-hover:bg-blue-600 transition-colors duration-300">
-                <Building2 className="h-6 xs:h-7 sm:h-8 w-6 xs:w-7 sm:w-8 text-blue-600 group-hover:text-white transition-colors duration-300" />
+            <div className="group bg-white/90 backdrop-blur-sm rounded-2xl xs:rounded-3xl p-6 xs:p-7 sm:p-9 hover:shadow-2xl transition-all duration-500 border-2 border-gray-100 hover:border-blue-400/40 flex flex-col relative overflow-hidden hover:-translate-y-2">
+              {/* Gradient overlay on hover */}
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
+              
+              <div className="relative z-10">
+                <div className="h-14 xs:h-16 sm:h-18 w-14 xs:w-16 sm:w-18 rounded-xl xs:rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center mb-5 xs:mb-6 sm:mb-7 group-hover:from-blue-500 group-hover:to-blue-600 transition-all duration-500 shadow-lg group-hover:shadow-xl group-hover:shadow-blue-500/30 group-hover:scale-110 transform">
+                  <Building2 className="h-7 xs:h-8 sm:h-9 w-7 xs:w-8 sm:w-9 text-blue-600 group-hover:text-white transition-colors duration-500" />
+                </div>
+                <h3 className="text-xl xs:text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3 xs:mb-4 font-poppins">For Institutions</h3>
+                <p className="text-gray-600 mb-6 xs:mb-7 sm:mb-9 flex-grow text-sm xs:text-base sm:text-lg leading-relaxed font-roboto">
+                  Issue verifiable credentials for your students, employees, or members. 
+                  Universities, government agencies, and professional bodies can register here.
+                </p>
+                <Button 
+                  onClick={openIssuerRegistration} 
+                  variant="outline" 
+                  className="w-full border-2 border-blue-300 text-blue-600 hover:bg-blue-50 hover:border-blue-400 font-bold py-4 xs:py-4.5 sm:py-5 rounded-xl xs:rounded-2xl flex items-center justify-center gap-2.5 text-sm xs:text-base sm:text-lg transition-all font-poppins hover:scale-105 transform shadow-md hover:shadow-lg"
+                >
+                  Register Institution <ArrowRight className="w-4.5 h-4.5 xs:w-5 xs:h-5 sm:w-6 sm:h-6" />
+                </Button>
               </div>
-              <h3 className="text-lg xs:text-xl sm:text-2xl font-bold text-gray-900 mb-2 xs:mb-3 font-poppins">For Institutions</h3>
-              <p className="text-gray-600 mb-4 xs:mb-6 sm:mb-8 flex-grow text-xs xs:text-sm sm:text-base leading-relaxed font-roboto">
-                Issue verifiable credentials for your students, employees, or members. 
-                Universities, government agencies, and professional bodies can register here.
-              </p>
-              <Button 
-                onClick={openIssuerRegistration} 
-                variant="outline" 
-                className="w-full border-blue-300 text-blue-600 hover:bg-blue-50 font-semibold py-3 xs:py-3.5 sm:py-4 rounded-lg xs:rounded-xl flex items-center justify-center gap-2 text-xs xs:text-sm sm:text-base transition-all font-poppins"
-              >
-                Register Institution <ArrowRight className="w-3.5 h-3.5 xs:w-4 xs:h-4 sm:w-5 sm:h-5" />
-              </Button>
             </div>
 
             {/* Verifiers Card */}
-            <div className="group bg-white rounded-xl xs:rounded-2xl p-4 xs:p-6 sm:p-8 hover:shadow-xl transition-all duration-300 border border-gray-200 hover:border-purple-500/30 flex flex-col sm:col-span-2 lg:col-span-1">
-              <div className="h-12 xs:h-14 sm:h-16 w-12 xs:w-14 sm:w-16 rounded-lg xs:rounded-xl sm:rounded-2xl bg-purple-100 flex items-center justify-center mb-4 xs:mb-5 sm:mb-6 group-hover:bg-purple-600 transition-colors duration-300">
-                <Landmark className="h-6 xs:h-7 sm:h-8 w-6 xs:w-7 sm:w-8 text-purple-600 group-hover:text-white transition-colors duration-300" />
+            <div className="group bg-white/90 backdrop-blur-sm rounded-2xl xs:rounded-3xl p-6 xs:p-7 sm:p-9 hover:shadow-2xl transition-all duration-500 border-2 border-gray-100 hover:border-purple-400/40 flex flex-col sm:col-span-2 lg:col-span-1 relative overflow-hidden hover:-translate-y-2">
+              {/* Gradient overlay on hover */}
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
+              
+              <div className="relative z-10">
+                <div className="h-14 xs:h-16 sm:h-18 w-14 xs:w-16 sm:w-18 rounded-xl xs:rounded-2xl bg-gradient-to-br from-purple-100 to-purple-50 flex items-center justify-center mb-5 xs:mb-6 sm:mb-7 group-hover:from-purple-500 group-hover:to-purple-600 transition-all duration-500 shadow-lg group-hover:shadow-xl group-hover:shadow-purple-500/30 group-hover:scale-110 transform">
+                  <Landmark className="h-7 xs:h-8 sm:h-9 w-7 xs:w-8 sm:w-9 text-purple-600 group-hover:text-white transition-colors duration-500" />
+                </div>
+                <h3 className="text-xl xs:text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3 xs:mb-4 font-poppins">For Verifiers</h3>
+                <p className="text-gray-600 mb-6 xs:mb-7 sm:mb-9 flex-grow text-sm xs:text-base sm:text-lg leading-relaxed font-roboto">
+                  Verify credentials presented by individuals. Ideal for employers, banks, 
+                  immigration services, and organizations requiring identity confirmation.
+                </p>
+                <Button 
+                  onClick={openVerifierRegistration} 
+                  variant="outline" 
+                  className="w-full border-2 border-purple-300 text-purple-600 hover:bg-purple-50 hover:border-purple-400 font-bold py-4 xs:py-4.5 sm:py-5 rounded-xl xs:rounded-2xl flex items-center justify-center gap-2.5 text-sm xs:text-base sm:text-lg transition-all font-poppins hover:scale-105 transform shadow-md hover:shadow-lg"
+                >
+                  Register as Verifier <ArrowRight className="w-4.5 h-4.5 xs:w-5 xs:h-5 sm:w-6 sm:h-6" />
+                </Button>
               </div>
-              <h3 className="text-lg xs:text-xl sm:text-2xl font-bold text-gray-900 mb-2 xs:mb-3 font-poppins">For Verifiers</h3>
-              <p className="text-gray-600 mb-4 xs:mb-6 sm:mb-8 flex-grow text-xs xs:text-sm sm:text-base leading-relaxed font-roboto">
-                Verify credentials presented by individuals. Ideal for employers, banks, 
-                immigration services, and organizations requiring identity confirmation.
-              </p>
-              <Button 
-                onClick={openVerifierRegistration} 
-                variant="outline" 
-                className="w-full border-purple-300 text-purple-600 hover:bg-purple-50 font-semibold py-3 xs:py-3.5 sm:py-4 rounded-lg xs:rounded-xl flex items-center justify-center gap-2 text-xs xs:text-sm sm:text-base transition-all font-poppins"
-              >
-                Register as Verifier <ArrowRight className="w-3.5 h-3.5 xs:w-4 xs:h-4 sm:w-5 sm:h-5" />
-              </Button>
             </div>
           </div>
         </div>

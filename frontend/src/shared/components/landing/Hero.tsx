@@ -9,39 +9,33 @@ interface HeroProps {
 
 export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
   return (
-    <section className="relative min-h-screen bg-white text-gray-900 flex items-center overflow-hidden">
-      {/* Background Image - More Visible */}
+    <section className="relative min-h-screen bg-gradient-to-br from-gray-50 via-white to-[#2EC4B6]/5 text-gray-900 flex items-center overflow-hidden">
+      {/* Background Image - Subtle and elegant */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none"
         style={{
           backgroundImage: 'url(/image1.png)',
-          opacity: 0.6
+          opacity: 0.03
         }}
       />
 
-      {/* Overlay gradient for text readability - lighter */}
-      <div className="absolute inset-0 bg-gradient-to-r from-white/70 via-white/50 to-white/40 pointer-events-none" />
+      {/* Modern gradient mesh overlay */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#2EC4B6]/10 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-blue-500/5 via-transparent to-transparent pointer-events-none" />
 
-      {/* Enhanced Animated accent elements with multiple layers */}
+      {/* Enhanced Animated accent elements - Modern glassmorphism style */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Top right teal orb - floating animation */}
-        <div className="absolute top-10 xs:top-16 sm:top-20 right-5 xs:right-8 sm:right-10 w-40 h-40 xs:w-56 xs:h-56 sm:w-72 sm:h-72 bg-[#2EC4B6]/8 rounded-full blur-3xl animate-pulse" style={{
-          animation: 'float 6s ease-in-out infinite'
+        {/* Floating orbs with glassmorphism effect */}
+        <div className="absolute top-20 right-10 w-96 h-96 bg-gradient-to-br from-[#2EC4B6]/20 to-[#1ABC9C]/10 rounded-full blur-3xl" style={{
+          animation: 'float 8s ease-in-out infinite'
         }} />
         
-        {/* Bottom left blue orb - floating animation with delay */}
-        <div className="absolute bottom-10 xs:bottom-16 sm:bottom-20 left-5 xs:left-8 sm:left-10 w-56 h-56 xs:w-72 xs:h-72 sm:w-96 sm:h-96 bg-blue-500/5 rounded-full blur-3xl animate-pulse" style={{ 
-          animationDelay: '1s',
-          animation: 'float 8s ease-in-out infinite 2s'
+        <div className="absolute bottom-20 left-10 w-[500px] h-[500px] bg-gradient-to-tr from-blue-500/15 to-purple-500/10 rounded-full blur-3xl" style={{ 
+          animation: 'float 10s ease-in-out infinite 2s'
         }} />
 
-        {/* Additional accent orbs for depth */}
-        <div className="absolute top-1/2 left-1/4 w-48 h-48 xs:w-64 xs:h-64 sm:w-80 sm:h-80 bg-[#1ABC9C]/4 rounded-full blur-3xl" style={{
-          animation: 'float 10s ease-in-out infinite 1s'
-        }} />
-        
-        <div className="absolute bottom-1/4 right-1/4 w-40 h-40 xs:w-56 xs:h-56 sm:w-72 sm:h-72 bg-cyan-400/3 rounded-full blur-3xl" style={{
-          animation: 'float 7s ease-in-out infinite 3s'
+        <div className="absolute top-1/3 left-1/3 w-80 h-80 bg-gradient-to-br from-cyan-400/10 to-[#2EC4B6]/5 rounded-full blur-3xl" style={{
+          animation: 'float 12s ease-in-out infinite 1s'
         }} />
       </div>
 
@@ -93,113 +87,103 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
 
       <div className="relative z-10 max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 py-12 xs:py-16 sm:py-20 w-full">
         {/* Main Title Section */}
-        <div className="text-center mb-8 xs:mb-10 sm:mb-12 md:mb-16 max-w-3xl mx-auto animate-slide-in-down" style={{ animationDelay: '0.1s' }}>
-          <div className="inline-flex items-center gap-1.5 xs:gap-2 px-2.5 xs:px-3 sm:px-4 py-1.5 xs:py-2 bg-[#2EC4B6]/25 text-[#2EC4B6] rounded-full border border-[#2EC4B6]/50 backdrop-blur-sm w-fit mx-auto mb-4 xs:mb-6 hover:bg-[#2EC4B6]/35 transition-all duration-300 cursor-default" style={{
-            boxShadow: '0 0 20px rgba(46, 196, 182, 0.2)'
-          }}>
-            <ShieldCheck className="w-3 h-3 xs:w-3.5 xs:h-3.5 sm:w-4 sm:h-4 animate-shimmer" />
-            <span className="text-[10px] xs:text-xs sm:text-sm font-semibold tracking-wide">
-              Ethiopia's Digital Credentials Ecosystem
+        <div className="text-center mb-12 xs:mb-14 sm:mb-16 md:mb-20 max-w-4xl mx-auto animate-slide-in-down" style={{ animationDelay: '0.1s' }}>
+          <div className="inline-flex items-center gap-2 xs:gap-2.5 px-4 xs:px-5 sm:px-6 py-2 xs:py-2.5 bg-white/80 backdrop-blur-md text-[#2EC4B6] rounded-full border-2 border-[#2EC4B6]/30 shadow-lg shadow-[#2EC4B6]/10 w-fit mx-auto mb-6 xs:mb-8 hover:bg-white hover:border-[#2EC4B6]/50 hover:shadow-xl hover:shadow-[#2EC4B6]/20 transition-all duration-300 cursor-default group">
+            <div className="relative">
+              <ShieldCheck className="w-4 h-4 xs:w-5 xs:h-5 sm:w-5 sm:h-5 animate-shimmer" />
+              <div className="absolute inset-0 bg-[#2EC4B6]/20 rounded-full blur-md group-hover:blur-lg transition-all" />
+            </div>
+            <span className="text-xs xs:text-sm sm:text-base font-bold tracking-wide">
+              🇪🇹 Ethiopia's Digital Credentials Ecosystem
             </span>
           </div>
 
-          <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight font-poppins text-gray-900 mb-3 xs:mb-4 sm:mb-6 animate-slide-in-up" style={{ animationDelay: '0.2s' }}>
-          {" "}
-            <span className="bg-gradient-to-r from-[#2EC4B6] to-[#1ABC9C] bg-clip-text text-transparent animate-shimmer">
+          <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold leading-[1.1] font-poppins text-gray-900 mb-6 xs:mb-7 sm:mb-8 animate-slide-in-up tracking-tight" style={{ animationDelay: '0.2s' }}>
+            <span className="bg-gradient-to-r from-[#2EC4B6] via-[#1ABC9C] to-[#0FA89A] bg-clip-text text-transparent animate-shimmer drop-shadow-sm">
               Digital Credentials
             </span>
-            {" "}for Everyone
+            <br />
+            <span className="text-gray-900">for Everyone</span>
           </h1>
-          <p className="text-xs xs:text-sm sm:text-base md:text-lg text-gray-700 leading-relaxed max-w-2xl mx-auto font-roboto animate-slide-in-up" style={{ animationDelay: '0.3s' }}>
-            A complete ecosystem connecting Issuers, Wallet Holders, and Verifiers with cryptographic security and blockchain verification.
+          <p className="text-sm xs:text-base sm:text-lg md:text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto font-roboto animate-slide-in-up font-medium" style={{ animationDelay: '0.3s' }}>
+            A complete ecosystem connecting <span className="text-[#2EC4B6] font-semibold">Issuers</span>, <span className="text-[#2EC4B6] font-semibold">Wallet Holders</span>, and <span className="text-[#2EC4B6] font-semibold">Verifiers</span> with cryptographic security and blockchain verification.
           </p>
         </div>
 
         {/* Ecosystem Flow Diagram */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 xs:gap-6 sm:gap-8 md:gap-6 lg:gap-8 mb-8 xs:mb-10 sm:mb-12 md:mb-16 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 xs:gap-6 sm:gap-8 md:gap-8 lg:gap-12 xl:gap-16 mb-8 xs:mb-10 sm:mb-12 md:mb-16 items-center">
           {/* Left: Issuers */}
           <div className="space-y-3 xs:space-y-4 animate-slide-in-up" style={{ animationDelay: '0.4s' }}>
-            <div className="bg-white/90 backdrop-blur-sm rounded-xl xs:rounded-2xl p-4 xs:p-5 sm:p-6 border border-blue-200 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 hover:border-blue-300 group cursor-pointer">
-              <div className="flex items-center gap-2 xs:gap-3 mb-3 xs:mb-4">
-                <div className="h-10 w-10 xs:h-12 xs:w-12 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-200 transition-colors duration-300 group-hover:scale-110 transform">
-                  <Building2 className="w-5 h-5 xs:w-6 xs:h-6 text-blue-600" />
+            <div className="bg-white/95 backdrop-blur-xl rounded-2xl xs:rounded-3xl p-5 xs:p-6 sm:p-7 border-2 border-blue-100 shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-3 hover:border-blue-300 group cursor-pointer relative overflow-hidden">
+              {/* Gradient overlay on hover */}
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
+              
+              <div className="relative z-10">
+                <div className="flex items-center gap-3 xs:gap-4 mb-4 xs:mb-5">
+                  <div className="h-12 w-12 xs:h-14 xs:w-14 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-500/30 group-hover:shadow-xl group-hover:shadow-blue-500/50 transition-all duration-500 group-hover:scale-110 transform">
+                    <Building2 className="w-6 h-6 xs:w-7 xs:h-7 text-white" />
+                  </div>
+                  <h3 className="text-base xs:text-lg font-extrabold text-gray-900 font-poppins">Issuers</h3>
                 </div>
-                <h3 className="text-sm xs:text-base font-bold text-gray-900 font-poppins">Issuers</h3>
-              </div>
-              <ul className="space-y-1.5 xs:space-y-2">
-                <li className="flex items-center gap-2 text-[10px] xs:text-xs sm:text-sm text-gray-700 group-hover:text-gray-900 transition-colors">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0 group-hover:scale-125 transform transition-transform" />
-                  <span>Universities</span>
-                </li>
-                <li className="flex items-center gap-2 text-[10px] xs:text-xs sm:text-sm text-gray-700 group-hover:text-gray-900 transition-colors">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0 group-hover:scale-125 transform transition-transform" />
-                  <span>Government</span>
-                </li>
-                <li className="flex items-center gap-2 text-[10px] xs:text-xs sm:text-sm text-gray-700 group-hover:text-gray-900 transition-colors">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0 group-hover:scale-125 transform transition-transform" />
-                  <span>Health Institutions</span>
-                </li>
-              </ul>
-              <div className="mt-3 xs:mt-4 pt-3 xs:pt-4 border-t border-blue-100">
-                <p className="text-[10px] xs:text-xs font-semibold text-blue-600 flex items-center gap-1">
-                  <span className="inline-block w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-                  Issue Credentials
-                </p>
+                <ul className="space-y-2 xs:space-y-2.5">
+                  <li className="flex items-center gap-2.5 text-xs xs:text-sm sm:text-base text-gray-700 group-hover:text-gray-900 transition-colors">
+                    <span className="w-2 h-2 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 flex-shrink-0 group-hover:scale-150 transform transition-transform shadow-sm" />
+                    <span className="font-medium">Universities</span>
+                  </li>
+                  <li className="flex items-center gap-2.5 text-xs xs:text-sm sm:text-base text-gray-700 group-hover:text-gray-900 transition-colors">
+                    <span className="w-2 h-2 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 flex-shrink-0 group-hover:scale-150 transform transition-transform shadow-sm" />
+                    <span className="font-medium">Government</span>
+                  </li>
+                  <li className="flex items-center gap-2.5 text-xs xs:text-sm sm:text-base text-gray-700 group-hover:text-gray-900 transition-colors">
+                    <span className="w-2 h-2 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 flex-shrink-0 group-hover:scale-150 transform transition-transform shadow-sm" />
+                    <span className="font-medium">Health Institutions</span>
+                  </li>
+                </ul>
+                <div className="mt-4 xs:mt-5 pt-4 xs:pt-5 border-t border-blue-100">
+                  <p className="text-xs xs:text-sm font-bold text-blue-600 flex items-center gap-2">
+                    <span className="inline-block w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse shadow-sm shadow-blue-500/50" />
+                    Issue Credentials
+                  </p>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Center: Wallet with Flow Lines */}
+          {/* Center: Wallet */}
           <div className="relative animate-scale-in" style={{ animationDelay: '0.5s' }}>
-            {/* Flow lines - visible on desktop */}
-            <div className="hidden md:block absolute inset-y-0 -left-8 -right-8">
-              <svg className="w-full h-full" viewBox="0 0 100 200" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="flowGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#2EC4B6" stopOpacity="0.3" />
-                    <stop offset="50%" stopColor="#2EC4B6" stopOpacity="0.6" />
-                    <stop offset="100%" stopColor="#2EC4B6" stopOpacity="0.3" />
-                  </linearGradient>
-                </defs>
-                {/* Left arrow */}
-                <path d="M 0 100 Q 25 80 50 100" stroke="url(#flowGradient)" strokeWidth="2" fill="none" strokeDasharray="5,5" style={{
-                  animation: 'dashflow 20s linear infinite'
-                }} />
-                {/* Right arrow */}
-                <path d="M 50 100 Q 75 80 100 100" stroke="url(#flowGradient)" strokeWidth="2" fill="none" strokeDasharray="5,5" style={{
-                  animation: 'dashflow 20s linear infinite'
-                }} />
-              </svg>
-              <style>{`
-                @keyframes dashflow {
-                  to { stroke-dashoffset: -10; }
-                }
-              `}</style>
-            </div>
 
             {/* Center: Digital Wallet */}
-            <div className="bg-gradient-to-br from-[#2EC4B6]/20 to-[#1ABC9C]/10 backdrop-blur-sm rounded-2xl xs:rounded-3xl p-5 xs:p-6 sm:p-8 border-2 border-[#2EC4B6]/40 shadow-2xl relative z-10 hover:shadow-[0_0_40px_rgba(46,196,182,0.3)] transition-all duration-300 hover:border-[#2EC4B6]/60 group cursor-pointer">
-              <div className="flex items-center justify-center mb-4 xs:mb-5 sm:mb-6">
-                <div className="h-14 w-14 xs:h-16 xs:w-16 sm:h-20 sm:w-20 rounded-2xl bg-gradient-to-br from-[#2EC4B6] to-[#1ABC9C] flex items-center justify-center shadow-lg group-hover:shadow-[0_0_30px_rgba(46,196,182,0.4)] transition-all duration-300 group-hover:scale-110 transform">
-                  <Smartphone className="w-7 h-7 xs:w-8 xs:h-8 sm:w-10 sm:h-10 text-white" />
+            <div className="bg-gradient-to-br from-white/95 via-[#2EC4B6]/5 to-white/95 backdrop-blur-xl rounded-3xl xs:rounded-[2rem] p-6 xs:p-7 sm:p-9 border-2 border-[#2EC4B6]/40 shadow-2xl relative z-10 hover:shadow-[0_20px_60px_rgba(46,196,182,0.25)] transition-all duration-500 hover:border-[#2EC4B6]/70 hover:scale-105 group cursor-pointer overflow-hidden">
+              {/* Animated gradient background */}
+              <div className="absolute inset-0 bg-gradient-to-br from-[#2EC4B6]/10 via-transparent to-[#1ABC9C]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              
+              <div className="relative z-10">
+                <div className="flex items-center justify-center mb-5 xs:mb-6 sm:mb-7">
+                  <div className="relative">
+                    <div className="h-16 w-16 xs:h-20 xs:w-20 sm:h-24 sm:w-24 rounded-2xl bg-gradient-to-br from-[#2EC4B6] via-[#1ABC9C] to-[#0FA89A] flex items-center justify-center shadow-2xl shadow-[#2EC4B6]/40 group-hover:shadow-[0_0_40px_rgba(46,196,182,0.6)] transition-all duration-500 group-hover:scale-110 transform">
+                      <Smartphone className="w-8 h-8 xs:w-10 xs:h-10 sm:w-12 sm:h-12 text-white drop-shadow-lg" />
+                    </div>
+                    {/* Pulse ring effect */}
+                    <div className="absolute inset-0 rounded-2xl bg-[#2EC4B6]/30 animate-ping opacity-75" />
+                  </div>
                 </div>
-              </div>
-              <h3 className="text-base xs:text-lg sm:text-xl font-bold text-gray-900 text-center font-poppins mb-2 xs:mb-3">Your Digital Wallet</h3>
-              <p className="text-[10px] xs:text-xs sm:text-sm text-gray-700 text-center mb-4 xs:mb-5 font-roboto">
-                Secure, Encrypted, Always Available
-              </p>
-              <div className="space-y-2 xs:space-y-2.5">
-                <div className="flex items-center gap-2 text-[10px] xs:text-xs sm:text-sm text-gray-700 bg-white/50 px-2.5 xs:px-3 py-1.5 xs:py-2 rounded-lg hover:bg-white/80 transition-all duration-200 group-hover:translate-x-1 transform">
-                  <CheckCircle2 className="w-3.5 h-3.5 xs:w-4 xs:h-4 text-[#2EC4B6] flex-shrink-0" />
-                  <span>National ID</span>
-                </div>
-                <div className="flex items-center gap-2 text-[10px] xs:text-xs sm:text-sm text-gray-700 bg-white/50 px-2.5 xs:px-3 py-1.5 xs:py-2 rounded-lg hover:bg-white/80 transition-all duration-200 group-hover:translate-x-1 transform">
-                  <CheckCircle2 className="w-3.5 h-3.5 xs:w-4 xs:h-4 text-[#2EC4B6] flex-shrink-0" />
-                  <span>Diploma</span>
-                </div>
-                <div className="flex items-center gap-2 text-[10px] xs:text-xs sm:text-sm text-gray-700 bg-white/50 px-2.5 xs:px-3 py-1.5 xs:py-2 rounded-lg hover:bg-white/80 transition-all duration-200 group-hover:translate-x-1 transform">
-                  <CheckCircle2 className="w-3.5 h-3.5 xs:w-4 xs:h-4 text-[#2EC4B6] flex-shrink-0" />
-                  <span>License</span>
+                <h3 className="text-lg xs:text-xl sm:text-2xl font-extrabold text-gray-900 text-center font-poppins mb-3 xs:mb-4 tracking-tight">Your Digital Wallet</h3>
+                <p className="text-xs xs:text-sm sm:text-base text-gray-600 text-center mb-5 xs:mb-6 font-roboto font-medium">
+                  Secure • Encrypted • Always Available
+                </p>
+                <div className="space-y-2.5 xs:space-y-3">
+                  <div className="flex items-center gap-3 text-xs xs:text-sm sm:text-base text-gray-700 bg-white/70 backdrop-blur-sm px-3 xs:px-4 py-2.5 xs:py-3 rounded-xl hover:bg-white transition-all duration-300 group-hover:translate-x-2 transform shadow-sm hover:shadow-md border border-gray-100">
+                    <CheckCircle2 className="w-4 h-4 xs:w-5 xs:h-5 text-[#2EC4B6] flex-shrink-0" />
+                    <span className="font-semibold">National ID</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs xs:text-sm sm:text-base text-gray-700 bg-white/70 backdrop-blur-sm px-3 xs:px-4 py-2.5 xs:py-3 rounded-xl hover:bg-white transition-all duration-300 group-hover:translate-x-2 transform shadow-sm hover:shadow-md border border-gray-100">
+                    <CheckCircle2 className="w-4 h-4 xs:w-5 xs:h-5 text-[#2EC4B6] flex-shrink-0" />
+                    <span className="font-semibold">Diploma</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs xs:text-sm sm:text-base text-gray-700 bg-white/70 backdrop-blur-sm px-3 xs:px-4 py-2.5 xs:py-3 rounded-xl hover:bg-white transition-all duration-300 group-hover:translate-x-2 transform shadow-sm hover:shadow-md border border-gray-100">
+                    <CheckCircle2 className="w-4 h-4 xs:w-5 xs:h-5 text-[#2EC4B6] flex-shrink-0" />
+                    <span className="font-semibold">License</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -212,50 +196,60 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
 
           {/* Right: Verifiers */}
           <div className="space-y-3 xs:space-y-4 animate-slide-in-up" style={{ animationDelay: '0.6s' }}>
-            <div className="bg-white/90 backdrop-blur-sm rounded-xl xs:rounded-2xl p-4 xs:p-5 sm:p-6 border border-green-200 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 hover:border-green-300 group cursor-pointer">
-              <div className="flex items-center gap-2 xs:gap-3 mb-3 xs:mb-4">
-                <div className="h-10 w-10 xs:h-12 xs:w-12 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0 group-hover:bg-green-200 transition-colors duration-300 group-hover:scale-110 transform">
-                  <CheckCircle2 className="w-5 h-5 xs:w-6 xs:h-6 text-green-600" />
+            <div className="bg-white/95 backdrop-blur-xl rounded-2xl xs:rounded-3xl p-5 xs:p-6 sm:p-7 border-2 border-green-100 shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-3 hover:border-green-300 group cursor-pointer relative overflow-hidden">
+              {/* Gradient overlay on hover */}
+              <div className="absolute inset-0 bg-gradient-to-br from-green-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
+              
+              <div className="relative z-10">
+                <div className="flex items-center gap-3 xs:gap-4 mb-4 xs:mb-5">
+                  <div className="h-12 w-12 xs:h-14 xs:w-14 rounded-xl bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-green-500/30 group-hover:shadow-xl group-hover:shadow-green-500/50 transition-all duration-500 group-hover:scale-110 transform">
+                    <CheckCircle2 className="w-6 h-6 xs:w-7 xs:h-7 text-white" />
+                  </div>
+                  <h3 className="text-base xs:text-lg font-extrabold text-gray-900 font-poppins">Verifiers</h3>
                 </div>
-                <h3 className="text-sm xs:text-base font-bold text-gray-900 font-poppins">Verifiers</h3>
-              </div>
-              <ul className="space-y-1.5 xs:space-y-2">
-                <li className="flex items-center gap-2 text-[10px] xs:text-xs sm:text-sm text-gray-700 group-hover:text-gray-900 transition-colors">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0 group-hover:scale-125 transform transition-transform" />
-                  <span>Employers</span>
-                </li>
-                <li className="flex items-center gap-2 text-[10px] xs:text-xs sm:text-sm text-gray-700 group-hover:text-gray-900 transition-colors">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0 group-hover:scale-125 transform transition-transform" />
-                  <span>Banks</span>
-                </li>
-                <li className="flex items-center gap-2 text-[10px] xs:text-xs sm:text-sm text-gray-700 group-hover:text-gray-900 transition-colors">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0 group-hover:scale-125 transform transition-transform" />
-                  <span>Immigration</span>
-                </li>
-              </ul>
-              <div className="mt-3 xs:mt-4 pt-3 xs:pt-4 border-t border-green-100">
-                <p className="text-[10px] xs:text-xs font-semibold text-green-600 flex items-center gap-1">
-                  <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                  Verify Instantly
-                </p>
+                <ul className="space-y-2 xs:space-y-2.5">
+                  <li className="flex items-center gap-2.5 text-xs xs:text-sm sm:text-base text-gray-700 group-hover:text-gray-900 transition-colors">
+                    <span className="w-2 h-2 rounded-full bg-gradient-to-r from-green-500 to-green-600 flex-shrink-0 group-hover:scale-150 transform transition-transform shadow-sm" />
+                    <span className="font-medium">Employers</span>
+                  </li>
+                  <li className="flex items-center gap-2.5 text-xs xs:text-sm sm:text-base text-gray-700 group-hover:text-gray-900 transition-colors">
+                    <span className="w-2 h-2 rounded-full bg-gradient-to-r from-green-500 to-green-600 flex-shrink-0 group-hover:scale-150 transform transition-transform shadow-sm" />
+                    <span className="font-medium">Banks</span>
+                  </li>
+                  <li className="flex items-center gap-2.5 text-xs xs:text-sm sm:text-base text-gray-700 group-hover:text-gray-900 transition-colors">
+                    <span className="w-2 h-2 rounded-full bg-gradient-to-r from-green-500 to-green-600 flex-shrink-0 group-hover:scale-150 transform transition-transform shadow-sm" />
+                    <span className="font-medium">Immigration</span>
+                  </li>
+                </ul>
+                <div className="mt-4 xs:mt-5 pt-4 xs:pt-5 border-t border-green-100">
+                  <p className="text-xs xs:text-sm font-bold text-green-600 flex items-center gap-2">
+                    <span className="inline-block w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse shadow-sm shadow-green-500/50" />
+                    Verify Instantly
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row gap-3 xs:gap-4 sm:gap-6 justify-center mb-8 xs:mb-10 sm:mb-12 animate-slide-in-up" style={{ animationDelay: '0.7s' }}>
+        <div className="flex flex-col sm:flex-row gap-4 xs:gap-5 sm:gap-6 justify-center mb-10 xs:mb-12 sm:mb-14 animate-slide-in-up" style={{ animationDelay: '0.7s' }}>
           <Button
             size="lg"
-            className="bg-[#2EC4B6] hover:bg-[#1ABC9C] text-white h-11 xs:h-12 sm:h-13 px-6 xs:px-8 sm:px-10 text-xs xs:text-sm sm:text-base font-semibold rounded-lg xs:rounded-xl shadow-2xl shadow-[#2EC4B6]/40 transition-all duration-300 hover:shadow-[#2EC4B6]/60 hover:-translate-y-1 group font-poppins hover:scale-105 transform"
+            className="bg-gradient-to-r from-[#2EC4B6] via-[#1ABC9C] to-[#0FA89A] hover:from-[#1ABC9C] hover:via-[#0FA89A] hover:to-[#0D9A8C] text-white h-12 xs:h-13 sm:h-14 px-8 xs:px-10 sm:px-12 text-sm xs:text-base sm:text-lg font-bold rounded-xl xs:rounded-2xl shadow-2xl shadow-[#2EC4B6]/50 transition-all duration-300 hover:shadow-[#2EC4B6]/70 hover:-translate-y-2 hover:scale-105 group font-poppins relative overflow-hidden"
             onClick={onApplyClick}
           >
-            Get Started Now
-            <ArrowRight className="w-4 h-4 xs:w-4.5 xs:h-4.5 sm:w-5 sm:h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+            <span className="relative z-10 flex items-center gap-2">
+              Get Started Now
+              <ArrowRight className="w-5 h-5 xs:w-5.5 xs:h-5.5 sm:w-6 sm:h-6 group-hover:translate-x-2 transition-transform" />
+            </span>
+            {/* Shine effect */}
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
           </Button>
           <Button
             size="lg"
-            className="border-2 border-gray-400 text-gray-900 hover:bg-gray-100 h-11 xs:h-12 sm:h-13 px-6 xs:px-8 sm:px-10 text-xs xs:text-sm sm:text-base font-semibold rounded-lg xs:rounded-xl transition-all duration-300 font-poppins hover:scale-105 transform hover:border-gray-600"
+            variant="outline"
+            className="border-2 border-gray-300 text-gray-900 hover:bg-gray-50 hover:border-gray-400 h-12 xs:h-13 sm:h-14 px-8 xs:px-10 sm:px-12 text-sm xs:text-base sm:text-lg font-bold rounded-xl xs:rounded-2xl transition-all duration-300 font-poppins hover:scale-105 transform shadow-lg hover:shadow-xl"
             onClick={onDownloadForm}
           >
             Learn More
@@ -263,15 +257,17 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
         </div>
 
         {/* Trust Indicators */}
-        <div className="grid grid-cols-1 xs:grid-cols-3 gap-2 xs:gap-3 sm:gap-4 animate-slide-in-up" style={{ animationDelay: '0.8s' }}>
+        <div className="grid grid-cols-1 xs:grid-cols-3 gap-3 xs:gap-4 sm:gap-5 animate-slide-in-up" style={{ animationDelay: '0.8s' }}>
           {[
             { icon: ShieldCheck, label: "Government Certified", color: "blue" },
             { icon: Lock, label: "End-to-End Encrypted", color: "teal" },
             { icon: Smartphone, label: "Mobile Ready", color: "green" }
           ].map((item, idx) => (
-            <div key={idx} className="flex items-center gap-2 xs:gap-2.5 sm:gap-3 p-2.5 xs:p-3 sm:p-4 bg-white/85 rounded-lg xs:rounded-xl border border-gray-200 backdrop-blur-sm hover:shadow-md transition-all hover:border-[#2EC4B6]/50 hover:bg-white group cursor-pointer" style={{ animationDelay: `${0.8 + idx * 0.1}s` }}>
-              <item.icon className="w-4 h-4 xs:w-5 xs:h-5 sm:w-5 sm:h-5 text-[#2EC4B6] flex-shrink-0 group-hover:scale-110 transform transition-transform" />
-              <span className="text-[10px] xs:text-xs sm:text-sm font-semibold text-gray-700 font-poppins">{item.label}</span>
+            <div key={idx} className="flex items-center gap-3 xs:gap-3.5 sm:gap-4 p-3.5 xs:p-4 sm:p-5 bg-white/90 backdrop-blur-md rounded-xl xs:rounded-2xl border-2 border-gray-100 hover:border-[#2EC4B6]/40 hover:shadow-xl hover:shadow-[#2EC4B6]/10 transition-all duration-300 hover:bg-white hover:-translate-y-1 group cursor-pointer" style={{ animationDelay: `${0.8 + idx * 0.1}s` }}>
+              <div className="h-10 w-10 xs:h-11 xs:w-11 sm:h-12 sm:w-12 rounded-xl bg-[#2EC4B6]/10 flex items-center justify-center flex-shrink-0 group-hover:bg-[#2EC4B6] transition-all duration-300 group-hover:scale-110 transform shadow-sm">
+                <item.icon className="w-5 h-5 xs:w-5.5 xs:h-5.5 sm:w-6 sm:h-6 text-[#2EC4B6] group-hover:text-white transition-colors duration-300" />
+              </div>
+              <span className="text-xs xs:text-sm sm:text-base font-bold text-gray-800 font-poppins group-hover:text-gray-900">{item.label}</span>
             </div>
           ))}
         </div>

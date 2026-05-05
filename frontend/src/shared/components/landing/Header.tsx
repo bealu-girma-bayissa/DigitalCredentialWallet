@@ -45,27 +45,27 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled
-          ? "bg-white/95 backdrop-blur-md shadow-md border-b border-gray-200"
-          : "bg-transparent"
+          ? "bg-white/98 backdrop-blur-xl shadow-lg shadow-gray-200/50 border-b border-gray-100"
+          : "bg-white/5 backdrop-blur-sm"
       }`}
     >
       <div className="max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 h-14 xs:h-16 sm:h-18 md:h-20 flex items-center justify-between">
         {/* Logo - Mobile-first responsive */}
-        <div className="flex items-center gap-1.5 xs:gap-2 sm:gap-2.5">
-          <div className="h-8 w-8 xs:h-9 xs:w-9 sm:h-10 sm:w-10 bg-[#2EC4B6] flex items-center justify-center rounded-lg shadow-md">
-            <ShieldCheck className="w-4 h-4 xs:w-4.5 xs:h-4.5 sm:w-5 sm:h-5 text-white" aria-hidden="true" />
+        <div className="flex items-center gap-2 xs:gap-2.5 sm:gap-3">
+          <div className="h-9 w-9 xs:h-10 xs:w-10 sm:h-11 sm:w-11 bg-gradient-to-br from-[#2EC4B6] to-[#1ABC9C] flex items-center justify-center rounded-xl shadow-lg shadow-[#2EC4B6]/30 hover:shadow-xl hover:shadow-[#2EC4B6]/40 transition-all duration-300 hover:scale-105 transform">
+            <ShieldCheck className="w-5 h-5 xs:w-5.5 xs:h-5.5 sm:w-6 sm:h-6 text-white" aria-hidden="true" />
           </div>
           <div>
             <h1
-              className={`text-xs xs:text-sm sm:text-base font-bold leading-none tracking-tight transition-colors duration-300 font-poppins ${
-                scrolled ? "text-gray-900" : "text-gray-900 sm:text-white"
+              className={`text-sm xs:text-base sm:text-lg font-extrabold leading-none tracking-tight transition-colors duration-300 font-poppins ${
+                scrolled ? "text-gray-900" : "text-gray-900"
               }`}
             >
               Digital Wallet
             </h1>
-            <p className="text-[9px] xs:text-[10px] sm:text-[11px] font-semibold text-[#2EC4B6] tracking-wide mt-0.5">
+            <p className="text-[10px] xs:text-xs sm:text-sm font-bold text-[#2EC4B6] tracking-wide mt-0.5">
               Ethiopia
             </p>
           </div>
@@ -120,11 +120,11 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
           </Button>
           <Button
             size="sm"
-            className="h-8 xl:h-10 px-3 xl:px-5 text-xs xl:text-sm font-semibold rounded-lg bg-[#2EC4B6] hover:bg-[#1ABC9C] text-white shadow-md transition-all duration-200 hover:shadow-lg font-poppins"
+            className="h-9 xl:h-10 px-4 xl:px-6 text-xs xl:text-sm font-bold rounded-xl bg-gradient-to-r from-[#2EC4B6] to-[#1ABC9C] hover:from-[#1ABC9C] hover:to-[#0FA89A] text-white shadow-lg shadow-[#2EC4B6]/30 transition-all duration-300 hover:shadow-xl hover:shadow-[#2EC4B6]/40 font-poppins hover:scale-105 transform"
             onClick={onRegisterClick}
             aria-label="Get started with registration"
           >
-            Get Started <ChevronRight className="w-3 h-3 xl:w-3.5 xl:h-3.5 ml-1" aria-hidden="true" />
+            Get Started <ChevronRight className="w-3.5 h-3.5 xl:w-4 xl:h-4 ml-1" aria-hidden="true" />
           </Button>
         </div>
 
