@@ -15,6 +15,7 @@ The repository is organized to support local development, integration testing, a
 - `holderapp/` - Mobile app built with Expo and React Native
 - `test_integration/` - Integration test environment
 - `doc/` and `frontend/doc/` - Architecture and project notes
+- `docs/` - System architecture, portal descriptions, and flow documentation
 
 ## Requirements
 
