@@ -320,7 +320,7 @@ export class CredentialApi {
         }
         
         const response = await baseClient.get<any>(
-            `/organizations/?organization_type=${organizationTypeId}`
+            `/organizations/?organization_type_id=${organizationTypeId}`
         );
         const data = response.data;
         if (Array.isArray(data)) return data;
