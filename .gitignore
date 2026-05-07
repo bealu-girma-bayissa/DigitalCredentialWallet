@@ -2,7 +2,8 @@
 node_modules/
 .pnp
 .pnp.js
-
+requirements.txt
+venv/
 # Testing
 coverage/
 
