@@ -103,35 +103,10 @@ class HolderService:
             
             phone_number = profile.get('phone', '')
             
-            # Save basic user info locally and create HolderIdentity
-            try:
-                with transaction.atomic():
-                    user = User.objects.create(
-                        national_id=national_id,
-                        phone_number=phone_number,
-                        username=f"holder_{national_id}",
-                        role='holder',
-                        national_id_verified=False,
-                        is_active=True
-                    )
-                    user.set_unusable_password()
-                    user.save()
-                    
-                    # Create HolderIdentity immediately (marks user as "already registered")
-                    # This ensures register_holder recognizes this user as existing
-                    HolderIdentity.objects.create(
-                        user=user,
-                        fayda_sub=f"NID_{national_id}",
-                        full_name=profile.get('full_name') or f"Holder {national_id}",
-                        dob=profile.get('dob'),
-                        gender=profile.get('gender'),
-                        address=profile.get('address'),
-                        photo=profile.get('photo', '')
-                    )
-            except IntegrityError:
-                # Handle possible race condition - user may already exist
-                user = User.objects.get(national_id=national_id)
-                phone_number = user.phone_number
+            # DO NOT create user here. User should only be created in register_holder() 
+            # after OTP verification. Creating it here causes request_otp_view to 
+            # report account_exists=True, breaking the new registration flow.
+            # We just return the phone number for OTP delivery.
         
         # Generate 6-digit OTP
         otp_code = ''.join([str(secrets.randbelow(10)) for _ in range(6)])

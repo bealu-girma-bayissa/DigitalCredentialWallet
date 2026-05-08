@@ -42,9 +42,11 @@ class _CredentialAccessMixin:
         ).prefetch_related("claim_values")
 
         if user.role == "holder":
+            # RECOVERY FIX: Include DIDs from ALL wallets owned by the user,
+            # not just 'is_active=True' ones, as legacy credentials may be 
+            # tied to DIDs from previous device registrations.
             holder_dids = DID.objects.filter(
-                wallet__user=user,
-                wallet__is_active=True,
+                wallet__user=user
             ).values_list("did", flat=True)
             return base_queryset.filter(holder_did__in=holder_dids)
 

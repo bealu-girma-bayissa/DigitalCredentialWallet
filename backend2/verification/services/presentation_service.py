@@ -69,7 +69,7 @@ class PresentationService:
 
         holder_did = self._resolve_holder_did(holder)
         primary_wallet = self._get_primary_wallet(holder)
-        credentials = self._load_and_validate_credentials(credential_ids, holder_did)
+        credentials = self._load_and_validate_credentials(credential_ids, holder)
 
         presentation_jwt = self._build_vp_jwt(
             holder_did=holder_did,
@@ -130,31 +130,39 @@ class PresentationService:
             DID resolution may one day call an external registry.
             Isolating it makes that future change local to this method.
 
-        Raises:
-            ValueError: If the wallet has no DID.
+        In recovery scenarios, the credential being shared may be linked to
+        a DID in a different (previous) wallet. This method resolves the 
+        DID for the CURRENT active wallet to sign the presentation.
         """
         wallet = self._get_primary_wallet(holder)
         did_obj = wallet.dids.filter(is_primary=True).first() or wallet.dids.first()
         if did_obj is None:
-            raise ValueError("Holder wallet has no DID.")
+            raise ValueError("Current active wallet has no DID.")
         return did_obj.did
 
-    def _load_and_validate_credentials(self, credential_ids: list, holder_did: str) -> list:
+    def _load_and_validate_credentials(self, credential_ids: list, holder_user) -> list:
         """
         Fetch credentials and assert holder ownership + active status.
 
         Args:
             credential_ids (list[UUID]): IDs to load.
-            holder_did (str): The DID the credentials must belong to.
+            holder_user (User): The authenticated user.
 
         Returns:
             list[Credential]: Validated credential objects.
 
         Raises:
             ValueError: If any credential does not exist.
-            PermissionError: If any credential belongs to a different holder
+            PermissionError: If any credential belongs to a different user
                              or is not ACTIVE.
         """
+        from identity.models import DID
+        
+        # Get ALL DIDs ever owned by this user to validate ownership
+        authorized_dids = list(DID.objects.filter(
+            wallet__user=holder_user
+        ).values_list("did", flat=True))
+
         credentials = []
         for cred_id in credential_ids:
             try:
@@ -162,7 +170,7 @@ class PresentationService:
             except Credential.DoesNotExist:
                 raise ValueError(f"Credential {cred_id} does not exist.")
 
-            if credential.holder_did != holder_did:
+            if credential.holder_did not in authorized_dids:
                 raise PermissionError(
                     f"Credential {cred_id} does not belong to the authenticated holder."
                 )
