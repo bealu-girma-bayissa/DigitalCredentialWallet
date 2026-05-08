@@ -1,7 +1,7 @@
 import { ApiError } from '../api/client';
 import type { HolderRequestHistoryItem } from '../api/types';
 import { credentialRequestApi } from './credentialRequestApi';
-import { ErrorService } from '../errorHandling/errorService';
+import { getFriendlyErrorMessage, toUserFriendlyError } from '../errorHandling/userFriendlyErrors';
 
 class CredentialRequestService {
     /**
@@ -11,8 +11,8 @@ class CredentialRequestService {
         try {
             return await credentialRequestApi.listRequests();
         } catch (error) {
-            // Silent error handling - don't expose technical details
-            // Caller should use error context to show friendly message if needed
+            // Log for debugging but don't crash
+            console.error('[CredentialRequestService] listRequests failed:', error);
             return [];
         }
     }
@@ -21,7 +21,7 @@ class CredentialRequestService {
         try {
             return await credentialRequestApi.listRequestHistory();
         } catch (error) {
-            // Silent error handling - don't expose technical details
+            console.error('[CredentialRequestService] listRequestHistory failed:', error);
             return [];
         }
     }
@@ -43,7 +43,7 @@ class CredentialRequestService {
                 additionalClaims
             );
         } catch (error) {
-            // Throw error for caller to handle with error context
+            // Re-throw the original error. The UI Layer should handle displaying it.
             throw error;
         }
     }
@@ -55,7 +55,6 @@ class CredentialRequestService {
         try {
             return await credentialRequestApi.getRequest(id);
         } catch (error) {
-            // Throw error for caller to handle with error context
             throw error;
         }
     }

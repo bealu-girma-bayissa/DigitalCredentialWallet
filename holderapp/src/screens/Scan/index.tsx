@@ -13,7 +13,7 @@ import {
     View
 } from 'react-native';
 
-import { appTheme, normalize } from '@/holderapp/src/constants/design';
+import { appTheme, normalize } from '@/src/constants/design';
 
 export default function ScanScreen() {
     const router = useRouter();

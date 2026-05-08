@@ -1,3 +1,3 @@
-import ShareScreen from '@/holderapp/src/screens/Share';
+import ShareScreen from '@/src/screens/Share';
 
 export default ShareScreen;

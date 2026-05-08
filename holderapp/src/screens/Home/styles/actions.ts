@@ -1,4 +1,4 @@
-import { appTheme, normalize } from '@/holderapp/src/constants/design';
+import { appTheme, normalize } from '@/src/constants/design';
 import { StyleSheet } from 'react-native';
 
 export const actionStyles = StyleSheet.create({

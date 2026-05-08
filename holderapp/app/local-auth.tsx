@@ -1,1 +1,1 @@
-export { default } from '@/holderapp/src/screens/Auth/LocalAuth';
+export { default } from '@/src/screens/Auth/LocalAuth';

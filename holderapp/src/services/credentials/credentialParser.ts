@@ -1,4 +1,4 @@
-import { DecentralizedCredential } from '@/holderapp/src/types/credential';
+import { DecentralizedCredential } from '@/src/types/credential';
 import { AcceptedCredentialResponse, ICredentialParser } from './types';
 
 /**

@@ -1,4 +1,4 @@
-import { credentialService } from '@/holderapp/src/services/credentials';
+import { credentialService } from '@/src/services/credentials';
 import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
 import { useError } from '../../../contexts/ErrorContext';
@@ -80,8 +80,10 @@ export function useIssuance() {
           } catch (err) {
               const friendly = ErrorService.toUserFriendlyError(err, 'loadCatalog');
               setError(friendly.message);
-              // Only show alert for non-offline errors (offline is expected)
-              if (friendly.type !== 'offline' && friendly.type !== 'network') {
+              
+              // Don't show alerts for these error types - they're handled differently
+              const silentErrorTypes = ['offline', 'network', 'auth'];
+              if (!silentErrorTypes.includes(friendly.type)) {
                   showError(err, 'loadCatalog');
               }
           } finally {

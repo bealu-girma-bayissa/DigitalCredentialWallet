@@ -47,14 +47,17 @@ export function ErrorProvider({ children }: { children: React.ReactNode }) {
 
   const showError = useCallback(
     (error: any, context?: string, isBackground: boolean = false) => {
-      // Don't show errors for background operations
-      if (isBackground) {
+      // Convert to user-friendly error first
+      const friendlyError = toUserFriendlyError(error, context);
+
+      // Don't show technical popups for these error types
+      // These should be handled by in-page state or silent retries
+      const silentErrorTypes = ['network', 'offline', 'timeout', 'auth'];
+      
+      if (isBackground || silentErrorTypes.includes(friendlyError.category)) {
         logError(error, context);
         return;
       }
-
-      // Convert to user-friendly error
-      const friendlyError = toUserFriendlyError(error, context);
       
       // Get contextual message if action context provided
       let message = friendlyError.userMessage;
@@ -100,9 +103,19 @@ export function ErrorProvider({ children }: { children: React.ReactNode }) {
     // Sanitize error for logging
     const sanitized = sanitizeErrorForLogging(error);
     
+    // Determine log level based on error type
+    const friendlyError = toUserFriendlyError(error, context);
+    const silentErrorTypes = ['network', 'offline', 'timeout', 'auth'];
+    
     // Log to console in development
     if (__DEV__) {
-      console.error(`[${context || 'Error'}]`, sanitized);
+      if (silentErrorTypes.includes(friendlyError.category)) {
+        // Use debug level for non-critical errors
+        console.debug(`[${context || 'Error'}]`, sanitized);
+      } else {
+        // Use error level for critical errors
+        console.error(`[${context || 'Error'}]`, sanitized);
+      }
     }
     
     // TODO: Send to external logging service (Sentry, LogRocket, etc.)

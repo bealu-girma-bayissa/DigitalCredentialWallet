@@ -1,3 +1,3 @@
-import HomeScreen from '@/holderapp/src/screens/Home';
+import HomeScreen from '@/src/screens/Home';
 
 export default HomeScreen;

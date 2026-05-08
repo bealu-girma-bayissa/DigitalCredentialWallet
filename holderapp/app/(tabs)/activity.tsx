@@ -1,3 +1,3 @@
-import ActivityScreen from '@/holderapp/src/screens/Activity';
+import ActivityScreen from '@/src/screens/Activity';
 
 export default ActivityScreen;

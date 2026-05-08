@@ -1,5 +1,5 @@
-import { appTheme } from '@/holderapp/src/constants/design';
-import { DecentralizedCredential } from '@/holderapp/src/types/credential';
+import { appTheme } from '@/src/constants/design';
+import { DecentralizedCredential } from '@/src/types/credential';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';

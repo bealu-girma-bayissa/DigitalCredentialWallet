@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
-import { appTheme } from '@/holderapp/src/constants/design';
+import { appTheme } from '@/src/constants/design';
 import { AuthLayout } from '../components/AuthLayout';
 import { useForgotPIN } from './useForgotPIN';
 

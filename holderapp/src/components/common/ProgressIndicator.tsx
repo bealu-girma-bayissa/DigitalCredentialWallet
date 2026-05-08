@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View, Animated } from 'react-native';
-import { appTheme, normalize } from '@/holderapp/src/constants/design';
+import { appTheme, normalize } from '@/src/constants/design';
 
 interface ProgressIndicatorProps {
     steps: string[];

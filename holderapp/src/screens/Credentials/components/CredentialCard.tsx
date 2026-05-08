@@ -3,8 +3,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { appTheme } from '@/holderapp/src/constants/design';
-import { DecentralizedCredential } from '@/holderapp/src/types/credential';
+import { appTheme } from '@/src/constants/design';
+import { DecentralizedCredential } from '@/src/types/credential';
 
 interface CredentialCardProps {
     credential: DecentralizedCredential;

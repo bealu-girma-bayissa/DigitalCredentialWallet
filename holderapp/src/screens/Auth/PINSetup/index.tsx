@@ -7,7 +7,7 @@ import { useRouter } from 'expo-router';
 import React, { useState, useEffect } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View, Image, Dimensions } from 'react-native';
 
-import { appTheme, normalize } from '@/holderapp/src/constants/design';
+import { appTheme, normalize } from '@/src/constants/design';
 import { FadeInSection, ScreenBackground } from '../../../components/common';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useAppTheme } from '../../../hooks/useAppTheme';

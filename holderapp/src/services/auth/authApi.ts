@@ -6,8 +6,10 @@
  * 
  * IMPORTANT: Holders use National ID + OTP authentication, NOT email/password!
  */
-import { ApiClient } from '../api/client';
+import { ApiError, ApiClient } from '../api/client';
 import { getApiConfig } from '../api/config';
+import { toUserFriendlyError } from '../errorHandling/userFriendlyErrors';
+import { resetPINWithOTP } from './holderAuth';
 
 // ── Raw backend response shapes ──────────────────────────────────────────────
 
@@ -158,10 +160,29 @@ class AuthApi {
    * @param nationalId - 12-digit National ID number
    * @returns Promise<RequestOTPResponse> - Masked phone number and OTP (dev only)
    */
+  /**
+   * Core error wrapper for all API methods
+   */
+  private async wrap<T>(call: () => Promise<T>): Promise<T> {
+    try {
+      return await call();
+    } catch (error) {
+      if (error instanceof ApiError) {
+        // Just re-throw the original ApiError
+        // The UI Layer (useSignup, etc.) will catch this and use toUserFriendlyError
+        // to display a friendly message to the user.
+        throw error;
+      }
+      throw error;
+    }
+  }
+
   async requestOTP(nationalId: string): Promise<RequestOTPResponse> {
-    return this.client.post<RequestOTPResponse>('/auth/holder/request-otp/', {
-      national_id: nationalId,
-    });
+    return this.wrap(() => 
+      this.client.post<RequestOTPResponse>('/auth/holder/request-otp/', {
+        national_id: nationalId,
+      })
+    );
   }
 
   /**
@@ -211,7 +232,9 @@ class AuthApi {
       body.phone_number = phoneNumber;
     }
     
-    return this.client.post<RegisterHolderResponse>('/auth/holder/register/', body);
+    return this.wrap(() => 
+      this.client.post<RegisterHolderResponse>('/auth/holder/register/', body)
+    );
   }
 
   /**
@@ -229,7 +252,9 @@ class AuthApi {
    * @returns Promise<SyncResponse> - Holder-specific updates and processed actions
    */
   async syncData(syncRequest: SyncRequest): Promise<SyncResponse> {
-    return this.client.post<SyncResponse>('/sync/', syncRequest);
+    return this.wrap(() => 
+      this.client.post<SyncResponse>('/sync/', syncRequest)
+    );
   }
 
   /**
@@ -237,9 +262,11 @@ class AuthApi {
    * POST /api/token/refresh/
    */
   async refreshToken(refreshToken: string): Promise<TokenRefreshResponse> {
-    return this.client.post<TokenRefreshResponse>('auth/token/refresh/', {
-      refresh: refreshToken,
-    });
+    return this.wrap(() => 
+      this.client.post<TokenRefreshResponse>('auth/token/refresh/', {
+        refresh: refreshToken,
+      })
+    );
   }
 
   /**
@@ -257,7 +284,9 @@ class AuthApi {
    * @returns Promise<UserProfileResponse> - User profile data
    */
   async getProfile(accessToken: string): Promise<UserProfileResponse> {
-    return this.client.get<UserProfileResponse>('/users/profile/', accessToken);
+    return this.wrap(() => 
+      this.client.get<UserProfileResponse>('/users/profile/', accessToken)
+    );
   }
 
   /**
@@ -266,7 +295,11 @@ class AuthApi {
    * Fire-and-forget: if offline, we still clear local data.
    */
   async logout(accessToken: string): Promise<void> {
-    await this.client.post('/auth/logout/', undefined, accessToken);
+    try {
+      await this.client.post('/auth/logout/', undefined, accessToken);
+    } catch (e) {
+      console.warn('[AuthApi] Logout failed (offline?), ignoring:', e);
+    }
   }
 
   /**
@@ -276,9 +309,11 @@ class AuthApi {
    * Sends OTP to phone number for users who forgot their PIN.
    */
   async requestOTPForPINReset(nationalId: string): Promise<RequestOTPResponse> {
-    return this.client.post<RequestOTPResponse>('/auth/holder/request-otp-pin-reset/', {
-      national_id: nationalId,
-    });
+    return this.wrap(() => 
+      this.client.post<RequestOTPResponse>('/auth/holder/request-otp-pin-reset/', {
+        national_id: nationalId,
+      })
+    );
   }
 
   /**
@@ -293,12 +328,14 @@ class AuthApi {
     deviceId: string,
     publicKey: string,
   ): Promise<{ success: boolean; message: string }> {
-    return this.client.post<{ success: boolean; message: string }>('/auth/holder/reset-pin/', {
-      national_id: nationalId,
-      otp: otp,
-      device_id: deviceId,
-      public_key: publicKey,
-    });
+    return this.wrap(() => 
+      this.client.post<{ success: boolean; message: string }>('/auth/holder/reset-pin/', {
+        national_id: nationalId,
+        otp: otp,
+        device_id: deviceId,
+        public_key: publicKey,
+      })
+    );
   }
 
   /**
@@ -312,14 +349,14 @@ class AuthApi {
    * Returns: ONLY the authenticated user's wallets
    */
   async getWallets(accessToken: string): Promise<Array<{
-    id: string;
+    id: string,
     wallet_name: string;
     device_id: string;
     created_at: string;
     primary_did: string;
     did_count: number;
   }>> {
-    return this.client.get('/wallets/', accessToken);
+    return this.wrap(() => this.client.get('/wallets/', accessToken));
   }
 
   /**
@@ -348,7 +385,7 @@ class AuthApi {
       created_at: string;
     }>;
   }>> {
-    return this.client.get('/dids/', accessToken);
+    return this.wrap(() => this.client.get('/dids/', accessToken));
   }
 }
 

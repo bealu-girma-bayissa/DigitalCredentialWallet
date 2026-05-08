@@ -6,8 +6,8 @@
  */
 import { useCallback, useState } from 'react';
 import { Alert, Platform } from 'react-native';
-import { useAuth } from '@/holderapp/src/contexts/AuthContext';
-import { biometricService } from '@/holderapp/src/services/biometrics';
+import { useAuth } from '@/src/contexts/AuthContext';
+import { biometricService } from '@/src/services/biometrics';
 import * as LocalAuthentication from 'expo-local-authentication';
 
 export function useShareAuthentication() {

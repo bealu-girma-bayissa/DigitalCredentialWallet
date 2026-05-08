@@ -1,4 +1,4 @@
-import { DecentralizedCredential } from '@/holderapp/src/types/credential';
+import { DecentralizedCredential } from '@/src/types/credential';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import type { CredentialRequest, HolderRequestHistoryItem } from '../../../services/api/types';

@@ -1,3 +1,3 @@
-import ScanScreen from '@/holderapp/src/screens/Scan';
+import ScanScreen from '@/src/screens/Scan';
 
 export default ScanScreen;

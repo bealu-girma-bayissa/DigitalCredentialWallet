@@ -1,15 +1,15 @@
-import '@/holderapp/src/polyfills/crypto'; // Must be first!
+import '@/src/polyfills/crypto'; // Must be first!
 import { DarkTheme as NavDarkTheme, DefaultTheme as NavLightTheme, ThemeProvider as NavThemeProvider } from '@react-navigation/native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import 'react-native-reanimated';
 
-import { AuthProvider, useAuth } from '@/holderapp/src/contexts/AuthContext';
-import { ThemeProvider, useAppThemeMode } from '@/holderapp/src/contexts/ThemeContext';
-import { ErrorProvider } from '@/holderapp/src/contexts/ErrorContext';
-import { ErrorBoundary } from '@/holderapp/src/components/common/ErrorBoundary';
-import { notificationService } from '@/holderapp/src/services/notifications';
+import { AuthProvider, useAuth } from '@/src/contexts/AuthContext';
+import { ThemeProvider, useAppThemeMode } from '@/src/contexts/ThemeContext';
+import { ErrorProvider } from '@/src/contexts/ErrorContext';
+import { ErrorBoundary } from '@/src/components/common/ErrorBoundary';
+import { notificationService } from '@/src/services/notifications';
 
 export const unstable_settings = {
   anchor: '(tabs)',

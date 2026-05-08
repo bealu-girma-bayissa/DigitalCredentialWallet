@@ -7,7 +7,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { appTheme, normalize } from '@/holderapp/src/constants/design';
+import { appTheme, normalize } from '@/src/constants/design';
 import { Button } from '../../../components/common';
 import { AuthLayout } from '../components/AuthLayout';
 import { authStyles as styles } from '../components/AuthStyles';

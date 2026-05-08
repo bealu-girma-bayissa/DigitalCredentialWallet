@@ -3,8 +3,8 @@ import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform, View } from 'react-native';
 
-import { appTheme } from '@/holderapp/src/constants/design';
-import { useAppThemeMode } from '@/holderapp/src/contexts/ThemeContext';
+import { appTheme } from '@/src/constants/design';
+import { useAppThemeMode } from '@/src/contexts/ThemeContext';
 
 export default function TabLayout() {
   const isWeb = Platform.OS === 'web';

@@ -7,8 +7,8 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { appTheme } from '@/holderapp/src/constants/design';
-import { ErrorService } from '@/holderapp/src/services/errorHandling/errorService';
+import { appTheme } from '@/src/constants/design';
+import { ErrorService } from '@/src/services/errorHandling/errorService';
 
 interface Props {
   children: ReactNode;

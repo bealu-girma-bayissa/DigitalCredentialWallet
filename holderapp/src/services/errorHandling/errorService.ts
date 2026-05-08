@@ -37,7 +37,7 @@ export class ErrorService {
    */
   static toUserFriendlyError(error: unknown, context?: string): UserFriendlyError {
     // Log technical details for debugging
-    console.error(`[ErrorService] ${context || 'Error occurred'}:`, error);
+    console.debug(`[ErrorService] ${context || 'Error occurred'}:`, error);
 
     // Handle ApiError from our client
     if (error instanceof ApiError) {
@@ -47,6 +47,20 @@ export class ErrorService {
     // Handle known error patterns
     if (error instanceof Error) {
       const message = error.message;
+      const status = (error as any).status;
+      const isAuthError = (error as any).isAuthError;
+
+      // Check for auth required error
+      if (message === 'AUTH_REQUIRED' || isAuthError || status === 401) {
+        return {
+          type: ErrorType.AUTH,
+          title: 'Authentication Required',
+          message: 'Please log in to continue.',
+          technicalDetails: message,
+          suggestAction: 'Sign in with your credentials.',
+          isRetryable: false,
+        };
+      }
 
       // Check for session expiry pattern (used in holderAuth)
       if (message.includes('SESSION_EXPIRED:')) {
@@ -73,7 +87,7 @@ export class ErrorService {
       }
 
       // Check for network errors
-      if (message.includes('Network') || message.includes('Failed to fetch')) {
+      if (message.includes('Network') || message.includes('Failed to fetch') || message.includes('Connection failed')) {
         return {
           type: ErrorType.NETWORK,
           title: 'Connection Issue',
@@ -271,6 +285,11 @@ export class ErrorService {
    * Clean error message to be user-friendly
    */
   private static cleanErrorMessage(message: string): string {
+    // Check for Connection failed message
+    if (message.includes('Connection failed') || message.includes('server might be unreachable')) {
+       return 'Unable to reach the server. Please check your internet or try again later.';
+    }
+
     // Remove technical prefixes
     let cleaned = message
       .replace(/^(?:Error|Failed|Network request failed):\s*/i, '')

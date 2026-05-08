@@ -9,7 +9,7 @@ import {
     useWindowDimensions
 } from 'react-native';
 import { FadeInSection } from '../../../components/common';
-import { appTheme, normalize } from '@/holderapp/src/constants/design';
+import { appTheme, normalize } from '@/src/constants/design';
 import { authStyles as styles } from './AuthStyles';
 
 interface AuthLayoutProps {

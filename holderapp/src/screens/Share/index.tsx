@@ -2,7 +2,7 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
-import { appTheme } from '@/holderapp/src/constants/design';
+import { appTheme } from '@/src/constants/design';
 import { Button, EmptyState, FadeInSection, ProgressIndicator, ScreenBackground, SkeletonLoader } from '../../components/common';
 import { getCredentialDisclosureClaims } from '../../utils/uiHelpers';
 import { ShareClaimItem } from './components/ShareClaimItem';

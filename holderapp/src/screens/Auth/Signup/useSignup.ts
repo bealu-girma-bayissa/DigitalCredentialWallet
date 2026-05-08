@@ -108,19 +108,10 @@ export function useSignup() {
        );
        // Navigation will be handled automatically by app layout based on auth state
      } catch (error) {
-       const rawMessage = error instanceof Error ? error.message : '';
-       const apiErrorCode =
-         error instanceof ApiError && error.body && typeof error.body === 'object' && 'error_code' in error.body
-           ? String((error.body as Record<string, unknown>).error_code ?? '')
-           : '';
-
-       const isRecoveryPrompt =
-         rawMessage.toLowerCase().includes('error_national_id_exists_ask_phone') ||
-         rawMessage.toLowerCase().includes('account already exists') ||
-         rawMessage.toLowerCase().includes('provide your phone number') ||
-         apiErrorCode === 'ACCOUNT_EXISTS_NEED_PHONE';
-
-       if (isRecoveryPrompt) {
+       // Check for account recovery scenario
+       const message = error instanceof Error ? error.message.toLowerCase() : '';
+       
+       if (message.includes('national_id_exists') || message.includes('already registered')) {
          setAccountRecoveryMode(true);
          setStep('phone_verification');
          Alert.alert(
@@ -129,8 +120,7 @@ export function useSignup() {
          );
        } else {
          const friendly = toUserFriendlyError(error, 'register');
-         const message = friendly.userMessage;
-         setErrors({ otp: message });
+         setErrors({ otp: friendly.userMessage });
          showError(error, 'register');
        }
      } finally {

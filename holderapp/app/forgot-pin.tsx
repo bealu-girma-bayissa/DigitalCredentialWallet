@@ -1,3 +1,3 @@
-import ForgotPINScreen from '@/holderapp/src/screens/Auth/ForgotPIN';
+import ForgotPINScreen from '@/src/screens/Auth/ForgotPIN';
 
 export default ForgotPINScreen;

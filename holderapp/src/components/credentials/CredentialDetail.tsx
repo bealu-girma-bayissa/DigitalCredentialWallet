@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { appTheme } from '../../constants/design';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
-import { DecentralizedCredential } from '@/holderapp/src/types/credential';
+import { DecentralizedCredential } from '@/src/types/credential';
 
 interface CredentialDetailProps {
   credential: DecentralizedCredential;

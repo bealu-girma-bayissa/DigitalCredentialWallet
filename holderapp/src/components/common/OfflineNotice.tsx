@@ -3,7 +3,7 @@
  * 
  * Shows a banner when device is offline
  */
-import { appTheme } from '@/holderapp/src/constants/design';
+import { appTheme } from '@/src/constants/design';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Text, View } from 'react-native';

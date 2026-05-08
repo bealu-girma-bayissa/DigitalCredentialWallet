@@ -1,4 +1,4 @@
-import { DecentralizedCredential } from '@/holderapp/src/types/credential';
+import { DecentralizedCredential } from '@/src/types/credential';
 
 /**
  * Parameters for accepting a credential offer.

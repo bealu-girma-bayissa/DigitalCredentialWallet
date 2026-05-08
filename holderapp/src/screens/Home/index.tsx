@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { useAppTheme } from '@/holderapp/src/hooks/useAppTheme';
+import { useAppTheme } from '@/src/hooks/useAppTheme';
 import { AppTopHeader, FadeInSection, ScreenBackground, SkeletonLoader } from '../../components/common';
 import { useAuth } from '../../contexts/AuthContext';
 import { useShareAuthentication } from '../../hooks/useShareAuthentication';

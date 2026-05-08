@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Text, View } from 'react-native';
-import { appTheme } from '@/holderapp/src/constants/design';
+import { appTheme } from '@/src/constants/design';
 import type { Activity } from '../../../services/activity';
 import { activityService } from '../../../services/activity';
 import { styles } from '../styles';

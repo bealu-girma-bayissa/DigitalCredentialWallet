@@ -1,4 +1,4 @@
-import { appTheme, normalize } from '@/holderapp/src/constants/design';
+import { appTheme, normalize } from '@/src/constants/design';
 import { Platform, StyleSheet } from 'react-native';
 
 const isIOS = Platform.OS === 'ios';

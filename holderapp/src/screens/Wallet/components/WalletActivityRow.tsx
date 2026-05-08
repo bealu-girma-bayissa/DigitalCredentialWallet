@@ -2,7 +2,7 @@ import React from 'react';
 import { Image, Text, View } from 'react-native';
 import { Badge } from '../../../components/common';
 import { styles } from '../styles';
-import type { LocalCredentialStatus } from '@/holderapp/src/types/credential';
+import type { LocalCredentialStatus } from '@/src/types/credential';
 
 const statusTone: Record<LocalCredentialStatus, 'success' | 'warning'> = {
     ACTIVE: 'success',

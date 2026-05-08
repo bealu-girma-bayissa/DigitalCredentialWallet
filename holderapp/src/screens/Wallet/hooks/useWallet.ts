@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { credentialService } from '../../../services/credentials';
-import type { DecentralizedCredential } from '@/holderapp/src/types/credential';
+import type { DecentralizedCredential } from '@/src/types/credential';
 
 const MAX_RECENT_ITEMS = 6;
 const QR_SIZE = 62;

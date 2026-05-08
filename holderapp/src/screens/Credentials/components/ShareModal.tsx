@@ -1,5 +1,5 @@
-import { appTheme } from '@/holderapp/src/constants/design';
-import type { DecentralizedCredential } from '@/holderapp/src/types/credential';
+import { appTheme } from '@/src/constants/design';
+import type { DecentralizedCredential } from '@/src/types/credential';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';

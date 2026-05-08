@@ -1,3 +1,3 @@
-import LoginScreen from '@/holderapp/src/screens/Auth/Login';
+import LoginScreen from '@/src/screens/Auth/Login';
 
 export default LoginScreen;

@@ -1,1 +1,1 @@
-export { default } from '@/holderapp/src/screens/Auth/PINSetup';
+export { default } from '@/src/screens/Auth/PINSetup';

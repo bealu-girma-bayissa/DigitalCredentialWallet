@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { appTheme } from '@/holderapp/src/constants/design';
+import { appTheme } from '@/src/constants/design';
 
 export const styles = StyleSheet.create({
     content: {

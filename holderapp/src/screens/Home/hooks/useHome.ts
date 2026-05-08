@@ -1,4 +1,4 @@
-import { DecentralizedCredential } from '@/holderapp/src/types/credential';
+import { DecentralizedCredential } from '@/src/types/credential';
 import { useFocusEffect } from 'expo-router';
 import React, { useState } from 'react';
 import { Activity, activityService } from '../../../services/activity';

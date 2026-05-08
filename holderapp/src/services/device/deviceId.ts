@@ -47,11 +47,30 @@ export async function getDeviceId(): Promise<string> {
  */
 async function generateDeviceId(): Promise<string> {
   try {
-    // Get installation ID (unique per app install)
-    const installationId = await Application.getInstallationIdAsync();
+    let installationId: string | null = null;
     
-    // Get device name
-    const deviceName = await Application.getDeviceNameAsync();
+    // Attempt to get installation ID based on platform
+    if (Platform.OS === 'android') {
+      installationId = Application.androidId;
+    } else if (Platform.OS === 'ios') {
+      installationId = await Application.getIosIdForVendorAsync();
+    }
+    
+    // Fallback if platform-specific ID is not available
+    if (!installationId) {
+      if (typeof Application.getInstallationIdAsync === 'function') {
+        installationId = await Application.getInstallationIdAsync();
+      } else {
+        console.warn('[DeviceID] getInstallationIdAsync is not a function, using fallback UUID');
+        installationId = generateUUID();
+      }
+    }
+    
+    // Get device name safely
+    let deviceName = 'Unknown Device';
+    if (typeof Application.getDeviceNameAsync === 'function') {
+      deviceName = await Application.getDeviceNameAsync();
+    }
     
     // Create device ID
     const timestamp = Date.now();

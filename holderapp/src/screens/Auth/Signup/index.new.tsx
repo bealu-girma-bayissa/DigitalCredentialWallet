@@ -19,7 +19,7 @@ import {
     View,
 } from 'react-native';
 
-import { appTheme, normalize } from '@/holderapp/src/constants/design';
+import { appTheme, normalize } from '@/src/constants/design';
 import { Button, ProgressIndicator } from '../../../components/common';
 import { AuthLayout } from '../components/AuthLayout';
 import { authStyles as styles } from '../components/AuthStyles';

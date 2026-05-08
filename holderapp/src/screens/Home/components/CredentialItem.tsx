@@ -2,8 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Badge } from '../../../components/common';
-import { appTheme } from '@/holderapp/src/constants/design';
-import { DecentralizedCredential } from '@/holderapp/src/types/credential';
+import { appTheme } from '@/src/constants/design';
+import { DecentralizedCredential } from '@/src/types/credential';
 import { styles } from '../styles';
 
 interface CredentialItemProps {

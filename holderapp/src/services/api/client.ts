@@ -12,6 +12,12 @@ export class ApiError extends Error {
   ) {
     super(message);
     this.name = 'ApiError';
+    // Prevent stack trace from being included in error serialization
+    Object.defineProperty(this, 'stack', {
+      value: undefined,
+      writable: false,
+      enumerable: false,
+    });
   }
 }
 
@@ -201,16 +207,17 @@ export class ApiClient {
           error.message?.includes('Failed to fetch') ||
           error.message?.includes('NetworkError'));
 
-       if (isNetworkError) {
-         console.warn(`[ApiClient] Connectivity issue detected:`, {
-           url: `${this.config.baseUrl}${path}`,
-           error: errorMsg,
-           hint: 'Check if your backend is running and the device is on the same network.'
-         });
-         throw new ApiError(
+    if (isNetworkError) {
+         // Silently log the connection issue for the developer
+         // Using console.debug so it doesn't trigger the red error screen in Expo/React Native
+         console.debug(`[ApiClient] Connectivity issue detected for ${method} ${path}`);
+         
+         const connError = new ApiError(
            'Connection failed. The server might be unreachable or your internet is disconnected.',
            -1
          );
+         connError.name = 'ConnectionError';
+         throw connError;
        }
 
        throw new ApiError(

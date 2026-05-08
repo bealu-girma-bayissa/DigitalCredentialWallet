@@ -35,10 +35,24 @@ const USER_MESSAGES: Record<ErrorCategory, string> = {
   authorization: 'You do not have permission to perform this action.',
   notfound: 'The requested information could not be found.',
   conflict: 'This action conflicts with existing data. Please try again.',
-  server: 'Something went wrong on our end. Please try again later.',
-  timeout: 'The request took too long. Please try again.',
-  offline: 'This feature requires an internet connection.',
-  unknown: 'Something unexpected happened. Please try again.',
+  server: 'Server is temporarily unavailable. Please try again in 5 minutes.',
+  timeout: 'The request took too long. This might be due to a poor connection. Please try again.',
+  offline: 'No internet connection detected. Some features may be limited.',
+  unknown: 'Something unexpected happened. Please restart the app and try again.',
+};
+
+/**
+ * Maps specific API error details to friendly messages
+ */
+const API_DETAIL_MAPPINGS: Record<string, string> = {
+  'Invalid credentials': 'The National ID or OTP provided is incorrect.',
+  'OTP expired': 'Your temporary code has expired. Please request a new one.',
+  'Network request failed': 'Network error. Please check your data or Wi-Fi connection.',
+  'Failed to fetch': 'Unable to contact server. Please check your connection.',
+  'Device already registered': 'This device is already linked to another account.',
+  'Access token expired': 'Session timed out. Please authenticate again.',
+  'Invalid token': 'Authentication error. Please log out and log back in.',
+  'Signature verification failed': 'Security error. Please try again or contact support.',
 };
 
 /**
@@ -47,8 +61,15 @@ const USER_MESSAGES: Record<ErrorCategory, string> = {
 export function categorizeError(error: any): ErrorCategory {
   // Network errors
   if (!error) return 'unknown';
-  
+
   const message = String(error?.message || error?.toString() || '').toLowerCase();
+  
+  // Check for specific device registration/notification errors
+  if (message.includes('notification') || message.includes('push token')) {
+    console.warn('[ErrorHandling] Notification issue:', message);
+    // Usually shouldn't block the user, but we can categorize as server or unknown
+  }
+
   const status = error?.status || error?.statusCode;
   
   // Network/Connectivity errors
@@ -141,7 +162,17 @@ export function categorizeError(error: any): ErrorCategory {
  */
 export function toUserFriendlyError(error: any, context?: string): UserFriendlyError {
   const category = categorizeError(error);
-  const userMessage = USER_MESSAGES[category];
+  
+  // Try to find a specific mapping in the error message
+  const message = String(error?.message || '').toLowerCase();
+  let userMessage = USER_MESSAGES[category];
+
+  for (const [pattern, friendly] of Object.entries(API_DETAIL_MAPPINGS)) {
+    if (message.includes(pattern.toLowerCase())) {
+      userMessage = friendly;
+      break;
+    }
+  }
   
   // Determine if user should retry
   const shouldRetry = 

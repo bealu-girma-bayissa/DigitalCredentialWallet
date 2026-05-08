@@ -3,9 +3,9 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { isShareable } from '../../../utils/uiHelpers';
 import { Badge } from '../../../components/common';
-import { appTheme } from '@/holderapp/src/constants/design';
+import { appTheme } from '@/src/constants/design';
 import { styles } from '../styles';
-import type { DecentralizedCredential } from '@/holderapp/src/types/credential';
+import type { DecentralizedCredential } from '@/src/types/credential';
 
 interface Props {
     credential: DecentralizedCredential;

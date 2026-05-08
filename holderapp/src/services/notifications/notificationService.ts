@@ -10,21 +10,29 @@
 import { Platform } from 'react-native';
 
 let Notifications: any = null;
+let Constants: any = null;
 
 // Try to import notifications - will fail in Expo Go
 try {
-  Notifications = require('expo-notifications');
+  Constants = require('expo-constants').default; 
   
-  // Configure notification behavior
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowAlert: true,
-      shouldPlaySound: true,
-      shouldSetBadge: true,
-      shouldShowBanner: true,
-      shouldShowList: true,
-    }),
-  });
+  // Only attempt to load and configure expo-notifications if NOT in Expo Go
+  if (Constants?.appOwnership !== 'expo') {
+    Notifications = require('expo-notifications');
+    
+    // Configure notification behavior
+    Notifications.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldShowAlert: true,
+        shouldPlaySound: true,
+        shouldSetBadge: true,
+        shouldShowBanner: true,
+        shouldShowList: true,
+      }),
+    });
+  } else {
+    console.log('[Notifications] Push notifications disabled in Expo Go environment');
+  }
 } catch (error) {
   console.warn('[Notifications] Not available in this environment (Expo Go does not support push notifications)');
 }
@@ -65,8 +73,13 @@ class NotificationService {
 
       // Get Expo push token
       if (Platform.OS !== 'web') {
-        this.expoPushToken = (await Notifications.getExpoPushTokenAsync()).data;
-        console.log('[Notifications] Expo push token:', this.expoPushToken?.substring(0, 20) + '...');
+        try {
+          const tokenData = await Notifications.getExpoPushTokenAsync();
+          this.expoPushToken = tokenData.data;
+          console.log('[Notifications] Expo push token:', this.expoPushToken?.substring(0, 20) + '...');
+        } catch (tokenError) {
+          console.warn('[Notifications] Could not get push token (expected in development/bare workflows):', tokenError instanceof Error ? tokenError.message : String(tokenError));
+        }
       }
 
       // Set up notification listeners
@@ -75,7 +88,15 @@ class NotificationService {
       this.isInitialized = true;
       console.log('[Notifications] Initialized successfully');
     } catch (error) {
-      console.error('[Notifications] Initialization failed:', error);
+      // Use friendly error handling for notifications
+      const message = error instanceof Error ? error.message : String(error);
+      if (message.includes('permission')) {
+        console.warn('[Notifications] Setup failed: Permissions not granted');
+      } else if (message.includes('Push Notifications')) {
+        console.warn('[Notifications] Setup failed: Environment does not support push notifications');
+      } else {
+        console.error('[Notifications] Initialization failed:', error);
+      }
     }
   }
 

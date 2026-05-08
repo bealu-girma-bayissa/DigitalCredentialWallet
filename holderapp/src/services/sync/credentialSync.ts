@@ -1,4 +1,4 @@
-import { DecentralizedCredential } from '@/holderapp/src/types/credential';
+import { DecentralizedCredential } from '@/src/types/credential';
 import { credentialService } from '../credentials';
 import { credentialApi } from '../credentials/credentialApi';
 import { ISyncModule, SyncOptions } from './types';

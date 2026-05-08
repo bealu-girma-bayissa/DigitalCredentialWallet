@@ -1,5 +1,5 @@
-import { appTheme } from '@/holderapp/src/constants/design';
-import { useAppTheme } from '@/holderapp/src/hooks/useAppTheme';
+import { appTheme } from '@/src/constants/design';
+import { useAppTheme } from '@/src/hooks/useAppTheme';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';

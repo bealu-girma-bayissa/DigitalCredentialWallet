@@ -7,10 +7,10 @@ import { FadeInSection, ScreenBackground } from '../../../components/common';
 import React, { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View, Image, Dimensions } from 'react-native';
 
-import { appTheme, normalize } from '@/holderapp/src/constants/design';
+import { appTheme, normalize } from '@/src/constants/design';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useAppTheme } from '../../../hooks/useAppTheme';
-import { ErrorService } from '@/holderapp/src/services/errorHandling/errorService';
+import { ErrorService } from '@/src/services/errorHandling/errorService';
 
 const { width, height } = Dimensions.get('window');
 const PIN_LENGTH = 6;

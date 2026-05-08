@@ -1,4 +1,4 @@
-import { appTheme } from '@/holderapp/src/constants/design';
+import { appTheme } from '@/src/constants/design';
 import { useState } from 'react';
 import { Activity, activityService } from '../../../services/activity';
 import type { HolderRequestHistoryItem } from '../../../services/api/types';

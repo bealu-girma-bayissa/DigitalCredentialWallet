@@ -3,8 +3,8 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { appTheme } from '@/holderapp/src/constants/design';
-import { useAppTheme } from '@/holderapp/src/hooks/useAppTheme';
+import { appTheme } from '@/src/constants/design';
+import { useAppTheme } from '@/src/hooks/useAppTheme';
 import { AppTopHeader, EmptyState, ScreenBackground, SkeletonLoader } from '../../components/common';
 import { useAuth } from '../../contexts/AuthContext';
 import { useShareAuthentication } from '../../hooks/useShareAuthentication';

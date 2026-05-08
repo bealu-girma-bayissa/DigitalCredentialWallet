@@ -1,3 +1,3 @@
-import CredentialsScreen from '@/holderapp/src/screens/Credentials';
+import CredentialsScreen from '@/src/screens/Credentials';
 
 export default CredentialsScreen;

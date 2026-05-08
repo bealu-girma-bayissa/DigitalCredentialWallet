@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { appTheme } from '../../constants/design';
 import { Badge } from '../common/Badge';
-import { DecentralizedCredential } from '@/holderapp/src/types/credential';
+import { DecentralizedCredential } from '@/src/types/credential';
 
 interface CredentialCardProps {
   credential: DecentralizedCredential;

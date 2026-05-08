@@ -79,7 +79,8 @@ export function useSignup() {
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to request OTP';
       setErrors({ nationalId: message });
-      Alert.alert('Error', message);
+      // Error is already logged by requestOTP, we just show use-friendly version if possible
+      // But here we'll let useSignup.ts handle the logic or update this one to be consistent
     } finally {
       setIsLoading(false);
     }
@@ -135,7 +136,6 @@ export function useSignup() {
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Registration failed';
       setErrors({ otp: message });
-      Alert.alert('Registration Failed', message);
     } finally {
       setIsLoading(false);
     }

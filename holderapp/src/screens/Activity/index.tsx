@@ -3,7 +3,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import React from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
-import { useAppTheme } from '@/holderapp/src/hooks/useAppTheme';
+import { useAppTheme } from '@/src/hooks/useAppTheme';
 import { AppTopHeader, EmptyState, FadeInSection, ScreenBackground, SkeletonLoader } from '../../components/common';
 import { useAuth } from '../../contexts/AuthContext';
 import { ActivityItem } from './components/ActivityItem';

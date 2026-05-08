@@ -10,7 +10,7 @@
  * - Local cache for offline scenarios
  */
 
-import type { DecentralizedCredential } from '@/holderapp/src/types/credential';
+import type { DecentralizedCredential } from '@/src/types/credential';
 import { storageService } from '../storage';
 
 interface RevocationStatus {

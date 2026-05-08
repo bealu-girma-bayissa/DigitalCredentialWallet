@@ -3,9 +3,9 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, Platform, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 
-import { useAppThemeMode } from '@/holderapp/src/contexts/ThemeContext';
-import { useAppTheme } from '@/holderapp/src/hooks/useAppTheme';
-import { clearDataService } from '@/holderapp/src/services/data';
+import { useAppThemeMode } from '@/src/contexts/ThemeContext';
+import { useAppTheme } from '@/src/hooks/useAppTheme';
+import { clearDataService } from '@/src/services/data';
 import { AppTopHeader, FadeInSection, ScreenBackground } from '../../components/common';
 import { useAuth } from '../../contexts/AuthContext';
 import { ChangePinModal } from './components/ChangePinModal';

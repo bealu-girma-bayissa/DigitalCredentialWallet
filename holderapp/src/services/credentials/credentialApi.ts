@@ -1,4 +1,4 @@
-import { CredentialSchema, CredentialType } from '@/holderapp/src/types/credential';
+import { CredentialSchema, CredentialType } from '@/src/types/credential';
 import { ApiClient } from '../api/client';
 import { getApiConfig } from '../api/config';
 import type { CredentialStatus, OrganizationSummary, OrganizationType } from '../api/types';
@@ -291,7 +291,11 @@ class CredentialApi {
         try {
             await HolderAuth.ensureAccessToken();
         } catch (error) {
-            console.warn('[CredentialApi] Failed to ensure access token:', error);
+            if (error instanceof Error && (error.message.includes('Connection failed') || error.message.includes('unreachable'))) {
+                console.debug('[CredentialApi] Token ensure paused for createCredentialRequest: network unreachable');
+            } else {
+                console.warn('[CredentialApi] Failed to ensure access token:', error);
+            }
         }
         
         const token = await authService.getToken();
@@ -309,7 +313,11 @@ class CredentialApi {
         try {
             await HolderAuth.ensureAccessToken();
         } catch (error) {
-            console.warn('[CredentialApi] Failed to ensure access token:', error);
+            if (error instanceof Error && (error.message.includes('Connection failed') || error.message.includes('unreachable'))) {
+                console.debug('[CredentialApi] Token ensure paused for createHolderCredentialRequest: network unreachable');
+            } else {
+                console.warn('[CredentialApi] Failed to ensure access token:', error);
+            }
         }
         
         const token = await authService.getToken();
@@ -327,13 +335,22 @@ class CredentialApi {
         try {
             await HolderAuth.ensureAccessToken();
         } catch (error) {
-            console.warn('[CredentialApi] Failed to ensure access token:', error);
+            // Check if it's a session expired error - these should be thrown
+            if (error instanceof Error && error.message.includes('SESSION_EXPIRED')) {
+                throw error;
+            }
+            // For other errors (network, etc), log at debug level
+            console.debug('[CredentialApi] Could not refresh access token:', error);
         }
         
         const token = await authService.getToken();
         if (!token) {
-            console.warn('[CredentialApi] No token available - cannot get request catalog');
-            throw new Error('You must be authenticated to view the request catalog. Please log in and try again.');
+            // This is an auth error - create an ApiError-like error for proper handling
+            const authError = new Error('AUTH_REQUIRED');
+            (authError as any).status = 401;
+            (authError as any).isAuthError = true;
+            console.debug('[CredentialApi] No token available - user needs to authenticate');
+            throw authError;
         }
 
         const query = new URLSearchParams();

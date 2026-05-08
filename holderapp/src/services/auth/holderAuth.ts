@@ -15,6 +15,7 @@ import { getDeviceId } from '../device/deviceId';
 import { saveSyncToken, syncData } from '../sync/syncService';
 import { authApi, RegisterHolderResponse, RequestOTPResponse } from './authApi';
 import * as LocalAuth from './localAuth';
+import { toUserFriendlyError } from '../errorHandling/userFriendlyErrors';
 
 // Storage keys
 const STORAGE_KEYS = {
@@ -290,7 +291,8 @@ export async function authenticateLocally(
             if (error instanceof Error && error.message.includes('SESSION_EXPIRED')) {
               throw error;
             }
-            console.warn('[HolderAuth] Could not freshen token during biometric login (offline/timeout):', error);
+            // Network errors are non-critical during login - just log and continue
+            console.debug('[HolderAuth] Could not freshen token during biometric login (offline/timeout):', error);
           }
           
           // Sync in background (non-blocking)
@@ -320,7 +322,8 @@ export async function authenticateLocally(
           if (error instanceof Error && error.message.includes('SESSION_EXPIRED')) {
             throw error;
           }
-          console.warn('[HolderAuth] Could not freshen token during PIN login (offline/timeout):', error);
+          // Network errors are non-critical during login - just log and continue
+          console.debug('[HolderAuth] Could not freshen token during PIN login (offline/timeout):', error);
         }
         
         // Sync in background (non-blocking)
@@ -344,7 +347,7 @@ export async function authenticateLocally(
  * Ensure access token is available, refreshing if necessary.
  * This is called after successful local authentication.
  * 
- * @throws Error if token refresh fails and no token is available
+ * @throws Error only for critical failures (SESSION_EXPIRED), not for network issues
  */
 export async function ensureAccessToken(): Promise<void> {
   try {
@@ -366,7 +369,6 @@ export async function ensureAccessToken(): Promise<void> {
     }
     
     if (!refreshToken) {
-      console.error('[HolderAuth] No refresh token available - cannot refresh access token');
       throw new Error(
         'SESSION_EXPIRED:Your session has expired. You need to register this device again.\n\n' +
         'Please go to Settings and delete your wallet, then register again with your National ID.'
@@ -376,6 +378,18 @@ export async function ensureAccessToken(): Promise<void> {
     try {
       await refreshAccessToken();
     } catch (refreshError) {
+      // Check if it's a connection error (network issue)
+      const isConnectionError = refreshError instanceof Error && 
+        (refreshError.message.includes('Connection failed') || 
+         refreshError.message.includes('unreachable') ||
+         refreshError.message.includes('offline'));
+      
+      if (isConnectionError) {
+        // Network errors are non-critical - log at debug level and continue
+        console.debug('[HolderAuth] Session refresh skipped due to connectivity issues - will retry later');
+        return; // Don't throw, allow app to continue in offline mode
+      }
+      
       // Check if it's a 401 error (expired refresh token)
       if (refreshError instanceof Error && refreshError.message.includes('401')) {
         throw new Error(
@@ -383,13 +397,14 @@ export async function ensureAccessToken(): Promise<void> {
           'Please go to Settings and delete your wallet, then register again with your National ID.'
         );
       }
+      
+      console.error('[HolderAuth] Session refresh failed:', refreshError);
       throw refreshError;
     }
     
     // Verify token was actually saved
     const newToken = await getAccessToken();
     if (!newToken) {
-      console.error('[HolderAuth] Token refresh failed - no token available after refresh');
       throw new Error(
         'Failed to refresh your session. Please try again.\n\n' +
         'If the problem persists, go to Settings and delete your wallet, then register again.'
@@ -398,8 +413,26 @@ export async function ensureAccessToken(): Promise<void> {
     
     console.log('[HolderAuth] Access token successfully obtained');
   } catch (error) {
+    // Check if it's a connection error
+    const isConnectionError = error instanceof Error && 
+      (error.message.includes('Connection failed') || 
+       error.message.includes('unreachable') ||
+       error.message.includes('offline'));
+    
+    if (isConnectionError) {
+       // Silent log for connection issues - these are expected and non-critical
+       console.debug('[HolderAuth] Network unavailable during token refresh - app will work offline');
+       return; // Don't throw, allow app to continue
+    }
+    
+    if (error instanceof Error && error.message.includes('SESSION_EXPIRED')) {
+       // Session expired errors should be logged and thrown
+       console.error('[HolderAuth] Session expired:', error.message);
+       throw error;
+    }
+    
+    // Other errors - log and throw
     console.error('[HolderAuth] ensureAccessToken failed:', error);
-    // Re-throw the error so the caller can handle it
     throw error;
   }
 }
@@ -420,7 +453,17 @@ async function syncInBackground(): Promise<void> {
     // Fetch and update complete profile from server
     await updateProfileFromServer();
   } catch (error) {
-    console.warn('[HolderAuth] Background sync failed (non-critical):', error);
+    // Check if it's a connection error
+    const isConnectionError = error instanceof Error && 
+      (error.message.includes('Connection failed') || 
+       error.message.includes('unreachable') ||
+       error.message.includes('offline'));
+    
+    if (isConnectionError) {
+       console.debug('[HolderAuth] Background sync paused: network unreachable');
+    } else {
+       console.warn('[HolderAuth] Background sync failed (non-critical):', error);
+    }
     // Non-critical - user can still work offline
   }
 }
@@ -433,7 +476,7 @@ async function updateProfileFromServer(): Promise<void> {
   try {
     const token = await getAccessToken();
     if (!token) {
-      console.warn('[HolderAuth] No access token, skipping profile update');
+      console.debug('[HolderAuth] No access token, skipping profile update');
       return;
     }
     
@@ -466,7 +509,17 @@ async function updateProfileFromServer(): Promise<void> {
     
     console.log('[HolderAuth] Profile updated from server');
   } catch (error) {
-    console.warn('[HolderAuth] Failed to update profile from server:', error);
+    // Check if it's a connection error
+    const isConnectionError = error instanceof Error && 
+      (error.message.includes('Connection failed') || 
+       error.message.includes('unreachable') ||
+       error.message.includes('offline'));
+    
+    if (isConnectionError) {
+      console.debug('[HolderAuth] Profile update skipped: network unavailable');
+    } else {
+      console.warn('[HolderAuth] Failed to update profile from server:', error);
+    }
     // Non-critical - continue with cached data
   }
 }
@@ -497,13 +550,10 @@ async function refreshAccessToken(): Promise<void> {
       );
     }
     
-    console.log('[HolderAuth] Refreshing session...');
-    
     // Request new access token from server
     const response = await authApi.refreshToken(refreshToken);
     
     if (!response || !response.access) {
-      console.error('[HolderAuth] Invalid session response');
       throw new Error(
         'Failed to refresh your session. Please login again with your PIN.'
       );
@@ -534,9 +584,26 @@ async function refreshAccessToken(): Promise<void> {
     
     console.log('[HolderAuth] Session updated successfully');
   } catch (error) {
-    console.error('[HolderAuth] Session refresh failed:', error);
-    // Don't log error details to avoid exposing technical information
-    // Re-throw the error so the caller can handle it
+    // Check if it's a connection error
+    const isConnectionError = error instanceof Error && 
+      (error.message.includes('Connection failed') || 
+       error.message.includes('unreachable') ||
+       error.message.includes('offline'));
+    
+    if (isConnectionError) {
+      // Log connection errors at debug level
+      console.debug('[HolderAuth] Session refresh failed due to connectivity:', error.message);
+    } else {
+      console.error('[HolderAuth] Session refresh failed:', error);
+    }
+    
+    // Re-throw with clean error (no stack trace)
+    if (error instanceof Error) {
+      const cleanError = new Error(error.message);
+      cleanError.name = error.name;
+      throw cleanError;
+    }
+    
     throw error;
   }
 }

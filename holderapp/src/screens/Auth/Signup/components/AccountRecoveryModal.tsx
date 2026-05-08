@@ -15,9 +15,9 @@ import {
   View,
 } from 'react-native';
 
-import { Button } from '@/holderapp/src/components/common';
-import { appTheme } from '@/holderapp/src/constants/design';
-import { authStyles as styles } from '@/holderapp/src/screens/Auth/components/AuthStyles';
+import { Button } from '@/src/components/common';
+import { appTheme } from '@/src/constants/design';
+import { authStyles as styles } from '@/src/screens/Auth/components/AuthStyles';
 
 interface AccountRecoveryModalProps {
   visible: boolean;

@@ -1,4 +1,4 @@
-import { CredentialField, CredentialSchema, CredentialType, DecentralizedCredential } from '@/holderapp/src/types/credential';
+import { CredentialField, CredentialSchema, CredentialType, DecentralizedCredential } from '@/src/types/credential';
 import { authService } from '../auth';
 import { notificationService } from '../notifications/notificationService';
 import { credentialApi, HolderCredentialDetail, HolderCredentialSummary, HolderRequestCatalogResponse } from './credentialApi';
