@@ -62,12 +62,36 @@ from verification.views import (
     # Credential Verification
     CredentialVerificationViewSet,
 )
+from verification.views.verifier_views import (
+    VerifierProfileViewSet,
+    VerificationHistoryViewSet,
+    PublicVerificationViewSet,
+)
 
 # Create router for credential verification viewset
 router = DefaultRouter()
 router.register(r'credentials', CredentialVerificationViewSet, basename='credential-verification')
+router.register(r'verifier/profile', VerifierProfileViewSet, basename='verifier-profile')
+router.register(r'verifier/history', VerificationHistoryViewSet, basename='verification-history')
+router.register(r'public', PublicVerificationViewSet, basename='public-verification')
 
 urlpatterns = [
+    # ── Verifier Registration & Profile (Role 4A - Registered Verifier) ──
+    path('verifier/register/', VerifierProfileViewSet.as_view({'post': 'register'}), name='verifier-register'),
+    path('verifier/profile/', VerifierProfileViewSet.as_view({'get': 'profile'}), name='verifier-profile'),
+    path('verifier/profile/update/', VerifierProfileViewSet.as_view({'patch': 'update_profile'}), name='verifier-profile-update'),
+    path('verifier/dashboard/', VerifierProfileViewSet.as_view({'get': 'dashboard'}), name='verifier-dashboard'),
+    
+    # ── Verification History (Role 4A - Registered Verifier) ──────────────
+    path('verifier/history/list/', VerificationHistoryViewSet.as_view({'get': 'list_history'}), name='verification-history-list'),
+    path('verifier/history/detail/', VerificationHistoryViewSet.as_view({'get': 'detail'}), name='verification-history-detail'),
+    path('verifier/history/search/', VerificationHistoryViewSet.as_view({'get': 'search'}), name='verification-history-search'),
+    path('verifier/history/statistics/', VerificationHistoryViewSet.as_view({'get': 'statistics'}), name='verification-history-statistics'),
+    
+    # ── Public Verification (Role 4B - Guest Verifier) ────────────────────
+    path('public/verify/', PublicVerificationViewSet.as_view({'post': 'verify_public'}), name='public-verify'),
+    path('public/verify-by-token/', PublicVerificationViewSet.as_view({'get': 'verify_by_token'}), name='public-verify-by-token'),
+    
     # ── Holder-Initiated Verification ──────────────────────────────────
     path('holder/generate/', HolderPresentationGenerateView.as_view(), name='holder-presentation-generate'),
     path('verifier/scan/', VerifierPresentationScanView.as_view(), name='verifier-presentation-scan'),
