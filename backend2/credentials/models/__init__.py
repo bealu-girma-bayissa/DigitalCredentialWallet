@@ -1,9 +1,11 @@
-from .types import CredentialType, CredentialSchema, CredentialClaim
+from .types import CredentialType, CredentialOption, CredentialSchema, CredentialClaim
 from .requests import CredentialRequest, CredentialOffer
 from .credentials import Credential, CredentialClaimValue, Revocation
+from .status_list import StatusList, StatusListEntry, RevocationEvent
 
 __all__ = [
     "CredentialType",
+    "CredentialOption",
     "CredentialSchema",
     "CredentialClaim",
     "CredentialRequest",
@@ -11,4 +13,7 @@ __all__ = [
     "Credential",
     "CredentialClaimValue",
     "Revocation",
+    "StatusList",
+    "StatusListEntry",
+    "RevocationEvent",
 ]

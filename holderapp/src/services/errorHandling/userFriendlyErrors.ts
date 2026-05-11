@@ -109,8 +109,9 @@ export function categorizeError(error: any): ErrorCategory {
     return 'validation';
   }
   
-  // Authentication errors
+  // Authentication errors - check for AUTH_REQUIRED message
   if (
+    message.includes('auth_required') ||
     message.includes('unauthorized') ||
     message.includes('authentication') ||
     message.includes('invalid credentials')

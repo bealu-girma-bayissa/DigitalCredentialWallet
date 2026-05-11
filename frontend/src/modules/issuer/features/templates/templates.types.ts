@@ -1,44 +1,51 @@
-export interface Template {
+/**
+ * Issuer Template Management Types
+ */
+
+export interface CredentialTemplate {
   id: string;
-  organization_id: string;
-  credential_type_id: string;
-  type_id: string;
-  option_id: string;
-  name: string;
-  description?: string;
-  allowed_organization_type: string;
-  version: string;
-  schema_data: {
-    type: string;
-    properties: Record<string, { type: string }>;
-    required: string[];
-  };
-  svg_template: string;
-  qr_config: {
-    type: string;
-    value: string;
-  };
+  credential_type: string;
+  credential_option: string | null;
+  schema_json: Record<string, any>;
+  version: number;
   is_active: boolean;
-  created_at?: string;
-  updated_at?: string;
+  created_at: string;
 }
 
-export interface CreateTemplatePayload {
-  organization_id: string;
-  credential_type_id: string;
-  name: string;
-  description?: string;
-  version: string;
-  schema: {
+export interface TemplatePreview {
+  template_id: string;
+  credential_type: string;
+  schema: Record<string, any>;
+  sample_data: Record<string, any>;
+  claims: Array<{
+    field_name: string;
+    label: string;
     type: string;
-    properties: Record<string, { type: string; description?: string }>;
-    required: string[];
-  };
+    required: boolean;
+  }>;
 }
 
-export interface TemplateFilters {
-  organization_id?: string;
-  type_id?: string;
-  option_id?: string;
-  is_active?: boolean;
+export interface BulkUploadValidation {
+  valid: boolean;
+  headers: string[];
+  missing_fields: string[];
+  missing_template_fields: string[];
+  row_count: number;
+}
+
+export interface BulkUploadResult {
+  total: number;
+  success: number;
+  failed: number;
+  errors: Array<{
+    row: number;
+    error: string;
+  }>;
+}
+
+export interface PaginatedResponse<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
 }

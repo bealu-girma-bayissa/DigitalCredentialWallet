@@ -467,8 +467,21 @@ class CredentialService {
         return await credentialApi.listCredentialTypesByOrgType(organizationTypeId);
     }
 
-    async listCredentials(): Promise<DecentralizedCredential[]> {
-        return this.getStoredCredentials();
+    async listCredentials(walletId?: string): Promise<DecentralizedCredential[]> {
+        // First try to get from local storage
+        const stored = await this.getStoredCredentials();
+        if (stored.length > 0) {
+            return stored;
+        }
+
+        // Fallback: If local is empty, try to get the summary list from server
+        try {
+            const holderCredentials = await credentialApi.listHolderCredentials();
+            return holderCredentials.map((item) => this.toCredentialFromSummary(item));
+        } catch (error) {
+            console.debug('[CredentialService] Could not fetch credentials from server:', error);
+            return [];
+        }
     }
 
     async syncCredential(credentialId: string, _holderDid: string): Promise<DecentralizedCredential | null> {

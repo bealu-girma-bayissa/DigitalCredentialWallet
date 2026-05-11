@@ -18,6 +18,43 @@ class PresentationApi {
         return await this.apiClient.get<Presentation[]>('/verifications/presentations/', token);
     }
 
+    async listPresentationHistory(page: number = 1, pageSize: number = 50): Promise<{ presentations: Presentation[]; hasMore: boolean; total?: number }> {
+        const token = await authService.getToken();
+        if (!token) throw new Error('Not authenticated.');
+        
+        const response = await this.apiClient.get<any>(
+            `/verifications/presentations/?page=${page}&page_size=${pageSize}`,
+            token
+        );
+
+        if (response && typeof response === 'object') {
+            if ('results' in response && Array.isArray(response.results)) {
+                return {
+                    presentations: response.results,
+                    hasMore: !!response.next,
+                    total: response.count,
+                };
+            }
+            if ('data' in response && Array.isArray(response.data)) {
+                return {
+                    presentations: response.data,
+                    hasMore: response.has_more || false,
+                    total: response.total,
+                };
+            }
+        }
+
+        if (Array.isArray(response)) {
+            return {
+                presentations: response,
+                hasMore: false,
+                total: response.length,
+            };
+        }
+
+        throw new Error('Invalid response format');
+    }
+
     async postPresentation(payload: CreatePresentationRequest): Promise<Presentation> {
         // Check if online - sharing requires internet
         await requireOnline('Credential sharing');
@@ -31,6 +68,12 @@ class PresentationApi {
         const token = await authService.getToken();
         if (!token) throw new Error('Not authenticated.');
         return await this.apiClient.get<Presentation>(`/verifications/presentations/${id}/`, token);
+    }
+
+    async getVerificationResult(presentationId: string): Promise<any> {
+        const token = await authService.getToken();
+        if (!token) throw new Error('Not authenticated.');
+        return await this.apiClient.get<any>(`/verifications/presentations/${presentationId}/verification-result/`, token);
     }
 }
 

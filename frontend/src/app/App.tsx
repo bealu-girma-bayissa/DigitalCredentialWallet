@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ProtectedRoute } from '@/core/routing/ProtectedRoute';
 import { Loader } from '@/shared/components/Loader';
+import { GlobalHeader } from '@/shared/components/GlobalHeader';
 import { authStore } from '@/core/auth/authStore';
 import { getRedirectPath } from '@/core/routing/redirection';
 
@@ -25,7 +26,7 @@ function RoleBasedHome() {
 
 // Admin Pages
 const AdminDashboard = lazy(() => import('@/pages/admin/DashboardPage').then(m => ({ default: m.AdminDashboardPage })));
-const AdminOrganizations = lazy(() => import('@/pages/admin/OrganizationsSeparatedPage').then(m => ({ default: m.AdminOrganizationsSeparatedPage })));
+const AdminOrganizations = lazy(() => import('@/pages/admin/OrganizationsPage').then(m => ({ default: m.AdminOrganizationsPage })));
 const OrganizationReview = lazy(() => import('@/pages/admin/organizations/OrganizationReviewPage').then(m => ({ default: m.OrganizationReviewPage })));
 const OrganizationDetails = lazy(() => import('@/pages/admin/organizations/OrganizationDetailsPage').then(m => ({ default: m.OrganizationDetailsPage })));
 const OrganizationMembers = lazy(() => import('@/pages/admin/organizations/OrganizationMembersPage').then(m => ({ default: m.OrganizationMembersPage })));
@@ -33,7 +34,7 @@ const AdminUsers = lazy(() => import('@/pages/admin/UsersPage').then(m => ({ def
 const AdminAuditLogs = lazy(() => import('@/pages/admin/AuditLogsPage').then(m => ({ default: m.AdminAuditLogsPage })));
 const AdminReports = lazy(() => import('@/pages/admin/ReportsPage').then(m => ({ default: m.AdminReportsPage })));
 const AdminSettings = lazy(() => import('@/pages/admin/SettingsPage').then(m => ({ default: m.AdminSettingsPage })));
-const AdminOrganizationTypes = lazy(() => import('@/pages/admin/OrganizationTypesPage').then(m => ({ default: m.AdminOrganizationTypesPage })));
+const AdminSendNotification = lazy(() => import('@/pages/admin/SendNotificationPage').then(m => ({ default: m.default })));
 
 // Issuer Pages
 const IssuerLanding = lazy(() => import('@/pages/auth/IssuerLandingPage').then(m => ({ default: m.IssuerLandingPage })));
@@ -60,10 +61,8 @@ const VerifierSettings = lazy(() => import('@/pages/verifier/SettingsPage').then
 const HolderDashboard = lazy(() => import('@/pages/holder/DashboardPage').then(m => ({ default: m.DashboardPage })));
 const HolderCredentials = lazy(() => import('@/pages/holder/CredentialsPage').then(m => ({ default: m.CredentialsPage })));
 const HolderCredentialDetail = lazy(() => import('@/pages/holder/CredentialDetailPage').then(m => ({ default: m.CredentialDetailPage })));
-const HolderShares = lazy(() => import('@/pages/holder/SharesPage').then(m => ({ default: m.SharesPage })));
 const HolderVerificationHistory = lazy(() => import('@/pages/holder/VerificationHistoryPage').then(m => ({ default: m.VerificationHistoryPage })));
 const HolderSettings = lazy(() => import('@/pages/holder/SettingsPage').then(m => ({ default: m.SettingsPage })));
-const HolderRequestCredential = lazy(() => import('@/pages/holder/RequestCredentialPageNew').then(m => ({ default: m.RequestCredentialPageNew })));
 const HolderShareLink = lazy(() => import('@/pages/holder/ShareLinkPage').then(m => ({ default: m.ShareLinkPage })));
 
 // Public Pages
@@ -79,6 +78,7 @@ const HolderLayout = lazy(() => import('@/modules/holder/layout/HolderLayout').t
 const App: React.FC = () => {
   return (
     <BrowserRouter future={{ v7_relativeSplatPath: true }}>
+      <GlobalHeader />
       <Suspense fallback={<Loader fullScreen />}>
         <Routes>
           {/* Public Routes */}
@@ -111,11 +111,11 @@ const App: React.FC = () => {
             <Route path="organizations/:id/review" element={<OrganizationReview />} />
             <Route path="organizations/:id/details" element={<OrganizationDetails />} />
             <Route path="organizations/:id/members" element={<OrganizationMembers />} />
-            <Route path="organization-types" element={<AdminOrganizationTypes />} />
             <Route path="users" element={<AdminUsers />} />
             <Route path="audit" element={<AdminAuditLogs />} />
             <Route path="reports" element={<AdminReports />} />
-            <Route path="configuration" element={<AdminSettings />} />
+            <Route path="settings" element={<AdminSettings />} />
+            <Route path="send-notification" element={<AdminSendNotification />} />
           </Route>
 
           {/* Issuer Portal */}
@@ -166,8 +166,6 @@ const App: React.FC = () => {
             <Route path="dashboard" element={<HolderDashboard />} />
             <Route path="credentials" element={<HolderCredentials />} />
             <Route path="credentials/:credentialId" element={<HolderCredentialDetail />} />
-            <Route path="shares" element={<HolderShares />} />
-            <Route path="request-credential" element={<HolderRequestCredential />} />
             <Route path="verification-history" element={<HolderVerificationHistory />} />
             <Route path="settings" element={<HolderSettings />} />
           </Route>

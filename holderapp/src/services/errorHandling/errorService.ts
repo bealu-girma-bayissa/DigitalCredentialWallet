@@ -50,7 +50,7 @@ export class ErrorService {
       const status = (error as any).status;
       const isAuthError = (error as any).isAuthError;
 
-      // Check for auth required error
+      // Check for auth required error (including AUTH_REQUIRED message)
       if (message === 'AUTH_REQUIRED' || isAuthError || status === 401) {
         return {
           type: ErrorType.AUTH,

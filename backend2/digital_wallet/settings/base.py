@@ -25,9 +25,13 @@ INSTALLED_APPS = [
     
     'identity',
     'organizations',
+    'common',
+    'dids',
     'credentials',
     'verification',
     'audit',
+    'trust_registry',
+    'admin_portal',
 ]
 
 MIDDLEWARE = [

@@ -348,6 +348,82 @@ export class CredentialApi {
         }
         return [];
     }
+
+    /**
+     * List presentation history for the authenticated holder
+     */
+    async listPresentationHistory(page: number = 1, pageSize: number = 50): Promise<{ presentations: any[]; hasMore: boolean; total?: number }> {
+        try {
+            const response = await baseClient.get<any>(
+                `/presentations/?page=${page}&page_size=${pageSize}`
+            );
+            const data = response.data;
+
+            if (data && typeof data === 'object') {
+                if ('results' in data && Array.isArray(data.results)) {
+                    return {
+                        presentations: data.results,
+                        hasMore: !!data.next,
+                        total: data.count,
+                    };
+                }
+                if ('data' in data && Array.isArray(data.data)) {
+                    return {
+                        presentations: data.data,
+                        hasMore: data.has_more || false,
+                        total: data.total,
+                    };
+                }
+            }
+
+            if (Array.isArray(data)) {
+                return {
+                    presentations: data,
+                    hasMore: false,
+                    total: data.length,
+                };
+            }
+        } catch (error) {
+            const friendly = ErrorService.toUserFriendlyError(error, 'listPresentationHistory');
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn('[CredentialApi] Error listing presentations:', friendly.message);
+            }
+        }
+
+        return { presentations: [], hasMore: false };
+    }
+
+    /**
+     * Get presentation details by ID
+     */
+    async getPresentation(presentationId: string): Promise<any> {
+        try {
+            const response = await baseClient.get(`/presentations/${presentationId}/`);
+            return response.data;
+        } catch (error) {
+            const friendly = ErrorService.toUserFriendlyError(error, `getPresentation ${presentationId}`);
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn(`[CredentialApi] Failed to fetch presentation ${presentationId}:`, friendly.message);
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Get verification result for a presentation
+     */
+    async getVerificationResult(presentationId: string): Promise<any> {
+        try {
+            const response = await baseClient.get(`/presentations/${presentationId}/verification-result/`);
+            return response.data;
+        } catch (error) {
+            const friendly = ErrorService.toUserFriendlyError(error, `getVerificationResult ${presentationId}`);
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn(`[CredentialApi] Failed to fetch verification result:`, friendly.message);
+            }
+            return null;
+        }
+    }
 }
 
 export const credentialsApi = new CredentialApi();

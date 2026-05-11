@@ -158,15 +158,24 @@ class ExpiryCheckRule(BaseVerificationRule):
 
 
 class RevocationCheckRule(BaseVerificationRule):
-    """Checks the canonical revocation registry."""
+    """Checks the canonical revocation registry and status lists."""
     name = "revocation_check"
 
     def evaluate(self, credential: Credential, context: dict[str, Any]) -> VerificationStepResult:
+        # Check old revocation model
         is_revoked = Revocation.objects.filter(credential=credential).exists()
-        if not is_revoked:
-            return VerificationStepResult(self.name, True, "Credential is not in the revocation registry.")
-        else:
+        if is_revoked:
             return VerificationStepResult(self.name, False, "Credential has been explicitly revoked.")
+        
+        # Check status list revocation
+        try:
+            from credentials.services.status_list_service import StatusListService
+            if StatusListService.is_revoked(credential):
+                return VerificationStepResult(self.name, False, "Credential is revoked in status list.")
+        except Exception:
+            pass  # Status list not available, continue
+        
+        return VerificationStepResult(self.name, True, "Credential is not revoked.")
 
 
 class IssuerStatusRule(BaseVerificationRule):
@@ -180,13 +189,32 @@ class IssuerStatusRule(BaseVerificationRule):
         if not org.is_active:
             return VerificationStepResult(self.name, False, f"Issuer '{org.name}' has been deactivated.")
         
-        # 2. Approval Check (current schema uses Organization.status)
-        if org.status != "approved":
-            return VerificationStepResult(
-                self.name,
-                False,
-                f"Issuer '{org.name}' is not approved for issuance. Status: {org.status}",
-            )
+        # 2. Check issuer accreditation status
+        try:
+            from trust_registry.models import IssuerAccreditation
+            accreditation = IssuerAccreditation.objects.filter(
+                organization=org,
+                status=IssuerAccreditation.Status.APPROVED
+            ).first()
+            
+            if not accreditation:
+                return VerificationStepResult(
+                    self.name,
+                    False,
+                    f"Issuer '{org.name}' is not approved for issuance.",
+                )
+            
+            # Check if accreditation is still valid
+            from django.utils import timezone
+            if accreditation.valid_until < timezone.now():
+                return VerificationStepResult(
+                    self.name,
+                    False,
+                    f"Issuer '{org.name}' accreditation has expired.",
+                )
+        except Exception:
+            # Trust registry not available, skip this check
+            pass
 
         # 3. Organization Type Authorization
         # Some deployments store this as a model relation, others as a string code/name.

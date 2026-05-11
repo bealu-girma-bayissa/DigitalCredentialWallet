@@ -1,0 +1,81 @@
+{
+  "name": "real-cryptography-key-management",
+  "displayName": "Real Cryptography & Key Management",
+  "description": "Replace placeholder cryptography with production-grade Ed25519 key generation, asymmetric signing, and signature verification. Implement secure key storage using Django encryption utilities and optional KMS/HSM integration.",
+  "version": "1.0.0",
+  "status": "design",
+  "priority": "critical",
+  "estimatedHours": 100,
+  "phases": [
+    {
+      "name": "Phase 1: Key Generation Service",
+      "status": "pending",
+      "tasks": 3,
+      "estimatedHours": 12
+    },
+    {
+      "name": "Phase 2: Signature Service",
+      "status": "pending",
+      "tasks": 3,
+      "estimatedHours": 15
+    },
+    {
+      "name": "Phase 3: Credential Signing Integration",
+      "status": "pending",
+      "tasks": 3,
+      "estimatedHours": 12
+    },
+    {
+      "name": "Phase 4: Presentation Signing Integration",
+      "status": "pending",
+      "tasks": 3,
+      "estimatedHours": 12
+    },
+    {
+      "name": "Phase 5: Mobile Integration",
+      "status": "pending",
+      "tasks": 4,
+      "estimatedHours": 16
+    },
+    {
+      "name": "Phase 6: Web Integration",
+      "status": "pending",
+      "tasks": 2,
+      "estimatedHours": 8
+    },
+    {
+      "name": "Phase 7: Testing & Validation",
+      "status": "pending",
+      "tasks": 8,
+      "estimatedHours": 20
+    },
+    {
+      "name": "Phase 8: Documentation & Deployment",
+      "status": "pending",
+      "tasks": 4,
+      "estimatedHours": 5
+    }
+  ],
+  "dependencies": [],
+  "blockedBy": [],
+  "blocks": [
+    "did-infrastructure-resolution",
+    "national-trust-registry",
+    "public-revocation-registry",
+    "credential-schema-registry"
+  ],
+  "keywords": [
+    "cryptography",
+    "Ed25519",
+    "key-management",
+    "signing",
+    "verification",
+    "JWT",
+    "security"
+  ],
+  "files": {
+    "design": "design.md",
+    "requirements": "requirements.md",
+    "tasks": "tasks.md"
+  }
+}

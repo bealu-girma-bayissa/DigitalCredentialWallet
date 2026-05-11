@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Share2, Download, Copy, ArrowLeft } from 'lucide-react';
+import { Share2, Download, Copy, ArrowLeft, CheckCircle, AlertCircle, QrCode, Link as LinkIcon } from 'lucide-react';
 import type { HolderCredentialDetail } from '../credentials.types';
+import { ShareCredentialModal } from '../../sharing/components/ShareCredentialModal';
 
 interface CredentialDetailProps {
   credential: HolderCredentialDetail;
@@ -22,6 +23,7 @@ export const CredentialDetail: React.FC<CredentialDetailProps> = ({
   isLoading = false,
 }) => {
   const [copied, setCopied] = React.useState(false);
+  const [shareModalOpen, setShareModalOpen] = React.useState(false);
 
   const handleCopy = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -29,9 +31,18 @@ export const CredentialDetail: React.FC<CredentialDetailProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleShareClick = () => {
+    setShareModalOpen(true);
+    onShare?.();
+  };
+
   const holderInfo = credential.claims.holder_info || {};
   const issuerInfo = credential.claims.issuer_info || {};
   const credentialData = credential.claims.credential_data || {};
+
+  // Extract wallet binding and verification info if available
+  const walletId = (credential as any).wallet_id;
+  const verificationStatus = (credential as any).verification_status;
 
   return (
     <div className="space-y-6">
@@ -55,6 +66,70 @@ export const CredentialDetail: React.FC<CredentialDetailProps> = ({
           {credential.status}
         </Badge>
       </div>
+
+      {/* Wallet Binding Info */}
+      {walletId && (
+        <Card className="border-blue-200 bg-blue-50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <CheckCircle size={20} className="text-blue-600" />
+              Wallet Binding
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div>
+              <p className="text-sm font-medium text-gray-600">Bound to Wallet</p>
+              <p className="text-base font-semibold text-gray-900 mt-1">{walletId}</p>
+            </div>
+            {(credential as any).created_at && (
+              <>
+                <Separator />
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Bound At</p>
+                  <p className="text-base font-semibold text-gray-900 mt-1">
+                    {new Date((credential as any).created_at).toLocaleDateString()}
+                  </p>
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Verification Status */}
+      {verificationStatus && (
+        <Card className={verificationStatus.is_valid ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              {verificationStatus.is_valid ? (
+                <CheckCircle size={20} className="text-green-600" />
+              ) : (
+                <AlertCircle size={20} className="text-red-600" />
+              )}
+              Verification Status
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-gray-600">Signature Valid</p>
+              <Badge className={verificationStatus.is_valid ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
+                {verificationStatus.is_valid ? 'Yes' : 'No'}
+              </Badge>
+            </div>
+            {verificationStatus.verified_at && (
+              <>
+                <Separator />
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Verified At</p>
+                  <p className="text-base font-semibold text-gray-900 mt-1">
+                    {new Date(verificationStatus.verified_at).toLocaleDateString()}
+                  </p>
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Rendered SVG */}
       {credential.rendered_svg && (
@@ -193,7 +268,7 @@ export const CredentialDetail: React.FC<CredentialDetailProps> = ({
       {/* Actions */}
       <div className="flex gap-3 sticky bottom-0 bg-white p-4 border-t rounded-lg">
         <Button
-          onClick={onShare}
+          onClick={handleShareClick}
           disabled={isLoading || credential.status !== 'active'}
           className="flex items-center gap-2"
         >
@@ -219,6 +294,17 @@ export const CredentialDetail: React.FC<CredentialDetailProps> = ({
           {copied ? 'Copied!' : 'Copy ID'}
         </Button>
       </div>
+
+      {/* Share Modal */}
+      <ShareCredentialModal
+        open={shareModalOpen}
+        credentialId={credential.credential_id}
+        credentialType={credential.credential_type || 'Credential'}
+        onClose={() => setShareModalOpen(false)}
+        onSuccess={() => {
+          setShareModalOpen(false);
+        }}
+      />
     </div>
   );
 };

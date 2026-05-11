@@ -22,14 +22,25 @@ export default function ActivityScreen() {
         setSelectedFilter,
         loadActivities,
         getTypeLabel,
+        getPresentationStatusColor,
         filtered,
         activityTypes,
-        requestHistory
+        requestHistory,
+        presentationHistory
     } = useActivity();
 
     useFocusEffect(
         React.useCallback(() => { loadActivities(); }, [])
     );
+
+    const getPresentationStatusLabel = (status: string): string => {
+        return ({
+            pending: 'Pending',
+            verified: 'Verified',
+            failed: 'Failed',
+            expired: 'Expired',
+        }[status] ?? status);
+    };
 
     return (
         <ScreenBackground>
@@ -68,6 +79,15 @@ export default function ActivityScreen() {
                         >
                             <Text style={[styles.tabText, { color: activeTab === 'requests' ? theme.colors.primary : theme.colors.textSubtle }]}>
                                 REQUESTS ({requestHistory.length})
+                            </Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                            style={[styles.tab, activeTab === 'presentations' && { borderBottomColor: theme.colors.primary }]}
+                            onPress={() => setActiveTab('presentations')}
+                        >
+                            <Text style={[styles.tabText, { color: activeTab === 'presentations' ? theme.colors.primary : theme.colors.textSubtle }]}>
+                                PRESENTATIONS ({presentationHistory.length})
                             </Text>
                         </TouchableOpacity>
                     </View>
@@ -133,6 +153,49 @@ export default function ActivityScreen() {
                                                 {request.created_at && (
                                                     <Text style={[styles.requestTime, { color: theme.colors.textSubtle }]}>
                                                         {new Date(request.created_at).toLocaleDateString()}
+                                                    </Text>
+                                                )}
+                                            </View>
+                                        </View>
+                                    </FadeInSection>
+                                ))}
+                            </View>
+                        )}
+                    </View>
+                ) : activeTab === 'presentations' ? (
+                    <View style={{ paddingHorizontal: 24 }}>
+                        {presentationHistory.length === 0 ? (
+                            <EmptyState icon="share-social-outline" title="No presentations" subtitle="Your shared credentials will appear here" />
+                        ) : (
+                            <View style={styles.timeline}>
+                                {presentationHistory.map((presentation, index) => (
+                                    <FadeInSection key={presentation.id} delay={150 + index * 50}>
+                                        <View style={[styles.requestItem, { borderColor: theme.colors.border, backgroundColor: theme.colors.surface }]}>
+                                            <View style={[styles.requestIcon, { backgroundColor: theme.colors.surfaceSubtle }]}>
+                                                <Ionicons
+                                                    name={presentation.status === 'verified' ? 'checkmark-circle' : presentation.status === 'pending' ? 'ellipsis-horizontal-circle' : 'close-circle'}
+                                                    size={20}
+                                                    color={getPresentationStatusColor(presentation.status)}
+                                                />
+                                            </View>
+                                            <View style={{ flex: 1 }}>
+                                                <Text style={[styles.requestTitle, { color: theme.colors.text }]}>
+                                                    {presentation.credential_type || 'Credential Presentation'}
+                                                </Text>
+                                                <Text style={[styles.requestStatus, { color: theme.colors.textSubtle }]}>
+                                                    <Text style={{ color: getPresentationStatusColor(presentation.status), fontWeight: '700' }}>
+                                                        {getPresentationStatusLabel(presentation.status).toUpperCase()}
+                                                    </Text>
+                                                    {presentation.verifier_org_name && (
+                                                        <Text style={{ color: theme.colors.textSubtle }}>
+                                                            {' • '}{presentation.verifier_org_name}
+                                                        </Text>
+                                                    )}
+                                                </Text>
+                                                {presentation.created_at && (
+                                                    <Text style={[styles.requestTime, { color: theme.colors.textSubtle }]}>
+                                                        {new Date(presentation.created_at).toLocaleDateString()}
+                                                        {presentation.disclosed_claims_count ? ` • ${presentation.disclosed_claims_count} fields` : ''}
                                                     </Text>
                                                 )}
                                             </View>

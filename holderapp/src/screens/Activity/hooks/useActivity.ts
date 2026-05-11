@@ -3,28 +3,65 @@ import { useState } from 'react';
 import { Activity, activityService } from '../../../services/activity';
 import type { HolderRequestHistoryItem } from '../../../services/api/types';
 import { credentialRequestService } from '../../../services/credentialRequest';
+import { presentationService } from '../../../services/presentation';
+
+export interface PresentationHistoryItem {
+    id: string;
+    credential_type?: string;
+    status: 'pending' | 'verified' | 'failed' | 'expired' | string;
+    created_at: string;
+    disclosed_claims_count?: number;
+    verifier_org_name?: string;
+    verification_result?: {
+        is_valid: boolean;
+        verified_at?: string;
+        error?: string;
+    };
+}
 
 export function useActivity() {
     const [activities, setActivities] = useState<Activity[]>([]);
     const [requestHistory, setRequestHistory] = useState<HolderRequestHistoryItem[]>([]);
+    const [presentationHistory, setPresentationHistory] = useState<PresentationHistoryItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [activeTab, setActiveTab] = useState<'activities' | 'requests'>('activities');
+    const [activeTab, setActiveTab] = useState<'activities' | 'requests' | 'presentations'>('activities');
     const [selectedFilter, setSelectedFilter] = useState<Activity['type'] | 'all'>('all');
 
     const loadActivities = async () => {
         setIsLoading(true);
         try {
-            const [acts, history] = await Promise.all([
+            const [acts, history, presentations] = await Promise.all([
                 activityService.getActivities(),
-                credentialRequestService.listRequestHistory()
+                credentialRequestService.listRequestHistory(),
+                loadPresentationHistory()
             ]);
             setActivities(acts);
             setRequestHistory(history);
+            setPresentationHistory(presentations);
         } catch {
             setActivities([]);
             setRequestHistory([]);
+            setPresentationHistory([]);
         } finally {
             setIsLoading(false);
+        }
+    };
+
+    const loadPresentationHistory = async (): Promise<PresentationHistoryItem[]> => {
+        try {
+            const { presentations } = await presentationService.listPresentationHistory(1, 50);
+            return presentations.map((p: any) => ({
+                id: p.id,
+                credential_type: p.credential_type || p.type,
+                status: p.status || 'pending',
+                created_at: p.created_at,
+                disclosed_claims_count: p.disclosed_claims_count || 0,
+                verifier_org_name: p.verifier_org_name,
+                verification_result: p.verification_result,
+            }));
+        } catch (error) {
+            console.warn('[useActivity] Failed to load presentation history:', error);
+            return [];
         }
     };
 
@@ -52,6 +89,16 @@ export function useActivity() {
         }
     };
 
+    const getPresentationStatusColor = (status: string): string => {
+        switch (status) {
+            case 'verified': return appTheme.colors.success;
+            case 'pending': return appTheme.colors.warning;
+            case 'failed':
+            case 'expired': return appTheme.colors.danger;
+            default: return appTheme.colors.textSubtle;
+        }
+    };
+
     const filtered = selectedFilter === 'all' 
         ? activities 
         : activities.filter((a) => a.type === selectedFilter);
@@ -72,7 +119,8 @@ export function useActivity() {
 
     return {
         activities, 
-        requestHistory, 
+        requestHistory,
+        presentationHistory,
         isLoading, 
         activeTab,
         setActiveTab,
@@ -80,7 +128,8 @@ export function useActivity() {
         setSelectedFilter,
         loadActivities, 
         getTypeLabel, 
-        getTypeColor, 
+        getTypeColor,
+        getPresentationStatusColor,
         filtered, 
         activityTypes
     };

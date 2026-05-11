@@ -1,69 +1,132 @@
-import { baseClient } from '@/core/api/baseClient';
-import { Template, CreateTemplatePayload, TemplateFilters } from './templates.types';
+/**
+ * Issuer Template Management API Service
+ */
 
-export const templatesApi = {
-  /**
-   * Get all templates with optional filters
-   * Filters by organization_id to show only templates for the issuer's organization
-   * GET /api/issuer/templates/
-   */
-  getTemplates: async (filters?: TemplateFilters): Promise<Template[]> => {
-    const params = new URLSearchParams();
-    if (filters?.organization_id) params.append('organization_id', filters.organization_id);
-    if (filters?.type_id) params.append('type_id', filters.type_id);
-    if (filters?.option_id) params.append('option_id', filters.option_id);
-    if (filters?.is_active !== undefined) params.append('is_active', String(filters.is_active));
-    const query = params.toString() ? `?${params.toString()}` : '';
-    
-    const response = await baseClient.get<any>(`/issuer/templates/${query}`);
-    return response.data.results || response.data || [];
-  },
+import { baseClient } from '@/core/api';
+import type {
+  CredentialTemplate,
+  TemplatePreview,
+  BulkUploadValidation,
+  BulkUploadResult,
+  PaginatedResponse
+} from './templates.types';
 
+class TemplatesApi {
   /**
-   * Get template by ID
-   * GET /api/issuer/templates/{id}/
+   * List templates for issuer
    */
-  getTemplate: async (id: string): Promise<Template> => {
-    const response = await baseClient.get<Template>(`/issuer/templates/${id}/`);
+  async listTemplates(page = 1): Promise<PaginatedResponse<CredentialTemplate>> {
+    const response = await baseClient.get<PaginatedResponse<CredentialTemplate>>(
+      '/issuer/templates/',
+      { params: { page } }
+    );
     return response.data;
-  },
+  }
 
   /**
    * Create a new template
-   * POST /api/issuer/templates/
    */
-  createTemplate: async (payload: CreateTemplatePayload): Promise<Template> => {
-    const response = await baseClient.post<Template>('/issuer/templates/', payload);
+  async createTemplate(data: {
+    credential_type_id: string;
+    credential_option_id?: string | null;
+    schema_json: Record<string, any>;
+    version?: number;
+  }): Promise<CredentialTemplate> {
+    const response = await baseClient.post<CredentialTemplate>('/issuer/templates/', data);
     return response.data;
-  },
+  }
 
   /**
-   * Update a template
-   * PUT /api/issuer/templates/{id}/
+   * Get template detail
    */
-  updateTemplate: async (id: string, payload: Partial<CreateTemplatePayload>): Promise<Template> => {
-    const response = await baseClient.put<Template>(`/issuer/templates/${id}/`, payload);
+  async getTemplate(templateId: string): Promise<CredentialTemplate> {
+    const response = await baseClient.get<CredentialTemplate>(`/issuer/templates/${templateId}/`);
     return response.data;
-  },
+  }
 
   /**
-   * Toggle template status (active/inactive)
-   * PATCH /api/issuer/templates/{id}/status/
+   * Update template
    */
-  toggleTemplateStatus: async (id: string, isActive: boolean): Promise<Template> => {
-    const response = await baseClient.patch<Template>(
-      `/issuer/templates/${id}/status/`,
-      { is_active: isActive }
+  async updateTemplate(
+    templateId: string,
+    data: Partial<CredentialTemplate>
+  ): Promise<CredentialTemplate> {
+    const response = await baseClient.put<CredentialTemplate>(
+      `/issuer/templates/${templateId}/`,
+      data
     );
     return response.data;
-  },
+  }
 
   /**
-   * Delete a template
-   * DELETE /api/issuer/templates/{id}/
+   * Deactivate template
    */
-  deleteTemplate: async (id: string): Promise<{ message: string }> => {
-    const response = await baseClient.delete<{ message: string }>(`/issuer/templates/${id}/`);
+  async deactivateTemplate(templateId: string): Promise<{ message: string }> {
+    const response = await baseClient.delete<{ message: string }>(
+      `/issuer/templates/${templateId}/`
+    );
     return response.data;
-  },
-};
+  }
+
+  /**
+   * Preview template with sample data
+   */
+  async previewTemplate(
+    templateId: string,
+    sampleData: Record<string, any>
+  ): Promise<TemplatePreview> {
+    const response = await baseClient.post<TemplatePreview>(
+      `/issuer/templates/${templateId}/preview/`,
+      { sample_data: sampleData }
+    );
+    return response.data;
+  }
+
+  /**
+   * Validate CSV format before upload
+   */
+  async validateCsv(
+    csvFile: File,
+    templateId: string
+  ): Promise<BulkUploadValidation> {
+    const formData = new FormData();
+    formData.append('csv_file', csvFile);
+    formData.append('template_id', templateId);
+
+    const response = await baseClient.post<BulkUploadValidation>(
+      '/issuer/bulk/validate/',
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  }
+
+  /**
+   * Upload CSV for bulk credential issuance
+   */
+  async uploadCsv(
+    csvFile: File,
+    templateId: string
+  ): Promise<BulkUploadResult> {
+    const formData = new FormData();
+    formData.append('csv_file', csvFile);
+    formData.append('template_id', templateId);
+
+    const response = await baseClient.post<BulkUploadResult>(
+      '/issuer/bulk/upload/',
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  }
+}
+
+export const templatesApi = new TemplatesApi();

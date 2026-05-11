@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { useAuth } from '@/core/auth/useAuth';
-import { useTemplates } from '@/modules/issuer/features/templates/templates.hook';
+import { 
+  useTemplates,
+  useCreateTemplate,
+  useUpdateTemplate,
+  useDeactivateTemplate
+} from '@/modules/issuer/features/templates/templates.hook';
 import { useCredentialTypes } from '@/modules/issuer/features/credential-types/credential-types.hook';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -16,9 +21,31 @@ import { SchemaFieldBuilder } from '@/shared/components/SchemaFieldBuilder';
 
 export function IssuerTemplatesPage() {
   const { user } = useAuth();
-  const organizationId = user?.organization_id ? String(user.organization_id) : undefined;
-  const { templates, isLoading, toggleStatus, deleteTemplate, createTemplate, updateTemplate } = useTemplates({ organization_id: organizationId });
-  const { credentialTypes } = useCredentialTypes(organizationId);
+  const { data: templatesData, isLoading } = useTemplates();
+  const { credentialTypes } = useCredentialTypes(user?.organization_id ? String(user.organization_id) : undefined);
+  const createTemplateMutation = useCreateTemplate();
+  const updateTemplateMutation = useUpdateTemplate();
+  const deactivateTemplateMutation = useDeactivateTemplate();
+  
+  const templates = templatesData?.results || [];
+  
+  const deleteTemplate = async (id: string) => {
+    await deactivateTemplateMutation.mutateAsync(id);
+  };
+  
+  const toggleStatus = async (id: string, isActive: boolean) => {
+    if (!isActive) {
+      await deactivateTemplateMutation.mutateAsync(id);
+    }
+  };
+  
+  const createTemplate = async (data: any) => {
+    await createTemplateMutation.mutateAsync(data);
+  };
+  
+  const updateTemplate = async (id: string, data: any) => {
+    await updateTemplateMutation.mutateAsync({ templateId: id, data });
+  };
   const [search, setSearch] = useState('');
   const [viewOpen, setViewOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
@@ -50,25 +77,12 @@ export function IssuerTemplatesPage() {
 
   const handleCreate = async () => {
     if (!form.name || !form.credential_type_id) return toast.error('Name and type are required');
-    const storedUserStr = localStorage.getItem('user');
-    let currentOrgId = '';
-    if (storedUserStr) {
-      try {
-        const u = JSON.parse(storedUserStr);
-        currentOrgId = u.organization_id || '';
-      } catch (e) {}
-    }
-    if (!currentOrgId) {
-      return toast.error('Organization ID not found in session for creating template');
-    }
     setSaving(true);
     try {
       await createTemplate({
-        organization_id: currentOrgId,
         credential_type_id: form.credential_type_id,
-        name: form.name,
-        version: form.version,
-        schema: schema
+        schema_json: schema,
+        version: parseInt(form.version) || 1
       });
       toast.success('Template created');
       setCreateOpen(false);
@@ -85,11 +99,9 @@ export function IssuerTemplatesPage() {
     setSaving(true);
     try {
       await updateTemplate(selected.id, {
-        name: form.name,
-        description: form.description,
         credential_type_id: form.credential_type_id,
-        version: form.version,
-        schema: schema,
+        schema_json: schema,
+        version: parseInt(form.version) || 1
       });
       toast.success('Template updated');
       setEditOpen(false);

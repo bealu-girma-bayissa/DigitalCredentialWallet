@@ -10,6 +10,7 @@ import type { Credential } from '../../../services/api/types';
 import { formatClaimValue, getCredentialClaimSections, humanizeKey } from '../../../utils/uiHelpers';
 import { styles } from '../styles';
 import { ProfessionalCredentialCard } from './ProfessionalCredentialCard';
+import { ShareCredentialModal } from './ShareCredentialModal';
 
 interface CredentialDetailsModalProps {
     visible: boolean;
@@ -21,6 +22,9 @@ interface CredentialDetailsModalProps {
 export function CredentialDetailsModal({ visible, credential, onClose, onShare }: CredentialDetailsModalProps) {
     const [resolvedCredential, setResolvedCredential] = useState<Credential | DecentralizedCredential | null>(null);
     const [renderSvg, setRenderSvg] = useState<string | null>(null);
+    const [verificationStatus, setVerificationStatus] = useState<any>(null);
+    const [walletInfo, setWalletInfo] = useState<any>(null);
+    const [shareModalVisible, setShareModalVisible] = useState(false);
 
     useEffect(() => {
         let mounted = true;
@@ -29,6 +33,8 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
             if (!visible || !credential) {
                 setResolvedCredential(null);
                 setRenderSvg(null);
+                setVerificationStatus(null);
+                setWalletInfo(null);
                 return;
             }
 
@@ -47,6 +53,19 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                 if (!mounted) return;
                 if (detail) setResolvedCredential(detail);
                 setRenderSvg(svg);
+
+                // Load wallet binding and verification status
+                if ('wallet_id' in detail) {
+                    setWalletInfo({
+                        wallet_id: detail.wallet_id,
+                        bound_at: detail.created_at,
+                    });
+                }
+
+                // Load verification status if available
+                if ('verification_status' in detail) {
+                    setVerificationStatus(detail.verification_status);
+                }
             } catch {
                 if (!mounted) return;
                 setRenderSvg(null);
@@ -117,6 +136,58 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                             </View>
                         </View>
 
+                        {/* Wallet Binding Info */}
+                        {walletInfo && (
+                            <View style={styles.detailSection}>
+                                <Text style={styles.sectionLabel}>Wallet Binding</Text>
+                                <View style={[styles.claimsCard, { backgroundColor: appTheme.colors.surfaceSubtle }]}>
+                                    <View style={styles.claimRow}>
+                                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                            <Ionicons name="wallet" size={16} color={appTheme.colors.primary} />
+                                            <Text style={styles.claimKey}>Bound to Wallet</Text>
+                                        </View>
+                                        <Ionicons name="checkmark-circle" size={16} color={appTheme.colors.success} />
+                                    </View>
+                                    <View style={[styles.claimRow, { borderBottomWidth: 0 }]}>
+                                        <Text style={styles.claimKey}>Bound At</Text>
+                                        <Text style={styles.claimValue}>
+                                            {walletInfo.bound_at ? new Date(walletInfo.bound_at).toLocaleDateString() : 'Unknown'}
+                                        </Text>
+                                    </View>
+                                </View>
+                            </View>
+                        )}
+
+                        {/* Verification Status */}
+                        {verificationStatus && (
+                            <View style={styles.detailSection}>
+                                <Text style={styles.sectionLabel}>Verification Status</Text>
+                                <View style={[styles.claimsCard, { backgroundColor: appTheme.colors.surfaceSubtle }]}>
+                                    <View style={styles.claimRow}>
+                                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                            <Ionicons 
+                                                name={verificationStatus.is_valid ? 'checkmark-circle' : 'close-circle'} 
+                                                size={16} 
+                                                color={verificationStatus.is_valid ? appTheme.colors.success : appTheme.colors.danger} 
+                                            />
+                                            <Text style={styles.claimKey}>Signature Valid</Text>
+                                        </View>
+                                        <Text style={[styles.claimValue, { color: verificationStatus.is_valid ? appTheme.colors.success : appTheme.colors.danger }]}>
+                                            {verificationStatus.is_valid ? 'Yes' : 'No'}
+                                        </Text>
+                                    </View>
+                                    {verificationStatus.verified_at && (
+                                        <View style={[styles.claimRow, { borderBottomWidth: 0 }]}>
+                                            <Text style={styles.claimKey}>Verified At</Text>
+                                            <Text style={styles.claimValue}>
+                                                {new Date(verificationStatus.verified_at).toLocaleDateString()}
+                                            </Text>
+                                        </View>
+                                    )}
+                                </View>
+                            </View>
+                        )}
+
                         {isDecentralized ? (
                             <ProfessionalCredentialCard credential={activeCredential as DecentralizedCredential} />
                         ) : (
@@ -164,7 +235,7 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                         <View style={styles.modalActions}>
                             <Button
                                 title="Share Credential"
-                                onPress={() => { onClose(); onShare(activeCredential); }}
+                                onPress={() => { setShareModalVisible(true); onShare(activeCredential); }}
                                 variant="primary"
                                 fullWidth
                                 size="lg"
@@ -173,6 +244,17 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                     </ScrollView>
                 </View>
             </View>
+
+            {/* Share Modal */}
+            <ShareCredentialModal
+                visible={shareModalVisible}
+                credentialId={activeCredential?.id || ''}
+                credentialType={typeLabel}
+                onClose={() => setShareModalVisible(false)}
+                onSuccess={() => {
+                    setShareModalVisible(false);
+                }}
+            />
         </Modal>
     );
 }

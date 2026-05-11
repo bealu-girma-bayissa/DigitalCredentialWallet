@@ -52,7 +52,7 @@ export function ErrorProvider({ children }: { children: React.ReactNode }) {
 
       // Don't show technical popups for these error types
       // These should be handled by in-page state or silent retries
-      const silentErrorTypes = ['network', 'offline', 'timeout', 'auth'];
+      const silentErrorTypes = ['network', 'offline', 'timeout', 'authentication'];
       
       if (isBackground || silentErrorTypes.includes(friendlyError.category)) {
         logError(error, context);
@@ -105,7 +105,7 @@ export function ErrorProvider({ children }: { children: React.ReactNode }) {
     
     // Determine log level based on error type
     const friendlyError = toUserFriendlyError(error, context);
-    const silentErrorTypes = ['network', 'offline', 'timeout', 'auth'];
+    const silentErrorTypes = ['network', 'offline', 'timeout', 'authentication'];
     
     // Log to console in development
     if (__DEV__) {

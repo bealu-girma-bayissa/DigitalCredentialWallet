@@ -36,6 +36,11 @@ class IssuanceService:
         """Validate claims, sign credential, and save Credential + claim indexes."""
         if not organization.is_active:
             raise ValueError("Organization is inactive.")
+        
+        # Resolve holder's active wallet for binding
+        wallet = self._resolve_holder_wallet(holder)
+        if not wallet:
+            raise ValueError("Holder does not have an active wallet.")
 
         # Check organization type authorization
         # Only enforce if the credential type has a specific restriction
@@ -178,6 +183,7 @@ class IssuanceService:
         credential = Credential.objects.create(
             holder_did=holder_did,
             issuer_did=issuer_did,
+            wallet=wallet,  # Bind credential to wallet
             organization=organization,
             issued_by_user=issuer,
             credential_type=credential_type,
@@ -205,6 +211,22 @@ class IssuanceService:
         if did is None:
             raise ValueError("Holder does not have an active DID.")
         return did.did
+
+    def _resolve_holder_wallet(self, holder):
+        """Resolve holder's active wallet for credential binding."""
+        from identity.models import Wallet
+
+        wallet = Wallet.objects.filter(user=holder, is_active=True).first()
+        if not wallet:
+            raise ValueError("Holder does not have an active wallet.")
+        
+        # Verify wallet has at least one active DID
+        from identity.models import DID
+        has_did = DID.objects.filter(wallet=wallet).exists()
+        if not has_did:
+            raise ValueError("Holder's wallet does not have an active DID.")
+        
+        return wallet
 
     def _fetch_verified_identity_claims(self, holder) -> dict[str, Any]:
         """Fetch the full holder profile from Identity Module using National ID link."""

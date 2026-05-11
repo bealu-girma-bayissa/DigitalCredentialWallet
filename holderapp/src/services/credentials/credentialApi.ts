@@ -99,7 +99,7 @@ class CredentialApi {
         this.apiClient = new ApiClient(config);
     }
 
-    async listCredentials(status?: CredentialStatus, page: number = 1, pageSize: number = 50): Promise<{ credentials: any[]; hasMore: boolean; total?: number }> {
+    async listCredentials(status?: CredentialStatus, page: number = 1, pageSize: number = 50, walletId?: string): Promise<{ credentials: any[]; hasMore: boolean; total?: number }> {
         const token = await authService.getToken();
         if (!token) {
           console.debug('[CredentialApi] No token available - offline or not authenticated');
@@ -107,11 +107,12 @@ class CredentialApi {
         }
 
         const statusParam = status ? `status=${status}&` : '';
+        const walletParam = walletId ? `wallet_id=${walletId}&` : '';
         const paginationParams = `page=${page}&page_size=${pageSize}`;
 
         const endpoints = [
-            `/credentials/holder/credentials/?${statusParam}${paginationParams}`,
-            `/credentials/?${statusParam}${paginationParams}`
+            `/credentials/holder/credentials/?${walletParam}${statusParam}${paginationParams}`,
+            `/credentials/?${walletParam}${statusParam}${paginationParams}`
         ];
 
         for (const path of endpoints) {
@@ -157,6 +158,10 @@ class CredentialApi {
         }
 
         return { credentials: [], hasMore: false };
+    }
+
+    async listWalletCredentials(walletId: string, status?: CredentialStatus, page: number = 1, pageSize: number = 50): Promise<{ credentials: any[]; hasMore: boolean; total?: number }> {
+        return this.listCredentials(status, page, pageSize, walletId);
     }
 
     async getCredential(id: string): Promise<any> {
@@ -345,7 +350,7 @@ class CredentialApi {
         
         const token = await authService.getToken();
         if (!token) {
-            // This is an auth error - create an ApiError-like error for proper handling
+            // This is an auth error - create an error that will be properly categorized
             const authError = new Error('AUTH_REQUIRED');
             (authError as any).status = 401;
             (authError as any).isAuthError = true;
@@ -494,6 +499,98 @@ class CredentialApi {
             if ('results' in response && Array.isArray(response.results)) return response.results;
         }
         return [];
+    }
+
+    /**
+     * List presentation history for the authenticated holder
+     */
+    async listPresentationHistory(page: number = 1, pageSize: number = 50): Promise<{ presentations: any[]; hasMore: boolean; total?: number }> {
+        const token = await authService.getToken();
+        if (!token) {
+            console.debug('[CredentialApi] No token available - offline');
+            return { presentations: [], hasMore: false };
+        }
+
+        try {
+            const response = await this.apiClient.get<any>(
+                `/presentations/?page=${page}&page_size=${pageSize}`,
+                token
+            );
+
+            if (response && typeof response === 'object') {
+                if ('results' in response && Array.isArray(response.results)) {
+                    return {
+                        presentations: response.results,
+                        hasMore: !!response.next,
+                        total: response.count,
+                    };
+                }
+                if ('data' in response && Array.isArray(response.data)) {
+                    return {
+                        presentations: response.data,
+                        hasMore: response.has_more || false,
+                        total: response.total,
+                    };
+                }
+            }
+
+            if (Array.isArray(response)) {
+                return {
+                    presentations: response,
+                    hasMore: false,
+                    total: response.length,
+                };
+            }
+        } catch (error) {
+            const friendly = ErrorService.toUserFriendlyError(error, 'listPresentationHistory');
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn('[CredentialApi] Error listing presentations:', friendly.message);
+            }
+        }
+
+        return { presentations: [], hasMore: false };
+    }
+
+    /**
+     * Get presentation details by ID
+     */
+    async getPresentation(presentationId: string): Promise<any> {
+        const token = await authService.getToken();
+        if (!token) {
+            console.debug('[CredentialApi] No token available - offline');
+            return null;
+        }
+
+        try {
+            return await this.apiClient.get(`/presentations/${presentationId}/`, token);
+        } catch (error) {
+            const friendly = ErrorService.toUserFriendlyError(error, `getPresentation ${presentationId}`);
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn(`[CredentialApi] Failed to fetch presentation ${presentationId}:`, friendly.message);
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Get verification result for a presentation
+     */
+    async getVerificationResult(presentationId: string): Promise<any> {
+        const token = await authService.getToken();
+        if (!token) {
+            console.debug('[CredentialApi] No token available - offline');
+            return null;
+        }
+
+        try {
+            return await this.apiClient.get(`/presentations/${presentationId}/verification-result/`, token);
+        } catch (error) {
+            const friendly = ErrorService.toUserFriendlyError(error, `getVerificationResult ${presentationId}`);
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn(`[CredentialApi] Failed to fetch verification result:`, friendly.message);
+            }
+            return null;
+        }
     }
 }
 

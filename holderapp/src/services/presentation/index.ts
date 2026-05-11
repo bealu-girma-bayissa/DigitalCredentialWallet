@@ -17,6 +17,17 @@ class PresentationService {
     }
 
     /**
+     * List presentation history with pagination
+     */
+    async listPresentationHistory(page: number = 1, pageSize: number = 50): Promise<{ presentations: Presentation[]; hasMore: boolean; total?: number }> {
+        try {
+            return await presentationApi.listPresentationHistory(page, pageSize);
+        } catch (error) {
+            throw error;
+        }
+    }
+
+    /**
      * Create a new presentation with selective disclosure
      */
     async createPresentation(
@@ -85,6 +96,18 @@ class PresentationService {
             return await presentationApi.getPresentation(id);
         } catch (error) {
             this.handleError(error, 'get presentation');
+            throw error;
+        }
+    }
+
+    /**
+     * Get verification result for a presentation
+     */
+    async getVerificationResult(presentationId: string): Promise<any> {
+        try {
+            return await presentationApi.getVerificationResult(presentationId);
+        } catch (error) {
+            this.handleError(error, 'get verification result');
             throw error;
         }
     }

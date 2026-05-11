@@ -105,7 +105,7 @@ export function useIssuance() {
           } catch (err) {
               const friendly = ErrorService.toUserFriendlyError(err, 'loadOrganizations');
               setError(friendly.message);
-              if (friendly.type !== 'offline' && friendly.type !== 'network') {
+              if (friendly.type !== 'offline' && friendly.type !== 'network' && friendly.type !== 'auth') {
                   showError(err, 'loadOrganizations');
               }
           } finally {
@@ -129,7 +129,7 @@ export function useIssuance() {
           } catch (err) {
               const friendly = ErrorService.toUserFriendlyError(err, 'loadCredentialTypes');
               setError(friendly.message);
-              if (friendly.type !== 'offline' && friendly.type !== 'network') {
+              if (friendly.type !== 'offline' && friendly.type !== 'network' && friendly.type !== 'auth') {
                   showError(err, 'loadCredentialTypes');
               }
           } finally {

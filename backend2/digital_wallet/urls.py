@@ -18,15 +18,16 @@ urlpatterns = [
     
     # JWT Token endpoints
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
-    path('api/auth/token/refresh/', TokenRefreshView.as_view(), name='auth_token_refresh'),
     
     # API endpoints
     path('api/', include('identity.urls')),
     path('api/organizations/', include('organizations.urls')),
+    path('api/dids/', include('dids.urls')),
     path('api/', include('credentials.urls')),
     path('api/verification/', include('verification.urls')),
-    path('api/verifications/', include('verification.urls')),  # Keep for backward compatibility
+    path('api/trust-registry/', include('trust_registry.urls')),
     path('api/audit-logs/', include('audit.urls')),
+    path('api/admin/', include('admin_portal.urls')),
     
     # API Documentation
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),

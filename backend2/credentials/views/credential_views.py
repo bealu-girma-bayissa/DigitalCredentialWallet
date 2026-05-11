@@ -179,6 +179,17 @@ class HolderCredentialListView(_HolderCredentialResponseMixin, generics.ListAPIV
 
     def list(self, request, *args, **kwargs):
         queryset = self.get_queryset()
+        
+        # Support wallet_id filtering for wallet-scoped queries
+        wallet_id = request.query_params.get("wallet_id")
+        if wallet_id:
+            queryset = queryset.filter(wallet_id=wallet_id)
+        
+        # Support status filtering
+        status = request.query_params.get("status")
+        if status:
+            queryset = queryset.filter(status=status)
+        
         data = []
         for credential in queryset:
             template_used = self._template_used(credential)
