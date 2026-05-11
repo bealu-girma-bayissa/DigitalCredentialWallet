@@ -1,12 +1,17 @@
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
-import { ChevronRight, ChevronLeft, Check, CheckCircle2 } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Check } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
-import baseClient from '@/core/api/baseClient';
+import { registrationApi } from '../../services/registration.api';
+import {
+  AccountCreationStep,
+  OrganizationDetailsStep,
+  UseCaseStep,
+  AuthorizationStep,
+  DocumentsStep,
+  ReviewStep,
+} from './steps';
 
 const steps = [
   { title: 'Account', description: 'Create your account' },
@@ -98,7 +103,7 @@ export function IssuerRegistrationDialog({ open, onOpenChange }: IssuerRegistrat
 
     setIsLoading(true);
     try {
-      const response = await baseClient.post('/organizations/register/account-creation/', {
+      const response = await registrationApi.createAccount({
         registration_role: 'issuer',
         email: accountData.email,
         full_name: accountData.full_name,
@@ -107,25 +112,21 @@ export function IssuerRegistrationDialog({ open, onOpenChange }: IssuerRegistrat
         organization_role: accountData.organization_role
       });
 
-      if (response.data.success) {
-        setUserId(response.data.data.user_id);
-        // Store the access token for authenticated requests
-        if (response.data.data.access_token) {
-          localStorage.setItem('authToken', response.data.data.access_token);
-          localStorage.setItem('auth_token', response.data.data.access_token);
+      if (response.success) {
+        setUserId(response.data.user_id);
+        if (response.data.access_token) {
+          localStorage.setItem('authToken', response.data.access_token);
+          localStorage.setItem('auth_token', response.data.access_token);
         }
         setCompletedSteps([...completedSteps, 1]);
-        setStep(2); // Skip OTP, go directly to organization
+        setStep(2);
         toast({ title: '✓ Account Created', description: 'Welcome! Let\'s set up your organization.' });
       } else {
-        const errorMsg = response.data.error || response.data.message || 'Failed to create account';
-        const errorField = response.data.field ? ` (${response.data.field})` : '';
-        console.error('Account creation error:', response.data);
-        toast({ title: 'Account Creation Failed', description: errorMsg + errorField, variant: 'destructive' });
+        const errorMsg = response.error || response.message || 'Failed to create account';
+        toast({ title: 'Account Creation Failed', description: errorMsg, variant: 'destructive' });
       }
     } catch (error: any) {
-      const errorMsg = error.response?.data?.error || error.response?.data?.message || error.message || 'Failed to create account';
-      console.error('Account creation exception:', error);
+      const errorMsg = error.response?.data?.error || error.message || 'Failed to create account';
       toast({ title: 'Connection Error', description: errorMsg, variant: 'destructive' });
     } finally {
       setIsLoading(false);
@@ -140,25 +141,22 @@ export function IssuerRegistrationDialog({ open, onOpenChange }: IssuerRegistrat
 
     setIsLoading(true);
     try {
-      console.log('Sending organization details:', orgData);
-      const response = await baseClient.post('/organizations/register/organization-details/', {
+      const response = await registrationApi.submitOrgDetails({
         user_id: userId,
         ...orgData
       });
 
-      if (response.data.success) {
-        setOrganizationId(response.data.data.organization_id);
+      if (response.success) {
+        setOrganizationId(response.data.organization_id);
         setCompletedSteps([...completedSteps, 2]);
         setStep(3);
         toast({ title: 'Success', description: 'Organization details saved' });
       } else {
-        const errorMsg = response.data.error || response.data.message || 'Failed to save organization details';
-        console.error('Organization details error:', response.data);
+        const errorMsg = response.error || response.message || 'Failed to save organization details';
         toast({ title: 'Error', description: errorMsg, variant: 'destructive' });
       }
     } catch (error: any) {
-      const errorMsg = error.response?.data?.error || error.response?.data?.message || error.message || 'Failed to save organization details';
-      console.error('Organization details exception:', error);
+      const errorMsg = error.response?.data?.error || error.message || 'Failed to save organization details';
       toast({ title: 'Error', description: errorMsg, variant: 'destructive' });
     } finally {
       setIsLoading(false);
@@ -173,23 +171,21 @@ export function IssuerRegistrationDialog({ open, onOpenChange }: IssuerRegistrat
 
     setIsLoading(true);
     try {
-      const response = await baseClient.post('/organizations/register/use-case/', {
+      const response = await registrationApi.submitUseCase({
         user_id: userId,
         organization_id: organizationId,
         ...useCaseData
       });
 
-      if (response.data.success) {
+      if (response.success) {
         setStep(4);
         toast({ title: 'Success', description: 'Use case saved' });
       } else {
-        const errorMsg = response.data.error || response.data.message || 'Failed to save use case';
-        console.error('Use case error:', response.data);
+        const errorMsg = response.error || response.message || 'Failed to save use case';
         toast({ title: 'Error', description: errorMsg, variant: 'destructive' });
       }
     } catch (error: any) {
-      const errorMsg = error.response?.data?.error || error.response?.data?.message || error.message || 'Failed to save use case';
-      console.error('Use case exception:', error);
+      const errorMsg = error.response?.data?.error || error.message || 'Failed to save use case';
       toast({ title: 'Error', description: errorMsg, variant: 'destructive' });
     } finally {
       setIsLoading(false);
