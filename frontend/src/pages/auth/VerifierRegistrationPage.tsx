@@ -7,6 +7,7 @@ import { useRegistrationForm } from '@/modules/auth/hooks/useRegistrationForm';
 import { registrationHandlers } from '@/modules/auth/services/registration.handlers';
 import { registrationApi } from '@/modules/auth/services/registration.api';
 import {
+  EmailVerificationStep,
   AccountCreationStep,
   OrganizationDetailsStep,
   UseCaseStep,
@@ -15,6 +16,7 @@ import {
 } from '@/modules/auth/components/RegistrationDialog/steps';
 
 const steps = [
+  { title: 'Email', description: 'Verify your email' },
   { title: 'Account', description: 'Create your account' },
   { title: 'Organization', description: 'Organization info' },
   { title: 'Use Case', description: 'Define use case' },
@@ -27,6 +29,8 @@ export const VerifierRegistrationPage: React.FC = () => {
   const {
     state,
     updateAccountData,
+    setVerificationEmail,
+    setEmailVerified,
     updateOrgData,
     updateUseCaseData,
     setIsAuthorized,
@@ -57,6 +61,14 @@ export const VerifierRegistrationPage: React.FC = () => {
     fetchOrgTypes();
   }, [setOrgTypes, setOrgTypesLoading]);
 
+  const handleEmailVerified = (verifiedEmail: string) => {
+    setVerificationEmail(verifiedEmail);
+    updateAccountData({ email: verifiedEmail });
+    setEmailVerified(true);
+    setStep(2);
+    showToast('✓ Email Verified', 'Great! Now let\'s create your account.');
+  };
+
   const handleAccountCreation = async () => {
     setIsLoading(true);
     try {
@@ -66,7 +78,7 @@ export const VerifierRegistrationPage: React.FC = () => {
       if (data.access_token) {
         localStorage.setItem('authToken', data.access_token);
       }
-      setStep(2);
+      setStep(3);
       showToast('✓ Account Created', 'Welcome! Let\'s set up your organization.');
     } catch (error: any) {
       console.error('Account creation error:', error);
@@ -81,7 +93,7 @@ export const VerifierRegistrationPage: React.FC = () => {
     try {
       const data = await registrationHandlers.handleOrganizationDetails(state.userId, state.orgData);
       setOrganizationId(data.organization_id);
-      setStep(3);
+      setStep(4);
       showToast('Success', 'Organization details saved');
     } catch (error: any) {
       showToast('Error', error.message, 'destructive');
@@ -94,7 +106,7 @@ export const VerifierRegistrationPage: React.FC = () => {
     setIsLoading(true);
     try {
       await registrationHandlers.handleUseCaseSubmit(state.userId, state.organizationId, state.useCaseData);
-      setStep(4);
+      setStep(5);
       showToast('Success', 'Use case saved');
     } catch (error: any) {
       showToast('Error', error.message, 'destructive');
@@ -112,7 +124,7 @@ export const VerifierRegistrationPage: React.FC = () => {
         state.isAuthorized,
         state.accountData.organization_role
       );
-      setStep(5);
+      setStep(6);
       showToast('Success', 'Authorization confirmed');
     } catch (error: any) {
       showToast('Error', error.message, 'destructive');
@@ -137,11 +149,12 @@ export const VerifierRegistrationPage: React.FC = () => {
   };
 
   const handleContinue = async () => {
-    if (state.step === 1) await handleAccountCreation();
-    else if (state.step === 2) await handleOrganizationDetails();
-    else if (state.step === 3) await handleUseCaseSubmit();
-    else if (state.step === 4) await handleAuthorizationConfirm();
-    else if (state.step === 5) await handleApplicationSubmit();
+    if (state.step === 1) return; // Email verification handled by EmailVerificationStep
+    else if (state.step === 2) await handleAccountCreation();
+    else if (state.step === 3) await handleOrganizationDetails();
+    else if (state.step === 4) await handleUseCaseSubmit();
+    else if (state.step === 5) await handleAuthorizationConfirm();
+    else if (state.step === 6) await handleApplicationSubmit();
   };
 
   return (
@@ -177,6 +190,15 @@ export const VerifierRegistrationPage: React.FC = () => {
           </CardHeader>
           <CardContent className="space-y-6">
             {state.step === 1 && (
+              <EmailVerificationStep
+                email={state.verificationEmail}
+                onEmailChange={setVerificationEmail}
+                onVerified={handleEmailVerified}
+                isLoading={state.isLoading}
+              />
+            )}
+
+            {state.step === 2 && (
               <AccountCreationStep
                 data={state.accountData}
                 onChange={updateAccountData}
@@ -184,7 +206,7 @@ export const VerifierRegistrationPage: React.FC = () => {
               />
             )}
 
-            {state.step === 2 && (
+            {state.step === 3 && (
               <OrganizationDetailsStep
                 data={state.orgData}
                 onChange={updateOrgData}
@@ -194,21 +216,21 @@ export const VerifierRegistrationPage: React.FC = () => {
               />
             )}
 
-            {state.step === 3 && (
+            {state.step === 4 && (
               <UseCaseStep
                 data={state.useCaseData}
                 onChange={updateUseCaseData}
               />
             )}
 
-            {state.step === 4 && (
+            {state.step === 5 && (
               <AuthorizationStep
                 isAuthorized={state.isAuthorized}
                 onChange={setIsAuthorized}
               />
             )}
 
-            {state.step === 5 && (
+            {state.step === 6 && (
               <ReviewStep organizationName={state.orgData.organization_name} />
             )}
           </CardContent>
@@ -220,9 +242,9 @@ export const VerifierRegistrationPage: React.FC = () => {
             <CardContent className="pt-6 flex gap-4">
               <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-gray-900 font-poppins mb-1">Automated Verification</p>
+                <p className="font-semibold text-gray-900 font-poppins mb-1">Verify Your Email</p>
                 <p className="text-sm text-gray-600 font-roboto">
-                  Register for full API access and automated credential verification workflows.
+                  We need to verify your email address to ensure secure access to your account.
                 </p>
               </div>
             </CardContent>
@@ -254,7 +276,15 @@ export const VerifierRegistrationPage: React.FC = () => {
             >
               Cancel
             </Button>
-            {state.step < 5 ? (
+            {state.step === 1 ? (
+              // Step 1 (Email verification) - button handled by EmailVerificationStep's onVerified callback
+              <Button
+                disabled={true}
+                className="bg-gray-300 cursor-not-allowed"
+              >
+                Verify Email First
+              </Button>
+            ) : state.step < 6 ? (
               <Button
                 onClick={handleContinue}
                 disabled={state.isLoading}

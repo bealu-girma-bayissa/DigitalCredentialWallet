@@ -1,3 +1,4 @@
+export { EmailVerificationStep } from './EmailVerificationStep';
 export { AccountCreationStep } from './AccountCreationStep';
 export { OrganizationDetailsStep } from './OrganizationDetailsStep';
 export { UseCaseStep } from './UseCaseStep';

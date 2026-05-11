@@ -4,6 +4,8 @@ import { useToast } from '@/components/ui/use-toast';
 const REGISTRATION_DRAFT_KEY = 'registration_form_draft';
 
 export interface RegistrationFormState {
+  verificationEmail: string;
+  emailVerified: boolean;
   accountData: {
     full_name: string;
     email: string;
@@ -35,6 +37,8 @@ export interface RegistrationFormState {
 }
 
 const DEFAULT_STATE: RegistrationFormState = {
+  verificationEmail: '',
+  emailVerified: false,
   accountData: {
     full_name: '',
     email: '',
@@ -95,6 +99,14 @@ export const useRegistrationForm = (initialStep: number = 1) => {
     setState(prev => ({ ...prev, accountData: { ...prev.accountData, ...data } }));
   }, []);
 
+  const setVerificationEmail = useCallback((email: string) => {
+    setState(prev => ({ ...prev, verificationEmail: email }));
+  }, []);
+
+  const setEmailVerified = useCallback((verified: boolean) => {
+    setState(prev => ({ ...prev, emailVerified: verified }));
+  }, []);
+
   const updateOrgData = useCallback((data: any) => {
     setState(prev => ({ ...prev, orgData: { ...prev.orgData, ...data } }));
   }, []);
@@ -138,7 +150,7 @@ export const useRegistrationForm = (initialStep: number = 1) => {
   // Auto-save registration state to localStorage
   useEffect(() => {
     saveDraftToStorage(state);
-  }, [state.accountData, state.orgData, state.useCaseData, state.isAuthorized, state.userId, state.organizationId, state.step]);
+  }, [state.accountData, state.orgData, state.useCaseData, state.isAuthorized, state.userId, state.organizationId, state.step, state.verificationEmail, state.emailVerified]);
 
   // Optionally add a function to clear the draft (after successful submission)
   const clearDraft = useCallback(() => {
@@ -153,6 +165,8 @@ export const useRegistrationForm = (initialStep: number = 1) => {
   return {
     state,
     updateAccountData,
+    setVerificationEmail,
+    setEmailVerified,
     updateOrgData,
     updateUseCaseData,
     setIsAuthorized,
