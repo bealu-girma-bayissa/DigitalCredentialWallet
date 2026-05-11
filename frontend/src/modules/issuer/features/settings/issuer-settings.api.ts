@@ -4,7 +4,7 @@
  * API methods for issuer settings, preferences, and security configurations.
  */
 
-import { apiClient } from '@/src/services/api';
+import { apiClient } from '@/services/api';
 
 export interface IssuerSettings {
   profile: {

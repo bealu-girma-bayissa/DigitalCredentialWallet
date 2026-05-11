@@ -8,15 +8,19 @@ import {
   RefreshCw,
   ArrowRight,
   TrendingUp,
-  BarChart3
+  BarChart3,
+  Settings
 } from 'lucide-react';
 import { useDashboard } from '@/modules/verifier/features/dashboard/dashboard.hook';
+import { useVerifierProfile } from '@/modules/verifier/features/profile';
+import { ProfileCard } from '@/modules/verifier/features/profile/components';
 import { Loader } from '@/shared/components/Loader';
 import { useNavigate } from 'react-router-dom';
 
 export function VerifierDashboardPage() {
   const navigate = useNavigate();
   const { stats, isLoading, reload } = useDashboard();
+  const { data: profile } = useVerifierProfile();
 
   const statCards = [
     {
@@ -230,6 +234,39 @@ export function VerifierDashboardPage() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Profile Section */}
+        {profile && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+            <div className="lg:col-span-2">
+              <ProfileCard profile={profile} onEdit={() => navigate('/verifier/settings')} />
+            </div>
+            <div>
+              <Card className="border-0 shadow-lg bg-gradient-to-br from-violet-600 to-purple-700 text-white">
+                <CardContent className="p-6">
+                  <div className="space-y-4">
+                    <div>
+                      <p className="text-sm text-violet-100 mb-2">Quick Actions</p>
+                      <Button
+                        onClick={() => navigate('/verifier/settings')}
+                        className="w-full bg-white text-violet-700 hover:bg-violet-50 font-semibold gap-2"
+                      >
+                        <Settings className="w-4 h-4" />
+                        Manage Settings
+                      </Button>
+                    </div>
+                    <div className="pt-4 border-t border-white/20">
+                      <p className="text-sm text-violet-100 mb-2">Need Help?</p>
+                      <p className="text-xs text-violet-200">
+                        Visit our documentation or contact support for assistance with API integration.
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

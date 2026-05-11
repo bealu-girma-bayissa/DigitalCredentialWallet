@@ -10,6 +10,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useShareAuthentication } from '../../hooks/useShareAuthentication';
 import { CredentialCard } from './components/CredentialCard';
 import { CredentialDetailsModal } from './components/CredentialDetailsModal';
+import { DownloadModal } from './components/DownloadModal';
 import { RequestModal } from './components/RequestModal';
 import { ShareModal } from './components/ShareModal';
 import { useCredentials } from './hooks/useCredentials';
@@ -33,6 +34,7 @@ export default function CredentialsScreen() {
     const [showDetailModal, setShowDetailModal] = useState(false);
     const [showRequestModal, setShowRequestModal] = useState(false);
     const [showShareModal, setShowShareModal] = useState(false);
+    const [showDownloadModal, setShowDownloadModal] = useState(false);
     const [activeFilter, setActiveFilter] = useState<'all' | 'ACTIVE' | 'REVOKED'>('all');
 
     const activeCount = credentials.filter((item) => item.status === 'ACTIVE').length;
@@ -64,6 +66,13 @@ export default function CredentialsScreen() {
          if (!authenticated) return;
          setSelectedCredential(credential);
          setShowShareModal(true);
+     };
+
+     const handleDownload = async (credential: any) => {
+         const authenticated = await authenticateBeforeShare();
+         if (!authenticated) return;
+         setSelectedCredential(credential);
+         setShowDownloadModal(true);
      };
 
      const filteredCredentials = useMemo(() => {
@@ -191,6 +200,12 @@ export default function CredentialsScreen() {
                 visible={showShareModal}
                 credential={selectedCredential}
                 onClose={() => setShowShareModal(false)}
+            />
+
+            <DownloadModal
+                visible={showDownloadModal}
+                credential={selectedCredential}
+                onClose={() => setShowDownloadModal(false)}
             />
 
             <RequestModal

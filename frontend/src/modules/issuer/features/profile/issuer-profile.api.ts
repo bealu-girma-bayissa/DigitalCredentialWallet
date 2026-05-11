@@ -1,4 +1,4 @@
-import { apiClient } from '@/src/services/api';
+import { apiClient } from '@/services/api';
 
 export interface IssuerProfile {
   id: string;

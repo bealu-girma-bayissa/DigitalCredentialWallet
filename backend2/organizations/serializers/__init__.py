@@ -42,3 +42,9 @@ from .issuer_notification_serializers import (
     IssuerNotificationListSerializer,
     IssuerNotificationMarkReadSerializer,
 )
+from .verifier_serializers import (
+    VerifierProfileSerializer,
+    VerifierProfileUpdateSerializer,
+    VerifierApiKeySerializer,
+    VerifierApiKeyCreateSerializer,
+)

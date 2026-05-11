@@ -385,6 +385,21 @@ export const styles = StyleSheet.create({
         marginLeft: 12,
         color: appTheme.colors.textSubtle,
     },
+    shareCodeBox: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        borderRadius: appTheme.radius.lg,
+        marginTop: 8,
+    },
+    copyCodeBtn: {
+        padding: 8,
+    },
+    qrActions: {
+        marginTop: 24,
+    },
     // Sharing Modal Styles
     modalContainer: {
         flex: 1,

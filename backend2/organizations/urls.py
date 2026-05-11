@@ -3,7 +3,7 @@ URL configuration for organizations app.
 """
 from django.urls import path
 from . import views
-from .views import admin_org_views, registration_views, issuer_profile_views, issuer_settings_views, issuer_notification_views
+from .views import admin_org_views, registration_views, issuer_profile_views, issuer_settings_views, issuer_notification_views, verifier_views
 
 urlpatterns = [
     # --- LANDING PAGES ---
@@ -116,4 +116,19 @@ urlpatterns = [
     path('issuer/notifications/<uuid:pk>/', issuer_notification_views.IssuerNotificationViewSet.as_view({
         'delete': 'destroy',
     }), name='issuer-notifications-delete'),
+    
+    # --- VERIFIER PROFILE ENDPOINTS ---
+    path('verifier/profile/', verifier_views.VerifierProfileViewSet.as_view({
+        'get': 'list',
+        'patch': 'partial_update',
+    }), name='verifier-profile'),
+    
+    path('verifier/api-keys/', verifier_views.VerifierProfileViewSet.as_view({
+        'post': 'create_api_key',
+        'get': 'list_api_keys',
+    }), name='verifier-api-keys'),
+    
+    path('verifier/api-keys/<uuid:key_id>/', verifier_views.VerifierProfileViewSet.as_view({
+        'delete': 'revoke_api_key',
+    }), name='verifier-api-key-revoke'),
 ]

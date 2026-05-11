@@ -4,7 +4,10 @@ import { notificationService } from '../notifications/notificationService';
 import { credentialApi, HolderCredentialDetail, HolderCredentialSummary, HolderRequestCatalogResponse } from './credentialApi';
 import { CredentialParser } from './credentialParser';
 import { CredentialStorage } from './credentialStorage';
+import { downloadService } from './downloadService';
 import { ICredentialParser, ICredentialStorage } from './types';
+
+export { downloadService } from './downloadService';
 
 export interface WalletSyncEvent {
     type: 'credentials-updated' | 'sync-error';
