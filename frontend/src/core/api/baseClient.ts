@@ -8,11 +8,14 @@ export const baseClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  withCredentials: true, // Enable sending cookies with requests
 });
 
-// Request Interceptor: Inject Auth Token
+// Request Interceptor: Inject Auth Token (from localStorage as fallback)
 baseClient.interceptors.request.use(
   (config) => {
+    // With httpOnly cookies, the browser automatically sends them
+    // This is just a fallback for localStorage tokens if cookies aren't set
     const token = localStorage.getItem('authToken') || localStorage.getItem('auth_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

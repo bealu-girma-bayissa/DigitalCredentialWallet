@@ -1,9 +1,13 @@
 import uuid
 import os
+import re
+import logging
 import random
 import string
 from datetime import timedelta
+# pyrefly: ignore [missing-import]
 from django.conf import settings
+# pyrefly: ignore [missing-import]
 from django.utils import timezone
 from django.db import transaction
 from django.contrib.auth import get_user_model
@@ -14,6 +18,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework.throttling import AnonRateThrottle
 
 from ..models import (
     Organization, OrganizationMember, OrganizationType,
@@ -21,8 +26,16 @@ from ..models import (
 )
 from identity.services.identity_service import IdentityService
 from identity.services.registration_service import complete_user_registration
+from common.crypto_utils import generate_key_pair, generate_did
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
+
+
+class RegistrationRateThrottle(AnonRateThrottle):
+    """Limit account creation to 10 attempts per hour per IP."""
+    rate = '10/hour'
+
 
 # Registration role constants
 ROLE_ISSUER = 'issuer'
@@ -115,32 +128,229 @@ class VerifierLandingView(APIView):
         }, status=status.HTTP_200_OK)
 
 
+class RequestEmailVerificationView(APIView):
+    """
+    POST /api/register/request-email-verification
+    Step 0: Request email verification OTP
+    """
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        email = request.data.get('email', '').lower().strip()
+        
+        if not email:
+            return Response({
+                "success": False,
+                "error": "Email is required",
+                "field": "email"
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        # Validate email format
+        if not self._validate_email(email):
+            return Response({
+                "success": False,
+                "error": "Invalid email format",
+                "field": "email"
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        # Check if email already registered
+        if User.objects.filter(email=email).exists():
+            return Response({
+                "success": False,
+                "error": "Email already registered",
+                "field": "email"
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        # Generate OTP
+        otp_code = self._generate_otp()
+        
+        # Create temporary user for OTP tracking (not yet fully registered)
+        try:
+            # Check if there's pending OTP for this email
+            pending_otp = OTPVerification.objects.filter(
+                contact_value=email,
+                verification_type='email',
+                status='pending'
+            ).first()
+            
+            if pending_otp:
+                # Update existing pending OTP
+                pending_otp.otp_code = otp_code
+                pending_otp.attempts = 0
+                pending_otp.created_at = timezone.now()
+                pending_otp.save()
+            else:
+                # Create placeholder user for OTP
+                temp_user = User.objects.create_user(
+                    email=email,
+                    password='TEMP_PLACEHOLDER'
+                )
+                temp_user.is_active = False
+                temp_user.save()
+                
+                OTPVerification.objects.create(
+                    user=temp_user,
+                    verification_type='email',
+                    contact_value=email,
+                    otp_code=otp_code
+                )
+
+            # Send OTP email
+            self._send_otp_email(email, otp_code)
+
+            return Response({
+                "success": True,
+                "message": "OTP sent to email. Valid for 10 minutes.",
+                "data": {
+                    "email": email,
+                    "otp_expiry_minutes": 10
+                }
+            }, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            logger.error(f"Error sending OTP: {str(e)}")
+            return Response({
+                "success": False,
+                "error": "Failed to send verification email",
+                "detail": str(e)
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    def _validate_email(self, email):
+        import re
+        pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        return re.match(pattern, email) is not None
+
+    def _generate_otp(self):
+        import random
+        return ''.join([str(random.randint(0, 9)) for _ in range(6)])
+
+    def _send_otp_email(self, email, otp_code):
+        try:
+            subject = 'Email Verification OTP'
+            message = f"""
+Hello,
+
+Your email verification code is: {otp_code}
+
+This code will expire in 10 minutes.
+
+If you didn't request this, please ignore this email.
+
+Best regards,
+Digital Credential Wallet Team
+"""
+            send_mail(
+                subject=subject,
+                message=message,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[email],
+                fail_silently=False,
+            )
+        except Exception as e:
+            logger.error(f"Failed to send OTP email to {email}: {str(e)}")
+            raise
+
+
+class VerifyEmailView(APIView):
+    """
+    POST /api/register/verify-email
+    Step 0b: Verify email OTP before account creation
+    """
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        email = request.data.get('email', '').lower().strip()
+        otp_code = request.data.get('otp_code', '').strip()
+
+        if not email or not otp_code:
+            return Response({
+                "success": False,
+                "error": "Email and OTP code are required",
+                "required": ["email", "otp_code"]
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            # Find OTP record
+            otp_record = OTPVerification.objects.get(
+                contact_value=email,
+                verification_type='email',
+                status='pending'
+            )
+
+            # Check if OTP expired (10 minutes)
+            otp_age = (timezone.now() - otp_record.created_at).total_seconds() / 60
+            if otp_age > 10:
+                otp_record.status = 'expired'
+                otp_record.save()
+                return Response({
+                    "success": False,
+                    "error": "OTP has expired. Please request a new one.",
+                    "field": "otp_code"
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+            # Check max attempts
+            if otp_record.attempts >= otp_record.max_attempts:
+                otp_record.status = 'expired'
+                otp_record.save()
+                return Response({
+                    "success": False,
+                    "error": "Maximum OTP attempts exceeded. Please request a new one.",
+                    "field": "otp_code"
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+            # Verify OTP
+            if otp_record.otp_code != otp_code:
+                otp_record.attempts += 1
+                otp_record.save()
+                return Response({
+                    "success": False,
+                    "error": "Invalid OTP code",
+                    "field": "otp_code",
+                    "attempts_remaining": otp_record.max_attempts - otp_record.attempts
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+            # Mark as verified
+            otp_record.status = 'verified'
+            otp_record.save()
+
+            return Response({
+                "success": True,
+                "message": "Email verified successfully. You can now create your account.",
+                "data": {
+                    "email": email,
+                    "verified": True
+                }
+            }, status=status.HTTP_200_OK)
+
+        except OTPVerification.DoesNotExist:
+            return Response({
+                "success": False,
+                "error": "No pending OTP found for this email. Please request verification first.",
+                "field": "email"
+            }, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            return Response({
+                "success": False,
+                "error": "Verification failed",
+                "detail": str(e)
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
 class AccountCreationView(APIView):
     """
     POST /api/register/account-creation
     Step 1: Create user account
     """
     permission_classes = [AllowAny]
+    throttle_classes = [RegistrationRateThrottle]
 
     @transaction.atomic
     def post(self, request):
         try:
             data = request.data
-            print(f"\n{'='*60}")
-            print(f"RAW REQUEST DATA")
-            print(f"Content-Type: {request.content_type}")
-            print(f"Data type: {type(data)}")
-            print(f"Data: {data}")
-            print(f"{'='*60}\n")
+            logger.info("Processing account creation request")
             
             registration_role = data.get('registration_role', ROLE_ISSUER).lower()
-            
-            print(f"\n{'='*60}")
-            print(f"Account Creation Request")
-            print(f"{'='*60}")
-            print(f"Data received: {dict(data)}")
-            print(f"Registration role: {registration_role}")
-            print(f"{'='*60}\n")
             
             # Validate role
             if registration_role not in ROLE_CHOICES:
@@ -157,25 +367,13 @@ class AccountCreationView(APIView):
             password = data.get('password')
             organization_role = data.get('organization_role')
 
-            print(f"Validation check:")
-            print(f"  email: {bool(email)} - '{email}'")
-            print(f"  full_name: {bool(full_name)} - '{full_name}'")
-            print(f"  phone_number: {bool(phone_number)} - '{phone_number}'")
-            print(f"  password: {bool(password)}")
-            print(f"  organization_role: {bool(organization_role)} - '{organization_role}'")
-
             if not all([email, full_name, phone_number, password, organization_role]):
                 missing = []
-                if not email:
-                    missing.append('email')
-                if not full_name:
-                    missing.append('full_name')
-                if not phone_number:
-                    missing.append('phone_number')
-                if not password:
-                    missing.append('password')
-                if not organization_role:
-                    missing.append('organization_role')
+                if not email: missing.append('email')
+                if not full_name: missing.append('full_name')
+                if not phone_number: missing.append('phone_number')
+                if not password: missing.append('password')
+                if not organization_role: missing.append('organization_role')
                 
                 return Response({
                     "success": False,
@@ -195,22 +393,38 @@ class AccountCreationView(APIView):
                         "field": "email",
                         "message": f"Public email domains ({', '.join(public_domains)}) are not allowed"
                     }, status=status.HTTP_400_BAD_REQUEST)
+            
+            # Verify phone number format (E.164)
+            phone_pattern = re.compile(r'^\+?[1-9]\d{1,14}$')
+            if not phone_pattern.match(phone_number):
+                return Response({
+                    "success": False,
+                    "error": "Invalid phone number format. Use E.164 format (e.g. +1234567890)",
+                    "field": "phone_number"
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+            # Verify email OTP
+            verified_otp = OTPVerification.objects.filter(
+                contact_value=email,
+                verification_type='email',
+                status='verified'
+            ).order_by('-verified_at').first()
+            
+            if not verified_otp:
+                return Response({
+                    "success": False,
+                    "error": "Email address has not been verified.",
+                    "field": "email"
+                }, status=status.HTTP_400_BAD_REQUEST)
 
             # Check email uniqueness
-            print(f"Checking if email {email} already exists...")
             if User.objects.filter(email=email).exists():
-                existing_user = User.objects.get(email=email)
-                print(f"Email already registered to user: {existing_user.id}")
                 return Response({
                     "success": False,
                     "error": "Email already registered",
                     "field": "email"
                 }, status=status.HTTP_400_BAD_REQUEST)
-            print(f"Email {email} is available")
 
-            # Create user
-            print(f"Creating user with email: {email}")
-            
             # Generate unique username if needed
             base_username = email.split('@')[0]
             username = base_username
@@ -219,30 +433,28 @@ class AccountCreationView(APIView):
                 username = f"{base_username}{counter}"
                 counter += 1
             
-            print(f"Using username: {username}")
-            print(f"About to call IdentityService().create_base_user()")
+            user = IdentityService().create_base_user(
+                email=email,
+                username=username,
+                password=password
+            )
             
-            try:
-                user = IdentityService().create_base_user(
-                    email=email,
-                    username=username,
-                    password=password
-                )
-                print(f"User created successfully: {user.id}")
-            except Exception as create_user_error:
-                print(f"ERROR in create_base_user: {type(create_user_error).__name__}: {str(create_user_error)}")
-                raise
-            
+            # Store full name by splitting into first_name and last_name
+            name_parts = full_name.strip().split(maxsplit=1)
+            user.first_name = name_parts[0] if len(name_parts) > 0 else ''
+            user.last_name = name_parts[1] if len(name_parts) > 1 else ''
+            user.phone_number = phone_number
             user.role = registration_role
             user.is_active = True
             user.save()
-            print(f"User role set to {registration_role} and activated")
+            logger.info(f"User created successfully: {user.id}")
 
             # Generate JWT token for authenticated requests
             refresh = RefreshToken.for_user(user)
             access_token = str(refresh.access_token)
+            refresh_token = str(refresh)
 
-            return Response({
+            response = Response({
                 "success": True,
                 "message": "Account created successfully",
                 "data": {
@@ -251,30 +463,37 @@ class AccountCreationView(APIView):
                     "phone_number": phone_number,
                     "registration_role": registration_role,
                     "access_token": access_token,
-                    "refresh_token": str(refresh)
+                    "refresh_token": refresh_token
                 },
                 "next_step": "Organization Details"
             }, status=status.HTTP_201_CREATED)
+
+            response.set_cookie(
+                key='access_token',
+                value=access_token,
+                max_age=3600,  # 1 hour
+                httponly=True,
+                secure=not settings.DEBUG,
+                samesite='Lax'
+            )
+            response.set_cookie(
+                key='refresh_token',
+                value=refresh_token,
+                max_age=7*24*3600,
+                httponly=True,
+                secure=not settings.DEBUG,
+                samesite='Lax'
+            )
+
+            return response
             
         except Exception as e:
-            print(f"\n{'='*60}")
-            print(f"OUTER EXCEPTION HANDLER")
-            print(f"{'='*60}")
-            print(f"Error type: {type(e).__name__}")
-            print(f"Error message: {str(e)}")
-            print(f"{'='*60}\n")
-            import traceback
-            traceback.print_exc()
-            
-            error_message = str(e)
-            error_type = type(e).__name__
-            
-            # Return more detailed error info
+            logger.error(f"Error creating account: {str(e)}", exc_info=True)
             return Response({
                 "success": False,
-                "error": error_message,
-                "error_type": error_type,
-                "detail": f"{error_type}: {error_message}"
+                "error": str(e),
+                "error_type": type(e).__name__,
+                "detail": f"{type(e).__name__}: {str(e)}"
             }, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -288,15 +507,11 @@ class OrganizationDetailsView(APIView):
 
     @transaction.atomic
     def post(self, request):
-        user = request.user
+        # Lock user to prevent concurrent org creation for the same user
+        user = User.objects.select_for_update().get(id=request.user.id)
         data = request.data
 
-        print(f"\n{'='*60}")
-        print(f"Organization Details Request")
-        print(f"{'='*60}")
-        print(f"User: {user.email}")
-        print(f"Data received: {dict(data)}")
-        print(f"{'='*60}\n")
+        logger.info(f"Organization Details Request for user: {user.email}")
 
         # Check if user already has an organization in progress
         existing_org = Organization.objects.filter(created_by=user).first()
@@ -318,8 +533,7 @@ class OrganizationDetailsView(APIView):
         
         missing_fields = [f for f in required_fields if not data.get(f)]
         if missing_fields:
-            print(f"Missing fields: {missing_fields}")
-            print(f"Received data: {data}")
+            logger.warning(f"Missing fields: {missing_fields}")
             return Response({
                 "success": False,
                 "error": "Missing required fields",
@@ -362,6 +576,9 @@ class OrganizationDetailsView(APIView):
 
         # Create organization
         try:
+            pub_key, priv_key = generate_key_pair()
+            org_did = generate_did(org_id=str(uuid.uuid4()))
+            
             org = Organization.objects.create(
                 name=data.get('organization_name'),
                 organization_type=org_type,
@@ -373,9 +590,9 @@ class OrganizationDetailsView(APIView):
                 website_url=data.get('website_url'),
                 registration_number=data.get('registration_number'),
                 registration_role=user.role,
-                organization_did=f"did:example:{uuid.uuid4().hex[:12]}",
-                public_key='KEY_GEN_PENDING',
-                private_key_encrypted='KEY_GEN_PENDING',
+                organization_did=org_did,
+                public_key=pub_key,
+                private_key_encrypted=priv_key,
                 status='draft',  # Mark as draft until final submission
                 is_active=False,
                 created_by=user
@@ -406,14 +623,7 @@ class OrganizationDetailsView(APIView):
             )
 
         except Exception as e:
-            print(f"\n{'='*60}")
-            print(f"ERROR creating organization:")
-            print(f"{'='*60}")
-            print(f"Exception: {str(e)}")
-            print(f"Exception type: {type(e).__name__}")
-            import traceback
-            print(f"Traceback: {traceback.format_exc()}")
-            print(f"{'='*60}\n")
+            logger.error(f"ERROR creating organization: {str(e)}", exc_info=True)
             return Response({
                 "success": False,
                 "error": str(e),
@@ -571,7 +781,7 @@ class AuthorizationConfirmationView(APIView):
 class DocumentUploadView(APIView):
     """
     POST /api/register/upload-document
-    Upload registration documents
+    Upload registration documents (Issuer only)
     """
     permission_classes = [IsAuthenticated]
     parser_classes = (MultiPartParser, FormParser)
@@ -581,6 +791,15 @@ class DocumentUploadView(APIView):
         organization_id = request.data.get('organization_id')
         document_type = request.data.get('document_type')
         file_obj = request.FILES.get('file')
+
+        # Check if user is issuer
+        if user.role != ROLE_ISSUER:
+            return Response({
+                "success": False,
+                "error": "Only issuers can upload registration documents",
+                "field": "role",
+                "current_role": user.role
+            }, status=status.HTTP_403_FORBIDDEN)
 
         if not all([organization_id, document_type, file_obj]):
             return Response({
@@ -596,6 +815,14 @@ class DocumentUploadView(APIView):
                 "success": False,
                 "error": "Organization not found"
             }, status=status.HTTP_404_NOT_FOUND)
+
+        # Verify organization is issuer
+        if org.registration_role != ROLE_ISSUER:
+            return Response({
+                "success": False,
+                "error": "Document upload only allowed for issuer organizations",
+                "organization_role": org.registration_role
+            }, status=status.HTTP_403_FORBIDDEN)
 
         # Validate file type
         ext = os.path.splitext(file_obj.name)[1].lower()
@@ -665,12 +892,7 @@ class ApplicationSubmissionView(APIView):
         data = request.data
         organization_id = data.get('organization_id')
 
-        print(f"\n{'='*60}")
-        print(f"Application Submission Request")
-        print(f"{'='*60}")
-        print(f"User: {user.email}")
-        print(f"Organization ID: {organization_id}")
-        print(f"{'='*60}\n")
+        logger.info(f"Application Submission Request | User: {user.email} | Org ID: {organization_id}")
 
         try:
             org = Organization.objects.get(id=organization_id, created_by=user)
@@ -680,10 +902,7 @@ class ApplicationSubmissionView(APIView):
                 "error": "Organization not found"
             }, status=status.HTTP_404_NOT_FOUND)
 
-        print(f"Organization found: {org.name}")
-        print(f"Use case: {org.use_case_description}")
-        print(f"Is authorized: {org.is_authorized_representative}")
-        print(f"Has documents: {org.registration_documents.exists()}")
+        logger.debug(f"Organization found: {org.name} | Use case: {org.use_case_description} | Authorized: {org.is_authorized_representative} | Documents: {org.registration_documents.exists()}")
 
         # Validate all required steps completed
         missing_steps = []
@@ -695,7 +914,7 @@ class ApplicationSubmissionView(APIView):
             missing_steps.append("documents")
         
         if missing_steps:
-            print(f"Missing steps: {missing_steps}")
+            logger.warning(f"Missing steps for org {org.id}: {missing_steps}")
             return Response({
                 "success": False,
                 "error": "Please complete all required steps before submission",
@@ -755,7 +974,7 @@ class ApplicationSubmissionView(APIView):
                 fail_silently=True,
             )
         except Exception as e:
-            print(f"Admin notification error: {e}")
+            logger.error(f"Admin notification error: {e}")
 
 
 class RegistrationStatusView(APIView):

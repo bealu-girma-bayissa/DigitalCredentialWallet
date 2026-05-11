@@ -29,6 +29,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(unique=True, max_length=255, null=True, blank=True)  # Optional for holders
     username = models.CharField(max_length=150, unique=True, null=True, blank=True)
     
+    # User name fields
+    first_name = models.CharField(max_length=150, null=True, blank=True)
+    last_name = models.CharField(max_length=150, null=True, blank=True)
+    
     # National ID (primary identifier for holders)
     national_id = models.CharField(max_length=50, unique=True, null=True, blank=True, db_index=True)
     phone_number = models.CharField(max_length=20, null=True, blank=True)  # From NID registry

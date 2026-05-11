@@ -38,7 +38,8 @@ export const IssuerRegistrationPage: React.FC = () => {
     setIsLoading,
     setOrgTypes,
     setOrgTypesLoading,
-    showToast
+    showToast,
+    clearDraft
   } = useRegistrationForm(1);
 
   // Fetch organization types on mount
@@ -66,7 +67,6 @@ export const IssuerRegistrationPage: React.FC = () => {
       setUserId(data.user_id);
       if (data.access_token) {
         localStorage.setItem('authToken', data.access_token);
-        localStorage.setItem('auth_token', data.access_token);
       }
       setStep(2);
       showToast('✓ Account Created', 'Welcome! Let\'s set up your organization.');
@@ -126,9 +126,11 @@ export const IssuerRegistrationPage: React.FC = () => {
   const handleApplicationSubmit = async () => {
     setIsLoading(true);
     try {
-      await registrationHandlers.handleApplicationSubmit(state.userId, state.organizationId);
-      setStep(6);
+      const response = await registrationHandlers.handleApplicationSubmit(state.userId, state.organizationId);
       showToast('Success', 'Application submitted successfully');
+      clearDraft(); // Clear registration draft after successful submission
+      // Navigate to status page to show admin review progress
+      navigate(`/auth/registration-status/${state.organizationId}`);
     } catch (error: any) {
       showToast('Error', error.message, 'destructive');
     } finally {
@@ -141,8 +143,8 @@ export const IssuerRegistrationPage: React.FC = () => {
     else if (state.step === 2) await handleOrganizationDetails();
     else if (state.step === 3) await handleUseCaseSubmit();
     else if (state.step === 4) await handleAuthorizationConfirm();
-    else if (state.step === 5) await handleApplicationSubmit();
-    else if (state.step === 6) navigate('/issuer/dashboard');
+    else if (state.step === 5) setStep(6);
+    else if (state.step === 6) await handleApplicationSubmit();
   };
 
   return (
@@ -231,7 +233,7 @@ export const IssuerRegistrationPage: React.FC = () => {
         {/* Navigation */}
         <div className="flex items-center justify-between gap-4">
           <div>
-            {state.step > 1 && state.step <= 2 && (
+            {state.step > 1 && (
               <Button
                 variant="outline"
                 onClick={() => setStep(state.step - 1)}
@@ -240,8 +242,8 @@ export const IssuerRegistrationPage: React.FC = () => {
                 <ChevronLeft size={18} className="mr-1" /> Back
               </Button>
             )}
-            {state.step > 2 && (
-              <p className="text-xs text-gray-500">Cannot go back to previous steps</p>
+            {state.step === 1 && (
+              <div className="w-24" />
             )}
           </div>
 

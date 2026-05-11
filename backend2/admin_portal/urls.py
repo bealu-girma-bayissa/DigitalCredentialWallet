@@ -14,6 +14,7 @@ router.register(r'notifications', views.AdminNotificationViewSet, basename='admi
 router.register(r'audit-logs', views.AdminAuditLogViewSet, basename='admin-audit-log')
 router.register(r'user-notifications', notification_views.UserNotificationViewSet, basename='user-notification')
 router.register(r'notification-recipients', notification_views.NotificationRecipientViewSet, basename='notification-recipient')
+router.register(r'organization-types', views.AdminOrganizationTypeViewSet, basename='admin-organization-type')
 
 urlpatterns = [
     # Dashboard

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ChevronRight, ChevronLeft, Check, Eye, Zap, Info } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Check, Info } from 'lucide-react';
 import { useRegistrationForm } from '@/modules/auth/hooks/useRegistrationForm';
 import { registrationHandlers } from '@/modules/auth/services/registration.handlers';
 import { registrationApi } from '@/modules/auth/services/registration.api';
@@ -36,7 +36,8 @@ export const VerifierRegistrationPage: React.FC = () => {
     setIsLoading,
     setOrgTypes,
     setOrgTypesLoading,
-    showToast
+    showToast,
+    clearDraft
   } = useRegistrationForm(1);
 
   // Fetch organization types on mount
@@ -64,7 +65,6 @@ export const VerifierRegistrationPage: React.FC = () => {
       setUserId(data.user_id);
       if (data.access_token) {
         localStorage.setItem('authToken', data.access_token);
-        localStorage.setItem('auth_token', data.access_token);
       }
       setStep(2);
       showToast('✓ Account Created', 'Welcome! Let\'s set up your organization.');
@@ -124,9 +124,11 @@ export const VerifierRegistrationPage: React.FC = () => {
   const handleApplicationSubmit = async () => {
     setIsLoading(true);
     try {
-      await registrationHandlers.handleApplicationSubmit(state.userId, state.organizationId);
+      const response = await registrationHandlers.handleApplicationSubmit(state.userId, state.organizationId);
       showToast('Success', 'Application submitted successfully');
-      setTimeout(() => navigate('/verifier/dashboard'), 1500);
+      clearDraft(); // Clear registration draft after successful submission
+      // Navigate to status page to show admin review progress
+      navigate(`/auth/registration-status/${state.organizationId}`);
     } catch (error: any) {
       showToast('Error', error.message, 'destructive');
     } finally {
@@ -230,7 +232,7 @@ export const VerifierRegistrationPage: React.FC = () => {
         {/* Navigation */}
         <div className="flex items-center justify-between gap-4">
           <div>
-            {state.step > 1 && state.step <= 2 && (
+            {state.step > 1 && (
               <Button
                 variant="outline"
                 onClick={() => setStep(state.step - 1)}
@@ -239,8 +241,8 @@ export const VerifierRegistrationPage: React.FC = () => {
                 <ChevronLeft size={18} className="mr-1" /> Back
               </Button>
             )}
-            {state.step > 2 && (
-              <p className="text-xs text-gray-500">Cannot go back to previous steps</p>
+            {state.step === 1 && (
+              <div className="w-24" />
             )}
           </div>
 

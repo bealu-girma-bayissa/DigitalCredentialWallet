@@ -11,6 +11,8 @@ urlpatterns = [
     path('register/verifier/landing/', registration_views.VerifierLandingView.as_view(), name='verifier-landing'),
     
     # --- REGISTRATION FLOW ---
+    path('register/request-email-verification/', registration_views.RequestEmailVerificationView.as_view(), name='request-email-verification'),
+    path('register/verify-email/', registration_views.VerifyEmailView.as_view(), name='verify-email'),
     path('register/account-creation/', registration_views.AccountCreationView.as_view(), name='account-creation'),
     path('register/organization-details/', registration_views.OrganizationDetailsView.as_view(), name='organization-details'),
     path('register/use-case/', registration_views.UseCaseDefinitionView.as_view(), name='use-case'),

@@ -12,14 +12,14 @@ from rest_framework.pagination import PageNumberPagination
 
 from identity.permissions import IsAdmin
 from identity.models import User
-from organizations.models import Organization
+from organizations.models import Organization, OrganizationType
 from credentials.models import Credential
 from .models import AdminNotification, AdminAuditLog, PlatformStatistics
 from .serializers import (
     AdminNotificationSerializer, AdminAuditLogSerializer,
     PlatformStatisticsSerializer, IssuerApplicationSerializer,
     IssuerDetailSerializer, CredentialOverviewSerializer,
-    VerificationLogSerializer
+    VerificationLogSerializer, OrganizationTypeSerializer
 )
 from .services import (
     AdminIssuerService, AdminCredentialService,
@@ -364,3 +364,174 @@ class AdminPlatformStatsView(generics.ListAPIView):
     serializer_class = PlatformStatisticsSerializer
     queryset = PlatformStatistics.objects.all().order_by('-date')
     pagination_class = PageNumberPagination
+
+
+class AdminOrganizationTypeViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet for managing organization types.
+    
+    Allows admin to:
+    - List all organization types
+    - Create new organization types
+    - Update organization types
+    - Delete organization types
+    - View usage statistics
+    """
+    permission_classes = [IsAuthenticated, IsAdmin]
+    serializer_class = OrganizationTypeSerializer
+    queryset = OrganizationType.objects.all().order_by('name')
+    pagination_class = PageNumberPagination
+
+    def list(self, request, *args, **kwargs):
+        """List all organization types with org count"""
+        queryset = self.get_queryset()
+        
+        # Filter by active status
+        is_active = request.query_params.get('is_active')
+        if is_active is not None:
+            is_active_bool = is_active.lower() in ['true', '1', 'yes']
+            queryset = queryset.filter(is_active=is_active_bool)
+        
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def create(self, request, *args, **kwargs):
+        """Create a new organization type"""
+        name = request.data.get('name', '').strip()
+        description = request.data.get('description', '').strip()
+        
+        if not name:
+            return Response(
+                {'error': 'Organization type name is required'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        if OrganizationType.objects.filter(name__iexact=name).exists():
+            return Response(
+                {'error': f'Organization type "{name}" already exists'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            org_type = OrganizationType.objects.create(
+                name=name,
+                description=description,
+                is_active=request.data.get('is_active', True)
+            )
+            
+            # Log action
+            AdminAuditLog.objects.create(
+                admin_user=request.user,
+                action_type='create_org_type',
+                description=f'Created organization type: {name}',
+                related_object_id=str(org_type.id),
+                related_object_type='OrganizationType',
+                ip_address=self._get_client_ip(request)
+            )
+            
+            serializer = self.get_serializer(org_type)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        except Exception as e:
+            return Response(
+                {'error': f'Failed to create organization type: {str(e)}'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+    def update(self, request, *args, **kwargs):
+        """Update an organization type"""
+        org_type = self.get_object()
+        
+        name = request.data.get('name', org_type.name).strip()
+        description = request.data.get('description', org_type.description)
+        is_active = request.data.get('is_active', org_type.is_active)
+        
+        # Check for duplicate name (excluding current)
+        if name != org_type.name and OrganizationType.objects.filter(name__iexact=name).exists():
+            return Response(
+                {'error': f'Organization type "{name}" already exists'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            old_data = {
+                'name': org_type.name,
+                'description': org_type.description,
+                'is_active': org_type.is_active
+            }
+            
+            org_type.name = name
+            org_type.description = description
+            org_type.is_active = is_active
+            org_type.save()
+            
+            # Log action
+            AdminAuditLog.objects.create(
+                admin_user=request.user,
+                action_type='update_org_type',
+                description=f'Updated organization type: {name}',
+                related_object_id=str(org_type.id),
+                related_object_type='OrganizationType',
+                changes={
+                    'name': {'old': old_data['name'], 'new': name},
+                    'is_active': {'old': old_data['is_active'], 'new': is_active}
+                },
+                ip_address=self._get_client_ip(request)
+            )
+            
+            serializer = self.get_serializer(org_type)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response(
+                {'error': f'Failed to update organization type: {str(e)}'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+    def destroy(self, request, *args, **kwargs):
+        """Delete an organization type (only if not in use)"""
+        org_type = self.get_object()
+        
+        # Check if organization type is in use
+        if org_type.organizations.exists():
+            org_count = org_type.organizations.count()
+            return Response(
+                {
+                    'error': f'Cannot delete. {org_count} organizations are using this type.',
+                    'org_count': org_count
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            type_name = org_type.name
+            type_id = str(org_type.id)
+            org_type.delete()
+            
+            # Log action
+            AdminAuditLog.objects.create(
+                admin_user=request.user,
+                action_type='delete_org_type',
+                description=f'Deleted organization type: {type_name}',
+                related_object_id=type_id,
+                related_object_type='OrganizationType',
+                ip_address=self._get_client_ip(request)
+            )
+            
+            return Response(
+                {'message': f'Organization type "{type_name}" deleted successfully'},
+                status=status.HTTP_204_NO_CONTENT
+            )
+        except Exception as e:
+            return Response(
+                {'error': f'Failed to delete organization type: {str(e)}'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+    def _get_client_ip(self, request):
+        """Get client IP address from request"""
+        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+        if x_forwarded_for:
+            ip = x_forwarded_for.split(',')[0]
+        else:
+            ip = request.META.get('REMOTE_ADDR')
+        return ip
+

@@ -43,6 +43,7 @@ const IssuerRegistration = lazy(() => import('@/pages/auth/IssuerRegistrationPag
 // Verifier Pages - Landing & Registration
 const VerifierLanding = lazy(() => import('@/pages/auth/VerifierLandingPage').then(m => ({ default: m.VerifierLandingPage })));
 const VerifierRegistration = lazy(() => import('@/pages/auth/VerifierRegistrationPage').then(m => ({ default: m.VerifierRegistrationPage })));
+const RegistrationStatus = lazy(() => import('@/pages/auth/RegistrationStatusPage').then(m => ({ default: m.RegistrationStatusPage })));
 const IssuerDashboard = lazy(() => import('@/pages/issuer/DashboardPage').then(m => ({ default: m.IssuerDashboardPage })));
 const IssuerCredentials = lazy(() => import('@/pages/issuer/CredentialsPage').then(m => ({ default: m.IssuerCredentialsPage })));
 const IssuerCredentialTypes = lazy(() => import('@/pages/issuer/CredentialTypesPage').then(m => ({ default: m.IssuerCredentialTypesPage })));
@@ -96,6 +97,7 @@ const App: React.FC = () => {
           <Route path="/auth/issuer-register" element={<IssuerRegistration />} />
           <Route path="/auth/verifier-landing" element={<VerifierLanding />} />
           <Route path="/auth/verifier-register" element={<VerifierRegistration />} />
+          <Route path="/auth/registration-status/:organizationId" element={<RegistrationStatus />} />
 
           {/* Admin Portal */}
           <Route

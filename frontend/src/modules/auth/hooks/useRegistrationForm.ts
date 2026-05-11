@@ -1,5 +1,7 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useToast } from '@/components/ui/use-toast';
+
+const REGISTRATION_DRAFT_KEY = 'registration_form_draft';
 
 export interface RegistrationFormState {
   accountData: {
@@ -32,38 +34,62 @@ export interface RegistrationFormState {
   orgTypesLoading: boolean;
 }
 
+const DEFAULT_STATE: RegistrationFormState = {
+  accountData: {
+    full_name: '',
+    email: '',
+    phone_number: '',
+    password: '',
+    confirm_password: '',
+    organization_role: 'Admin'
+  },
+  orgData: {
+    organization_name: '',
+    organization_type: '',
+    official_email: '',
+    official_phone: '',
+    country: '',
+    city: '',
+    address: ''
+  },
+  useCaseData: {
+    use_case_description: '',
+    volume_per_month: ''
+  },
+  isAuthorized: false,
+  userId: '',
+  organizationId: '',
+  step: 1,
+  isLoading: false,
+  orgTypes: [],
+  orgTypesLoading: true
+};
+
+const loadDraftFromStorage = (initialStep: number): RegistrationFormState => {
+  try {
+    const stored = localStorage.getItem(REGISTRATION_DRAFT_KEY);
+    if (stored) {
+      const draft = JSON.parse(stored);
+      // Preserve orgTypes and orgTypesLoading from default, restore everything else
+      return { ...draft, orgTypes: [], orgTypesLoading: true };
+    }
+  } catch (error) {
+    console.error('Failed to load registration draft:', error);
+  }
+  return { ...DEFAULT_STATE, step: initialStep };
+};
+
+const saveDraftToStorage = (state: RegistrationFormState) => {
+  try {
+    localStorage.setItem(REGISTRATION_DRAFT_KEY, JSON.stringify(state));
+  } catch (error) {
+    console.error('Failed to save registration draft:', error);
+  }
+};
+
 export const useRegistrationForm = (initialStep: number = 1) => {
   const { toast } = useToast();
-  const [state, setState] = useState<RegistrationFormState>({
-    accountData: {
-      full_name: '',
-      email: '',
-      phone_number: '',
-      password: '',
-      confirm_password: '',
-      organization_role: 'Admin'
-    },
-    orgData: {
-      organization_name: '',
-      organization_type: '',
-      official_email: '',
-      official_phone: '',
-      country: '',
-      city: '',
-      address: ''
-    },
-    useCaseData: {
-      use_case_description: '',
-      volume_per_month: ''
-    },
-    isAuthorized: false,
-    userId: '',
-    organizationId: '',
-    step: initialStep,
-    isLoading: false,
-    orgTypes: [],
-    orgTypesLoading: true
-  });
+  const [state, setState] = useState<RegistrationFormState>(() => loadDraftFromStorage(initialStep));
 
   const updateAccountData = useCallback((data: any) => {
     setState(prev => ({ ...prev, accountData: { ...prev.accountData, ...data } }));
@@ -109,6 +135,21 @@ export const useRegistrationForm = (initialStep: number = 1) => {
     toast({ title, description, variant });
   }, [toast]);
 
+  // Auto-save registration state to localStorage
+  useEffect(() => {
+    saveDraftToStorage(state);
+  }, [state.accountData, state.orgData, state.useCaseData, state.isAuthorized, state.userId, state.organizationId, state.step]);
+
+  // Optionally add a function to clear the draft (after successful submission)
+  const clearDraft = useCallback(() => {
+    try {
+      localStorage.removeItem(REGISTRATION_DRAFT_KEY);
+      setState(DEFAULT_STATE);
+    } catch (error) {
+      console.error('Failed to clear registration draft:', error);
+    }
+  }, []);
+
   return {
     state,
     updateAccountData,
@@ -121,6 +162,7 @@ export const useRegistrationForm = (initialStep: number = 1) => {
     setIsLoading,
     setOrgTypes,
     setOrgTypesLoading,
-    showToast
+    showToast,
+    clearDraft
   };
 };

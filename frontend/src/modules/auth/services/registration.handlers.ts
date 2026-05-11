@@ -8,7 +8,11 @@ export const registrationHandlers = {
   },
 
   validatePassword: (password: string): boolean => {
-    return password.length >= 8;
+    const hasUpper = /[A-Z]/.test(password);
+    const hasLower = /[a-z]/.test(password);
+    const hasDigit = /[0-9]/.test(password);
+    const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    return password.length >= 8 && hasUpper && hasLower && hasDigit && hasSpecial;
   },
 
   validateAccountData: (data: RegistrationFormState['accountData']): string[] => {
@@ -31,7 +35,7 @@ export const registrationHandlers = {
     if (!data.password) {
       errors.push('Password is required');
     } else if (!registrationHandlers.validatePassword(data.password)) {
-      errors.push('Password must be at least 8 characters');
+      errors.push('Password must be 8+ chars with uppercase, lowercase, number, and special character');
     }
 
     if (data.password !== data.confirm_password) {
@@ -104,7 +108,12 @@ export const registrationHandlers = {
 
       return response.data;
     } catch (error: any) {
-      const errorMsg = error.response?.data?.error || error.message || 'Failed to create account';
+      let errorMsg = error.response?.data?.error || error.message || 'Failed to create account';
+      if (error.response?.data?.missing_fields?.length > 0) {
+        errorMsg += `: Missing ${error.response.data.missing_fields.join(', ')}`;
+      } else if (error.response?.data?.field) {
+        errorMsg += ` (Field: ${error.response.data.field})`;
+      }
       throw new Error(errorMsg);
     }
   },
@@ -130,7 +139,12 @@ export const registrationHandlers = {
 
       return response.data;
     } catch (error: any) {
-      const errorMsg = error.response?.data?.error || error.message || 'Failed to save organization details';
+      let errorMsg = error.response?.data?.error || error.message || 'Failed to save organization details';
+      if (error.response?.data?.missing?.length > 0) {
+        errorMsg += `: Missing ${error.response.data.missing.join(', ')}`;
+      } else if (error.response?.data?.field) {
+        errorMsg += ` (Field: ${error.response.data.field})`;
+      }
       throw new Error(errorMsg);
     }
   },

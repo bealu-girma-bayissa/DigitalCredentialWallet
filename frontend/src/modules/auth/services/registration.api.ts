@@ -1,6 +1,36 @@
 import baseClient from '@/core/api/baseClient';
 
 export const registrationApi = {
+  // Step 0: Email Verification
+  requestEmailVerification: async (email: string) => {
+    try {
+      console.log('Requesting email verification for:', email);
+      const response = await baseClient.post('/organizations/register/request-email-verification/', {
+        email
+      });
+      console.log('Email verification request response:', response.data);
+      return response.data;
+    } catch (error: any) {
+      console.error('Email verification request error:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
+  verifyEmail: async (email: string, otpCode: string) => {
+    try {
+      console.log('Verifying email with OTP');
+      const response = await baseClient.post('/organizations/register/verify-email/', {
+        email,
+        otp_code: otpCode
+      });
+      console.log('Email verification response:', response.data);
+      return response.data;
+    } catch (error: any) {
+      console.error('Email verification error:', error.response?.data || error.message);
+      throw error;
+    }
+  },
+
   // Step 1: Account Creation
   createAccount: async (data: {
     registration_role: 'issuer' | 'verifier';

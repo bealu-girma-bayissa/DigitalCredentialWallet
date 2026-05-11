@@ -4,7 +4,7 @@ Admin Portal Serializers
 
 from rest_framework import serializers
 from .models import AdminNotification, AdminAuditLog, PlatformStatistics, UserNotification, UserNotificationRecipient
-from organizations.models import Organization
+from organizations.models import Organization, OrganizationType
 from trust_registry.models import IssuerAccreditation
 from credentials.models import Credential
 from identity.models import User
@@ -214,4 +214,22 @@ class UserNotificationRecipientSerializer(serializers.ModelSerializer):
             'status', 'delivered_at', 'read_at'
         ]
         read_only_fields = ['id', 'delivered_at', 'read_at']
+
+
+class OrganizationTypeSerializer(serializers.ModelSerializer):
+    """Serializer for organization types management"""
+    
+    org_count = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = OrganizationType
+        fields = [
+            'id', 'name', 'description', 'is_active',
+            'org_count', 'created_at', 'updated_at'
+        ]
+        read_only_fields = ['id', 'created_at', 'updated_at']
+    
+    def get_org_count(self, obj):
+        """Get count of organizations using this type"""
+        return obj.organizations.filter(is_active=True).count()
 
