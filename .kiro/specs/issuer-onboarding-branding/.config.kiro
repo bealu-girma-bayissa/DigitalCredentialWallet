@@ -1,0 +1,57 @@
+{
+  "specName": "Issuer Onboarding & Branding System",
+  "version": "1.0.0",
+  "phases": [
+    {
+      "name": "Phase 2A: Issuer Onboarding & Branding",
+      "description": "Issuer registration, profile management, and branding setup",
+      "tasks": 5,
+      "estimatedHours": 13
+    },
+    {
+      "name": "Phase 2B: Template Management",
+      "description": "Credential template creation and customization",
+      "tasks": 4,
+      "estimatedHours": 14
+    },
+    {
+      "name": "Phase 2C: Credential Issuance",
+      "description": "Single and bulk credential issuance",
+      "tasks": 6,
+      "estimatedHours": 19
+    },
+    {
+      "name": "Integration & Testing",
+      "description": "Integration and E2E tests",
+      "tasks": 2,
+      "estimatedHours": 8
+    }
+  ],
+  "totalTasks": 16,
+  "totalEstimatedHours": 50,
+  "priority": "P0",
+  "status": "planning",
+  "dependencies": [
+    "Phase 7B: Admin Portal Integration (completed)",
+    "Organization Model (existing)",
+    "Credential Model (existing)"
+  ],
+  "successCriteria": [
+    "Issuer can register and get approved by admin",
+    "Issuer can upload logo, seal, and signatories",
+    "Issuer can create customizable credential templates",
+    "Issuer can issue single credentials to holders",
+    "Issuer can issue credentials in bulk via CSV",
+    "Issuer can revoke and expire credentials",
+    "Holders receive credentials with issuer branding",
+    "Credentials can be verified with issuer details",
+    "All credentials carry issuer logo, seal, signatory, and ID",
+    "System auto-creates holder accounts for new emails",
+    "Bulk issuance shows progress and error reporting"
+  ],
+  "files": {
+    "requirements": "requirements.md",
+    "design": "design.md",
+    "tasks": "tasks.md"
+  }
+}
