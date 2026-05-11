@@ -5,6 +5,14 @@ from .result import (
     VerificationResultLimitedSerializer,
     VerificationCreateSerializer,
 )
+from .verifier import (
+    VerifierProfileSerializer,
+    VerificationHistorySerializer,
+    VerificationHistoryDetailSerializer,
+    VerificationHistoryFilterSerializer,
+    VerifierDashboardSerializer,
+    PublicVerificationPageSerializer,
+)
 
 # Aliases for backward compatibility
 VerificationResultSerializer = VerificationResultFullSerializer
@@ -19,4 +27,10 @@ __all__ = [
     "VerificationResultLimitedSerializer",
     "VerificationCreateSerializer",
     "VerificationResultSummarySerializer",
+    "VerifierProfileSerializer",
+    "VerificationHistorySerializer",
+    "VerificationHistoryDetailSerializer",
+    "VerificationHistoryFilterSerializer",
+    "VerifierDashboardSerializer",
+    "PublicVerificationPageSerializer",
 ]

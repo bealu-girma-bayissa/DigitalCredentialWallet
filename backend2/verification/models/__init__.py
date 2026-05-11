@@ -3,6 +3,7 @@ from .presentation import Presentation, PresentationCredential
 from .result import VerificationResult
 from .log_entry import VerificationLogEntry
 from .api_key import VerifierApiKey
+from .verifier import VerifierProfile, VerificationHistory, VerificationRevocationReason
 
 __all__ = [
     "VerificationRequest", 
@@ -10,5 +11,8 @@ __all__ = [
     "PresentationCredential", 
     "VerificationResult", 
     "VerificationLogEntry",
-    "VerifierApiKey"
+    "VerifierApiKey",
+    "VerifierProfile",
+    "VerificationHistory",
+    "VerificationRevocationReason"
 ]

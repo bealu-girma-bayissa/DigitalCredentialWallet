@@ -1,5 +1,5 @@
 """
-Verification Models
+Verifier Models
 
 Models for verifier registration, verification history, and verification tracking.
 """
@@ -232,4 +232,3 @@ class VerificationRevocationReason(models.Model):
     
     def __str__(self):
         return f"Revocation reason for {self.credential.credential_uuid}"
-
