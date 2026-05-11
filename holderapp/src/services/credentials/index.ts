@@ -494,6 +494,93 @@ class CredentialService {
     async acceptOffer(offerId: string, holderDid: string): Promise<DecentralizedCredential> {
         return this.acceptAndSecure(offerId, holderDid);
     }
+
+    // ============================================
+    // Holder Credential Management APIs (New)
+    // ============================================
+
+    /**
+     * Get holder's credential statistics
+     * Returns counts by status and by issuer/template
+     */
+    async getHolderCredentialStats(): Promise<any> {
+        try {
+            return await credentialApi.getHolderCredentialStats();
+        } catch (error) {
+            console.debug('[CredentialService] Could not fetch credential stats:', error);
+            return null;
+        }
+    }
+
+    /**
+     * Get verification activity for a specific credential
+     * Returns verification count and daily statistics
+     */
+    async getCredentialVerificationActivity(credentialId: string): Promise<any> {
+        try {
+            return await credentialApi.getCredentialVerificationActivity(credentialId);
+        } catch (error) {
+            console.debug('[CredentialService] Could not fetch verification activity:', error);
+            return null;
+        }
+    }
+
+    /**
+     * Get verification summary for all holder's credentials
+     * Returns total verifications and breakdown by method
+     */
+    async getHolderVerificationSummary(): Promise<any> {
+        try {
+            return await credentialApi.getHolderVerificationSummary();
+        } catch (error) {
+            console.debug('[CredentialService] Could not fetch verification summary:', error);
+            return null;
+        }
+    }
+
+    /**
+     * Download credential as PDF
+     * Returns download URL and credential metadata
+     */
+    async downloadCredential(credentialId: string): Promise<any> {
+        try {
+            return await credentialApi.downloadCredential(credentialId);
+        } catch (error) {
+            console.debug('[CredentialService] Could not download credential:', error);
+            return null;
+        }
+    }
+
+    /**
+     * Get holder's credentials with optional filters
+     * Supports filtering by status, template, and date range
+     */
+    async listHolderCredentialsWithFilters(filters?: {
+        status?: 'active' | 'revoked' | 'expired';
+        template_id?: string;
+        start_date?: string;
+        end_date?: string;
+    }): Promise<any> {
+        try {
+            return await credentialApi.listHolderCredentials(filters);
+        } catch (error) {
+            console.debug('[CredentialService] Could not list holder credentials:', error);
+            return null;
+        }
+    }
+
+    /**
+     * Get detailed information about a specific credential
+     * Includes field values, issuer info, and verification details
+     */
+    async getHolderCredentialDetailWithMetadata(credentialId: string): Promise<any> {
+        try {
+            return await credentialApi.getHolderCredentialDetail(credentialId);
+        } catch (error) {
+            console.debug('[CredentialService] Could not fetch credential detail:', error);
+            return null;
+        }
+    }
     
     async createSampleCredential(type: 'ID' | 'Degree' | 'License'): Promise<DecentralizedCredential> {
         const id = `sample-${Date.now()}`;

@@ -26,6 +26,7 @@ from credentials.views import (
     TemplateFieldViewSet,
     TemplateIssuanceViewSet,
     IssuanceStatsViewSet,
+    HolderCredentialViewSet,
 )
 from credentials.views.sharing_views import (
     get_shared_credential,
@@ -118,4 +119,12 @@ urlpatterns = [
     path('issuer/stats/holders/', IssuanceStatsViewSet.as_view({'get': 'holders'}), name='issuer-stats-holders'),
     path('issuer/stats/revocations/', IssuanceStatsViewSet.as_view({'get': 'revocations'}), name='issuer-stats-revocations'),
     path('issuer/stats/performance/', IssuanceStatsViewSet.as_view({'get': 'performance'}), name='issuer-stats-performance'),
+    
+    # Holder Credential Management APIs (Mobile & Web)
+    path('holder/my-credentials/', HolderCredentialViewSet.as_view({'get': 'list'}), name='holder-my-credentials-list'),
+    path('holder/my-credentials/<uuid:pk>/', HolderCredentialViewSet.as_view({'get': 'retrieve'}), name='holder-my-credentials-detail'),
+    path('holder/my-credentials/<uuid:pk>/download/', HolderCredentialViewSet.as_view({'get': 'download'}), name='holder-my-credentials-download'),
+    path('holder/my-credentials/<uuid:pk>/verification-activity/', HolderCredentialViewSet.as_view({'get': 'verification_activity'}), name='holder-my-credentials-verification-activity'),
+    path('holder/my-credentials/stats/', HolderCredentialViewSet.as_view({'get': 'stats'}), name='holder-my-credentials-stats'),
+    path('holder/my-credentials/verification-summary/', HolderCredentialViewSet.as_view({'get': 'verification_summary'}), name='holder-my-credentials-verification-summary'),
 ]

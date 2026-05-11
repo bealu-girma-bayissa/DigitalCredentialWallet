@@ -592,6 +592,171 @@ class CredentialApi {
             return null;
         }
     }
+
+    // ============================================
+    // Holder Credential Management APIs (New)
+    // ============================================
+
+    /**
+     * Get holder's credential statistics
+     * GET /holder/my-credentials/stats/
+     */
+    async getHolderCredentialStats(): Promise<any> {
+        const token = await authService.getToken();
+        if (!token) {
+            console.debug('[CredentialApi] No token available - offline');
+            return null;
+        }
+
+        try {
+            return await this.apiClient.get(`/holder/my-credentials/stats/`, token);
+        } catch (error) {
+            const friendly = ErrorService.toUserFriendlyError(error, 'getHolderCredentialStats');
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn(`[CredentialApi] Failed to fetch credential stats:`, friendly.message);
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Get verification activity for a specific credential
+     * GET /holder/my-credentials/{credentialId}/verification-activity/
+     */
+    async getCredentialVerificationActivity(credentialId: string): Promise<any> {
+        const token = await authService.getToken();
+        if (!token) {
+            console.debug('[CredentialApi] No token available - offline');
+            return null;
+        }
+
+        try {
+            return await this.apiClient.get(
+                `/holder/my-credentials/${credentialId}/verification-activity/`,
+                token
+            );
+        } catch (error) {
+            const friendly = ErrorService.toUserFriendlyError(error, `getCredentialVerificationActivity ${credentialId}`);
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn(`[CredentialApi] Failed to fetch verification activity:`, friendly.message);
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Get verification summary for all holder's credentials
+     * GET /holder/my-credentials/verification-summary/
+     */
+    async getHolderVerificationSummary(): Promise<any> {
+        const token = await authService.getToken();
+        if (!token) {
+            console.debug('[CredentialApi] No token available - offline');
+            return null;
+        }
+
+        try {
+            return await this.apiClient.get(`/holder/my-credentials/verification-summary/`, token);
+        } catch (error) {
+            const friendly = ErrorService.toUserFriendlyError(error, 'getHolderVerificationSummary');
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn(`[CredentialApi] Failed to fetch verification summary:`, friendly.message);
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Download credential as PDF
+     * GET /holder/my-credentials/{credentialId}/download/
+     */
+    async downloadCredential(credentialId: string): Promise<any> {
+        const token = await authService.getToken();
+        if (!token) {
+            console.debug('[CredentialApi] No token available - offline');
+            return null;
+        }
+
+        try {
+            return await this.apiClient.get(
+                `/holder/my-credentials/${credentialId}/download/`,
+                token
+            );
+        } catch (error) {
+            const friendly = ErrorService.toUserFriendlyError(error, `downloadCredential ${credentialId}`);
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn(`[CredentialApi] Failed to download credential:`, friendly.message);
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Get holder's credentials with optional filters
+     * GET /holder/my-credentials/
+     * 
+     * Query parameters:
+     * - status: Filter by status (active, revoked, expired)
+     * - template_id: Filter by template
+     * - start_date: Filter by issue date (from)
+     * - end_date: Filter by issue date (to)
+     */
+    async listHolderCredentials(filters?: {
+        status?: 'active' | 'revoked' | 'expired';
+        template_id?: string;
+        start_date?: string;
+        end_date?: string;
+    }): Promise<any> {
+        const token = await authService.getToken();
+        if (!token) {
+            console.debug('[CredentialApi] No token available - offline');
+            return null;
+        }
+
+        try {
+            const params = new URLSearchParams();
+            if (filters?.status) params.append('status', filters.status);
+            if (filters?.template_id) params.append('template_id', filters.template_id);
+            if (filters?.start_date) params.append('start_date', filters.start_date);
+            if (filters?.end_date) params.append('end_date', filters.end_date);
+
+            const queryString = params.toString();
+            const url = `/holder/my-credentials/${queryString ? '?' + queryString : ''}`;
+            
+            return await this.apiClient.get(url, token);
+        } catch (error) {
+            const friendly = ErrorService.toUserFriendlyError(error, 'listHolderCredentials');
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn(`[CredentialApi] Failed to list holder credentials:`, friendly.message);
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Get detailed information about a specific credential
+     * GET /holder/my-credentials/{credentialId}/
+     */
+    async getHolderCredentialDetail(credentialId: string): Promise<any> {
+        const token = await authService.getToken();
+        if (!token) {
+            console.debug('[CredentialApi] No token available - offline');
+            return null;
+        }
+
+        try {
+            return await this.apiClient.get(
+                `/holder/my-credentials/${credentialId}/`,
+                token
+            );
+        } catch (error) {
+            const friendly = ErrorService.toUserFriendlyError(error, `getHolderCredentialDetail ${credentialId}`);
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn(`[CredentialApi] Failed to fetch credential detail:`, friendly.message);
+            }
+            return null;
+        }
+    }
 }
 
 export const credentialApi = new CredentialApi();
