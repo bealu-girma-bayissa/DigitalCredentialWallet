@@ -8,8 +8,6 @@ import { Stats } from '@/shared/components/landing/Stats';
 import { Footer } from '@/shared/components/landing/Footer';
 import { LoginDialog } from '@/modules/auth/components/LoginDialog';
 import { HolderRegistrationDialog } from '@/modules/auth/components/HolderRegistrationDialog';
-import { IssuerRegistrationDialog } from '@/modules/auth/components/RegistrationDialog/IssuerRegistrationDialog';
-import { VerifierRegistrationDialog } from '@/modules/auth/components/RegistrationDialog/VerifierRegistrationDialog';
 import { useRegistration } from '@/modules/auth/hooks/useRegistration';
 import { Button } from '@/components/ui/button';
 import { Landmark, Building2, User, ArrowRight, CheckCircle2, Lock, Zap } from 'lucide-react';
@@ -51,11 +49,11 @@ export default function HomePage() {
   };
 
   const openIssuerRegistration = () => {
-    setShowIssuerDialog(true);
+    navigate('/auth/issuer-register');
   };
 
   const openVerifierRegistration = () => {
-    setShowVerifierDialog(true);
+    navigate('/auth/verifier-register');
   };
 
   const openHolderRegistration = () => {
@@ -216,18 +214,6 @@ export default function HomePage() {
         isLoading={isLoading}
         showPassword={showPassword}
         setShowPassword={setShowPassword}
-      />
-
-      {/* Issuer Registration Dialog */}
-      <IssuerRegistrationDialog
-        open={showIssuerDialog}
-        onOpenChange={setShowIssuerDialog}
-      />
-
-      {/* Verifier Registration Dialog */}
-      <VerifierRegistrationDialog
-        open={showVerifierDialog}
-        onOpenChange={setShowVerifierDialog}
       />
 
       {/* Resident / Holder Registration Dialog */}

@@ -70,8 +70,8 @@ export const BulkCredentialIssueForm: React.FC<BulkCredentialIssueFormProps> = (
 
       try {
         await onSubmit({
-          csv_file: csvFile,
-          expiry_days: expiryDays,
+          csvFile: csvFile,
+          expiryDays: expiryDays,
         });
         // Reset form on success
         setCsvFile(null);

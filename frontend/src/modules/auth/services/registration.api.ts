@@ -10,8 +10,15 @@ export const registrationApi = {
     password: string;
     organization_role: string;
   }) => {
-    const response = await baseClient.post('/organizations/register/account-creation/', data);
-    return response.data;
+    try {
+      console.log('Sending account creation request:', data);
+      const response = await baseClient.post('/organizations/register/account-creation/', data);
+      console.log('Account creation response:', response.data);
+      return response.data;
+    } catch (error: any) {
+      console.error('Account creation error:', error.response?.data || error.message);
+      throw error;
+    }
   },
 
   // Step 2: Organization Details

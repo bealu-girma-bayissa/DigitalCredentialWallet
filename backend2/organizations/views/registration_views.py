@@ -122,86 +122,137 @@ class AccountCreationView(APIView):
     """
     permission_classes = [AllowAny]
 
-    @transaction.atomic
     def post(self, request):
-        data = request.data
-        registration_role = data.get('registration_role', ROLE_ISSUER).lower()
-        
-        # Validate role
-        if registration_role not in ROLE_CHOICES:
-            return Response({
-                "success": False,
-                "error": f"Invalid role. Must be: {', '.join(ROLE_CHOICES)}",
-                "field": "registration_role"
-            }, status=status.HTTP_400_BAD_REQUEST)
-
-        # Validate required fields
-        email = data.get('email', '').lower()
-        full_name = data.get('full_name')
-        phone_number = data.get('phone_number')
-        password = data.get('password')
-        organization_role = data.get('organization_role')
-
-        if not all([email, full_name, phone_number, password, organization_role]):
-            return Response({
-                "success": False,
-                "error": "Missing required fields",
-                "required": ["email", "full_name", "phone_number", "password", "organization_role"]
-            }, status=status.HTTP_400_BAD_REQUEST)
-
-        # Block public emails (only in production)
-        if not settings.DEBUG:
-            public_domains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'aol.com']
-            email_domain = email.split('@')[1] if '@' in email else ''
-            if email_domain in public_domains:
+        try:
+            data = request.data
+            registration_role = data.get('registration_role', ROLE_ISSUER).lower()
+            
+            print(f"\n{'='*60}")
+            print(f"Account Creation Request")
+            print(f"{'='*60}")
+            print(f"Data received: {dict(data)}")
+            print(f"Registration role: {registration_role}")
+            print(f"{'='*60}\n")
+            
+            # Validate role
+            if registration_role not in ROLE_CHOICES:
                 return Response({
                     "success": False,
-                    "error": "Please use official organization email",
-                    "field": "email",
-                    "message": f"Public email domains ({', '.join(public_domains)}) are not allowed"
+                    "error": f"Invalid role. Must be: {', '.join(ROLE_CHOICES)}",
+                    "field": "registration_role"
                 }, status=status.HTTP_400_BAD_REQUEST)
 
-        # Check email uniqueness
-        if User.objects.filter(email=email).exists():
-            return Response({
-                "success": False,
-                "error": "Email already registered",
-                "field": "email"
-            }, status=status.HTTP_400_BAD_REQUEST)
+            # Validate required fields
+            email = data.get('email', '').lower()
+            full_name = data.get('full_name')
+            phone_number = data.get('phone_number')
+            password = data.get('password')
+            organization_role = data.get('organization_role')
 
-        # Create user
-        try:
+            print(f"Validation check:")
+            print(f"  email: {bool(email)} - '{email}'")
+            print(f"  full_name: {bool(full_name)} - '{full_name}'")
+            print(f"  phone_number: {bool(phone_number)} - '{phone_number}'")
+            print(f"  password: {bool(password)}")
+            print(f"  organization_role: {bool(organization_role)} - '{organization_role}'")
+
+            if not all([email, full_name, phone_number, password, organization_role]):
+                missing = []
+                if not email:
+                    missing.append('email')
+                if not full_name:
+                    missing.append('full_name')
+                if not phone_number:
+                    missing.append('phone_number')
+                if not password:
+                    missing.append('password')
+                if not organization_role:
+                    missing.append('organization_role')
+                
+                return Response({
+                    "success": False,
+                    "error": "Missing required fields",
+                    "missing_fields": missing,
+                    "required": ["email", "full_name", "phone_number", "password", "organization_role"]
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+            # Block public emails (only in production)
+            if not settings.DEBUG:
+                public_domains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'aol.com']
+                email_domain = email.split('@')[1] if '@' in email else ''
+                if email_domain in public_domains:
+                    return Response({
+                        "success": False,
+                        "error": "Please use official organization email",
+                        "field": "email",
+                        "message": f"Public email domains ({', '.join(public_domains)}) are not allowed"
+                    }, status=status.HTTP_400_BAD_REQUEST)
+
+            # Check email uniqueness
+            if User.objects.filter(email=email).exists():
+                return Response({
+                    "success": False,
+                    "error": "Email already registered",
+                    "field": "email"
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+            # Create user
+            print(f"Creating user with email: {email}")
+            
+            # Generate unique username if needed
+            base_username = email.split('@')[0]
+            username = base_username
+            counter = 1
+            while User.objects.filter(username=username).exists():
+                username = f"{base_username}{counter}"
+                counter += 1
+            
+            print(f"Using username: {username}")
+            print(f"About to call IdentityService().create_base_user()")
+            
             user = IdentityService().create_base_user(
                 email=email,
-                username=email.split('@')[0],
+                username=username,
                 password=password
             )
+            print(f"User created successfully: {user.id}")
             user.role = registration_role
             user.is_active = True
             user.save()
+            print(f"User role set to {registration_role} and activated")
+
+            # Generate JWT token for authenticated requests
+            refresh = RefreshToken.for_user(user)
+            access_token = str(refresh.access_token)
+
+            return Response({
+                "success": True,
+                "message": "Account created successfully",
+                "data": {
+                    "user_id": str(user.id),
+                    "email": email,
+                    "phone_number": phone_number,
+                    "registration_role": registration_role,
+                    "access_token": access_token,
+                    "refresh_token": str(refresh)
+                },
+                "next_step": "Organization Details"
+            }, status=status.HTTP_201_CREATED)
+            
         except Exception as e:
+            print(f"\n{'='*60}")
+            print(f"OUTER EXCEPTION HANDLER")
+            print(f"{'='*60}")
+            print(f"Error type: {type(e).__name__}")
+            print(f"Error message: {str(e)}")
+            print(f"{'='*60}\n")
+            import traceback
+            traceback.print_exc()
             return Response({
                 "success": False,
-                "error": str(e)
+                "error": str(e),
+                "error_type": type(e).__name__
             }, status=status.HTTP_400_BAD_REQUEST)
-
-        # Generate JWT token for authenticated requests
-        refresh = RefreshToken.for_user(user)
-        access_token = str(refresh.access_token)
-
-        return Response({
-            "success": True,
-            "message": "Account created successfully",
-            "data": {
-                "user_id": str(user.id),
-                "email": email,
-                "phone_number": phone_number,
-                "registration_role": registration_role,
-                "access_token": access_token,
-                "refresh_token": str(refresh)
-            },
-            "next_step": "Organization Details"
-        }, status=status.HTTP_201_CREATED)
 
 
 

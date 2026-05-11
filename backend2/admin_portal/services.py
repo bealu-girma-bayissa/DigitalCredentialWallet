@@ -156,11 +156,11 @@ class AdminCredentialService:
             if 'issuer_id' in filters:
                 queryset = queryset.filter(organization_id=filters['issuer_id'])
             if 'date_from' in filters:
-                queryset = queryset.filter(created_at__gte=filters['date_from'])
+                queryset = queryset.filter(issued_at__gte=filters['date_from'])
             if 'date_to' in filters:
-                queryset = queryset.filter(created_at__lte=filters['date_to'])
+                queryset = queryset.filter(issued_at__lte=filters['date_to'])
         
-        return queryset.order_by('-created_at')
+        return queryset.order_by('-issued_at')
     
     @staticmethod
     def get_credential_stats() -> Dict[str, Any]:
