@@ -38,10 +38,7 @@ class RegistrationRateThrottle(AnonRateThrottle):
     rate = '10/hour'
 
 
-# Registration role constants
-ROLE_ISSUER = 'issuer'
-ROLE_VERIFIER = 'verifier'
-ROLE_CHOICES = [ROLE_ISSUER, ROLE_VERIFIER]
+from .constants import ROLE_ISSUER, ROLE_VERIFIER, ROLE_CHOICES
 
 # Verification type constants
 VERIFICATION_MANUAL = 'manual'

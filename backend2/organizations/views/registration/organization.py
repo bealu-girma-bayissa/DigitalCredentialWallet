@@ -31,6 +31,8 @@ from common.crypto_utils import generate_key_pair, generate_did
 User = get_user_model()
 logger = logging.getLogger(__name__)
 
+from .constants import ROLE_ISSUER, ROLE_VERIFIER
+
 
 
 class OrganizationDetailsView(APIView):
