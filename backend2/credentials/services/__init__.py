@@ -12,6 +12,9 @@ from .issuance_service import IssuanceService
 from .revocation_service import RevocationService
 from .request_service import RequestService
 from .oid4vci_service import OID4VCIService
+from .template_service import TemplateService
+from .template_issuance_service import TemplateIssuanceService
+from .issuance_stats_service import IssuanceStatsService
 
 # ---------------------------------------------------------------------------
 # Backward-compatibility alias
@@ -27,5 +30,8 @@ __all__ = [
     "RevocationService",
     "RequestService",
     "OID4VCIService",
+    "TemplateService",
+    "TemplateIssuanceService",
+    "IssuanceStatsService",
     "CredentialService",
 ]

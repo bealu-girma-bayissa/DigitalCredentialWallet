@@ -46,6 +46,13 @@ from .display_views import (
     CredentialDisplayView,
     CredentialDownloadView,
 )
+from .template_views import (
+    TemplateViewSet,
+    TemplateFieldViewSet,
+)
+from .template_issuance_views import (
+    TemplateIssuanceViewSet,
+)
 
 __all__ = [
     # Schema / Blueprint layer
@@ -82,4 +89,9 @@ __all__ = [
     # Holder display
     "CredentialDisplayView",
     "CredentialDownloadView",
+    # Template management
+    "TemplateViewSet",
+    "TemplateFieldViewSet",
+    # Template-based issuance
+    "TemplateIssuanceViewSet",
 ]

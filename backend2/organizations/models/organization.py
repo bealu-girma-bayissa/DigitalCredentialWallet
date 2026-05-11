@@ -153,14 +153,79 @@ class Organization(models.Model):
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
     
+    # Issuer Branding Fields (Phase 2A)
+    issuer_id = models.UUIDField(
+        unique=True,
+        null=True,
+        blank=True,
+        editable=False,
+        help_text="Unique issuer ID generated on approval"
+    )
+    logo_url = models.URLField(
+        null=True,
+        blank=True,
+        help_text="Issuer logo URL for credentials"
+    )
+    seal_url = models.URLField(
+        null=True,
+        blank=True,
+        help_text="Issuer seal/stamp URL for credentials"
+    )
+    brand_color = models.CharField(
+        max_length=7,
+        default='#000000',
+        help_text="Brand color in hex format (e.g., #FF5733)"
+    )
+    issuer_status = models.CharField(
+        max_length=20,
+        choices=[
+            ('pending', 'Pending'),
+            ('approved', 'Approved'),
+            ('revoked', 'Revoked'),
+        ],
+        default='pending',
+        help_text="Issuer approval status"
+    )
+    issuer_approval_date = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Date when issuer was approved"
+    )
+    issuer_approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='approved_issuers',
+        help_text="Admin user who approved the issuer"
+    )
+    
     class Meta:
         db_table = 'organizations'
         verbose_name = 'Organization'
         verbose_name_plural = 'Organizations'
         ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['issuer_status']),
+        ]
     
     def __str__(self):
         return self.name
+    
+    def approve_as_issuer(self, approved_by):
+        """Approve organization as an issuer and generate issuer_id."""
+        if not self.issuer_id:
+            self.issuer_id = uuid.uuid4()
+        self.issuer_status = 'approved'
+        self.issuer_approval_date = timezone.now()
+        self.issuer_approved_by = approved_by
+        self.save()
+        return self.issuer_id
+    
+    def revoke_issuer_status(self):
+        """Revoke issuer status."""
+        self.issuer_status = 'revoked'
+        self.save()
 
 
 class OTPVerification(models.Model):

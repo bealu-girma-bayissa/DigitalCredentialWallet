@@ -7,3 +7,4 @@ from .organization import (
     RegistrationAuditLog
 )
 from .organization_document import OrganizationDocument
+from .signatory import Signatory

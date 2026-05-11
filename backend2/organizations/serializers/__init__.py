@@ -20,3 +20,10 @@ from .admin_org_serializers import (
     OrganizationDetailAdminSerializer,
     OrganizationMemberSerializer as AdminOrganizationMemberSerializer
 )
+from .issuer_profile_serializers import (
+    SignatorySerializer,
+    IssuerProfileSerializer,
+    IssuerProfileUpdateSerializer,
+    SignatoryCreateSerializer,
+    SignatoryUpdateSerializer,
+)

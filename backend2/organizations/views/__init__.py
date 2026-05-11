@@ -4,6 +4,7 @@ from .members import OrganizationMemberListCreateView, OrganizationMemberRemoveV
 from .orgs import OrganizationDetailView, OrganizationListCreateView
 from .stats import OrganizationStatsView
 from .types import OrganizationTypeDetailView, OrganizationTypeListCreateView
+from .issuer_profile_views import IssuerProfileViewSet, SignatoryViewSet
 
 __all__ = [
     "OrganizationTypeListCreateView",
@@ -13,4 +14,6 @@ __all__ = [
     "OrganizationStatsView",
     "OrganizationMemberListCreateView",
     "OrganizationMemberRemoveView",
+    "IssuerProfileViewSet",
+    "SignatoryViewSet",
 ]

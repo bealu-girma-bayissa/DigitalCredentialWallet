@@ -22,6 +22,9 @@ from credentials.views import (
     HolderCredentialDetailView,
     HolderCredentialRenderView,
     HolderCredentialRequestCreateView,
+    TemplateViewSet,
+    TemplateFieldViewSet,
+    TemplateIssuanceViewSet,
 )
 from credentials.views.sharing_views import (
     get_shared_credential,
@@ -50,10 +53,17 @@ urlpatterns = [
     path('share/<str:share_token>/qr/', get_shared_credential_qr, name='public-credential-qr'),
     path('share/scan/', scan_credential_qr, name='public-scan-qr'),
 
-    # Issuer Template Management APIs
-    path('issuer/templates/', IssuerTemplateListCreateView.as_view(), name='issuer-template-list-create'),
-    path('issuer/templates/<uuid:pk>/', IssuerTemplateDetailView.as_view(), name='issuer-template-detail'),
-    path('issuer/templates/<uuid:pk>/preview/', IssuerTemplatePreviewView.as_view(), name='issuer-template-preview'),
+    # Template Management APIs (Issuer)
+    path('issuer/templates/', TemplateViewSet.as_view({'get': 'list', 'post': 'create'}), name='issuer-template-list-create'),
+    path('issuer/templates/<uuid:pk>/', TemplateViewSet.as_view({'get': 'retrieve', 'patch': 'partial_update', 'delete': 'destroy'}), name='issuer-template-detail'),
+    path('issuer/templates/<uuid:pk>/preview/', TemplateViewSet.as_view({'post': 'preview'}), name='issuer-template-preview'),
+    path('issuer/templates/<uuid:template_id>/fields/', TemplateFieldViewSet.as_view({'get': 'list', 'post': 'create'}), name='issuer-template-fields-list-create'),
+    path('issuer/templates/<uuid:template_id>/fields/<uuid:pk>/', TemplateFieldViewSet.as_view({'patch': 'partial_update', 'delete': 'destroy'}), name='issuer-template-field-detail'),
+
+    # Issuer Template Management APIs (Legacy - for compatibility)
+    path('issuer/templates-legacy/', IssuerTemplateListCreateView.as_view(), name='issuer-template-list-create-legacy'),
+    path('issuer/templates-legacy/<uuid:pk>/', IssuerTemplateDetailView.as_view(), name='issuer-template-detail-legacy'),
+    path('issuer/templates-legacy/<uuid:pk>/preview/', IssuerTemplatePreviewView.as_view(), name='issuer-template-preview-legacy'),
     path('issuer/bulk/validate/', IssuerBulkValidateView.as_view(), name='issuer-bulk-validate'),
     path('issuer/bulk/upload/', IssuerBulkUploadView.as_view(), name='issuer-bulk-upload'),
 
@@ -89,4 +99,14 @@ urlpatterns = [
     path('holder/sharing/disable/', CredentialSharingManagementViewSet.as_view({'post': 'disable_sharing'}), name='holder-disable-sharing'),
     path('holder/sharing/link/', CredentialSharingManagementViewSet.as_view({'get': 'get_share_link'}), name='holder-get-share-link'),
     path('holder/sharing/stats/', CredentialSharingManagementViewSet.as_view({'get': 'get_share_stats'}), name='holder-get-share-stats'),
+    
+    # Template-based Issuance APIs
+    path('issuer/templates/<uuid:template_id>/issue/', TemplateIssuanceViewSet.as_view({'post': 'issue_single'}), name='issuer-template-issue-single'),
+    path('issuer/templates/<uuid:template_id>/bulk-validate/', TemplateIssuanceViewSet.as_view({'post': 'bulk_validate'}), name='issuer-template-bulk-validate'),
+    path('issuer/templates/<uuid:template_id>/bulk-issue/', TemplateIssuanceViewSet.as_view({'post': 'bulk_issue'}), name='issuer-template-bulk-issue'),
+    path('issuer/issuance/credentials/', TemplateIssuanceViewSet.as_view({'get': 'list_issued'}), name='issuer-issuance-list'),
+    path('issuer/issuance/credentials/<uuid:credential_id>/', TemplateIssuanceViewSet.as_view({'get': 'get_credential'}), name='issuer-issuance-detail'),
+    path('issuer/issuance/credentials/<uuid:credential_id>/revoke/', TemplateIssuanceViewSet.as_view({'post': 'revoke'}), name='issuer-issuance-revoke'),
+    path('issuer/issuance/credentials/<uuid:credential_id>/expire/', TemplateIssuanceViewSet.as_view({'post': 'expire'}), name='issuer-issuance-expire'),
+    path('issuer/issuance/credentials/<uuid:credential_id>/set-expiry/', TemplateIssuanceViewSet.as_view({'post': 'set_expiry'}), name='issuer-issuance-set-expiry'),
 ]

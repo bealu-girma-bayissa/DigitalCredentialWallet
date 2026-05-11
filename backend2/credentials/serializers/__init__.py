@@ -22,6 +22,27 @@ from .credential_serializer import (
     RevocationSerializer,
 )
 from .display_serializer import FriendlyCredentialDisplaySerializer, CredentialOfferSerializer
+from .template_serializer import (
+    TemplateFieldSerializer,
+    CredentialTemplateSerializer,
+    TemplateCreateSerializer,
+    TemplateUpdateSerializer,
+    TemplatePreviewSerializer,
+    TemplateFieldCreateSerializer,
+    TemplateFieldUpdateSerializer,
+)
+from .template_issuance_serializer import (
+    SingleCredentialIssueSerializer,
+    BulkCredentialValidateSerializer,
+    BulkCredentialIssueSerializer,
+    CredentialRevokeSerializer,
+    CredentialExpireSerializer,
+    CredentialSetExpirySerializer,
+    BulkIssuanceResultSerializer,
+    BulkIssuanceResponseSerializer,
+    CredentialPreviewSerializer,
+    CredentialStatsSerializer,
+)
 
 __all__ = [
     "CredentialTypeSerializer",
@@ -43,4 +64,21 @@ __all__ = [
     "RevocationSerializer",
     "FriendlyCredentialDisplaySerializer",
     "CredentialOfferSerializer",
+    "TemplateFieldSerializer",
+    "CredentialTemplateSerializer",
+    "TemplateCreateSerializer",
+    "TemplateUpdateSerializer",
+    "TemplatePreviewSerializer",
+    "TemplateFieldCreateSerializer",
+    "TemplateFieldUpdateSerializer",
+    "SingleCredentialIssueSerializer",
+    "BulkCredentialValidateSerializer",
+    "BulkCredentialIssueSerializer",
+    "CredentialRevokeSerializer",
+    "CredentialExpireSerializer",
+    "CredentialSetExpirySerializer",
+    "BulkIssuanceResultSerializer",
+    "BulkIssuanceResponseSerializer",
+    "CredentialPreviewSerializer",
+    "CredentialStatsSerializer",
 ]

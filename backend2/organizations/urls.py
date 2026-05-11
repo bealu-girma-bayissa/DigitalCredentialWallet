@@ -3,7 +3,7 @@ URL configuration for organizations app.
 """
 from django.urls import path
 from . import views
-from .views import admin_org_views, registration_views
+from .views import admin_org_views, registration_views, issuer_profile_views
 
 urlpatterns = [
     # --- LANDING PAGES ---
@@ -31,13 +31,33 @@ urlpatterns = [
     path('admin/organizations/<uuid:pk>/reject/', admin_org_views.AdminOrgRejectView.as_view(), name='admin-org-reject'),
     path('admin/organizations/<uuid:pk>/members/', admin_org_views.AdminOrgMemberView.as_view(), name='admin-org-members'),
     path('admin/organizations/<uuid:pk>/members/<uuid:user_id>/', admin_org_views.AdminOrgMemberView.as_view(), name='admin-org-member-detail'),
-
+    
     # Organization Type endpoints
     path('types/', views.OrganizationTypeListCreateView.as_view(), name='organization-type-list-create'),
     path('types/<uuid:pk>/', views.OrganizationTypeDetailView.as_view(), name='organization-type-detail'),
-
+    
     # Organization endpoints
     path('', views.OrganizationListCreateView.as_view(), name='organization-list-create'),
     path('<uuid:pk>/', views.OrganizationDetailView.as_view(), name='organization-detail'),
     path('<uuid:pk>/stats/', views.OrganizationStatsView.as_view(), name='organization-stats'),
+    
+    # --- ISSUER PROFILE ENDPOINTS (Phase 2A) ---
+    path('issuer/profile/', issuer_profile_views.IssuerProfileViewSet.as_view({
+        'get': 'list',
+        'patch': 'partial_update',
+    }), name='issuer-profile'),
+    
+    path('issuer/signatories/', issuer_profile_views.SignatoryViewSet.as_view({
+        'post': 'create',
+        'get': 'list',
+    }), name='signatory-list'),
+    
+    path('issuer/signatories/<uuid:pk>/', issuer_profile_views.SignatoryViewSet.as_view({
+        'patch': 'partial_update',
+        'delete': 'destroy',
+    }), name='signatory-detail'),
+    
+    path('issuer/signatories/<uuid:pk>/set-primary/', issuer_profile_views.SignatoryViewSet.as_view({
+        'post': 'set_primary',
+    }), name='signatory-set-primary'),
 ]
