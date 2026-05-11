@@ -48,15 +48,21 @@ export function OrganizationDetailsStep({
         <select
           value={data.organization_type}
           onChange={(e) => onChange({ ...data, organization_type: e.target.value })}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md"
+          className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+            errors.organization_type ? 'border-red-500' : 'border-gray-300'
+          } ${orgTypesLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
           disabled={orgTypesLoading}
         >
-          <option value="">{orgTypesLoading ? 'Loading...' : 'Select type'}</option>
-          {orgTypes.map((type) => (
-            <option key={type.id} value={type.id}>
-              {type.name}
-            </option>
-          ))}
+          <option value="">{orgTypesLoading ? 'Loading organization types...' : 'Select an organization type'}</option>
+          {orgTypes && orgTypes.length > 0 ? (
+            orgTypes.map((type) => (
+              <option key={type.id} value={type.id}>
+                {type.name}
+              </option>
+            ))
+          ) : (
+            <option disabled>No organization types available</option>
+          )}
         </select>
         {errors.organization_type && (
           <p className="text-sm text-red-600 flex items-center gap-1">

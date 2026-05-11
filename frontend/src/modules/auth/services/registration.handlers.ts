@@ -118,16 +118,21 @@ export const registrationHandlers = {
       throw new Error(errors[0]);
     }
 
-    const response = await registrationApi.submitOrgDetails({
-      user_id: userId,
-      ...orgData
-    });
+    try {
+      const response = await registrationApi.submitOrgDetails({
+        user_id: userId,
+        ...orgData
+      });
 
-    if (!response.success) {
-      throw new Error(response.error || response.message || 'Failed to save organization details');
+      if (!response.success) {
+        throw new Error(response.error || response.message || 'Failed to save organization details');
+      }
+
+      return response.data;
+    } catch (error: any) {
+      const errorMsg = error.response?.data?.error || error.message || 'Failed to save organization details';
+      throw new Error(errorMsg);
     }
-
-    return response.data;
   },
 
   handleUseCaseSubmit: async (

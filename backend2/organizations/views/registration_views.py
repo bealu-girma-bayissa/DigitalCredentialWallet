@@ -122,9 +122,17 @@ class AccountCreationView(APIView):
     """
     permission_classes = [AllowAny]
 
+    @transaction.atomic
     def post(self, request):
         try:
             data = request.data
+            print(f"\n{'='*60}")
+            print(f"RAW REQUEST DATA")
+            print(f"Content-Type: {request.content_type}")
+            print(f"Data type: {type(data)}")
+            print(f"Data: {data}")
+            print(f"{'='*60}\n")
+            
             registration_role = data.get('registration_role', ROLE_ISSUER).lower()
             
             print(f"\n{'='*60}")
@@ -189,12 +197,16 @@ class AccountCreationView(APIView):
                     }, status=status.HTTP_400_BAD_REQUEST)
 
             # Check email uniqueness
+            print(f"Checking if email {email} already exists...")
             if User.objects.filter(email=email).exists():
+                existing_user = User.objects.get(email=email)
+                print(f"Email already registered to user: {existing_user.id}")
                 return Response({
                     "success": False,
                     "error": "Email already registered",
                     "field": "email"
                 }, status=status.HTTP_400_BAD_REQUEST)
+            print(f"Email {email} is available")
 
             # Create user
             print(f"Creating user with email: {email}")
@@ -210,12 +222,17 @@ class AccountCreationView(APIView):
             print(f"Using username: {username}")
             print(f"About to call IdentityService().create_base_user()")
             
-            user = IdentityService().create_base_user(
-                email=email,
-                username=username,
-                password=password
-            )
-            print(f"User created successfully: {user.id}")
+            try:
+                user = IdentityService().create_base_user(
+                    email=email,
+                    username=username,
+                    password=password
+                )
+                print(f"User created successfully: {user.id}")
+            except Exception as create_user_error:
+                print(f"ERROR in create_base_user: {type(create_user_error).__name__}: {str(create_user_error)}")
+                raise
+            
             user.role = registration_role
             user.is_active = True
             user.save()
@@ -248,10 +265,16 @@ class AccountCreationView(APIView):
             print(f"{'='*60}\n")
             import traceback
             traceback.print_exc()
+            
+            error_message = str(e)
+            error_type = type(e).__name__
+            
+            # Return more detailed error info
             return Response({
                 "success": False,
-                "error": str(e),
-                "error_type": type(e).__name__
+                "error": error_message,
+                "error_type": error_type,
+                "detail": f"{error_type}: {error_message}"
             }, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -314,6 +337,13 @@ class OrganizationDetailsView(APIView):
 
         # Get organization type by ID or name
         org_type_value = data.get('organization_type')
+        if not org_type_value:
+            return Response({
+                "success": False,
+                "error": "organization_type is required",
+                "field": "organization_type"
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
         org_type = None
         
         # Try to get by ID first
@@ -324,12 +354,10 @@ class OrganizationDetailsView(APIView):
             org_type = OrganizationType.objects.filter(name__iexact=org_type_value).first()
         
         if not org_type:
-            org_type = OrganizationType.objects.first()
-
-        if not org_type:
             return Response({
                 "success": False,
-                "error": "No organization types available"
+                "error": f"Organization type '{org_type_value}' not found",
+                "field": "organization_type"
             }, status=status.HTTP_400_BAD_REQUEST)
 
         # Create organization
@@ -348,7 +376,7 @@ class OrganizationDetailsView(APIView):
                 organization_did=f"did:example:{uuid.uuid4().hex[:12]}",
                 public_key='KEY_GEN_PENDING',
                 private_key_encrypted='KEY_GEN_PENDING',
-                status='org_details',
+                status='draft',  # Mark as draft until final submission
                 is_active=False,
                 created_by=user
             )
@@ -657,13 +685,14 @@ class ApplicationSubmissionView(APIView):
         print(f"Is authorized: {org.is_authorized_representative}")
         print(f"Has documents: {org.registration_documents.exists()}")
 
-        # Validate all required steps completed (make documents optional for testing)
+        # Validate all required steps completed
         missing_steps = []
         if not org.use_case_description:
             missing_steps.append("use_case")
         if not org.is_authorized_representative:
             missing_steps.append("authorization")
-        # Documents are optional for now
+        if org.registration_role == ROLE_ISSUER and not org.registration_documents.exists():
+            missing_steps.append("documents")
         
         if missing_steps:
             print(f"Missing steps: {missing_steps}")
@@ -673,16 +702,21 @@ class ApplicationSubmissionView(APIView):
                 "missing_steps": missing_steps
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        # Update organization
+        # Update organization - mark as submitted and activate
         org.status = 'submitted'
+        org.is_active = True  # Activate organization only after all steps completed
         org.application_submitted_at = timezone.now()
         org.save()
+
+        # Activate user account as well
+        user.is_active = True
+        user.save()
 
         # Log action
         RegistrationAuditLog.objects.create(
             organization=org,
             action='submitted',
-            description='Application submitted for review',
+            description='Application submitted for review - organization activated',
             performed_by=user,
             ip_address=self._get_client_ip(request)
         )
@@ -692,13 +726,14 @@ class ApplicationSubmissionView(APIView):
 
         return Response({
             "success": True,
-            "message": "Application submitted successfully",
+            "message": "Application submitted successfully! Your organization is now active.",
             "data": {
                 "organization_id": str(org.id),
                 "status": org.status,
+                "is_active": org.is_active,
                 "submitted_at": org.application_submitted_at.isoformat()
             },
-            "next_step": "Waiting for Admin Review"
+            "next_step": "Waiting for Admin Review - You can now use sandbox features"
         }, status=status.HTTP_200_OK)
 
     def _get_client_ip(self, request):
