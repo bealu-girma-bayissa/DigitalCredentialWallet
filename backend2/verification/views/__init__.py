@@ -37,6 +37,11 @@ from .api_key_views import (
     ApiKeyRegenerateView,
 )
 from .credential_verification_views import CredentialVerificationViewSet
+from .verifier_views import (
+    VerifierProfileViewSet,
+    VerificationHistoryViewSet,
+    PublicVerificationViewSet,
+)
 
 __all__ = [
     "PresentationListCreateView",
@@ -65,4 +70,7 @@ __all__ = [
     "ApiKeyUsageView",
     "ApiKeyRegenerateView",
     "CredentialVerificationViewSet",
+    "VerifierProfileViewSet",
+    "VerificationHistoryViewSet",
+    "PublicVerificationViewSet",
 ]

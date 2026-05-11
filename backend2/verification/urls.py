@@ -2,6 +2,29 @@
 URL configuration for verification app.
 
 Route map (prefix: /api/verification/):
+    Verifier Registration & Profile (Role 4A):
+        POST   verifier/register/           — register as verifier
+        GET    verifier/profile/            — get verifier profile
+        PATCH  verifier/profile/update/     — update verifier profile
+        GET    verifier/dashboard/          — get verifier dashboard
+    
+    Verification History (Role 4A):
+        GET    verifier/history/list/       — list verification history
+        GET    verifier/history/detail/     — get verification detail
+        GET    verifier/history/search/     — search verification history
+        GET    verifier/history/statistics/ — get verification statistics
+    
+    Public Verification (Role 4B):
+        POST   public/verify/               — verify credential (public)
+        GET    public/verify-by-token/      — verify by token (public)
+    
+    Credential Verification:
+        POST   credentials/verify/          — verify credential by token
+        GET    credentials/verify-by-id/    — verify credential by ID
+        GET    credentials/status/          — get credential verification status
+        GET    credentials/history/         — get credential verification history
+        GET    credentials/statistics/      — get credential verification statistics
+    
     Verification Requests (Verifier creates before showing QR):
         GET/POST  requests/           — list / create verification requests
         GET       requests/<pk>/      — detail (readable by holders via QR)
@@ -15,13 +38,6 @@ Route map (prefix: /api/verification/):
         GET       results/            — list results for the verifier's orgs
         GET       results/<pk>/       — full result detail
         GET       results/<pk>/summary/ — required-claims-only business summary
-    
-    Credential Verification (Public credential verification):
-        POST      credentials/verify/ — verify credential by token
-        GET       credentials/verify-by-id/ — verify credential by ID
-        GET       credentials/status/ — get credential verification status
-        GET       credentials/history/ — get credential verification history
-        GET       credentials/statistics/ — get credential verification statistics
 """
 from django.urls import path
 from rest_framework.routers import DefaultRouter
@@ -61,14 +77,13 @@ from verification.views import (
     ApiKeyRegenerateView,
     # Credential Verification
     CredentialVerificationViewSet,
-)
-from verification.views.verifier_views import (
+    # Verifier Views
     VerifierProfileViewSet,
     VerificationHistoryViewSet,
     PublicVerificationViewSet,
 )
 
-# Create router for credential verification viewset
+# Create router for viewsets
 router = DefaultRouter()
 router.register(r'credentials', CredentialVerificationViewSet, basename='credential-verification')
 router.register(r'verifier/profile', VerifierProfileViewSet, basename='verifier-profile')

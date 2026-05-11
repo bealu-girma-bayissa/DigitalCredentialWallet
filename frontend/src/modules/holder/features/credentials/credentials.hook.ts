@@ -1,219 +1,139 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { credentialsApi } from './credentials.api';
-import type { 
-    CredentialStatus, 
-    HolderCredentialRequestPayload,
-    CredentialFilter
-} from './credentials.types';
+/**
+ * Holder Credentials Hook
+ * 
+ * Custom hook for managing holder credentials state and operations.
+ */
 
-const CREDENTIALS_QUERY_KEY = ['holder', 'credentials'];
-const CATALOG_QUERY_KEY = ['holder', 'catalog'];
+import { useState, useCallback, useEffect } from 'react';
+import { holderCredentialsApi, HolderCredentialStats, CredentialVerificationActivity, VerificationSummary } from './credentials.api';
 
-export function useListCredentials(status?: CredentialStatus, page: number = 1, pageSize: number = 50) {
-    return useQuery({
-        queryKey: [...CREDENTIALS_QUERY_KEY, 'list', status, page, pageSize],
-        queryFn: () => credentialsApi.listCredentials(status, page, pageSize),
-        staleTime: 5 * 60 * 1000,
-    });
+export interface UseHolderCredentialsState {
+  credentials: any[];
+  stats: HolderCredentialStats | null;
+  verificationSummary: VerificationSummary | null;
+  selectedCredential: any | null;
+  verificationActivity: CredentialVerificationActivity | null;
+  loading: boolean;
+  error: string | null;
 }
 
-// Alias for useListCredentials with filter object support (for compatibility)
-// Returns array directly
-export function useCredentials(filter?: CredentialFilter) {
-    const status = filter?.status ? (Array.isArray(filter.status) ? filter.status[0] : filter.status) : undefined;
-    return useQuery({
-        queryKey: [...CREDENTIALS_QUERY_KEY, 'list', status],
-        queryFn: () => credentialsApi.listCredentials(status),
-        staleTime: 5 * 60 * 1000,
-        select: (data) => data.credentials,
-    });
-}
+export function useHolderCredentials() {
+  const [state, setState] = useState<UseHolderCredentialsState>({
+    credentials: [],
+    stats: null,
+    verificationSummary: null,
+    selectedCredential: null,
+    verificationActivity: null,
+    loading: false,
+    error: null,
+  });
 
-export function useCredential(id: string) {
-    return useQuery({
-        queryKey: [...CREDENTIALS_QUERY_KEY, 'detail', id],
-        queryFn: () => credentialsApi.getCredential(id),
-        staleTime: 5 * 60 * 1000,
-        enabled: !!id,
-    });
-}
+  // Load credentials
+  const loadCredentials = useCallback(async (filters?: any) => {
+    setState(prev => ({ ...prev, loading: true, error: null }));
+    try {
+      const response = await holderCredentialsApi.listCredentials(filters);
+      setState(prev => ({
+        ...prev,
+        credentials: response.results,
+        loading: false,
+      }));
+    } catch (error: any) {
+      setState(prev => ({
+        ...prev,
+        error: error.message || 'Failed to load credentials',
+        loading: false,
+      }));
+    }
+  }, []);
 
-export function useCredentialById(id: string) {
-    return useCredential(id);
-}
+  // Load statistics
+  const loadStats = useCallback(async () => {
+    try {
+      const stats = await holderCredentialsApi.getCredentialStats();
+      setState(prev => ({ ...prev, stats }));
+    } catch (error: any) {
+      console.error('Failed to load stats:', error);
+    }
+  }, []);
 
-export function useCredentialDetail(id: string) {
-    return useCredential(id);
-}
+  // Load verification summary
+  const loadVerificationSummary = useCallback(async () => {
+    try {
+      const summary = await holderCredentialsApi.getVerificationSummary();
+      setState(prev => ({ ...prev, verificationSummary: summary }));
+    } catch (error: any) {
+      console.error('Failed to load verification summary:', error);
+    }
+  }, []);
 
-export function useActiveCredentials(page: number = 1, pageSize: number = 50) {
-    return useQuery({
-        queryKey: [...CREDENTIALS_QUERY_KEY, 'active', page, pageSize],
-        queryFn: () => credentialsApi.listCredentials('active', page, pageSize),
-        staleTime: 5 * 60 * 1000,
-        select: (data) => data.credentials,
-    });
-}
+  // Get credential detail
+  const getCredentialDetail = useCallback(async (credentialId: string) => {
+    setState(prev => ({ ...prev, loading: true, error: null }));
+    try {
+      const credential = await holderCredentialsApi.getCredentialDetail(credentialId);
+      setState(prev => ({
+        ...prev,
+        selectedCredential: credential,
+        loading: false,
+      }));
+      return credential;
+    } catch (error: any) {
+      setState(prev => ({
+        ...prev,
+        error: error.message || 'Failed to load credential detail',
+        loading: false,
+      }));
+      return null;
+    }
+  }, []);
 
-export function useExpiredCredentials(page: number = 1, pageSize: number = 50) {
-    return useQuery({
-        queryKey: [...CREDENTIALS_QUERY_KEY, 'expired', page, pageSize],
-        queryFn: () => credentialsApi.listCredentials('expired', page, pageSize),
-        staleTime: 5 * 60 * 1000,
-        select: (data) => data.credentials,
-    });
-}
+  // Get verification activity
+  const getVerificationActivity = useCallback(async (credentialId: string) => {
+    try {
+      const activity = await holderCredentialsApi.getCredentialVerificationActivity(credentialId);
+      setState(prev => ({ ...prev, verificationActivity: activity }));
+      return activity;
+    } catch (error: any) {
+      console.error('Failed to load verification activity:', error);
+      return null;
+    }
+  }, []);
 
-export function useCredentialStats() {
-    return useQuery({
-        queryKey: [...CREDENTIALS_QUERY_KEY, 'stats'],
-        queryFn: () => credentialsApi.getCredentialStats(),
-        staleTime: 10 * 60 * 1000,
-    });
-}
+  // Download credential
+  const downloadCredential = useCallback(async (credentialId: string) => {
+    try {
+      const download = await holderCredentialsApi.downloadCredential(credentialId);
+      return download;
+    } catch (error: any) {
+      console.error('Failed to download credential:', error);
+      return null;
+    }
+  }, []);
 
-export function useDeleteCredential() {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: (id: string) => credentialsApi.deleteCredential(id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: CREDENTIALS_QUERY_KEY });
-        },
-    });
-}
+  // Filter credentials
+  const filterCredentials = useCallback(async (status?: string) => {
+    await loadCredentials({ status });
+  }, [loadCredentials]);
 
-export function useArchiveCredential() {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: (id: string) => credentialsApi.archiveCredential(id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: CREDENTIALS_QUERY_KEY });
-        },
-    });
-}
+  // Clear selection
+  const clearSelection = useCallback(() => {
+    setState(prev => ({
+      ...prev,
+      selectedCredential: null,
+      verificationActivity: null,
+    }));
+  }, []);
 
-export function useRestoreCredential() {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: (id: string) => credentialsApi.restoreCredential(id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: CREDENTIALS_QUERY_KEY });
-        },
-    });
-}
-
-export function useListHolderCredentials() {
-    return useQuery({
-        queryKey: [...CREDENTIALS_QUERY_KEY, 'holder-list'],
-        queryFn: () => credentialsApi.listHolderCredentials(),
-        staleTime: 5 * 60 * 1000,
-    });
-}
-
-export function useHolderCredential(id: string) {
-    return useQuery({
-        queryKey: [...CREDENTIALS_QUERY_KEY, 'holder-detail', id],
-        queryFn: () => credentialsApi.getHolderCredential(id),
-        staleTime: 5 * 60 * 1000,
-        enabled: !!id,
-    });
-}
-
-export function useHolderCredentialRender(id: string) {
-    return useQuery({
-        queryKey: [...CREDENTIALS_QUERY_KEY, 'render', id],
-        queryFn: () => credentialsApi.getHolderCredentialRender(id),
-        staleTime: 5 * 60 * 1000,
-        enabled: !!id,
-    });
-}
-
-export function useCredentialDisplay(id: string) {
-    return useQuery({
-        queryKey: [...CREDENTIALS_QUERY_KEY, 'display', id],
-        queryFn: () => credentialsApi.getCredentialDisplay(id),
-        staleTime: 5 * 60 * 1000,
-        enabled: !!id,
-    });
-}
-
-export function useCredentialTypes(organizationType?: string) {
-    return useQuery({
-        queryKey: [...CREDENTIALS_QUERY_KEY, 'types', organizationType],
-        queryFn: () => credentialsApi.listCredentialTypes(organizationType),
-        staleTime: 5 * 60 * 1000,
-    });
-}
-
-export function useCredentialOptions(typeId: string) {
-    return useQuery({
-        queryKey: [...CREDENTIALS_QUERY_KEY, 'options', typeId],
-        queryFn: () => credentialsApi.getCredentialOptions(typeId),
-        staleTime: 5 * 60 * 1000,
-        enabled: !!typeId,
-    });
-}
-
-export function useActiveSchema(typeId: string, optionId?: string) {
-    return useQuery({
-        queryKey: [...CREDENTIALS_QUERY_KEY, 'schema', typeId, optionId],
-        queryFn: () => credentialsApi.getActiveSchema(typeId, optionId),
-        staleTime: 5 * 60 * 1000,
-        enabled: !!typeId,
-    });
-}
-
-export function useRequestCatalog(params?: { organization_type?: string; organization_id?: string }) {
-    return useQuery({
-        queryKey: [...CATALOG_QUERY_KEY, params],
-        queryFn: () => credentialsApi.getRequestCatalog(params),
-        staleTime: 5 * 60 * 1000,
-    });
-}
-
-export function useOrganizationTypes() {
-    return useQuery({
-        queryKey: [...CATALOG_QUERY_KEY, 'org-types'],
-        queryFn: () => credentialsApi.listOrganizationTypes(),
-        staleTime: 5 * 60 * 1000,
-    });
-}
-
-export function useOrganizations(organizationTypeId: string) {
-    return useQuery({
-        queryKey: [...CATALOG_QUERY_KEY, 'orgs', organizationTypeId],
-        queryFn: () => credentialsApi.listOrganizations(organizationTypeId),
-        enabled: !!organizationTypeId,
-        staleTime: 5 * 60 * 1000,
-    });
-}
-
-export function useCredentialTypesByOrgType(organizationTypeId: string) {
-    return useQuery({
-        queryKey: [...CATALOG_QUERY_KEY, 'cred-types', organizationTypeId],
-        queryFn: () => credentialsApi.listCredentialTypesByOrgType(organizationTypeId),
-        enabled: !!organizationTypeId,
-        staleTime: 5 * 60 * 1000,
-    });
-}
-
-export function useCreateHolderCredentialRequest() {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: (payload: HolderCredentialRequestPayload) => credentialsApi.createHolderCredentialRequest(payload),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: CREDENTIALS_QUERY_KEY });
-        },
-    });
-}
-
-export function useAcceptOffer() {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: ({ offerId, holderDid }: { offerId: string; holderDid: string }) => 
-            credentialsApi.acceptOffer(offerId, holderDid),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: CREDENTIALS_QUERY_KEY });
-        },
-    });
+  return {
+    ...state,
+    loadCredentials,
+    loadStats,
+    loadVerificationSummary,
+    getCredentialDetail,
+    getVerificationActivity,
+    downloadCredential,
+    filterCredentials,
+    clearSelection,
+  };
 }
