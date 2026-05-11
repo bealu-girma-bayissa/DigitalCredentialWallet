@@ -1,6 +1,6 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '@/core/auth/useAuth';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { UserRole } from '@/core/types/global.types';
 import { Loader2 } from 'lucide-react';
 

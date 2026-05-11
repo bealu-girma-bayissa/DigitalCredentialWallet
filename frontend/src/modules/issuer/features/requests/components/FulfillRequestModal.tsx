@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTemplates } from '@/modules/issuer/features/templates/templates.hook';
 import { useRequests } from '@/modules/issuer/features/requests/requests.hook';
-import { useAuth } from '@/core/auth/useAuth';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { issueApi } from '@/modules/issuer/features/issue/issue.api';
 import { CredentialRequest } from '@/modules/issuer/features/requests/requests.types';
 import { IssuanceForm } from '@/modules/issuer/features/issue/components/IssuanceForm';

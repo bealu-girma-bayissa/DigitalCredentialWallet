@@ -19,7 +19,7 @@ import {
   User,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useAuth } from '@/core/auth/useAuth';
+import { useAuth } from '@/app/providers/AuthProvider';
 
 function cn(...classes: (string | undefined | null | false)[]): string {
   return classes.filter(Boolean).join(' ');

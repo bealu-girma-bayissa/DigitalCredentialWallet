@@ -15,7 +15,7 @@ import {
   Tags
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useAuth } from '@/core/auth/useAuth';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { cn } from '@/shared/utils/cn';
 import { Breadcrumbs } from '@/shared/components/Breadcrumbs';
 

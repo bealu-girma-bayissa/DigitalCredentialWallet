@@ -20,7 +20,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.throttling import AnonRateThrottle
 
-from ..models import (
+from ...models import (
     Organization, OrganizationMember, OrganizationType,
     OTPVerification, RegistrationDocument, RegistrationAuditLog
 )
@@ -115,19 +115,7 @@ class AccountCreationView(APIView):
                     "field": "phone_number"
                 }, status=status.HTTP_400_BAD_REQUEST)
 
-            # Verify email OTP
-            verified_otp = OTPVerification.objects.filter(
-                contact_value=email,
-                verification_type='email',
-                status='verified'
-            ).order_by('-verified_at').first()
-            
-            if not verified_otp:
-                return Response({
-                    "success": False,
-                    "error": "Email address has not been verified.",
-                    "field": "email"
-                }, status=status.HTTP_400_BAD_REQUEST)
+            # Email OTP verification was removed per user request
 
             # Check email uniqueness
             if User.objects.filter(email=email).exists():

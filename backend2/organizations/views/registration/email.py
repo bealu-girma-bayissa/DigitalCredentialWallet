@@ -20,7 +20,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.throttling import AnonRateThrottle
 
-from ..models import (
+from ...models import (
     Organization, OrganizationMember, OrganizationType,
     OTPVerification, RegistrationDocument, RegistrationAuditLog
 )

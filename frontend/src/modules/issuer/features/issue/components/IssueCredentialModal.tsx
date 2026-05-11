@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTemplates } from '@/modules/issuer/features/templates/templates.hook';
-import { useAuth } from '@/core/auth/useAuth';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { useIssueCredential } from '@/modules/issuer/features/issue/issue.hook';
 import { useRequests } from '@/modules/issuer/features/requests/requests.hook';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';

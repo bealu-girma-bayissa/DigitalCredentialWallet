@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/core/auth/useAuth';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { useTemplateIssuance } from '@/modules/issuer/features/issuance';
 import { useTemplates } from '@/modules/issuer/features/templates/templates.hook';
 import { SingleCredentialIssueForm } from '@/modules/issuer/features/issuance/components/SingleCredentialIssueForm';

@@ -16,7 +16,10 @@ const loginSchema = z.object({
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
 
+import { useAuth } from "@/app/providers/AuthProvider";
+
 export function useRegistration() {
+  const { login } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [showLoginDialog, setShowLoginDialog] = useState(false);
   const [showRegistrationDialog, setShowRegistrationDialog] = useState(false);
@@ -103,7 +106,7 @@ export function useRegistration() {
   const handleLogin = async (data: LoginFormValues) => {
     setIsLoading(true);
     try {
-      const response = await authService.login(data.email, data.password);
+      const response = await login(data.email, data.password);
       toast.success("Identity verified successfully.");
       
       const redirectPath = getRedirectPath(response.user.role);

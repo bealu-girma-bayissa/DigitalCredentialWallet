@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { useUnreadNotificationCount, useMyNotifications } from '@/modules/admin/features/notifications';
 import { authStore } from '@/core/auth/authStore';
+import { useAuth } from '@/app/providers/AuthProvider';
 
 export function GlobalHeader() {
   const navigate = useNavigate();
@@ -38,9 +39,10 @@ export function GlobalHeader() {
     setMobileMenuOpen(false);
   }, [location]);
 
+  const { logout } = useAuth();
   const handleLogout = () => {
     toast.success('Logged out successfully');
-    authStore.logout();
+    logout();
     navigate('/login');
   };
 

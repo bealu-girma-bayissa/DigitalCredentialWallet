@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { requestsApi } from './requests.api';
 import { CredentialRequest, RequestFilters } from './requests.types';
 import { toast } from 'sonner';
-import { useAuth } from '@/core/auth/useAuth';
+import { useAuth } from '@/app/providers/AuthProvider';
 
 export function useRequests(filters?: RequestFilters) {
   const { user } = useAuth();

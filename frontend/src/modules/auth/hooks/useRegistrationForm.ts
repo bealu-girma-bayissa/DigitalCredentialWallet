@@ -52,7 +52,7 @@ const DEFAULT_STATE: RegistrationFormState = {
     organization_type: '',
     official_email: '',
     official_phone: '',
-    country: '',
+    country: 'Ethiopia',
     city: '',
     address: ''
   },

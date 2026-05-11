@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAuth } from '@/core/auth/useAuth';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { 
   useTemplates,
   useCreateTemplate,

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/core/auth/useAuth';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { useDashboard } from '@/modules/issuer/features/dashboard/dashboard.hook';
 import { useIssuerProfile, useSignatories } from '@/modules/issuer/features/profile';
 import { NotificationCenter } from '@/modules/issuer/features/notifications/components/NotificationCenter';

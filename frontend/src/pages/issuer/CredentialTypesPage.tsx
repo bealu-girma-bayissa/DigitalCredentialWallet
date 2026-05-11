@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/core/auth/useAuth';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { useCredentialTypes } from '@/modules/issuer/features/credential-types/credential-types.hook';
 import { organizationsApi } from '@/modules/admin/features/organizations/organizations.api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
