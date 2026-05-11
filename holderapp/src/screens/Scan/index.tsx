@@ -106,7 +106,7 @@ export default function ScanScreen() {
             const verificationRequestId = extractVerificationRequestId(data);
             if (verificationRequestId) {
                 // Additional haptic feedback for valid QR
-                await Haptics.impactAsync(Haptics.ImpactStyle.Medium);
+                await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                 
                 router.push({
                     pathname: '/share',
@@ -215,7 +215,7 @@ export default function ScanScreen() {
                         <Ionicons 
                             name={error.type === 'invalid_qr' ? 'alert-circle' : 'warning'} 
                             size={48} 
-                            color={appTheme.colors.error || '#EF4444'} 
+                            color="#EF4444" 
                         />
                     </View>
                     <Text style={styles.errorTitle}>
