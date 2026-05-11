@@ -5,7 +5,7 @@ export interface Organization {
   public_key?: string;
   private_key_encrypted?: string;
   is_active: boolean;
-  status: 'pending' | 'approved' | 'rejected' | 'suspended';
+  status: 'draft' | 'pending' | 'approved' | 'rejected' | 'suspended' | 'account_creation' | 'org_details' | 'use_case' | 'authorization' | 'submitted' | 'under_review' | 'verified' | 'legal_agreement' | 'api_provisioning' | 'testing' | 'sandbox_enabled' | 'production_enabled';
   trust_level?: 'low' | 'medium' | 'high';
   official_email?: string;
   official_phone?: string;
@@ -18,6 +18,11 @@ export interface Organization {
   reviewed_by?: string | null;
   organization_type?: string;
   organization_type_id?: number;
+  organization_type_name?: string;
+  registration_role?: 'issuer' | 'verifier';
+  use_case_description?: string;
+  website_url?: string;
+  is_authorized_representative?: boolean;
   created_by?: string;
   created_at: string;
   updated_at: string;

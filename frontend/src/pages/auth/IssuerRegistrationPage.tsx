@@ -24,6 +24,20 @@ const steps = [
   { title: 'Review', description: 'Review & submit' },
 ];
 
+const FALLBACK_ORG_TYPES = [
+  { id: 'university', name: 'University' },
+  { id: 'government_agency', name: 'Government Agency' },
+  { id: 'hospital_healthcare', name: 'Hospital / Healthcare' },
+  { id: 'tvet_training', name: 'TVET / Training Institute' },
+  { id: 'private_company', name: 'Private Company' },
+  { id: 'ngo_nonprofit', name: 'NGO / Non-Profit' },
+  { id: 'financial_institution', name: 'Financial Institution' },
+  { id: 'professional_association', name: 'Professional Association' },
+  { id: 'school_k12', name: 'School (K-12)' },
+  { id: 'certification_body', name: 'Certification Body' },
+  { id: 'other', name: 'Other' },
+];
+
 export const IssuerRegistrationPage: React.FC = () => {
   const navigate = useNavigate();
   const {
@@ -46,18 +60,33 @@ export const IssuerRegistrationPage: React.FC = () => {
   useEffect(() => {
     const fetchOrgTypes = async () => {
       try {
+        console.log('Fetching organization types...');
         const response = await registrationApi.getOrgTypes();
-        if (response.success && response.data) {
-          setOrgTypes(response.data);
+        console.log('Org types raw response:', response);
+
+        // Handle different response formats
+        let types: Array<{ id: string; name: string }> = [];
+        if (response?.success && Array.isArray(response.data)) {
+          types = response.data;
+        } else if (Array.isArray(response)) {
+          types = response;
+        }
+
+        if (types.length > 0) {
+          console.log('Loaded org types:', types);
+          setOrgTypes(types);
+        } else {
+          console.warn('No org types from API, using defaults');
+          setOrgTypes(FALLBACK_ORG_TYPES);
         }
       } catch (error) {
-        console.error('Failed to fetch organization types:', error);
-        setOrgTypesLoading(false);
+        console.error('Failed to fetch org types, using defaults:', error);
+        setOrgTypes(FALLBACK_ORG_TYPES);
       }
     };
 
     fetchOrgTypes();
-  }, [setOrgTypes, setOrgTypesLoading]);
+  }, []);
 
   const handleAccountCreation = async () => {
     setIsLoading(true);
