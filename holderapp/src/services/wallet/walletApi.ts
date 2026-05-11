@@ -19,13 +19,13 @@ class WalletApi {
 
     async listWallets(): Promise<Wallet[]> {
         const token = await this.getToken();
-        return await this.apiClient.get<Wallet[]>('/identity/wallets/', token);
+        return await this.apiClient.get<Wallet[]>('/wallets/', token);
     }
 
     async createWallet(name: string, deviceId: string): Promise<Wallet> {
         const token = await this.getToken();
         return await this.apiClient.post<Wallet>(
-            '/identity/wallets/create/',
+            '/wallets/create/',
             { wallet_name: name, device_id: deviceId },
             token
         );
@@ -33,7 +33,7 @@ class WalletApi {
 
     async getWallet(id: string): Promise<Wallet> {
         const token = await this.getToken();
-        return await this.apiClient.get<Wallet>(`/identity/wallets/${id}/`, token);
+        return await this.apiClient.get<Wallet>(`/wallets/${id}/`, token);
     }
 }
 

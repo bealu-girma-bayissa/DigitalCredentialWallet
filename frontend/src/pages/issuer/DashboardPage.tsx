@@ -2,11 +2,14 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/core/auth/useAuth';
 import { useDashboard } from '@/modules/issuer/features/dashboard/dashboard.hook';
+import { useIssuerProfile, useSignatories } from '@/modules/issuer/features/profile';
+import { NotificationCenter } from '@/modules/issuer/features/notifications/components/NotificationCenter';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Loader } from '@/shared/components/Loader';
 import { IssueCredentialModal } from '@/modules/issuer/features/issue/components/IssueCredentialModal';
+import { ProfileCard, SignatoryList, AddSignatoryDialog } from '@/modules/issuer/features/profile/components';
 import { 
   FileText, 
   CheckCircle, 
@@ -32,7 +35,10 @@ export function IssuerDashboardPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { stats, isLoading, error } = useDashboard(user?.organization_id ? String(user.organization_id) : undefined);
+  const { data: profile } = useIssuerProfile();
+  const { data: signatories } = useSignatories();
   const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
+  const [isAddSignatoryOpen, setIsAddSignatoryOpen] = useState(false);
 
   if (isLoading) return <Loader />;
   if (error) return (
@@ -292,6 +298,9 @@ export function IssuerDashboardPage() {
           {/* Right Column - Info & Activity */}
           <div className="space-y-6">
             
+            {/* Notifications */}
+            <NotificationCenter />
+            
             {/* Organization Card */}
             <Card className="border-0 shadow-lg bg-white">
               <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
@@ -405,6 +414,25 @@ export function IssuerDashboardPage() {
 
       {/* Issue Credential Modal */}
       <IssueCredentialModal open={isIssueModalOpen} onOpenChange={setIsIssueModalOpen} />
+
+      {/* Profile & Signatories Section */}
+      {profile && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+          <div className="lg:col-span-2">
+            <ProfileCard profile={profile} />
+          </div>
+          <div>
+            {signatories && (
+              <SignatoryList
+                signatories={signatories}
+                onAdd={() => setIsAddSignatoryOpen(true)}
+              />
+            )}
+          </div>
+        </div>
+      )}
+
+      <AddSignatoryDialog open={isAddSignatoryOpen} onOpenChange={setIsAddSignatoryOpen} />
     </div>
   );
 }

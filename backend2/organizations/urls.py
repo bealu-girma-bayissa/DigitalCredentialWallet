@@ -3,7 +3,7 @@ URL configuration for organizations app.
 """
 from django.urls import path
 from . import views
-from .views import admin_org_views, registration_views, issuer_profile_views
+from .views import admin_org_views, registration_views, issuer_profile_views, issuer_settings_views, issuer_notification_views
 
 urlpatterns = [
     # --- LANDING PAGES ---
@@ -60,4 +60,60 @@ urlpatterns = [
     path('issuer/signatories/<uuid:pk>/set-primary/', issuer_profile_views.SignatoryViewSet.as_view({
         'post': 'set_primary',
     }), name='signatory-set-primary'),
+    
+    # --- ISSUER SETTINGS ENDPOINTS (Phase 2 - Settings & Notifications) ---
+    path('issuer/settings/', issuer_settings_views.IssuerSettingsViewSet.as_view({
+        'get': 'list',
+    }), name='issuer-settings'),
+    
+    path('issuer/settings/branding/', issuer_settings_views.IssuerSettingsViewSet.as_view({
+        'patch': 'branding',
+    }), name='issuer-settings-branding'),
+    
+    path('issuer/settings/contact/', issuer_settings_views.IssuerSettingsViewSet.as_view({
+        'patch': 'contact',
+    }), name='issuer-settings-contact'),
+    
+    path('issuer/settings/notifications/', issuer_settings_views.IssuerSettingsViewSet.as_view({
+        'get': 'notifications',
+        'patch': 'update_notifications',
+    }), name='issuer-settings-notifications'),
+    
+    path('issuer/settings/security/', issuer_settings_views.IssuerSettingsViewSet.as_view({
+        'get': 'security',
+        'patch': 'update_security',
+    }), name='issuer-settings-security'),
+    
+    path('issuer/settings/api-credentials/', issuer_settings_views.IssuerSettingsViewSet.as_view({
+        'get': 'api_credentials',
+    }), name='issuer-api-credentials'),
+    
+    path('issuer/settings/api-credentials/regenerate/', issuer_settings_views.IssuerSettingsViewSet.as_view({
+        'post': 'regenerate_api_credentials',
+    }), name='issuer-api-credentials-regenerate'),
+    
+    path('issuer/settings/audit-log/', issuer_settings_views.IssuerSettingsViewSet.as_view({
+        'get': 'audit_log',
+    }), name='issuer-audit-log'),
+    
+    # --- ISSUER NOTIFICATION ENDPOINTS ---
+    path('issuer/notifications/', issuer_notification_views.IssuerNotificationViewSet.as_view({
+        'get': 'list',
+    }), name='issuer-notifications-list'),
+    
+    path('issuer/notifications/unread-count/', issuer_notification_views.IssuerNotificationViewSet.as_view({
+        'get': 'unread_count',
+    }), name='issuer-notifications-unread-count'),
+    
+    path('issuer/notifications/<uuid:pk>/mark-read/', issuer_notification_views.IssuerNotificationViewSet.as_view({
+        'post': 'mark_read',
+    }), name='issuer-notifications-mark-read'),
+    
+    path('issuer/notifications/mark-all-read/', issuer_notification_views.IssuerNotificationViewSet.as_view({
+        'post': 'mark_all_read',
+    }), name='issuer-notifications-mark-all-read'),
+    
+    path('issuer/notifications/<uuid:pk>/', issuer_notification_views.IssuerNotificationViewSet.as_view({
+        'delete': 'destroy',
+    }), name='issuer-notifications-delete'),
 ]

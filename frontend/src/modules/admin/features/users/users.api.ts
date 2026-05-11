@@ -28,7 +28,7 @@ export const usersApi = {
   },
 
   listRoles: async () => {
-    const response = await baseClient.get('/identity/roles/');
+    const response = await baseClient.get('/roles/');
     return response.data;
   },
 

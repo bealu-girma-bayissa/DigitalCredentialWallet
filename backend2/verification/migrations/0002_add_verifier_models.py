@@ -11,6 +11,7 @@ class Migration(migrations.Migration):
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
         ('credentials', '0012_add_credential_verification'),
+        ('verification', '0001_initial'),
     ]
 
     operations = [

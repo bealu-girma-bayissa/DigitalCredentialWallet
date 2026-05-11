@@ -3,9 +3,9 @@
  *
  * Low-level HTTP calls for the three-step National ID (Fayda) verification flow.
  * Matches the backend endpoints exactly:
- *   Step 1 — POST /api/identity/nid/initiate/
- *   Step 2 — POST /api/identity/nid/verify/
- *   Step 3 — GET  /api/identity/nid/profile/?fin=<FIN>
+ *   Step 1 — POST /api/nid/initiate/
+ *   Step 2 — POST /api/nid/verify/
+ *   Step 3 — GET  /api/nid/profile/?fin=<FIN>
  */
 import { ApiClient } from '../api/client';
 import { getApiConfig } from '../api/config';
@@ -13,7 +13,7 @@ import { getApiConfig } from '../api/config';
 // ── Response types ────────────────────────────────────────────────────────────
 
 /**
- * Response from POST /api/identity/nid/initiate/
+ * Response from POST /api/nid/initiate/
  *
  * The backend sends an OTP to the mobile number linked to the given FIN.
  * In dev/test environments, `otp_for_testing` is included for convenience.
@@ -28,7 +28,7 @@ export interface NidInitiateResponse {
 }
 
 /**
- * Response from POST /api/identity/nid/verify/
+ * Response from POST /api/nid/verify/
  *
  * Returns a simple boolean flag. When `verified` is true the caller must
  * immediately fetch the full profile via `getProfile()`.
@@ -38,7 +38,7 @@ export interface NidVerifyResponse {
 }
 
 /**
- * Full identity record returned by GET /api/identity/nid/profile/
+ * Full identity record returned by GET /api/nid/profile/
  *
  * This data is used to pre-fill the Personal Information section of the
  * registration / credential-issuance flow.
@@ -61,7 +61,7 @@ export interface NidProfileData {
 }
 
 /**
- * Wrapper response from GET /api/identity/nid/profile/
+ * Wrapper response from GET /api/nid/profile/
  *
  * The backend wraps the data object in an outer envelope with a `status`
  * field so callers can distinguish success from partial responses.
@@ -84,7 +84,7 @@ class NidApi {
 
   /**
    * Step 1 — Initiate NID verification.
-   * POST /api/identity/nid/initiate/
+   * POST /api/nid/initiate/
    *
    * Triggers an OTP to the mobile number registered against the given FIN.
    *
@@ -96,7 +96,7 @@ class NidApi {
 
   /**
    * Step 2 — Verify the OTP entered by the user.
-   * POST /api/identity/nid/verify/
+   * POST /api/nid/verify/
    *
    * On success (`verified: true`), the caller must immediately call
    * `getProfile()` to retrieve the full identity payload.
@@ -110,7 +110,7 @@ class NidApi {
 
   /**
    * Step 3 — Retrieve the full verified identity profile.
-   * GET /api/identity/nid/profile/?fin=<FIN>
+   * GET /api/nid/profile/?fin=<FIN>
    *
    * Must be called only after `verifyOtp()` returns `{ verified: true }`.
    * The returned data is used to pre-fill the Personal Information section

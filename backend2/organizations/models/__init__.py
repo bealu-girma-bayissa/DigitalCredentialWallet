@@ -8,3 +8,4 @@ from .organization import (
 )
 from .organization_document import OrganizationDocument
 from .signatory import Signatory
+from .notification import IssuerNotification

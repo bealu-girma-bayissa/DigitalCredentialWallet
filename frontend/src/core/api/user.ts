@@ -26,7 +26,7 @@ export interface UpdateProfileResponse {
  * Change user password
  */
 export const changePassword = async (data: ChangePasswordRequest): Promise<ChangePasswordResponse> => {
-  const response = await baseClient.post<ChangePasswordResponse>('/identity/auth/change-password/', data);
+  const response = await baseClient.post<ChangePasswordResponse>('/auth/change-password/', data);
   return response.data;
 };
 
@@ -34,7 +34,7 @@ export const changePassword = async (data: ChangePasswordRequest): Promise<Chang
  * Update user profile
  */
 export const updateProfile = async (data: UpdateProfileRequest): Promise<UpdateProfileResponse> => {
-  const response = await baseClient.patch<UpdateProfileResponse>('/identity/users/profile/', data);
+  const response = await baseClient.patch<UpdateProfileResponse>('/users/profile/', data);
   return response.data;
 };
 
@@ -46,7 +46,7 @@ export const uploadAvatar = async (file: File): Promise<UpdateProfileResponse> =
   formData.append('profile_photo', file);
   
   const response = await baseClient.put<UpdateProfileResponse>(
-    '/identity/users/profile/',
+    '/users/profile/',
     formData,
     {
       headers: {

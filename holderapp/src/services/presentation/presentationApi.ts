@@ -15,7 +15,7 @@ class PresentationApi {
     async listPresentations(): Promise<Presentation[]> {
         const token = await authService.getToken();
         if (!token) throw new Error('Not authenticated.');
-        return await this.apiClient.get<Presentation[]>('/verifications/presentations/', token);
+        return await this.apiClient.get<Presentation[]>('/verification/presentations/', token);
     }
 
     async listPresentationHistory(page: number = 1, pageSize: number = 50): Promise<{ presentations: Presentation[]; hasMore: boolean; total?: number }> {
@@ -23,7 +23,7 @@ class PresentationApi {
         if (!token) throw new Error('Not authenticated.');
         
         const response = await this.apiClient.get<any>(
-            `/verifications/presentations/?page=${page}&page_size=${pageSize}`,
+            `/verification/presentations/?page=${page}&page_size=${pageSize}`,
             token
         );
 
@@ -61,19 +61,19 @@ class PresentationApi {
         
         const token = await authService.getToken();
         if (!token) throw new Error('Not authenticated.');
-        return await this.apiClient.post<Presentation>('/verifications/presentations/', payload, token);
+        return await this.apiClient.post<Presentation>('/verification/presentations/', payload, token);
     }
 
     async getPresentation(id: string): Promise<Presentation> {
         const token = await authService.getToken();
         if (!token) throw new Error('Not authenticated.');
-        return await this.apiClient.get<Presentation>(`/verifications/presentations/${id}/`, token);
+        return await this.apiClient.get<Presentation>(`/verification/presentations/${id}/`, token);
     }
 
     async getVerificationResult(presentationId: string): Promise<any> {
         const token = await authService.getToken();
         if (!token) throw new Error('Not authenticated.');
-        return await this.apiClient.get<any>(`/verifications/presentations/${presentationId}/verification-result/`, token);
+        return await this.apiClient.get<any>(`/verification/presentations/${presentationId}/verification-result/`, token);
     }
 }
 

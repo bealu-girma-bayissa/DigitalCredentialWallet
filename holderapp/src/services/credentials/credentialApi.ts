@@ -513,7 +513,7 @@ class CredentialApi {
 
         try {
             const response = await this.apiClient.get<any>(
-                `/presentations/?page=${page}&page_size=${pageSize}`,
+                `/verification/presentations/?page=${page}&page_size=${pageSize}`,
                 token
             );
 
@@ -562,7 +562,7 @@ class CredentialApi {
         }
 
         try {
-            return await this.apiClient.get(`/presentations/${presentationId}/`, token);
+            return await this.apiClient.get(`/verification/presentations/${presentationId}/`, token);
         } catch (error) {
             const friendly = ErrorService.toUserFriendlyError(error, `getPresentation ${presentationId}`);
             if (friendly.type !== 'offline' && friendly.type !== 'network') {
@@ -583,7 +583,7 @@ class CredentialApi {
         }
 
         try {
-            return await this.apiClient.get(`/presentations/${presentationId}/verification-result/`, token);
+            return await this.apiClient.get(`/verification/presentations/${presentationId}/verification-result/`, token);
         } catch (error) {
             const friendly = ErrorService.toUserFriendlyError(error, `getVerificationResult ${presentationId}`);
             if (friendly.type !== 'offline' && friendly.type !== 'network') {
