@@ -25,6 +25,7 @@ from credentials.views import (
     TemplateViewSet,
     TemplateFieldViewSet,
     TemplateIssuanceViewSet,
+    IssuanceStatsViewSet,
 )
 from credentials.views.sharing_views import (
     get_shared_credential,
@@ -109,4 +110,12 @@ urlpatterns = [
     path('issuer/issuance/credentials/<uuid:credential_id>/revoke/', TemplateIssuanceViewSet.as_view({'post': 'revoke'}), name='issuer-issuance-revoke'),
     path('issuer/issuance/credentials/<uuid:credential_id>/expire/', TemplateIssuanceViewSet.as_view({'post': 'expire'}), name='issuer-issuance-expire'),
     path('issuer/issuance/credentials/<uuid:credential_id>/set-expiry/', TemplateIssuanceViewSet.as_view({'post': 'set_expiry'}), name='issuer-issuance-set-expiry'),
+    
+    # Issuance Statistics APIs
+    path('issuer/stats/organization/', IssuanceStatsViewSet.as_view({'get': 'organization'}), name='issuer-stats-organization'),
+    path('issuer/stats/templates/<uuid:template_id>/', IssuanceStatsViewSet.as_view({'get': 'template_stats'}), name='issuer-stats-template'),
+    path('issuer/stats/bulk-jobs/', IssuanceStatsViewSet.as_view({'get': 'bulk_jobs'}), name='issuer-stats-bulk-jobs'),
+    path('issuer/stats/holders/', IssuanceStatsViewSet.as_view({'get': 'holders'}), name='issuer-stats-holders'),
+    path('issuer/stats/revocations/', IssuanceStatsViewSet.as_view({'get': 'revocations'}), name='issuer-stats-revocations'),
+    path('issuer/stats/performance/', IssuanceStatsViewSet.as_view({'get': 'performance'}), name='issuer-stats-performance'),
 ]

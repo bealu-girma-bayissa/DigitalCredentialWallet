@@ -53,6 +53,9 @@ from .template_views import (
 from .template_issuance_views import (
     TemplateIssuanceViewSet,
 )
+from .issuance_stats_views import (
+    IssuanceStatsViewSet,
+)
 
 __all__ = [
     # Schema / Blueprint layer
@@ -94,4 +97,6 @@ __all__ = [
     "TemplateFieldViewSet",
     # Template-based issuance
     "TemplateIssuanceViewSet",
+    # Issuance statistics
+    "IssuanceStatsViewSet",
 ]
