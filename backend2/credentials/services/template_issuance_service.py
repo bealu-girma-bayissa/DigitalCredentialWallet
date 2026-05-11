@@ -10,11 +10,14 @@ from __future__ import annotations
 import uuid
 import csv
 import io
+import secrets
 from typing import List, Dict, Any, Optional, Tuple
 from datetime import datetime, timedelta
 from django.utils import timezone
 from django.db import transaction
 from django.core.files.base import ContentFile
+from django.core.mail import send_mail
+from django.template.loader import render_to_string
 
 from credentials.models import Credential, CredentialTemplate, TemplateField
 from credentials.services.issuance_service import IssuanceService

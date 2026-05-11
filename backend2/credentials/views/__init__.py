@@ -56,6 +56,9 @@ from .template_issuance_views import (
 from .issuance_stats_views import (
     IssuanceStatsViewSet,
 )
+from .holder_credential_views import (
+    HolderCredentialViewSet,
+)
 
 __all__ = [
     # Schema / Blueprint layer
@@ -99,4 +102,6 @@ __all__ = [
     "TemplateIssuanceViewSet",
     # Issuance statistics
     "IssuanceStatsViewSet",
+    # Holder credential management
+    "HolderCredentialViewSet",
 ]

@@ -47,6 +47,7 @@ const IssuerDashboard = lazy(() => import('@/pages/issuer/DashboardPage').then(m
 const IssuerCredentials = lazy(() => import('@/pages/issuer/CredentialsPage').then(m => ({ default: m.IssuerCredentialsPage })));
 const IssuerCredentialTypes = lazy(() => import('@/pages/issuer/CredentialTypesPage').then(m => ({ default: m.IssuerCredentialTypesPage })));
 const IssuerTemplates = lazy(() => import('@/pages/issuer/TemplatesPage').then(m => ({ default: m.IssuerTemplatesPage })));
+const IssuerIssuance = lazy(() => import('@/pages/issuer/IssuancePage').then(m => ({ default: m.IssuerIssuancePage })));
 const IssuerRequests = lazy(() => import('@/pages/issuer/RequestsPage').then(m => ({ default: m.IssuerRequestsPage })));
 const IssuerSettings = lazy(() => import('@/pages/issuer/IssuerSettingsPage').then(m => ({ default: m.IssuerSettingsPage })));
 
@@ -132,6 +133,7 @@ const App: React.FC = () => {
             <Route path="credentials" element={<IssuerCredentials />} />
             <Route path="credential-types" element={<IssuerCredentialTypes />} />
             <Route path="templates" element={<IssuerTemplates />} />
+            <Route path="issue" element={<IssuerIssuance />} />
             <Route path="requests" element={<IssuerRequests />} />
             <Route path="settings" element={<IssuerSettings />} />
           </Route>

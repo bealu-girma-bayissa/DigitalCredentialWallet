@@ -3,6 +3,7 @@ from .requests import CredentialRequest, CredentialOffer
 from .credentials import Credential, CredentialClaimValue, Revocation
 from .status_list import StatusList, StatusListEntry, RevocationEvent
 from .template import CredentialTemplate, TemplateField
+from .verification import CredentialVerification, CredentialVerificationLog
 
 __all__ = [
     "CredentialType",
@@ -19,4 +20,6 @@ __all__ = [
     "RevocationEvent",
     "CredentialTemplate",
     "TemplateField",
+    "CredentialVerification",
+    "CredentialVerificationLog",
 ]

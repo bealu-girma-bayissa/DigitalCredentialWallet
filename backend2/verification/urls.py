@@ -15,8 +15,16 @@ Route map (prefix: /api/verification/):
         GET       results/            — list results for the verifier's orgs
         GET       results/<pk>/       — full result detail
         GET       results/<pk>/summary/ — required-claims-only business summary
+    
+    Credential Verification (Public credential verification):
+        POST      credentials/verify/ — verify credential by token
+        GET       credentials/verify-by-id/ — verify credential by ID
+        GET       credentials/status/ — get credential verification status
+        GET       credentials/history/ — get credential verification history
+        GET       credentials/statistics/ — get credential verification statistics
 """
 from django.urls import path
+from rest_framework.routers import DefaultRouter
 from verification.views import (
     # Verification Requests
     VerificationRequestListCreateView,
@@ -51,7 +59,13 @@ from verification.views import (
     ApiKeyDetailView,
     ApiKeyUsageView,
     ApiKeyRegenerateView,
+    # Credential Verification
+    CredentialVerificationViewSet,
 )
+
+# Create router for credential verification viewset
+router = DefaultRouter()
+router.register(r'credentials', CredentialVerificationViewSet, basename='credential-verification')
 
 urlpatterns = [
     # ── Holder-Initiated Verification ──────────────────────────────────
@@ -94,4 +108,4 @@ urlpatterns = [
     path('verifier/api-keys/<uuid:pk>/', ApiKeyDetailView.as_view(), name='api-key-detail'),
     path('verifier/api-keys/<uuid:pk>/usage/', ApiKeyUsageView.as_view(), name='api-key-usage'),
     path('verifier/api-keys/<uuid:pk>/regenerate/', ApiKeyRegenerateView.as_view(), name='api-key-regenerate'),
-]
+] + router.urls
