@@ -400,6 +400,10 @@ export const styles = StyleSheet.create({
     qrActions: {
         marginTop: 24,
     },
+    successIcon: {
+        alignItems: 'center' as const,
+        justifyContent: 'center' as const,
+    },
     // Sharing Modal Styles
     modalContainer: {
         flex: 1,

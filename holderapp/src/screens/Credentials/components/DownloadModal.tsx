@@ -182,10 +182,3 @@ export function DownloadModal({ visible, credential, onClose }: DownloadModalPro
         </Modal>
     );
 }
-
-const downloadStyles = {
-    successIcon: {
-        alignItems: 'center' as const,
-        justifyContent: 'center' as const,
-    },
-};
