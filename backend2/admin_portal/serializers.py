@@ -55,8 +55,8 @@ class IssuerApplicationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Organization
         fields = [
-            'id', 'name', 'description', 'organization_type',
-            'email', 'phone', 'website', 'is_active',
+            'id', 'name', 'organization_type',
+            'official_email', 'official_phone', 'website_url', 'is_active',
             'accreditation_status', 'created_at', 'updated_at'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
@@ -85,8 +85,8 @@ class IssuerDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Organization
         fields = [
-            'id', 'name', 'description', 'organization_type',
-            'email', 'phone', 'website', 'is_active', 'is_accredited',
+            'id', 'name', 'organization_type',
+            'official_email', 'official_phone', 'website_url', 'is_active', 'is_accredited',
             'accreditation', 'credential_count', 'active_credential_count',
             'created_at', 'updated_at'
         ]

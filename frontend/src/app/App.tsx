@@ -5,6 +5,7 @@ import { Loader } from '@/shared/components/Loader';
 import { GlobalHeader } from '@/shared/components/GlobalHeader';
 import { authStore } from '@/core/auth/authStore';
 import { getRedirectPath } from '@/core/routing/redirection';
+import { AuditLogModal } from '@/modules/admin/components/AuditLogModal';
 
 // Lazy Loaded Pages
 const HomePage = lazy(() => import('@/pages/HomePage'));
@@ -35,6 +36,8 @@ const AdminAuditLogs = lazy(() => import('@/pages/admin/AuditLogsPage').then(m =
 const AdminReports = lazy(() => import('@/pages/admin/ReportsPage').then(m => ({ default: m.AdminReportsPage })));
 const AdminSettings = lazy(() => import('@/pages/admin/SettingsPage').then(m => ({ default: m.AdminSettingsPage })));
 const AdminSendNotification = lazy(() => import('@/pages/admin/SendNotificationPage').then(m => ({ default: m.default })));
+const AdminTrustRegistry = lazy(() => import('@/pages/admin/TrustRegistryPage').then(m => ({ default: m.AdminTrustRegistryPage })));
+const AdminDIDs = lazy(() => import('@/pages/admin/DIDsPage').then(m => ({ default: m.AdminDIDsPage })));
 
 // Issuer Pages
 const IssuerLanding = lazy(() => import('@/pages/auth/IssuerLandingPage').then(m => ({ default: m.IssuerLandingPage })));
@@ -58,6 +61,7 @@ const VerifyCredential = lazy(() => import('@/pages/verifier/VerifyCredentialPag
 const VerifierHistory = lazy(() => import('@/pages/verifier/HistoryPage').then(m => ({ default: m.VerifierHistoryPage })));
 const VerifierHistoryDetail = lazy(() => import('@/pages/verifier/HistoryDetailPage').then(m => ({ default: m.VerifierHistoryDetailPage })));
 const VerifierSettings = lazy(() => import('@/pages/verifier/SettingsPage').then(m => ({ default: m.VerifierSettingsPage })));
+const VerifierAnalytics = lazy(() => import('@/pages/verifier/AnalyticsPage').then(m => ({ default: m.VerifierAnalyticsPage })));
 
 // Holder Pages
 const HolderDashboard = lazy(() => import('@/pages/holder/DashboardPage').then(m => ({ default: m.DashboardPage })));
@@ -119,6 +123,8 @@ const App: React.FC = () => {
             <Route path="reports" element={<AdminReports />} />
             <Route path="settings" element={<AdminSettings />} />
             <Route path="send-notification" element={<AdminSendNotification />} />
+            <Route path="trust-registry" element={<AdminTrustRegistry />} />
+            <Route path="dids" element={<AdminDIDs />} />
           </Route>
 
           {/* Issuer Portal */}
@@ -154,6 +160,7 @@ const App: React.FC = () => {
             <Route path="verify" element={<VerifyCredential />} />
             <Route path="history" element={<VerifierHistory />} />
             <Route path="history/:resultId" element={<VerifierHistoryDetail />} />
+            <Route path="analytics" element={<VerifierAnalytics />} />
             <Route path="settings" element={<VerifierSettings />} />
           </Route>
 

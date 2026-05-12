@@ -1,18 +1,22 @@
 import { useState, useEffect } from 'react';
 import { organizationsApi } from './organizations.api';
-import { Organization, OrganizationType, OrganizationMember } from './organizations.types';
+import { Organization, OrganizationMember } from './organizations.types';
 import { toast } from 'sonner';
+import { useAuth } from '@/app/providers/AuthProvider';
 
 export function useOrganizations() {
+  const { isAuthenticated } = useAuth();
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<string>('all');
 
-  const loadOrganizations = async (isActive?: boolean) => {
+  const loadOrganizations = async () => {
     setIsLoading(true);
     try {
-      const orgsRes = await organizationsApi.listOrganizations(1, 100, isActive);
-      setOrganizations(orgsRes.results || orgsRes.organizations || orgsRes || []);
+      const data = await organizationsApi.listPendingOrganizations();
+      setOrganizations(Array.isArray(data) ? data : []);
     } catch (error: any) {
+      console.error('Failed to load organizations:', error);
       toast.error(error.message || 'Failed to load organizations');
     } finally {
       setIsLoading(false);
@@ -20,13 +24,46 @@ export function useOrganizations() {
   };
 
   useEffect(() => {
-    loadOrganizations();
-  }, []);
+    if (isAuthenticated) {
+      loadOrganizations();
+    }
+  }, [isAuthenticated]);
+
+  const filteredOrganizations = statusFilter === 'all' 
+    ? organizations 
+    : organizations.filter(o => o.status === statusFilter);
+
+  const approveOrganization = async (orgId: string, trustLevel: 'low' | 'medium' | 'high' = 'medium') => {
+    try {
+      await organizationsApi.approveOrganization(orgId, trustLevel);
+      toast.success('Organization approved successfully');
+      await loadOrganizations();
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || 'Failed to approve organization');
+      throw error;
+    }
+  };
+
+  const rejectOrganization = async (orgId: string, reason: string) => {
+    try {
+      await organizationsApi.rejectOrganization(orgId, reason);
+      toast.success('Organization rejected');
+      await loadOrganizations();
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || 'Failed to reject organization');
+      throw error;
+    }
+  };
 
   return {
-    organizations,
+    organizations: filteredOrganizations,
+    allOrganizations: organizations,
     isLoading,
+    statusFilter,
+    setStatusFilter,
     reload: loadOrganizations,
+    approveOrganization,
+    rejectOrganization,
   };
 }
 

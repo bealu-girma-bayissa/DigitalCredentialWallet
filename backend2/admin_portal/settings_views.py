@@ -13,6 +13,17 @@ from rest_framework.views import APIView
 from identity.models import User
 from .permissions import IsAdmin
 from .serializers import AdminProfileSerializer
+import base64
+import qrcode
+import io
+from .two_factor_utils import (
+    generate_totp_secret,
+    get_totp_uri,
+    verify_totp_code,
+    generate_backup_codes,
+    hash_backup_code,
+    verify_backup_code,
+)
 
 
 class AdminProfileView(generics.RetrieveUpdateAPIView):
@@ -117,26 +128,82 @@ class AdminTwoFactorEnableView(APIView):
     permission_classes = [IsAuthenticated, IsAdmin]
     
     def post(self, request):
-        """Enable 2FA"""
-        # In a real implementation, generate QR code and secret
+        """Enable 2FA - generate secret and QR code"""
+        user = request.user
+        
+        # Generate secret
+        secret = generate_totp_secret()
+        
+        # Generate QR code
+        totp_uri = get_totp_uri(secret, user.email)
+        qr = qrcode.QRCode(version=1, box_size=10, border=5)
+        qr.add_data(totp_uri)
+        qr.make(fit=True)
+        img = qr.make_image(fill_color="black", back_color="white")
+        
+        # Convert to base64
+        buffer = io.BytesIO()
+        img.save(buffer, format='PNG')
+        qr_code_base64 = base64.b64encode(buffer.getvalue()).decode()
+        
+        # Store secret temporarily in cache for verification (valid for 10 minutes)
+        cache_challenge(user.id, {'secret': secret}, timeout=600)
+        
         return Response({
-            'qrCode': 'data:image/png;base64,...',
-            'secret': 'JBSWY3DPEBLW64TMMQ======'
+            'qrCode': f'data:image/png;base64,{qr_code_base64}',
+            'secret': secret,
         })
 
 
 class AdminTwoFactorVerifyView(APIView):
-    """Verify two-factor authentication code"""
+    """Verify two-factor authentication code and complete setup"""
     permission_classes = [IsAuthenticated, IsAdmin]
     
     def post(self, request):
-        """Verify 2FA code"""
+        """Verify 2FA code and enable 2FA"""
+        user = request.user
         code = request.data.get('code')
         
-        # In a real implementation, verify the code
+        if not code:
+            return Response(
+                {'error': 'Verification code is required'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Retrieve cached secret
+        challenge_data = get_cached_challenge(user.id)
+        if not challenge_data:
+            return Response(
+                {'error': 'Session expired. Please restart 2FA setup'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        secret = challenge_data.get('secret')
+        
+        # Verify TOTP code
+        if not verify_totp_code(secret, code):
+            return Response(
+                {'error': 'Invalid verification code'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Enable 2FA
+        user.two_factor_enabled = True
+        user.two_factor_secret = secret
+        
+        # Generate and store backup codes (hashed)
+        backup_codes = generate_backup_codes(10)
+        hashed_codes = [hash_backup_code(code) for code in backup_codes]
+        user.two_factor_backup_codes = hashed_codes
+        
+        user.save()
+        
+        # Clear challenge
+        clear_cached_challenge(user.id)
+        
         return Response({
             'message': '2FA enabled successfully',
-            'backupCodes': ['XXXX-XXXX', 'YYYY-YYYY', 'ZZZZ-ZZZZ']
+            'backupCodes': backup_codes,  # Plain codes shown once
         })
 
 
@@ -146,5 +213,20 @@ class AdminTwoFactorDisableView(APIView):
     
     def post(self, request):
         """Disable 2FA"""
-        # In a real implementation, disable 2FA
+        user = request.user
+        
+        # Optionally require password confirmation
+        password = request.data.get('password')
+        if password and not user.check_password(password):
+            return Response(
+                {'error': 'Password confirmation failed'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Disable 2FA
+        user.two_factor_enabled = False
+        user.two_factor_secret = None
+        user.two_factor_backup_codes = []
+        user.save()
+        
         return Response({'message': '2FA disabled successfully'})

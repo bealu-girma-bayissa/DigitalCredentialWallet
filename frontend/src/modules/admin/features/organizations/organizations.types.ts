@@ -24,6 +24,8 @@ export interface Organization {
   website_url?: string;
   is_authorized_representative?: boolean;
   created_by?: string;
+  created_by_email?: string;
+  created_by_name?: string;
   created_at: string;
   updated_at: string;
   member_count?: number;

@@ -46,4 +46,14 @@ export const usersApi = {
     const response = await baseClient.post(`/admin/holders/${userId}/activate/`);
     return response.data;
   },
+
+  suspendUser: async (userId: string) => {
+    const response = await baseClient.post(`/admin/users/${userId}/suspend/`);
+    return response.data;
+  },
+
+  reactivateUser: async (userId: string) => {
+    const response = await baseClient.post(`/admin/users/${userId}/reactivate/`);
+    return response.data;
+  },
 };

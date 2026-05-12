@@ -2,6 +2,8 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useRegistration } from '@/modules/auth/hooks/useRegistration';
 import { LoginDialog } from '@/modules/auth/components/LoginDialog';
+import { ForgotPasswordDialog } from '@/modules/auth/components/ForgotPasswordDialog';
+import { ResetPasswordDialog } from '@/modules/auth/components/ResetPasswordDialog';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -14,6 +16,26 @@ export default function RegisterPage() {
     loginForm,
     handleLogin,
   } = useRegistration();
+
+  const [showForgotPasswordDialog, setShowForgotPasswordDialog] = React.useState(false);
+  const [showResetPasswordDialog, setShowResetPasswordDialog] = React.useState(false);
+  const [resetEmail, setResetEmail] = React.useState("");
+
+  const handleForgotPassword = () => {
+    setShowLoginDialog(false);
+    setShowForgotPasswordDialog(true);
+  };
+
+  const handleCodeSent = (email: string) => {
+    setResetEmail(email);
+    setShowForgotPasswordDialog(false);
+    setShowResetPasswordDialog(true);
+  };
+
+  const handleResetSuccess = () => {
+    setShowResetPasswordDialog(false);
+    setShowLoginDialog(true);
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
@@ -37,8 +59,24 @@ export default function RegisterPage() {
           isLoading={isLoading}
           showPassword={showPassword}
           setShowPassword={setShowPassword}
+          onForgotPassword={handleForgotPassword}
         />
       )}
+
+      {/* Forgot Password Dialog */}
+      <ForgotPasswordDialog
+        open={showForgotPasswordDialog}
+        onOpenChange={setShowForgotPasswordDialog}
+        onCodeSent={handleCodeSent}
+      />
+
+      {/* Reset Password Dialog */}
+      <ResetPasswordDialog
+        open={showResetPasswordDialog}
+        onOpenChange={setShowResetPasswordDialog}
+        email={resetEmail}
+        onSuccess={handleResetSuccess}
+      />
     </div>
   );
 }

@@ -19,6 +19,12 @@ from identity.models import User
 from verification.models import Presentation
 
 from .permissions import IsAdmin
+from .report_utils import (
+    export_report_as_csv,
+    export_report_as_json,
+    export_report_as_excel,
+    export_report_as_pdf,
+)
 
 
 class AdminOverviewReportView(APIView):
@@ -239,31 +245,32 @@ class AdminReportExportView(APIView):
         date_from = request.query_params.get('date_from')
         date_to = request.query_params.get('date_to')
         
-        # In a real implementation, generate the report file
-        # For now, return a simple response
-        
-        if export_format == 'pdf':
+        # Validate report type
+        valid_types = ['overview', 'issuers', 'credentials', 'verifications', 'users']
+        if report_type not in valid_types:
             return Response(
-                {'message': 'PDF export not yet implemented'},
-                status=status.HTTP_501_NOT_IMPLEMENTED
-            )
-        elif export_format == 'csv':
-            return Response(
-                {'message': 'CSV export not yet implemented'},
-                status=status.HTTP_501_NOT_IMPLEMENTED
-            )
-        elif export_format == 'excel':
-            return Response(
-                {'message': 'Excel export not yet implemented'},
-                status=status.HTTP_501_NOT_IMPLEMENTED
-            )
-        elif export_format == 'json':
-            return Response(
-                {'message': 'JSON export not yet implemented'},
-                status=status.HTTP_501_NOT_IMPLEMENTED
-            )
-        else:
-            return Response(
-                {'error': 'Invalid export format'},
+                {'error': f'Invalid report type. Must be one of: {", ".join(valid_types)}'},
                 status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            if export_format == 'pdf':
+                return export_report_as_pdf(report_type, date_from, date_to)
+            elif export_format == 'csv':
+                return export_report_as_csv(report_type, date_from, date_to)
+            elif export_format == 'excel':
+                return export_report_as_excel(report_type, date_from, date_to)
+            elif export_format == 'json':
+                return export_report_as_json(report_type, date_from, date_to)
+            else:
+                return Response(
+                    {'error': 'Invalid export format. Use: pdf, csv, excel, or json'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+        except ValueError as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            return Response(
+                {'error': f'Failed to generate report: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )

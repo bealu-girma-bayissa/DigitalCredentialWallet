@@ -5,6 +5,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminDashboardApi } from './dashboard.api';
+import { useAuth } from '@/app/providers/AuthProvider';
 import type {
   DashboardStats,
   IssuerApplication,
@@ -23,45 +24,54 @@ const USERS_QUERY_KEY = [...ADMIN_QUERY_KEY, 'users'];
 
 // Dashboard Stats
 export function useDashboardStats() {
+  const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: [...DASHBOARD_QUERY_KEY, 'stats'],
     queryFn: () => adminDashboardApi.getDashboardStats(),
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    enabled: isAuthenticated,
+    staleTime: 0, // Ensure fresh data on login
     refetchInterval: 10 * 60 * 1000, // Refetch every 10 minutes
   });
 }
 
 // Issuer Management
 export function usePendingIssuers(page = 1) {
+  const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: [...ISSUERS_QUERY_KEY, 'pending', page],
     queryFn: () => adminDashboardApi.getPendingIssuers(page),
-    staleTime: 5 * 60 * 1000,
+    enabled: isAuthenticated,
+    staleTime: 0,
   });
 }
 
 export function useApprovedIssuers(page = 1) {
+  const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: [...ISSUERS_QUERY_KEY, 'approved', page],
     queryFn: () => adminDashboardApi.getApprovedIssuers(page),
-    staleTime: 5 * 60 * 1000,
+    enabled: isAuthenticated,
+    staleTime: 0,
   });
 }
 
 export function useRevokedIssuers(page = 1) {
+  const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: [...ISSUERS_QUERY_KEY, 'revoked', page],
     queryFn: () => adminDashboardApi.getRevokedIssuers(page),
-    staleTime: 5 * 60 * 1000,
+    enabled: isAuthenticated,
+    staleTime: 0,
   });
 }
 
 export function useIssuerDetail(issuerId: string) {
+  const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: [...ISSUERS_QUERY_KEY, 'detail', issuerId],
     queryFn: () => adminDashboardApi.getIssuerDetail(issuerId),
-    staleTime: 5 * 60 * 1000,
-    enabled: !!issuerId,
+    staleTime: 0,
+    enabled: isAuthenticated && !!issuerId,
   });
 }
 
@@ -97,18 +107,22 @@ export function useCredentials(
   dateTo?: string,
   page = 1
 ) {
+  const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: [...CREDENTIALS_QUERY_KEY, 'list', status, issuerId, dateFrom, dateTo, page],
     queryFn: () => adminDashboardApi.getCredentials(status, issuerId, dateFrom, dateTo, page),
-    staleTime: 5 * 60 * 1000,
+    enabled: isAuthenticated,
+    staleTime: 0,
   });
 }
 
 export function useCredentialStats() {
+  const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: [...CREDENTIALS_QUERY_KEY, 'stats'],
     queryFn: () => adminDashboardApi.getCredentialStats(),
-    staleTime: 10 * 60 * 1000,
+    enabled: isAuthenticated,
+    staleTime: 0,
   });
 }
 
@@ -119,27 +133,33 @@ export function useVerificationLogs(
   verifierId?: string,
   page = 1
 ) {
+  const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: [...VERIFICATIONS_QUERY_KEY, 'list', dateFrom, dateTo, verifierId, page],
     queryFn: () => adminDashboardApi.getVerificationLogs(dateFrom, dateTo, verifierId, page),
-    staleTime: 5 * 60 * 1000,
+    enabled: isAuthenticated,
+    staleTime: 0,
   });
 }
 
 export function useVerificationStats() {
+  const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: [...VERIFICATIONS_QUERY_KEY, 'stats'],
     queryFn: () => adminDashboardApi.getVerificationStats(),
-    staleTime: 10 * 60 * 1000,
+    enabled: isAuthenticated,
+    staleTime: 0,
   });
 }
 
 // User Management
 export function useUsers(role?: string, isActive?: boolean, page = 1) {
+  const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: [...USERS_QUERY_KEY, 'list', role, isActive, page],
     queryFn: () => adminDashboardApi.getUsers(role, isActive, page),
-    staleTime: 5 * 60 * 1000,
+    enabled: isAuthenticated,
+    staleTime: 0,
   });
 }
 
@@ -167,9 +187,11 @@ export function useReactivateUser() {
 }
 
 export function useUserStats() {
+  const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: [...USERS_QUERY_KEY, 'stats'],
     queryFn: () => adminDashboardApi.getUserStats(),
-    staleTime: 10 * 60 * 1000,
+    enabled: isAuthenticated,
+    staleTime: 0,
   });
 }

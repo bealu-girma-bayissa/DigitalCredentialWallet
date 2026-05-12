@@ -55,3 +55,9 @@ from .dids import (
 from .roles import (
     RoleListView
 )
+
+from .device_views import (
+    DeviceListView,
+    DeviceDetailView,
+    LogoutAllDevicesView
+)

@@ -71,6 +71,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_staff = models.BooleanField(default=False)
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
+    
+    # Two-Factor Authentication fields
+    two_factor_enabled = models.BooleanField(default=False)
+    two_factor_secret = models.CharField(max_length=255, null=True, blank=True)  # Encrypted TOTP secret
+    two_factor_backup_codes = models.JSONField(default=list, blank=True)  # List of unused backup codes
 
     objects = UserManager()
     USERNAME_FIELD = "email"

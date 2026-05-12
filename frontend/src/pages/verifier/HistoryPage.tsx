@@ -31,11 +31,18 @@ export function VerifierHistoryPage() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string | undefined>(undefined);
+  const [credentialTypeFilter, setCredentialTypeFilter] = useState<string | undefined>(undefined);
+  const [dateFromFilter, setDateFromFilter] = useState<string>('');
+  const [dateToFilter, setDateToFilter] = useState<string>('');
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   
   const { history, isLoading, totalCount, reload } = useVerificationHistory({
     status: statusFilter as 'verified' | 'failed' | 'processing' | undefined,
     searchTerm: searchTerm || undefined,
+    credentialType: credentialTypeFilter || undefined,
+    dateFrom: dateFromFilter || undefined,
+    dateTo: dateToFilter || undefined,
   });
 
   const { stats } = useVerificationStats();
@@ -52,6 +59,22 @@ export function VerifierHistoryPage() {
       setIsRefreshing(false);
     }
   };
+
+  const handleClearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter(undefined);
+    setCredentialTypeFilter(undefined);
+    setDateFromFilter('');
+    setDateToFilter('');
+    setShowAdvancedFilters(false);
+  };
+
+  const hasActiveFilters = 
+    searchTerm || 
+    statusFilter || 
+    credentialTypeFilter || 
+    dateFromFilter || 
+    dateToFilter;
 
   const handleExport = () => {
     try {
@@ -173,28 +196,98 @@ export function VerifierHistoryPage() {
       {/* Search and Filters */}
       <Card className="border-2 border-[#009A44]/10">
         <CardContent className="pt-6">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <Input
-                placeholder="Search by credential type, issuer, or ID..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 focus:ring-[#009A44]"
-              />
+          <div className="space-y-4">
+            {/* Main Search and Quick Filters */}
+            <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex-1 relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Input
+                  placeholder="Search by credential type, issuer, or ID..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 focus:ring-[#009A44]"
+                />
+              </div>
+              <Select value={statusFilter || 'all'} onValueChange={(value) => setStatusFilter(value === 'all' ? undefined : value)}>
+                <SelectTrigger className="w-full sm:w-[180px]">
+                  <Filter className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="success">Success</SelectItem>
+                  <SelectItem value="failed">Failed</SelectItem>
+                  <SelectItem value="processing">Processing</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button 
+                variant={showAdvancedFilters ? "default" : "outline"} 
+                onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+                className="gap-2"
+              >
+                <Filter className="h-4 w-4" />
+                <span className="hidden sm:inline">Advanced</span>
+              </Button>
             </div>
-            <Select value={statusFilter || 'all'} onValueChange={(value) => setStatusFilter(value === 'all' ? undefined : value)}>
-              <SelectTrigger className="w-full sm:w-[180px]">
-                <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="success">Success</SelectItem>
-                <SelectItem value="failed">Failed</SelectItem>
-                <SelectItem value="processing">Processing</SelectItem>
-              </SelectContent>
-            </Select>
+
+            {/* Advanced Filters */}
+            {showAdvancedFilters && (
+              <div className="p-4 bg-slate-50 rounded-lg border border-slate-200 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                  {/* Credential Type Filter */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Credential Type
+                    </label>
+                    <Input
+                      placeholder="Filter by type..."
+                      value={credentialTypeFilter || ''}
+                      onChange={(e) => setCredentialTypeFilter(e.target.value || undefined)}
+                      className="focus:ring-[#009A44]"
+                    />
+                  </div>
+
+                  {/* Date From Filter */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      From Date
+                    </label>
+                    <Input
+                      type="date"
+                      value={dateFromFilter}
+                      onChange={(e) => setDateFromFilter(e.target.value)}
+                      className="focus:ring-[#009A44]"
+                    />
+                  </div>
+
+                  {/* Date To Filter */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      To Date
+                    </label>
+                    <Input
+                      type="date"
+                      value={dateToFilter}
+                      onChange={(e) => setDateToFilter(e.target.value)}
+                      className="focus:ring-[#009A44]"
+                    />
+                  </div>
+                </div>
+
+                {/* Clear Filters Button */}
+                {hasActiveFilters && (
+                  <div className="flex justify-end">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={handleClearFilters}
+                    >
+                      Clear All Filters
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>

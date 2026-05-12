@@ -13,6 +13,7 @@ interface LoginDialogProps {
   isLoading: boolean;
   showPassword: boolean;
   setShowPassword: (show: boolean) => void;
+  onForgotPassword?: () => void;
 }
 
 export function LoginDialog({
@@ -22,7 +23,8 @@ export function LoginDialog({
   onSubmit,
   isLoading,
   showPassword,
-  setShowPassword
+  setShowPassword,
+  onForgotPassword
 }: LoginDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -78,6 +80,7 @@ export function LoginDialog({
                       <FormLabel className="text-sm font-semibold text-slate-700">Password</FormLabel>
                       <button
                         type="button"
+                        onClick={onForgotPassword}
                         className="text-xs text-teal-600 hover:text-teal-700 font-medium transition-colors"
                       >
                         Forgot?

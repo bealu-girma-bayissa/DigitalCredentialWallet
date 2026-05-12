@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { authService } from './authService';
 import { authStore } from './authStore';
 import { User, UserRole } from '@/core/types/global.types';
@@ -8,6 +9,7 @@ import { toast } from 'sonner';
  * useAuth Hook - Manages authentication state
  */
 export function useAuth() {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -42,9 +44,10 @@ export function useAuth() {
 
   const logout = useCallback(async () => {
     await authService.logout();
+    queryClient.clear();
     setUser(null);
     setToken(null);
-  }, []);
+  }, [queryClient]);
 
   const hasRole = useCallback(
     (role: UserRole | UserRole[]): boolean => {

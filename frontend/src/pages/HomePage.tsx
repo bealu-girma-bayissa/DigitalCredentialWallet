@@ -7,6 +7,8 @@ import { Process } from '@/shared/components/landing/Process';
 import { Stats } from '@/shared/components/landing/Stats';
 import { Footer } from '@/shared/components/landing/Footer';
 import { LoginDialog } from '@/modules/auth/components/LoginDialog';
+import { ForgotPasswordDialog } from '@/modules/auth/components/ForgotPasswordDialog';
+import { ResetPasswordDialog } from '@/modules/auth/components/ResetPasswordDialog';
 import { HolderRegistrationDialog } from '@/modules/auth/components/HolderRegistrationDialog';
 import { useRegistration } from '@/modules/auth/hooks/useRegistration';
 import { Button } from '@/components/ui/button';
@@ -29,6 +31,9 @@ export default function HomePage() {
 
   const [showIssuerDialog, setShowIssuerDialog] = React.useState(false);
   const [showVerifierDialog, setShowVerifierDialog] = React.useState(false);
+  const [showForgotPasswordDialog, setShowForgotPasswordDialog] = React.useState(false);
+  const [showResetPasswordDialog, setShowResetPasswordDialog] = React.useState(false);
+  const [resetEmail, setResetEmail] = React.useState("");
 
   React.useEffect(() => {
     if (searchParams.get('openLogin') === 'true') {
@@ -37,6 +42,22 @@ export default function HomePage() {
   }, [searchParams, setShowLoginDialog]);
 
   const handleLoginClick = () => {
+    setShowLoginDialog(true);
+  };
+
+  const handleForgotPassword = () => {
+    setShowLoginDialog(false);
+    setShowForgotPasswordDialog(true);
+  };
+
+  const handleCodeSent = (email: string) => {
+    setResetEmail(email);
+    setShowForgotPasswordDialog(false);
+    setShowResetPasswordDialog(true);
+  };
+
+  const handleResetSuccess = () => {
+    setShowResetPasswordDialog(false);
     setShowLoginDialog(true);
   };
 
@@ -214,6 +235,22 @@ export default function HomePage() {
         isLoading={isLoading}
         showPassword={showPassword}
         setShowPassword={setShowPassword}
+        onForgotPassword={handleForgotPassword}
+      />
+
+      {/* Forgot Password Dialog */}
+      <ForgotPasswordDialog
+        open={showForgotPasswordDialog}
+        onOpenChange={setShowForgotPasswordDialog}
+        onCodeSent={handleCodeSent}
+      />
+
+      {/* Reset Password Dialog */}
+      <ResetPasswordDialog
+        open={showResetPasswordDialog}
+        onOpenChange={setShowResetPasswordDialog}
+        email={resetEmail}
+        onSuccess={handleResetSuccess}
       />
 
       {/* Resident / Holder Registration Dialog */}

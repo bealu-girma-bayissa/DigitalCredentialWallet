@@ -25,6 +25,9 @@ urlpatterns = [
     # --- MOBILE SYNC & DEVICE AUTH ---
     path('sync/', views.sync_data_view, name='sync-data'),
     path('auth/device/', views.device_auth_view, name='device-auth'),
+    path('auth/device/list/', views.DeviceListView.as_view(), name='device-list'),
+    path('auth/device/<uuid:pk>/', views.DeviceDetailView.as_view(), name='device-detail'),
+    path('auth/device/logout-all/', views.LogoutAllDevicesView.as_view(), name='device-logout-all'),
     
     # --- MOBILE HOLDER AUTH (DID-based - Alternative) ---
     path('auth/mobile/register/', views.register_mobile_holder_view, name='mobile-register-holder'),

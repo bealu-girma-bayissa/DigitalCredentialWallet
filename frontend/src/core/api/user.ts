@@ -22,6 +22,40 @@ export interface UpdateProfileResponse {
   role: string;
 }
 
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+export interface ForgotPasswordResponse {
+  message: string;
+}
+
+export interface ResetPasswordRequest {
+  email: string;
+  code: string;
+  new_password: string;
+}
+
+export interface ResetPasswordResponse {
+  message: string;
+}
+
+/**
+ * Request password reset code
+ */
+export const forgotPassword = async (data: ForgotPasswordRequest): Promise<ForgotPasswordResponse> => {
+  const response = await baseClient.post<ForgotPasswordResponse>('/auth/forgot-password/', data);
+  return response.data;
+};
+
+/**
+ * Reset password with code
+ */
+export const resetPassword = async (data: ResetPasswordRequest): Promise<ResetPasswordResponse> => {
+  const response = await baseClient.post<ResetPasswordResponse>('/auth/reset-password/', data);
+  return response.data;
+};
+
 /**
  * Change user password
  */

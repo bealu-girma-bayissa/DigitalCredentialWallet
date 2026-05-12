@@ -20,9 +20,9 @@ class AdminOrgPendingView(APIView):
     permission_classes = [IsAdminUser]
     def get(self, request):
         from ..models import Organization
-        # Get all organizations that are NOT approved (pending, rejected, etc.)
-        orgs = Organization.objects.exclude(
-            status='approved'
+        # Get ALL organizations, ordered by most actionable first
+        orgs = Organization.objects.select_related(
+            'organization_type', 'created_by'
         ).order_by('-created_at')
         return Response(OrganizationAdminSerializer(orgs, many=True).data)
 

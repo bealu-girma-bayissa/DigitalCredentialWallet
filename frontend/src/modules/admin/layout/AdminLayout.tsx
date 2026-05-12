@@ -34,14 +34,13 @@ export const AdminLayout: React.FC = () => {
   const navItems = [
     { path: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     { path: '/admin/organizations', icon: Building2, label: 'Organizations' },
-    { path: '/admin/organization-types', icon: Tags, label: 'Organization Types' },
     { path: '/admin/users', icon: Users, label: 'Users' },
     { path: '/admin/audit', icon: FileText, label: 'Audit Logs' },
     { path: '/admin/reports', icon: BarChart3, label: 'Reports' },
   ];
 
-  const footerItems = [
-    { path: '/admin/configuration', icon: Settings, label: 'Configuration' },
+  const footerItems: any[] = [
+    // { path: '/admin/configuration', icon: Settings, label: 'Configuration' },
   ];
 
   const closeSidebar = () => setSidebarOpen(false);

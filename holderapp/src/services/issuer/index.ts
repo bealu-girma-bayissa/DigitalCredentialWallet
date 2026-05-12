@@ -1,11 +1,5 @@
 /**
- * Issuer Services Export
+ * Issuer Service Index
+ * Exports all issuer-related functionality for credential issuance
  */
-
-export { templateApi } from './templateApi';
-export type {
-  CredentialTemplate,
-  TemplatePreview,
-  BulkUploadValidation,
-  BulkUploadResult
-} from './templateApi';
+export * from './issuerApi';

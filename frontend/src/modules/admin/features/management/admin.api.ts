@@ -5,7 +5,7 @@
  * user management, and system monitoring.
  */
 
-import { apiClient } from '@/src/services/api';
+import { apiClient } from '@/services/api';
 
 export interface PendingIssuer {
   id: string;

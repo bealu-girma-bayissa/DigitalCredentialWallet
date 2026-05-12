@@ -3,6 +3,15 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { 
   Search, 
   UserCheck, 
@@ -20,6 +29,9 @@ export function AdminUsersPage() {
   const [selectedRole, setSelectedRole] = useState<string | undefined>(undefined);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
+  const [suspendConfirmDialog, setSuspendConfirmDialog] = useState<{ open: boolean; userId: string; userName: string }>({ open: false, userId: '', userName: '' });
+  const [reactivateConfirmDialog, setReactivateConfirmDialog] = useState<{ open: boolean; userId: string; userName: string }>({ open: false, userId: '', userName: '' });
+  const [isSuspending, setIsSuspending] = useState(false);
   
   const { users, isLoading, reload } = useUsers(selectedRole);
 
@@ -59,6 +71,46 @@ export function AdminUsersPage() {
     } catch (error: any) {
       toast.error(error.response?.data?.detail || 'Failed to deactivate holder');
     }
+  };
+
+  const handleSuspendUser = async () => {
+    if (!suspendConfirmDialog.userId) return;
+    
+    setIsSuspending(true);
+    try {
+      await usersApi.suspendUser(suspendConfirmDialog.userId);
+      toast.success(`User ${suspendConfirmDialog.userName} suspended successfully`);
+      setSuspendConfirmDialog({ open: false, userId: '', userName: '' });
+      reload();
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || 'Failed to suspend user');
+    } finally {
+      setIsSuspending(false);
+    }
+  };
+
+  const handleReactivateUser = async () => {
+    if (!reactivateConfirmDialog.userId) return;
+    
+    setIsSuspending(true);
+    try {
+      await usersApi.reactivateUser(reactivateConfirmDialog.userId);
+      toast.success(`User ${reactivateConfirmDialog.userName} reactivated successfully`);
+      setReactivateConfirmDialog({ open: false, userId: '', userName: '' });
+      reload();
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || 'Failed to reactivate user');
+    } finally {
+      setIsSuspending(false);
+    }
+  };
+
+  const openSuspendDialog = (userId: string, userName: string) => {
+    setSuspendConfirmDialog({ open: true, userId, userName });
+  };
+
+  const openReactivateDialog = (userId: string, userName: string) => {
+    setReactivateConfirmDialog({ open: true, userId, userName });
   };
 
   const roleFilters = [
@@ -207,7 +259,7 @@ export function AdminUsersPage() {
                         </Badge>
                       </td>
                       <td className="px-2 sm:px-4 py-4">
-                        <div className="flex gap-1 sm:gap-2">
+                        <div className="flex gap-1 sm:gap-2 flex-wrap">
                           {user.role === 'holder' && (
                             <>
                               {user.is_active ? (
@@ -233,6 +285,31 @@ export function AdminUsersPage() {
                               )}
                             </>
                           )}
+                          {user.role !== 'holder' && (
+                            <>
+                              {user.is_active ? (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-xs px-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                                  onClick={() => openSuspendDialog(user.id, user.username || user.email || '')}
+                                >
+                                  <UserX className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+                                  <span className="hidden sm:inline">Suspend</span>
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-xs px-2 text-green-600 hover:text-green-700 hover:bg-green-50"
+                                  onClick={() => openReactivateDialog(user.id, user.username || user.email || '')}
+                                >
+                                  <UserCheck className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+                                  <span className="hidden sm:inline">Reactivate</span>
+                                </Button>
+                              )}
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -243,6 +320,66 @@ export function AdminUsersPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Suspend Confirmation Dialog */}
+      <AlertDialog open={suspendConfirmDialog.open} onOpenChange={(open) => setSuspendConfirmDialog({ ...suspendConfirmDialog, open })}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Suspend User</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to suspend <span className="font-semibold">{suspendConfirmDialog.userName}</span>? This user will not be able to access the system until reactivated.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">
+            <p className="font-medium mb-1">This action will:</p>
+            <ul className="list-disc list-inside space-y-1 ml-1">
+              <li>Invalidate all active sessions</li>
+              <li>Prevent future logins</li>
+              <li>Preserve all historical data</li>
+            </ul>
+          </div>
+          <div className="flex justify-end gap-3 pt-2">
+            <AlertDialogCancel disabled={isSuspending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleSuspendUser} 
+              disabled={isSuspending}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {isSuspending ? 'Suspending...' : 'Suspend User'}
+            </AlertDialogAction>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Reactivate Confirmation Dialog */}
+      <AlertDialog open={reactivateConfirmDialog.open} onOpenChange={(open) => setReactivateConfirmDialog({ ...reactivateConfirmDialog, open })}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reactivate User</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to reactivate <span className="font-semibold">{reactivateConfirmDialog.userName}</span>? This user will be able to access the system again.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-800">
+            <p className="font-medium mb-1">This action will:</p>
+            <ul className="list-disc list-inside space-y-1 ml-1">
+              <li>Enable user login</li>
+              <li>Restore system access</li>
+              <li>Keep all existing data intact</li>
+            </ul>
+          </div>
+          <div className="flex justify-end gap-3 pt-2">
+            <AlertDialogCancel disabled={isSuspending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleReactivateUser} 
+              disabled={isSuspending}
+              className="bg-green-600 hover:bg-green-700"
+            >
+              {isSuspending ? 'Reactivating...' : 'Reactivate User'}
+            </AlertDialogAction>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Summary Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
