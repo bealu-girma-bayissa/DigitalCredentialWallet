@@ -32,8 +32,15 @@ class DIDsApi {
   }
 
   async exportDID(id: string): Promise<Blob> {
-    const response = await baseClient.get(`/dids/${id}/export/`, { responseType: 'blob' });
-    return response.data;
+    try {
+      const response = await baseClient.get(`/dids/${id}/export/`, { responseType: 'blob' });
+      return response.data;
+    } catch {
+      const response = await baseClient.get<DID>(`/dids/${id}/`);
+      return new Blob([JSON.stringify(response.data, null, 2)], {
+        type: 'application/json',
+      });
+    }
   }
 }
 

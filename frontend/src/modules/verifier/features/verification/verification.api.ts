@@ -35,7 +35,7 @@ export class VerificationApi {
      */
     async createVerificationRequest(payload: CreateVerificationRequestPayload): Promise<VerificationRequest> {
         try {
-            const response = await baseClient.post<VerificationRequest>('/verifications/requests/', payload);
+            const response = await baseClient.post<VerificationRequest>('/verification/requests/', payload);
             return response.data;
         } catch (error) {
             console.error('[VerificationApi] Error creating verification request:', error);
@@ -49,7 +49,7 @@ export class VerificationApi {
     async listVerificationRequests(page: number = 1, pageSize: number = 50): Promise<{ requests: VerificationRequest[]; hasMore: boolean; total?: number }> {
         try {
             const response = await baseClient.get<any>(
-                `/verifications/requests/?page=${page}&page_size=${pageSize}`
+                `/verification/requests/?page=${page}&page_size=${pageSize}`
             );
             const data = response.data;
 
@@ -90,7 +90,7 @@ export class VerificationApi {
      */
     async getVerificationRequest(id: string): Promise<VerificationRequest> {
         try {
-            const response = await baseClient.get<VerificationRequest>(`/verifications/requests/${id}/`);
+            const response = await baseClient.get<VerificationRequest>(`/verification/requests/${id}/`);
             return response.data;
         } catch (error) {
             console.error('[VerificationApi] Error fetching verification request:', error);
@@ -104,7 +104,7 @@ export class VerificationApi {
     async listVerificationResults(page: number = 1, pageSize: number = 50): Promise<{ results: VerificationResult[]; hasMore: boolean; total?: number }> {
         try {
             const response = await baseClient.get<any>(
-                `/verifications/results/?page=${page}&page_size=${pageSize}`
+                `/verification/results/?page=${page}&page_size=${pageSize}`
             );
             const data = response.data;
 
@@ -145,7 +145,7 @@ export class VerificationApi {
      */
     async getVerificationResult(id: string): Promise<VerificationResult> {
         try {
-            const response = await baseClient.get<VerificationResult>(`/verifications/results/${id}/`);
+            const response = await baseClient.get<VerificationResult>(`/verification/results/${id}/`);
             return response.data;
         } catch (error) {
             console.error('[VerificationApi] Error fetching verification result:', error);
@@ -159,7 +159,7 @@ export class VerificationApi {
     async verifyPresentation(presentationId: string): Promise<VerificationResult> {
         try {
             const response = await baseClient.post<VerificationResult>(
-                `/presentations/${presentationId}/verify/`,
+                `/verification/verify/${presentationId}/`,
                 {}
             );
             return response.data;

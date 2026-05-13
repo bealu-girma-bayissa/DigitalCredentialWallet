@@ -22,7 +22,7 @@ class VerificationApi {
     const token = await authService.getToken();
     if (!token) throw new Error('Not authenticated.');
     return this.apiClient.post<HolderGeneratePresentationResponse>(
-      '/verifications/holder/generate/',
+      '/verification/holder/generate/',
       payload,
       token
     );
@@ -31,13 +31,13 @@ class VerificationApi {
   async getHolderVerificationHistory(): Promise<HolderVerificationHistoryItem[]> {
     const token = await authService.getToken();
     if (!token) throw new Error('Not authenticated.');
-    return this.apiClient.get<HolderVerificationHistoryItem[]>('/verifications/holder/history/', token);
+    return this.apiClient.get<HolderVerificationHistoryItem[]>('/verification/holder/history/', token);
   }
 
   async getVerificationRequestDetails(requestId: string): Promise<VerificationRequestDetail> {
     const token = await authService.getToken();
     if (!token) throw new Error('Not authenticated.');
-    return this.apiClient.get<VerificationRequestDetail>(`/verifications/requests/${requestId}/`, token);
+    return this.apiClient.get<VerificationRequestDetail>(`/verification/requests/${requestId}/`, token);
   }
 }
 
