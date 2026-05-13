@@ -28,19 +28,25 @@ import {
   Sparkles,
   RefreshCw,
   Fingerprint,
-  Calendar
+  Calendar,
+  Layers,
+  ArrowUpRight,
+  ShieldAlert,
+  Terminal,
+  Activity,
+  Globe
 } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { FulfillRequestModal } from '@/modules/issuer/features/requests/components/FulfillRequestModal';
 import { cn } from '@/shared/utils/cn';
 
 const statusFilters = [
-  { id: 'all', label: 'All Assets', icon: Inbox, color: 'indigo' },
-  { id: 'pending', label: 'Pending', icon: Clock, color: 'amber' },
-  { id: 'approved', label: 'Approved', icon: CheckCircle, color: 'emerald' },
-  { id: 'issued', label: 'Issued', icon: Zap, color: 'cyan' },
-  { id: 'rejected', label: 'Rejected', icon: XCircle, color: 'rose' },
+  { id: 'all', label: 'All Signals', icon: Inbox, color: 'indigo' },
+  { id: 'pending', label: 'In Review', icon: Clock, color: 'amber' },
+  { id: 'approved', label: 'Authorized', icon: CheckCircle, color: 'emerald' },
+  { id: 'issued', label: 'Synchronized', icon: Zap, color: 'cyan' },
+  { id: 'rejected', label: 'Denied', icon: XCircle, color: 'rose' },
 ];
 
 export function IssuerRequestsPage() {
@@ -63,15 +69,15 @@ export function IssuerRequestsPage() {
   }) || [];
 
   const handleReject = async () => {
-    if (!rejectReason.trim()) return toast.error('Provide a reason');
+    if (!rejectReason.trim()) return toast.error('Specify rejection protocol rationale');
     setProcessing(true);
     try { 
       await rejectRequest(selected.id, rejectReason); 
-      toast.success('Request Rejected'); 
+      toast.success('Request denied and logged'); 
       setViewOpen(false); 
       setRejectReason(''); 
     }
-    catch { toast.error('Rejection failed'); }
+    catch { toast.error('Protocol denial failed'); }
     finally { setProcessing(false); }
   };
 
@@ -88,16 +94,16 @@ export function IssuerRequestsPage() {
   };
 
   if (isLoading) return (
-    <div className="flex items-center justify-center py-32 min-h-[70vh]">
+    <div className="flex items-center justify-center py-32 min-h-[70vh] bg-slate-950">
       <div className="text-center space-y-6">
         <div className="relative">
           <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
           <div className="absolute inset-0 flex items-center justify-center">
-            <Cpu className="w-8 h-8 text-indigo-400 animate-pulse" />
+            <Layers className="w-8 h-8 text-indigo-400 animate-pulse" />
           </div>
         </div>
         <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
-          Accessing Request Stream...
+          Accessing Issuance Pipeline...
         </p>
       </div>
     </div>
@@ -106,9 +112,9 @@ export function IssuerRequestsPage() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
       
-      {/* Forensic HUD Header */}
+      {/* Issuance Pipeline Header HUD */}
       <div className="relative group">
-        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 pointer-events-none" />
+        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
         
         <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
           <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
@@ -116,32 +122,32 @@ export function IssuerRequestsPage() {
           </div>
           
           <div className="max-w-[1500px] mx-auto relative z-10">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-16">
+            <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-16">
               <div className="space-y-8 max-w-3xl">
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4">
                   <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
-                    <UserCheck className="w-4 h-4 text-indigo-400" />
-                    <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Verification Node Active</span>
+                    <Terminal className="w-4 h-4 text-indigo-400" />
+                    <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Issuance Node Active</span>
                   </div>
                   <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
                     <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                    <span className="text-[10px] font-black text-emerald-300 uppercase tracking-widest">Secure Handshake</span>
+                    <span className="text-[10px] font-black text-emerald-300 uppercase tracking-widest">Protocol Sync OK</span>
                   </div>
                 </div>
 
                 <div className="space-y-4">
-                  <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
-                    Verification <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-300 to-purple-400">Queue.</span>
+                  <h1 className="text-5xl lg:text-8xl font-bold text-white tracking-tight leading-[1.1]">
+                    Issuance <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-200 to-purple-400">Pipeline.</span>
                   </h1>
-                  <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
-                    Review and authorize credential requests from holders. 
-                    Every approval triggers a secure cryptographic issuance event.
+                  <p className="text-slate-400 text-xl lg:text-2xl font-medium leading-relaxed max-w-2xl">
+                    Asynchronous verification stream for inbound credential claims. 
+                    Perform forensic analysis and authorize cryptographic signatures for valid participants.
                   </p>
                 </div>
               </div>
 
-              {/* Status HUD Filters */}
-              <div className="flex-shrink-0 grid grid-cols-2 md:grid-cols-3 xl:flex xl:flex-row items-center gap-4">
+              {/* Holographic Signal Filters */}
+              <div className="flex-shrink-0 grid grid-cols-2 md:grid-cols-3 xl:flex xl:flex-row items-center gap-5">
                 {statusFilters.map(({ id, label, icon: Icon, color }) => {
                   const count = requests?.filter((r: any) => id === 'all' || r.status === id).length || 0;
                   const isActive = filter === id;
@@ -150,14 +156,14 @@ export function IssuerRequestsPage() {
                       key={id}
                       onClick={() => setFilter(id)}
                       className={cn(
-                        "relative flex flex-col items-center gap-3 p-6 rounded-[32px] border transition-all duration-300 group min-w-[140px]",
+                        "relative flex flex-col items-center gap-4 p-8 rounded-[40px] border transition-all duration-300 group min-w-[160px] overflow-hidden",
                         isActive 
-                          ? "bg-indigo-600 border-indigo-500 shadow-2xl shadow-indigo-600/20" 
-                          : "bg-slate-800/30 border-white/5 hover:bg-slate-800/50 backdrop-blur-xl"
+                          ? "bg-indigo-600 border-indigo-500 shadow-2xl shadow-indigo-600/30 scale-[1.05]" 
+                          : "bg-slate-950 border-white/5 hover:border-white/10 backdrop-blur-xl"
                       )}
                     >
                       <Icon className={cn(
-                        "w-6 h-6 transition-transform group-hover:scale-110",
+                        "w-8 h-8 transition-transform group-hover:scale-110",
                         isActive ? "text-white" : cn(
                           color === 'indigo' && "text-indigo-400",
                           color === 'amber' && "text-amber-400",
@@ -166,10 +172,13 @@ export function IssuerRequestsPage() {
                           color === 'rose' && "text-rose-400"
                         )
                       )} />
-                      <div className="text-center">
-                        <p className={cn("text-[10px] font-black uppercase tracking-widest", isActive ? "text-indigo-100" : "text-slate-500")}>{label}</p>
-                        <p className={cn("text-xl font-bold", isActive ? "text-white" : "text-slate-300")}>{count}</p>
+                      <div className="text-center space-y-1">
+                        <p className={cn("text-[9px] font-black uppercase tracking-[0.2em]", isActive ? "text-indigo-100" : "text-slate-500")}>{label}</p>
+                        <p className={cn("text-3xl font-bold tracking-tighter", isActive ? "text-white" : "text-slate-300")}>{count}</p>
                       </div>
+                      {isActive && (
+                         <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20 animate-pulse" />
+                      )}
                     </button>
                   );
                 })}
@@ -180,229 +189,280 @@ export function IssuerRequestsPage() {
       </div>
 
       <div className="max-w-[1500px] mx-auto px-10 lg:px-16 space-y-12">
-        {/* Search HUD */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8 bg-slate-900/50 border border-white/5 p-6 rounded-[32px] backdrop-blur-xl">
-           <div className="relative flex-1 max-w-xl">
-              <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 w-5 h-5" />
+        
+        {/* Signal Search HUD */}
+        <div className="flex flex-col md:flex-row items-center justify-between gap-8 bg-slate-900 border border-white/5 p-8 rounded-[48px] shadow-3xl backdrop-blur-3xl">
+           <div className="relative flex-1 w-full max-w-2xl group">
+              <Search className="absolute left-8 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-6 h-6" />
               <Input 
-                placeholder="Search request stream by holder or type..." 
+                placeholder="Search signal stream by holder, type, or node ID..." 
                 value={search} 
                 onChange={(e) => setSearch(e.target.value)} 
-                className="pl-14 h-16 bg-slate-800/50 border-white/5 focus:border-indigo-500/50 rounded-2xl font-medium text-white transition-all shadow-inner" 
+                className="pl-20 h-20 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[32px] text-lg font-bold text-white transition-all shadow-inner placeholder:text-slate-700" 
               />
            </div>
-           <div className="flex items-center gap-6">
-              <div className="flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                 <History className="w-4 h-4" />
-                 Last Sync: Just Now
+           <div className="flex items-center gap-8 px-4">
+              <div className="text-right">
+                 <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Active Resolution</p>
+                 <p className="text-sm font-bold text-white">{filtered.length} SIGS</p>
               </div>
+              <div className="h-10 w-px bg-white/5" />
+              <Button variant="ghost" className="h-14 w-14 rounded-2xl p-0 hover:bg-white/5 text-slate-500 hover:text-white transition-all">
+                 <RefreshCw size={24} className="animate-spin-slow" />
+              </Button>
            </div>
         </div>
 
-        {/* Forensic Request List */}
-        <div className="space-y-6">
+        {/* Forensic Request Ledger */}
+        <div className="space-y-8">
           {!filtered.length ? (
-            <div className="py-32 rounded-[64px] border-2 border-dashed border-white/5 bg-white/5 flex flex-col items-center justify-center text-center space-y-6">
-              <div className="h-24 w-24 rounded-[32px] bg-slate-800 flex items-center justify-center text-slate-600 shadow-inner">
-                <Inbox size={40} />
+            <div className="py-48 rounded-[64px] border-2 border-dashed border-white/5 bg-slate-900/50 flex flex-col items-center justify-center text-center space-y-8 backdrop-blur-xl">
+              <div className="h-32 w-32 rounded-[48px] bg-slate-950 border border-white/5 flex items-center justify-center text-slate-700 shadow-inner group overflow-hidden relative">
+                 <div className="absolute inset-0 bg-indigo-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                 <Inbox size={56} className="relative z-10 transition-transform group-hover:scale-110" />
               </div>
-              <div className="space-y-2">
-                <p className="text-2xl font-bold text-white">Queue Empty</p>
-                <p className="text-slate-500 font-medium max-w-xs mx-auto">No pending requests require your attention at this moment.</p>
+              <div className="space-y-3">
+                <p className="text-4xl font-bold text-white tracking-tight">Signal Silent</p>
+                <p className="text-slate-500 text-lg font-medium max-w-sm mx-auto leading-relaxed">No pending requests detected in the current authority node synchronization.</p>
               </div>
+              <Button 
+                variant="outline" 
+                className="h-14 px-10 rounded-2xl border-white/10 bg-white/5 hover:bg-white/10 text-white font-bold"
+                onClick={() => { setSearch(''); setFilter('all'); }}
+              >
+                Clear HUD Filters
+              </Button>
             </div>
           ) : (
-            filtered.map((r: any) => {
-              const config = getStatusConfig(r.status);
-              const Icon = config.icon;
-              return (
-                <div 
-                  key={r.id} 
-                  className="group relative"
-                >
-                  <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 rounded-[40px] opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <div className="relative bg-slate-900/80 border border-white/5 rounded-[40px] p-8 backdrop-blur-xl shadow-2xl transition-all group-hover:translate-x-1">
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-                      <div className="flex items-start gap-6 flex-1">
-                        <div className={cn("h-16 w-16 rounded-[24px] flex items-center justify-center border transition-all shadow-lg", config.bg, config.border)}>
-                          <Icon className={cn("w-8 h-8", config.color)} />
-                        </div>
-                        <div className="space-y-2">
-                           <div className="flex items-center gap-3">
-                              <h3 className="text-xl font-bold text-white group-hover:text-indigo-300 transition-colors">{r.credential_type_name || 'Credential Request'}</h3>
-                              <Badge className={cn("font-black text-[9px] tracking-tighter border px-2 py-0.5", config.bg, config.color, config.border)}>
-                                 {r.status.toUpperCase()}
-                              </Badge>
-                           </div>
-                           <p className="text-slate-400 font-medium flex items-center gap-2">
-                              <Fingerprint className="w-4 h-4 text-slate-600" />
-                              Holder: <span className="text-slate-200">{r.holder_name || 'Anonymous Identity'}</span>
-                           </p>
-                           <div className="flex items-center gap-6 pt-2">
-                              <div className="flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                                 <Calendar className="w-3.5 h-3.5" />
-                                 {new Date(r.created_at).toLocaleDateString()}
-                              </div>
-                              <div className="flex items-center gap-2 text-[10px] font-black text-indigo-500/60 uppercase tracking-widest">
-                                 <Lock className="w-3.5 h-3.5" />
-                                 Request ID: {r.id.slice(0, 8)}...
-                              </div>
-                           </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        <Button 
-                          variant="ghost" 
-                          onClick={() => { setSelected(r); setViewOpen(true); }} 
-                          className="h-14 px-6 rounded-2xl font-bold text-slate-400 hover:bg-white/5 hover:text-white transition-all"
-                        >
-                          <FileSearch className="w-5 h-5 mr-2" />
-                          Inspect
-                        </Button>
-                        {r.status === 'pending' && (
-                          <div className="flex gap-3">
-                            <Button 
-                              onClick={() => { setSelected(r); setFulfillOpen(true); }} 
-                              className="h-14 px-8 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-xl shadow-emerald-600/20 transition-all active:scale-95"
-                            >
-                              <CheckCircle className="w-5 h-5 mr-2" />
-                              Approve
-                            </Button>
-                            <Button 
-                              variant="destructive" 
-                              onClick={() => { setSelected(r); setViewOpen(true); setRejectReason(''); }} 
-                              className="h-14 px-8 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold shadow-xl shadow-rose-600/20 transition-all active:scale-95"
-                            >
-                              <XCircle className="w-5 h-5 mr-2" />
-                              Reject
-                            </Button>
+            <div className="grid grid-cols-1 gap-6">
+              {filtered.map((r: any) => {
+                const config = getStatusConfig(r.status);
+                const Icon = config.icon;
+                return (
+                  <div 
+                    key={r.id} 
+                    className="group relative"
+                  >
+                    <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-[48px] opacity-0 group-hover:opacity-100 transition-opacity blur-sm" />
+                    <div className="relative bg-slate-900 border border-white/5 rounded-[48px] p-10 backdrop-blur-3xl shadow-3xl transition-all group-hover:bg-slate-800/80 group-hover:translate-x-1">
+                      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-10">
+                        <div className="flex items-start gap-8 flex-1 min-w-0">
+                          <div className={cn("h-20 w-20 rounded-[32px] flex items-center justify-center border-2 transition-all shadow-2xl relative overflow-hidden", config.bg, config.border)}>
+                             <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-50" />
+                             <Icon className={cn("w-10 h-10 relative z-10", config.color)} />
                           </div>
-                        )}
-                        {r.status !== 'pending' && (
-                           <div className="h-14 w-14 rounded-2xl bg-white/5 flex items-center justify-center text-slate-600">
-                              <ChevronRight size={24} />
-                           </div>
-                        )}
+                          <div className="space-y-4 flex-1 min-w-0">
+                             <div className="flex flex-wrap items-center gap-4">
+                                <h3 className="text-2xl lg:text-3xl font-bold text-white group-hover:text-indigo-300 transition-colors tracking-tight">{r.credential_type_name || 'Protocol Unit'}</h3>
+                                <Badge className={cn("font-black text-[10px] tracking-[0.1em] border-0 px-4 py-1 rounded-full shadow-lg", config.bg, config.color)}>
+                                   {r.status.toUpperCase()}
+                                </Badge>
+                             </div>
+                             <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+                                <p className="text-lg text-slate-400 font-medium flex items-center gap-3">
+                                   <UserCheck className="w-5 h-5 text-indigo-400/60" />
+                                   Holder: <span className="text-white font-bold">{r.holder_name || 'Identity Node'}</span>
+                                </p>
+                                <div className="flex items-center gap-3 text-sm font-bold text-slate-500 bg-slate-950 px-4 py-1.5 rounded-2xl border border-white/5">
+                                   <Lock className="w-4 h-4 text-slate-600" />
+                                   ID: <span className="text-slate-300 font-mono">{r.id.slice(0, 12)}</span>
+                                </div>
+                                <div className="flex items-center gap-3 text-sm font-bold text-slate-500">
+                                   <Calendar className="w-4 h-4 text-slate-600" />
+                                   {new Date(r.created_at).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}
+                                </div>
+                             </div>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-4 border-t xl:border-t-0 pt-8 xl:pt-0 border-white/5">
+                          <Button 
+                            variant="ghost" 
+                            onClick={() => { setSelected(r); setViewOpen(true); }} 
+                            className="h-16 px-8 rounded-2xl font-bold text-slate-400 hover:bg-white/10 hover:text-white transition-all group/btn"
+                          >
+                            <FileSearch className="w-6 h-6 mr-3 transition-transform group-hover/btn:scale-110" />
+                            Inspect Node
+                          </Button>
+                          {r.status === 'pending' && (
+                            <div className="flex gap-4">
+                              <Button 
+                                onClick={() => { setSelected(r); setFulfillOpen(true); }} 
+                                className="h-16 px-10 rounded-[24px] bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-2xl shadow-emerald-600/30 transition-all hover:scale-[1.02] active:scale-95"
+                              >
+                                <CheckCircle className="w-6 h-6 mr-3" />
+                                Authorize
+                              </Button>
+                              <Button 
+                                variant="destructive" 
+                                onClick={() => { setSelected(r); setViewOpen(true); setRejectReason(''); }} 
+                                className="h-16 px-10 rounded-[24px] bg-rose-600 hover:bg-rose-500 text-white font-bold shadow-2xl shadow-rose-600/30 transition-all hover:scale-[1.02] active:scale-95"
+                              >
+                                <XCircle className="w-6 h-6 mr-3" />
+                                Deny
+                              </Button>
+                            </div>
+                          )}
+                          {r.status !== 'pending' && (
+                             <div className="h-16 w-16 rounded-[24px] bg-slate-950 border border-white/5 flex items-center justify-center text-slate-700 transition-colors group-hover:text-indigo-400 group-hover:border-indigo-500/30 shadow-inner">
+                                <ArrowRight size={28} />
+                             </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Forensic Review HUD */}
+      {/* Forensic Review HUD Dialog */}
       <Dialog open={viewOpen} onOpenChange={setViewOpen}>
-        <DialogContent className="max-w-4xl bg-slate-900 border border-white/10 rounded-[48px] p-0 overflow-hidden shadow-3xl backdrop-blur-3xl text-white font-poppins">
-          <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[500px]">
-             <div className="lg:col-span-4 bg-gradient-to-br from-indigo-900 to-slate-950 p-10 space-y-8 border-r border-white/5 relative">
-                <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
-                   <ShieldCheck size={200} />
+        <DialogContent className="max-w-5xl bg-slate-900 border border-white/10 rounded-[56px] p-0 overflow-hidden shadow-3xl backdrop-blur-3xl text-white font-poppins">
+          <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[600px]">
+             {/* Left Context Panel */}
+             <div className="lg:col-span-4 bg-gradient-to-br from-indigo-900/80 to-slate-950 p-12 space-y-10 border-r border-white/10 relative overflow-hidden">
+                <div className="absolute top-0 right-0 p-12 opacity-10 pointer-events-none translate-x-12 translate-y-[-24px]">
+                   <ShieldAlert size={240} />
                 </div>
-                <div className="p-3 bg-white/10 w-fit rounded-2xl backdrop-blur-md">
-                   <FileSearch className="w-8 h-8 text-indigo-300" />
+                <div className="p-5 bg-white/10 w-fit rounded-3xl backdrop-blur-xl border border-white/10 shadow-2xl relative z-10">
+                   <FileSearch className="w-10 h-10 text-indigo-200" />
                 </div>
                 <div className="space-y-4 relative z-10">
-                   <h2 className="text-3xl font-bold tracking-tight">Request Review</h2>
-                   <p className="text-indigo-200/60 leading-relaxed font-medium">
-                      Perform a forensic analysis of the holder's claims before authorizing issuance.
+                   <h2 className="text-4xl font-bold tracking-tight leading-tight">Forensic <br />Analysis.</h2>
+                   <p className="text-indigo-100/60 leading-relaxed font-medium text-lg">
+                      Validate identity claims and verify asset prerequisites before authorizing cryptographic issuance.
                    </p>
                 </div>
                 {selected && (
-                   <div className="space-y-4 pt-10 relative z-10">
-                      <div className="p-4 bg-white/5 rounded-2xl border border-white/5">
-                         <p className="text-[10px] font-black text-indigo-300 uppercase tracking-widest mb-1">Status Intelligence</p>
-                         <p className="text-lg font-bold flex items-center gap-2">
-                            <span className={cn("h-2 w-2 rounded-full", getStatusConfig(selected.status).color.replace('text-', 'bg-'))} />
+                   <div className="space-y-6 pt-12 relative z-10">
+                      <div className="p-8 bg-white/5 rounded-[32px] border border-white/10 backdrop-blur-md shadow-inner space-y-4">
+                         <div className="flex items-center justify-between">
+                            <p className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Protocol State</p>
+                            <div className={cn("h-2 w-2 rounded-full animate-pulse", getStatusConfig(selected.status).color.replace('text-', 'bg-'))} />
+                         </div>
+                         <p className="text-2xl font-bold flex items-center gap-3">
                             {getStatusConfig(selected.status).label}
                          </p>
+                      </div>
+                      <div className="flex items-center gap-4 px-4 text-xs font-bold text-indigo-300/50">
+                         <Activity size={14} />
+                         Telemetry Handshake Active
                       </div>
                    </div>
                 )}
              </div>
 
-             <div className="lg:col-span-8 p-10 overflow-y-auto custom-scrollbar space-y-10 bg-slate-950">
+             {/* Right Data Panel */}
+             <div className="lg:col-span-8 p-12 overflow-y-auto custom-scrollbar space-y-12 bg-slate-950/50 backdrop-blur-xl">
                 {selected && (
-                   <div className="space-y-10">
-                      {/* Identity Panel */}
-                      <div className="space-y-6">
-                         <div className="flex items-center justify-between">
-                            <h3 className="text-sm font-black text-slate-500 uppercase tracking-[0.2em]">Cryptographic Identity Claims</h3>
-                            <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 font-black text-[9px]">VERIFIED</Badge>
+                   <div className="space-y-12">
+                      {/* Claim Matrix */}
+                      <div className="space-y-8">
+                         <div className="flex items-center justify-between px-2">
+                            <h3 className="text-xs font-black text-slate-500 uppercase tracking-[0.3em]">Identity Claim Matrix</h3>
+                            <div className="flex items-center gap-2 text-emerald-400 text-[10px] font-black uppercase">
+                               <ShieldCheck size={14} />
+                               Verified Anchor
+                            </div>
                          </div>
-                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                             {selected.identity_claims && Object.entries(selected.identity_claims).map(([key, value]: [string, any]) => (
-                               <div key={key} className="p-5 bg-slate-900 border border-white/5 rounded-2xl group hover:border-indigo-500/30 transition-colors shadow-inner">
-                                  <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest block mb-1">{key}</span>
-                                  <p className="font-bold text-slate-200 break-words">{String(value)}</p>
+                               <div key={key} className="p-6 bg-slate-900 border border-white/5 rounded-3xl group hover:border-indigo-500/30 transition-all shadow-inner relative overflow-hidden">
+                                  <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-10 transition-opacity">
+                                     <Fingerprint size={40} className="text-indigo-400" />
+                                  </div>
+                                  <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">{key.replace('_', ' ')}</span>
+                                  <p className="text-lg font-bold text-slate-200 break-words leading-tight">{String(value)}</p>
                                </div>
                             ))}
-                            {!selected.identity_claims && <p className="text-slate-600 italic text-sm">No identity claims provided.</p>}
+                            {!selected.identity_claims && (
+                               <div className="col-span-full py-10 text-center bg-slate-900/50 rounded-3xl border border-dashed border-white/5">
+                                  <p className="text-slate-600 font-bold italic">No identity claims transmitted in this packet.</p>
+                               </div>
+                            )}
                          </div>
                       </div>
 
-                      {/* Additional Context */}
+                      {/* Context Metadata */}
                       {selected.additional_claims && Object.keys(selected.additional_claims).length > 0 && (
-                         <div className="space-y-6">
-                            <h3 className="text-sm font-black text-slate-500 uppercase tracking-[0.2em]">Contextual Data</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                         <div className="space-y-8">
+                            <h3 className="text-xs font-black text-slate-500 uppercase tracking-[0.3em]">Contextual Metadata</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                {Object.entries(selected.additional_claims).map(([key, value]: [string, any]) => (
-                                  <div key={key} className="p-5 bg-slate-900 border border-white/5 rounded-2xl shadow-inner">
-                                     <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest block mb-1">{key}</span>
-                                     <p className="font-bold text-slate-200 break-words">{String(value)}</p>
+                                  <div key={key} className="p-6 bg-slate-950 border border-white/5 rounded-3xl shadow-inner relative group/meta">
+                                     <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest block mb-2">{key.replace('_', ' ')}</span>
+                                     <p className="text-lg font-bold text-slate-300 break-words leading-tight">{String(value)}</p>
+                                     <div className="absolute bottom-4 right-4 opacity-0 group-hover/meta:opacity-20 transition-opacity">
+                                        <Database size={20} />
+                                     </div>
                                   </div>
                                ))}
                             </div>
                          </div>
                       )}
 
-                      {/* Rejection Decision Box */}
+                      {/* Decision Control HUD */}
                       {selected.status === 'pending' && (
-                         <div className="space-y-4 p-8 bg-slate-900/50 rounded-[32px] border border-white/5 shadow-inner">
-                            <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Rejection Rationale</label>
-                            <Input 
-                               placeholder="Specify the reason for rejecting this cryptographic request..." 
-                               value={rejectReason} 
-                               onChange={(e) => setRejectReason(e.target.value)} 
-                               className="h-16 bg-slate-950 border-white/10 focus:border-rose-500/50 rounded-2xl text-white px-6 text-lg"
-                            />
+                         <div className="space-y-6 p-10 bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl relative overflow-hidden">
+                            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-rose-500/50 via-indigo-500/50 to-emerald-500/50" />
+                            <div className="space-y-2">
+                               <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Protocol Denial Rationale (Required for Rejection)</label>
+                               <Input 
+                                 placeholder="Detail why this cryptographic claim is being denied..." 
+                                 value={rejectReason} 
+                                 onChange={(e) => setRejectReason(e.target.value)} 
+                                 className="h-20 bg-slate-950 border-white/5 focus:border-rose-500/40 rounded-[28px] text-white px-8 text-xl font-medium shadow-inner transition-all placeholder:text-slate-800"
+                               />
+                            </div>
                          </div>
                       )}
 
-                      {/* Archived Rejection Reason */}
+                      {/* Historical Decision Record */}
                       {selected.status === 'rejected' && selected.rejection_reason && (
-                         <div className="p-8 bg-rose-500/5 border border-rose-500/20 rounded-[32px]">
-                            <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-3">Recorded Rejection Reason</p>
-                            <p className="text-lg font-medium text-slate-200 italic">"{selected.rejection_reason}"</p>
+                         <div className="p-10 bg-rose-500/5 border border-rose-500/20 rounded-[40px] relative overflow-hidden">
+                            <div className="absolute top-0 right-0 p-10 opacity-5 rotate-12">
+                               <ShieldAlert size={100} className="text-rose-400" />
+                            </div>
+                            <p className="text-[10px] font-black text-rose-400 uppercase tracking-[0.2em] mb-4">Recorded Denial Sequence</p>
+                            <p className="text-2xl font-medium text-slate-200 italic leading-relaxed group-hover:text-white transition-colors">
+                               "{selected.rejection_reason}"
+                            </p>
                          </div>
                       )}
                    </div>
                 )}
 
-                <div className="flex items-center justify-end gap-5 pt-10 border-t border-white/5">
-                   <Button variant="ghost" onClick={() => setViewOpen(false)} className="h-14 px-8 rounded-2xl font-bold text-slate-500 hover:text-white">Close Window</Button>
+                <div className="flex flex-col sm:flex-row items-center justify-end gap-6 pt-12 border-t border-white/5">
+                   <Button 
+                    variant="ghost" 
+                    onClick={() => setViewOpen(false)} 
+                    className="h-16 px-10 rounded-[24px] font-bold text-slate-500 hover:text-white hover:bg-white/5 transition-all w-full sm:w-auto"
+                   >
+                     Abort Review
+                   </Button>
                    {selected?.status === 'pending' && (
-                      <div className="flex gap-4">
+                      <div className="flex flex-col sm:flex-row gap-5 w-full sm:w-auto">
                          <Button 
                             onClick={handleApprove} 
-                            className="h-16 px-10 rounded-[24px] bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-2xl shadow-emerald-600/30 transition-all"
+                            className="h-20 px-12 rounded-[32px] bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xl shadow-2xl shadow-emerald-600/40 transition-all hover:scale-[1.02] active:scale-95 group/app"
                          >
-                            <CheckCircle className="w-5 h-5 mr-3" />
-                            Approve
+                            <CheckCircle className="w-7 h-7 mr-4 transition-transform group-hover/app:scale-110" />
+                            Authorize Issuance
                          </Button>
                          <Button 
                             variant="destructive" 
                             onClick={handleReject} 
                             disabled={processing}
-                            className="h-16 px-10 rounded-[24px] bg-rose-600 hover:bg-rose-500 text-white font-bold shadow-2xl shadow-rose-600/30 transition-all"
+                            className="h-20 px-12 rounded-[32px] bg-rose-600 hover:bg-rose-500 text-white font-bold text-xl shadow-2xl shadow-rose-600/40 transition-all hover:scale-[1.02] active:scale-95 group/rej"
                          >
-                            {processing ? <RefreshCw className="w-5 h-5 animate-spin" /> : (
+                            {processing ? <RefreshCw className="w-7 h-7 animate-spin" /> : (
                                <>
-                                  <XCircle className="w-5 h-5 mr-3" />
-                                  Reject
+                                  <XCircle className="w-7 h-7 mr-4 transition-transform group-hover/rej:scale-110" />
+                                  Deny Request
                                </>
                             )}
                          </Button>
@@ -414,7 +474,7 @@ export function IssuerRequestsPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Fulfill Modal Integration */}
+      {/* Unified Fulfill Interface */}
       <FulfillRequestModal 
         isOpen={fulfillOpen} 
         onClose={() => setFulfillOpen(false)} 
