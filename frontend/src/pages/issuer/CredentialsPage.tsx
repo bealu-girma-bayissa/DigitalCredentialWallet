@@ -7,10 +7,36 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Loader } from '@/shared/components/Loader';
 import { EmptyState } from '@/shared/components/EmptyState';
-import { Search, FileText, Eye, Ban, CheckCircle, XCircle, Clock, Filter, Download, Award, TrendingUp } from 'lucide-react';
+import { 
+  Search, 
+  FileText, 
+  Eye, 
+  Ban, 
+  CheckCircle, 
+  XCircle, 
+  Clock, 
+  Filter, 
+  Download, 
+  Award, 
+  TrendingUp,
+  ShieldCheck,
+  Cpu,
+  History,
+  Lock,
+  Zap,
+  ChevronRight,
+  RefreshCw,
+  MoreVertical,
+  ArrowUpRight,
+  Box,
+  Fingerprint,
+  Calendar,
+  Globe
+} from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
+import { cn } from '@/shared/utils/cn';
 
 const statuses = ['all', 'active', 'revoked', 'expired'];
 
@@ -49,306 +75,362 @@ export function IssuerCredentialsPage() {
     setRevoking(true);
     try {
       await revokeCredential(selected.id, reason, code);
-      toast.success('Credential revoked');
+      toast.success('Credential Revoked');
       setRevokeOpen(false); setReason(''); setCode(''); setSelected(null);
-    } catch (e: any) { toast.error(e.message || 'Failed'); }
+    } catch (e: any) { toast.error(e.message || 'Revocation failed'); }
     finally { setRevoking(false); }
   };
 
-  if (isLoading) return <Loader />;
+  if (isLoading) return (
+    <div className="flex items-center justify-center py-32 min-h-[70vh]">
+      <div className="text-center space-y-6">
+        <div className="relative">
+          <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <Globe className="w-8 h-8 text-indigo-400 animate-pulse" />
+          </div>
+        </div>
+        <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+          Retrieving Global Registry...
+        </p>
+      </div>
+    </div>
+  );
 
-  const statusConfig = (status: string) => {
-    const configs: Record<string, { variant: any; icon: any; color: string }> = {
-      active: { variant: 'default', icon: CheckCircle, color: 'bg-green-500' },
-      revoked: { variant: 'destructive', icon: XCircle, color: 'bg-red-500' },
-      expired: { variant: 'secondary', icon: Clock, color: 'bg-gray-500' },
+  const getStatusConfig = (status: string) => {
+    const configs: Record<string, { icon: any; color: string; bg: string; border: string }> = {
+      active: { icon: CheckCircle, color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
+      revoked: { icon: XCircle, color: 'text-rose-400', bg: 'bg-rose-500/10', border: 'border-rose-500/20' },
+      expired: { icon: Clock, color: 'text-slate-400', bg: 'bg-slate-500/10', border: 'border-slate-500/20' },
     };
     return configs[status] || configs.expired;
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-violet-50/30 to-slate-50">
-      <div className="max-w-[1600px] mx-auto p-8 space-y-8">
-        {/* Hero Header */}
-        <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-violet-950 to-slate-900 rounded-2xl p-8 shadow-2xl">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full -ml-24 -mb-24" />
-          <div className="relative z-10">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
-                <Award className="w-8 h-8 text-white" />
-              </div>
-              <div>
-                <h1 className="text-4xl font-bold text-white">Credentials Management</h1>
-                <p className="text-violet-100 mt-1">Track and manage all issued credentials</p>
-              </div>
-            </div>
-            <div className="flex gap-3 mt-6">
-              <Button className="bg-white text-violet-700 hover:bg-violet-50 shadow-lg">
-                <Download size={18} className="mr-2" />
-                Export Report
-              </Button>
-            </div>
+    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
+      
+      {/* Registry HUD Header */}
+      <div className="relative group">
+        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 pointer-events-none" />
+        
+        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+          <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
+             <Box size={400} className="text-indigo-400" />
           </div>
-        </div>
-
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[
-            { label: 'Total Credentials', value: stats.total, color: 'from-violet-500 to-purple-600', icon: FileText, trend: '+12%' },
-            { label: 'Active', value: stats.active, color: 'from-emerald-500 to-teal-600', icon: CheckCircle, trend: '+8%' },
-            { label: 'Revoked', value: stats.revoked, color: 'from-rose-500 to-red-600', icon: XCircle, trend: '-3%' },
-            { label: 'Expired', value: stats.expired, color: 'from-slate-500 to-slate-600', icon: Clock, trend: '+2%' },
-          ].map((stat, i) => (
-            <Card 
-              key={i} 
-              className="relative overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 group cursor-pointer bg-white"
-              onClick={() => setFilter(stat.label.toLowerCase().split(' ')[0])}
-            >
-              <div className={`absolute inset-0 bg-gradient-to-br ${stat.color} opacity-0 group-hover:opacity-10 transition-opacity duration-500`} />
-              <CardContent className="p-6 relative z-10">
-                <div className="flex items-start justify-between mb-4">
-                  <div className={`p-4 bg-gradient-to-br ${stat.color} rounded-2xl shadow-lg group-hover:scale-110 transition-transform duration-500`}>
-                    <stat.icon className="w-7 h-7 text-white" />
+          
+          <div className="max-w-[1500px] mx-auto relative z-10">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-16">
+              <div className="space-y-8 max-w-3xl">
+                <div className="flex items-center gap-4">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
+                    <History className="w-4 h-4 text-indigo-400" />
+                    <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Asset Registry v4.2</span>
                   </div>
-                  <div className="flex items-center gap-1 text-emerald-600 text-sm font-semibold">
-                    <TrendingUp size={14} />
-                    {stat.trend}
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20">
+                    <ShieldCheck className="w-4 h-4 text-cyan-400" />
+                    <span className="text-[10px] font-black text-cyan-300 uppercase tracking-widest">Immutability Ensured</span>
                   </div>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-slate-600">{stat.label}</p>
-                  <p className="text-4xl font-bold text-slate-800">{stat.value}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
 
-        {/* Filters Card */}
-        <Card className="border-0 shadow-xl bg-white">
-          <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white pb-4">
-            <CardTitle className="text-lg font-bold text-slate-800 flex items-center gap-2">
-              <div className="p-2 bg-violet-100 rounded-lg">
-                <Filter className="w-5 h-5 text-violet-600" />
-              </div>
-              Filter & Search
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-6 bg-white">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1 relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-                <Input 
-                  placeholder="Search by ID, type, or holder DID..." 
-                  value={search} 
-                  onChange={(e) => setSearch(e.target.value)} 
-                  className="pl-12 h-12 text-slate-800 border-slate-200 rounded-xl focus:ring-2 focus:ring-violet-500" 
-                />
-              </div>
-              <div className="flex gap-2 flex-wrap">
-                {statuses.map(s => (
+                <div className="space-y-4">
+                  <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
+                    Asset <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-300 to-purple-400">Registry.</span>
+                  </h1>
+                  <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
+                    Comprehensive ledger of all credentials issued by your organization. 
+                    Monitor status, handle lifecycle events, and export forensic reports.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-5">
                   <Button 
-                    key={s} 
-                    variant={filter === s ? 'default' : 'outline'} 
-                    onClick={() => setFilter(s)} 
-                    className={`capitalize h-12 px-6 rounded-xl transition-all ${
-                      filter === s 
-                        ? 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-lg' 
-                        : 'hover:bg-violet-50 hover:border-violet-300 hover:shadow-md'
-                    }`}
+                    className="h-16 px-10 rounded-[24px] bg-white text-slate-950 hover:bg-slate-200 font-bold text-lg shadow-2xl transition-all hover:scale-[1.02] active:scale-95 group"
                   >
-                    {s}
+                    <Download className="w-6 h-6 mr-3 group-hover:translate-y-1 transition-transform" />
+                    Export Ledger Report
                   </Button>
+                </div>
+              </div>
+
+              {/* Stats HUD */}
+              <div className="flex-shrink-0 grid grid-cols-2 gap-6">
+                {[
+                  { label: 'Active Assets', val: stats.active, icon: CheckCircle, color: 'emerald' },
+                  { label: 'Revoked Assets', val: stats.revoked, icon: XCircle, color: 'rose' },
+                  { label: 'System Growth', val: '+12%', icon: TrendingUp, color: 'indigo' },
+                  { label: 'Total Volume', val: stats.total, icon: FileText, color: 'cyan' },
+                ].map((stat, i) => (
+                  <div key={i} className="bg-slate-800/30 p-8 rounded-[40px] border border-white/5 backdrop-blur-2xl shadow-inner min-w-[200px] space-y-2">
+                    <stat.icon className={cn("w-6 h-6 mb-2", 
+                      stat.color === 'emerald' ? 'text-emerald-400' : 
+                      stat.color === 'rose' ? 'text-rose-400' : 
+                      stat.color === 'indigo' ? 'text-indigo-400' : 'text-cyan-400'
+                    )} />
+                    <p className="text-3xl font-black text-white">{stat.val}</p>
+                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{stat.label}</p>
+                  </div>
                 ))}
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
+      </div>
 
-        {/* Credentials Table */}
-        {!filtered.length ? (
-          <Card className="border-0 shadow-xl bg-white p-12">
-            <EmptyState 
-              icon={FileText} 
-              title="No credentials found" 
-              description={search || filter !== 'all' ? 'Try adjusting your filters' : 'No credentials have been issued yet'} 
-            />
-          </Card>
-        ) : (
-          <Card className="border-0 shadow-xl bg-white overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gradient-to-r from-violet-50 to-purple-50 border-b-2 border-violet-100">
+      <div className="max-w-[1500px] mx-auto px-10 lg:px-16 space-y-12">
+        {/* Search & Filter HUD */}
+        <div className="flex flex-col md:flex-row items-center justify-between gap-8 bg-slate-900/50 border border-white/5 p-6 rounded-[32px] backdrop-blur-xl">
+           <div className="relative flex-1 max-w-xl">
+              <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 w-5 h-5" />
+              <Input 
+                placeholder="Search ledger by holder DID or asset ID..." 
+                value={search} 
+                onChange={(e) => setSearch(e.target.value)} 
+                className="pl-14 h-16 bg-slate-800/50 border-white/5 focus:border-indigo-500/50 rounded-2xl font-medium text-white transition-all shadow-inner" 
+              />
+           </div>
+           <div className="flex items-center gap-3">
+              {statuses.map(s => (
+                <button
+                  key={s}
+                  onClick={() => setFilter(s)}
+                  className={cn(
+                    "h-12 px-6 rounded-2xl font-bold text-sm transition-all capitalize",
+                    filter === s 
+                      ? "bg-indigo-600 text-white shadow-lg" 
+                      : "text-slate-500 hover:text-white hover:bg-white/5"
+                  )}
+                >
+                  {s}
+                </button>
+              ))}
+           </div>
+        </div>
+
+        {/* Ledger Table */}
+        <Card className="bg-slate-900 border border-white/10 rounded-[48px] overflow-hidden shadow-2xl backdrop-blur-xl">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-white/5 border-b border-white/10">
+                  <th className="px-10 py-6 text-[10px] font-black text-slate-500 uppercase tracking-widest">Asset Details</th>
+                  <th className="px-10 py-6 text-[10px] font-black text-slate-500 uppercase tracking-widest">Holder Identifier</th>
+                  <th className="px-10 py-6 text-[10px] font-black text-slate-500 uppercase tracking-widest">Timeline</th>
+                  <th className="px-10 py-6 text-[10px] font-black text-slate-500 uppercase tracking-widest">Trust Status</th>
+                  <th className="px-10 py-6 text-[10px] font-black text-slate-500 uppercase tracking-widest text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {!filtered.length ? (
                   <tr>
-                    <th className="text-left px-6 py-4 text-sm font-bold text-slate-700">Credential</th>
-                    <th className="text-left px-6 py-4 text-sm font-bold text-slate-700">Holder</th>
-                    <th className="text-left px-6 py-4 text-sm font-bold text-slate-700">Issued</th>
-                    <th className="text-left px-6 py-4 text-sm font-bold text-slate-700">Expires</th>
-                    <th className="text-left px-6 py-4 text-sm font-bold text-slate-700">Status</th>
-                    <th className="text-right px-6 py-4 text-sm font-bold text-slate-700">Actions</th>
+                    <td colSpan={5} className="py-32 text-center">
+                       <div className="h-20 w-20 rounded-3xl bg-slate-800 flex items-center justify-center text-slate-600 mx-auto mb-6 shadow-inner">
+                          <FileText size={40} />
+                       </div>
+                       <p className="text-xl font-bold text-white">No Assets Recorded</p>
+                       <p className="text-slate-500 font-medium">The registry is empty or no assets match your current filter.</p>
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filtered.map((cred: any) => {
-                    const config = statusConfig(cred.status);
+                ) : (
+                  filtered.map((cred: any) => {
+                    const config = getStatusConfig(cred.status);
                     const Icon = config.icon;
                     return (
-                      <tr key={cred.id} className="hover:bg-violet-50/50 transition-colors group">
-                        <td className="px-6 py-4">
-                          <p className="font-semibold text-slate-800 group-hover:text-violet-700 transition-colors">
-                            {cred.credential_type_name || 'Credential'}
-                          </p>
-                          <p className="text-xs text-slate-500 font-mono mt-1">{cred.id.slice(0, 24)}...</p>
+                      <tr key={cred.id} className="group hover:bg-white/[0.02] transition-colors">
+                        <td className="px-10 py-8">
+                           <div className="flex items-center gap-4">
+                              <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center border", config.bg, config.border)}>
+                                 <FileText className={cn("w-6 h-6", config.color)} />
+                              </div>
+                              <div>
+                                 <p className="font-bold text-white group-hover:text-indigo-300 transition-colors">{cred.credential_type_name || 'Standard Asset'}</p>
+                                 <p className="text-[10px] font-mono text-slate-600 mt-1 uppercase tracking-tighter">{cred.id.slice(0, 16)}...</p>
+                              </div>
+                           </div>
                         </td>
-                        <td className="px-6 py-4">
-                          <p className="text-sm text-slate-700 truncate max-w-[200px]">{cred.holder_did || 'N/A'}</p>
+                        <td className="px-10 py-8">
+                           <p className="text-sm font-medium text-slate-400 max-w-[180px] truncate">{cred.holder_did || 'Unlinked Asset'}</p>
                         </td>
-                        <td className="px-6 py-4 text-sm text-slate-700">
-                          {cred.issued_at ? new Date(cred.issued_at).toLocaleDateString() : '—'}
+                        <td className="px-10 py-8">
+                           <div className="space-y-1">
+                              <p className="text-xs font-bold text-slate-300 flex items-center gap-2">
+                                 <ArrowUpRight className="w-3 h-3 text-emerald-400" />
+                                 {cred.issued_at ? new Date(cred.issued_at).toLocaleDateString() : 'Pending'}
+                              </p>
+                              <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Creation Event</p>
+                           </div>
                         </td>
-                        <td className="px-6 py-4 text-sm text-slate-700">
-                          {cred.expires_at ? new Date(cred.expires_at).toLocaleDateString() : '—'}
+                        <td className="px-10 py-8">
+                           <div className={cn(
+                             "inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-[10px] font-black uppercase tracking-widest",
+                             config.bg, config.color, config.border
+                           )}>
+                              <Icon size={12} className="animate-pulse" />
+                              {cred.status}
+                           </div>
                         </td>
-                        <td className="px-6 py-4">
-                          <Badge variant={config.variant} className="flex items-center gap-1.5 w-fit px-3 py-1">
-                            <Icon size={14} />
-                            {cred.status}
-                          </Badge>
-                        </td>
-                        <td className="px-6 py-4 text-right">
-                          <div className="flex gap-2 justify-end">
-                            <Button 
-                              variant="ghost" 
-                              size="sm" 
-                              onClick={() => openDetails(cred)} 
-                              className="hover:bg-violet-100 hover:text-violet-700 transition-all rounded-lg"
-                            >
-                              <Eye size={16} />
-                            </Button>
-                            {cred.status === 'active' && (
+                        <td className="px-10 py-8 text-right">
+                           <div className="flex items-center justify-end gap-3 opacity-40 group-hover:opacity-100 transition-opacity">
                               <Button 
                                 variant="ghost" 
                                 size="sm" 
-                                onClick={() => openRevoke(cred)} 
-                                className="hover:bg-rose-100 hover:text-rose-700 transition-all rounded-lg"
+                                onClick={() => openDetails(cred)} 
+                                className="h-12 w-12 p-0 rounded-2xl hover:bg-indigo-500 hover:text-white transition-all"
                               >
-                                <Ban size={16} />
+                                <Eye size={20} />
                               </Button>
-                            )}
-                          </div>
+                              {cred.status === 'active' && (
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm" 
+                                  onClick={() => openRevoke(cred)} 
+                                  className="h-12 w-12 p-0 rounded-2xl hover:bg-rose-500 hover:text-white transition-all"
+                                >
+                                  <Ban size={20} />
+                                </Button>
+                              )}
+                              <Button variant="ghost" size="sm" className="h-12 w-12 p-0 rounded-2xl hover:bg-white/5">
+                                 <MoreVertical size={20} />
+                              </Button>
+                           </div>
                         </td>
                       </tr>
                     );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        )}
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </div>
 
-        {/* View Dialog */}
-        <Dialog open={viewOpen} onOpenChange={setViewOpen}>
-          <DialogContent className="max-w-3xl bg-white">
-            <DialogHeader>
-              <DialogTitle className="text-2xl font-bold text-slate-800">Credential Details</DialogTitle>
-            </DialogHeader>
-            {selected && (
-              <div className="py-4 space-y-6">
-                <div className="flex items-center gap-4 p-6 bg-gradient-to-r from-violet-50 to-purple-50 rounded-xl border-2 border-violet-100">
-                  <div className={`p-4 rounded-2xl ${statusConfig(selected.status).color}/10 border-2 border-${statusConfig(selected.status).color}/20`}>
-                    {React.createElement(statusConfig(selected.status).icon, { size: 32, className: statusConfig(selected.status).color })}
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-bold text-xl text-slate-800">{selected.credential_type_name}</h3>
-                    <p className="text-sm text-slate-600 mt-1">ID: {selected.id}</p>
-                  </div>
-                  <Badge variant={statusConfig(selected.status).variant} className="text-sm px-4 py-2">
-                    {selected.status}
-                  </Badge>
+      {/* Forensic Inspection HUD */}
+      <Dialog open={viewOpen} onOpenChange={setViewOpen}>
+        <DialogContent className="max-w-4xl bg-slate-900 border border-white/10 rounded-[48px] p-0 overflow-hidden shadow-3xl backdrop-blur-3xl text-white font-poppins">
+          <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[500px]">
+             <div className="lg:col-span-4 bg-gradient-to-br from-indigo-900 to-slate-950 p-10 space-y-8 border-r border-white/5 relative">
+                <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
+                   <ShieldCheck size={200} />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="p-4 bg-slate-50 rounded-xl">
-                    <p className="text-sm font-semibold text-slate-600 mb-2">Holder DID</p>
-                    <p className="font-mono text-sm text-slate-800 break-all">{selected.holder_did || 'N/A'}</p>
-                  </div>
-                  <div className="p-4 bg-slate-50 rounded-xl">
-                    <p className="text-sm font-semibold text-slate-600 mb-2">Organization</p>
-                    <p className="text-slate-800">{selected.organization_name || 'N/A'}</p>
-                  </div>
-                  <div className="p-4 bg-slate-50 rounded-xl">
-                    <p className="text-sm font-semibold text-slate-600 mb-2">Issued Date</p>
-                    <p className="text-slate-800">{selected.issued_at ? new Date(selected.issued_at).toLocaleString() : 'N/A'}</p>
-                  </div>
-                  <div className="p-4 bg-slate-50 rounded-xl">
-                    <p className="text-sm font-semibold text-slate-600 mb-2">Expiration</p>
-                    <p className="text-slate-800">{selected.expires_at ? new Date(selected.expires_at).toLocaleString() : 'Never'}</p>
-                  </div>
-                  {selected.credential_data && (
-                    <div className="col-span-2 p-4 bg-slate-50 rounded-xl">
-                      <p className="text-sm font-semibold text-slate-600 mb-3">Credential Data</p>
-                      <div className="space-y-2">
-                        {Object.entries(selected.credential_data).map(([k, v]) => (
-                          <div key={k} className="flex justify-between text-sm py-2 border-b border-slate-200 last:border-0">
-                            <span className="font-medium text-slate-600">{k}</span>
-                            <span className="text-slate-800">{String(v)}</span>
-                          </div>
-                        ))}
+                <div className="p-3 bg-white/10 w-fit rounded-2xl backdrop-blur-md">
+                   <Award className="w-8 h-8 text-indigo-300" />
+                </div>
+                <div className="space-y-4 relative z-10">
+                   <h2 className="text-3xl font-bold tracking-tight">Proof Inspection</h2>
+                   <p className="text-indigo-200/60 leading-relaxed font-medium">
+                      Examine the cryptographic payload and metadata of this recorded asset.
+                   </p>
+                </div>
+                {selected && (
+                   <div className="space-y-4 pt-10 relative z-10">
+                      <div className={cn("p-4 rounded-2xl border flex items-center justify-between", getStatusConfig(selected.status).bg, getStatusConfig(selected.status).border)}>
+                         <p className="text-[10px] font-black text-white/60 uppercase tracking-widest">Asset Integrity</p>
+                         <Badge className={cn("font-black text-[9px] border px-2 py-0.5 uppercase", getStatusConfig(selected.status).bg, getStatusConfig(selected.status).color, getStatusConfig(selected.status).border)}>
+                            {selected.status}
+                         </Badge>
                       </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-          </DialogContent>
-        </Dialog>
+                   </div>
+                )}
+             </div>
 
-        {/* Revoke Dialog */}
-        <Dialog open={revokeOpen} onOpenChange={setRevokeOpen}>
-          <DialogContent className="bg-white">
-            <DialogHeader>
-              <DialogTitle className="text-xl font-bold text-slate-800">Revoke Credential</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="p-4 bg-rose-50 rounded-xl border border-rose-200">
-                <p className="text-sm text-slate-600">Credential ID:</p>
-                <p className="font-mono text-sm text-slate-800 mt-1">{selected?.id}</p>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-sm font-semibold text-slate-700">Revocation Code *</Label>
+             <div className="lg:col-span-8 p-10 overflow-y-auto custom-scrollbar space-y-10 bg-slate-950">
+                {selected && (
+                   <div className="space-y-10">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                         {[
+                           { label: 'Asset Reference ID', val: selected.id, icon: Lock, mono: true },
+                           { label: 'Holder Decentralized ID', val: selected.holder_did || 'N/A', icon: Fingerprint, mono: true },
+                           { label: 'Genesis Event', val: selected.issued_at ? new Date(selected.issued_at).toLocaleString() : 'N/A', icon: Calendar },
+                           { label: 'System Expiry', val: selected.expires_at ? new Date(selected.expires_at).toLocaleString() : 'Permanent Asset', icon: Clock }
+                         ].map((item, i) => (
+                           <div key={i} className="p-5 bg-slate-900 border border-white/5 rounded-2xl shadow-inner group hover:border-indigo-500/20 transition-colors">
+                              <div className="flex items-center gap-2 text-[10px] font-black text-slate-600 uppercase tracking-widest mb-2">
+                                 <item.icon size={12} />
+                                 {item.label}
+                              </div>
+                              <p className={cn("font-bold text-slate-200 break-all", item.mono && "font-mono text-xs")}>{item.val}</p>
+                           </div>
+                         ))}
+                      </div>
+
+                      <div className="space-y-6">
+                         <div className="flex items-center justify-between">
+                            <h3 className="text-sm font-black text-slate-500 uppercase tracking-[0.2em]">Cryptographic Payload</h3>
+                            <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 font-black text-[9px]">DECRYPTED</Badge>
+                         </div>
+                         <div className="p-8 bg-slate-900 border border-white/5 rounded-[32px] shadow-inner space-y-4">
+                            {selected.credential_data && Object.entries(selected.credential_data).map(([k, v]) => (
+                               <div key={k} className="flex justify-between items-center py-4 border-b border-white/5 last:border-0 group">
+                                  <span className="text-xs font-black text-slate-500 uppercase tracking-widest">{k}</span>
+                                  <span className="text-sm font-bold text-slate-200 group-hover:text-indigo-300 transition-colors">{String(v)}</span>
+                               </div>
+                            ))}
+                            {!selected.credential_data && <p className="text-slate-600 italic text-sm text-center py-10">No embedded data payload found in this asset.</p>}
+                         </div>
+                      </div>
+                   </div>
+                )}
+
+                <div className="flex items-center justify-end pt-10 border-t border-white/5">
+                   <Button onClick={() => setViewOpen(false)} className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-2xl shadow-indigo-600/30 transition-all">
+                      Close Inspection Window
+                   </Button>
+                </div>
+             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Revocation Terminal */}
+      <Dialog open={revokeOpen} onOpenChange={setRevokeOpen}>
+        <DialogContent className="max-w-md bg-slate-900 border border-rose-500/30 rounded-[48px] p-10 overflow-hidden shadow-3xl backdrop-blur-3xl text-white">
+          <div className="space-y-8">
+            <div className="flex items-center gap-4">
+               <div className="h-14 w-14 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
+                  <Ban size={28} />
+               </div>
+               <div>
+                  <h2 className="text-2xl font-bold tracking-tight text-white">Asset Revocation</h2>
+                  <p className="text-rose-200/50 text-sm font-medium">Irreversible lifecycle event.</p>
+               </div>
+            </div>
+
+            <div className="space-y-6">
+              <div className="space-y-3">
+                <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Revocation Authority Code</Label>
                 <Input 
                   value={code} 
                   onChange={(e) => setCode(e.target.value)} 
-                  placeholder="e.g., TERM-456" 
-                  className="h-11 text-slate-800 rounded-xl"
+                  placeholder="e.g. SYSTEM-AUTH-456" 
+                  className="h-14 bg-slate-950 border-white/10 focus:border-rose-500/50 rounded-2xl text-white px-6 font-mono text-sm"
                 />
               </div>
-              <div className="space-y-2">
-                <Label className="text-sm font-semibold text-slate-700">Reason *</Label>
+              <div className="space-y-3">
+                <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Rejection Rationale</Label>
                 <Input 
                   value={reason} 
                   onChange={(e) => setReason(e.target.value)} 
-                  placeholder="Reason for revocation" 
-                  className="h-11 text-slate-800 rounded-xl"
+                  placeholder="Legal or operational reason" 
+                  className="h-14 bg-slate-950 border-white/10 focus:border-rose-500/50 rounded-2xl text-white px-6 text-sm"
                 />
               </div>
             </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setRevokeOpen(false)} className="rounded-xl">
-                Cancel
-              </Button>
-              <Button 
+
+            <div className="flex flex-col gap-3 pt-4">
+               <Button 
                 variant="destructive" 
                 onClick={handleRevoke} 
                 disabled={revoking}
-                className="rounded-xl bg-gradient-to-r from-rose-600 to-red-600"
+                className="h-16 rounded-[24px] bg-rose-600 hover:bg-rose-500 text-white font-bold shadow-2xl shadow-rose-600/30 transition-all"
               >
-                {revoking ? 'Revoking...' : 'Revoke Credential'}
+                {revoking ? <RefreshCw className="w-5 h-5 animate-spin mr-2" /> : 'Authorize Irreversible Revocation'}
               </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+              <Button variant="ghost" onClick={() => setRevokeOpen(false)} className="h-14 rounded-2xl font-bold text-slate-500 hover:text-white">
+                Abort Command
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
