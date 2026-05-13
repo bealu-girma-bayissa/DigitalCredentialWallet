@@ -1,8 +1,8 @@
 /**
- * My Credentials Page
+ * My Credentials Page - Premium Edition
  * 
- * Professional credential management interface
- * Manage and share verified professional documents
+ * A high-fidelity "Digital Asset Gallery" for credential management.
+ * Features: Passport-style cards, advanced filtering, and instant sharing.
  */
 
 import React, { useState } from 'react';
@@ -16,7 +16,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -25,16 +24,37 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/components/ui/use-toast';
-import { Eye, Share2, Trash2, Plus, FileText, Wallet, Clock, AlertCircle, CheckCircle, XCircle, ArrowRight } from 'lucide-react';
+import { 
+  Eye, 
+  Share2, 
+  Trash2, 
+  Plus, 
+  FileText, 
+  Wallet, 
+  Clock, 
+  AlertCircle, 
+  CheckCircle, 
+  XCircle, 
+  ArrowRight,
+  Search,
+  Filter,
+  ShieldCheck,
+  Verified,
+  MoreVertical,
+  Calendar,
+  Building2,
+  ExternalLink
+} from 'lucide-react';
 import { UnifiedShareCredentialDialog } from '@/modules/holder/features/shares/components/UnifiedShareCredentialDialog';
 import type { CredentialStatus } from '@/modules/holder';
+import { cn } from '@/shared/utils/cn';
 
 export const CredentialsPage: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { data: credentials = [], isLoading } = useCredentials();
   const { mutate: deleteCredential } = useDeleteCredential();
-  const { requestHistory = [], isLoadingHistory } = useRequestManager();
+  const { requestHistory = [] } = useRequestManager();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<CredentialStatus | 'all'>('all');
@@ -48,343 +68,224 @@ export const CredentialsPage: React.FC = () => {
     setShareDialogOpen(true);
   };
 
-  // Get pending requests
   const pendingRequests = requestHistory.filter(r => r.status === 'pending');
 
-   const statusColors: Record<string, { bg: string; badge: string }> = {
-     active: { bg: 'bg-white', badge: 'bg-emerald-100 text-emerald-800' },
-     expired: { bg: 'bg-white', badge: 'bg-rose-100 text-rose-800' },
-     revoked: { bg: 'bg-white', badge: 'bg-slate-100 text-slate-800' },
-     suspended: { bg: 'bg-white', badge: 'bg-amber-100 text-amber-800' },
-   };
+  const filteredCredentials = credentials.filter((credential) => {
+    const matchesSearch =
+      credential.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (credential.organization?.name || credential.issuer?.name || '').toLowerCase().includes(searchTerm.toLowerCase());
 
-   // Derived data
-   const filteredCredentials = credentials.filter((credential) => {
-     const matchesSearch =
-       credential.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
-       (credential.organization?.name || credential.issuer?.name || '').toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus =
+      statusFilter === 'all' || credential.status === statusFilter;
 
-     const matchesStatus =
-       statusFilter === 'all' || credential.status === statusFilter;
+    const matchesType =
+      typeFilter === 'all' || credential.type.toLowerCase().includes(typeFilter.toLowerCase());
 
-     const matchesType =
-       typeFilter === 'all' || credential.type.toLowerCase().includes(typeFilter.toLowerCase());
+    return matchesSearch && matchesStatus && matchesType;
+  });
 
-     return matchesSearch && matchesStatus && matchesType;
-   });
-
-   const activeCount = credentials.filter(c => c.status === 'active').length;
-   const expiredCount = credentials.filter(c => c.status === 'expired').length;
-
-   const getCredentialIcon = () => {
-     return <FileText className="w-5 h-5 text-indigo-600" />;
-   };
-
-   // Removed duplicate handleShareClick declaration to fix redeclaration error
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-24 min-h-[60vh]">
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
+          <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+            Fetching Secure Assets...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="p-3 xs:p-4 sm:p-6 md:p-8 space-y-6 xs:space-y-7 sm:space-y-8">
-      {/* Header Section - Mobile-first responsive */}
-      <div className="flex flex-col xs:flex-row xs:items-start xs:justify-between gap-4 xs:gap-6">
-        <div>
-          <h1 className="text-2xl xs:text-3xl sm:text-4xl font-bold text-slate-900">My Credentials</h1>
-          <p className="text-xs xs:text-sm sm:text-base text-slate-600 mt-1 xs:mt-2">
-            Manage and share your verified professional documents.
+    <div className="space-y-12 pb-20">
+      
+      {/* Premium Header */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+        <div className="space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20">
+            <Wallet className="w-4 h-4 text-indigo-400" />
+            <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Digital Portfolio</span>
+          </div>
+          <h1 className="text-4xl lg:text-5xl font-bold text-slate-900 font-poppins tracking-tight">
+            Verified Credentials
+          </h1>
+          <p className="text-slate-500 text-lg font-medium max-w-xl">
+            Access and manage your high-trust digital documents. Your portfolio is secured by device-level encryption.
           </p>
         </div>
         <Button 
-          className="w-full xs:w-auto gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 xs:py-5 sm:py-6 px-4 xs:px-5 sm:px-6 text-sm xs:text-base shadow-lg hover:shadow-xl transition-all"
+          className="h-16 px-8 rounded-[24px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg shadow-xl shadow-indigo-600/20 transition-all active:scale-95"
           onClick={() => navigate('/holder/request-credential')}
         >
-          <Plus className="w-4 h-4 xs:w-5 xs:h-5" />
-          Request Credential
+          <Plus className="w-6 h-6 mr-3" />
+          Request New Credential
         </Button>
       </div>
 
-      {/* Stats Cards - Mobile-first responsive grid */}
-      <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3 xs:gap-4">
-        <Card className="bg-white border-2 border-indigo-100 hover:shadow-lg transition-all">
-          <CardContent className="pt-4 xs:pt-5 sm:pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[10px] xs:text-xs sm:text-sm text-indigo-600 font-semibold">TOTAL ACTIVE</p>
-                <p className="text-2xl xs:text-3xl font-bold text-slate-900 mt-1">{activeCount}</p>
-              </div>
-              <Wallet className="w-6 h-6 text-indigo-600" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-white border-2 border-amber-100 hover:shadow-lg transition-all">
-          <CardContent className="pt-4 xs:pt-5 sm:pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[10px] xs:text-xs sm:text-sm text-amber-600 font-semibold">EXPIRING SOON</p>
-                <p className="text-2xl xs:text-3xl font-bold text-slate-900 mt-1">
-                  {credentials.filter(c => {
-                    const expiryDate = new Date(c.expires_at || c.expiry_date || '');
-                    const daysUntilExpiry = (expiryDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24);
-                    return daysUntilExpiry > 0 && daysUntilExpiry <= 30;
-                  }).length}
-                </p>
-              </div>
-              <Clock className="w-6 h-6 text-amber-600" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-white border-2 border-rose-100 hover:shadow-lg transition-all xs:col-span-2 lg:col-span-1">
-          <CardContent className="pt-4 xs:pt-5 sm:pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[10px] xs:text-xs sm:text-sm text-rose-600 font-semibold">EXPIRED</p>
-                <p className="text-2xl xs:text-3xl font-bold text-slate-900 mt-1">{expiredCount}</p>
-              </div>
-              <AlertCircle className="w-6 h-6 text-rose-600" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Pending Requests Section */}
-      {pendingRequests.length > 0 && (
-        <div className="space-y-3 xs:space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base xs:text-lg font-semibold text-slate-900 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-indigo-600" />
-              Pending Requests ({pendingRequests.length})
-            </h2>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate('/holder/verification-history')}
-              className="text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 text-xs xs:text-sm gap-1"
-            >
-              View All
-              <ArrowRight className="w-3 h-3 xs:w-4 xs:h-4" />
-            </Button>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 xs:gap-4">
-            {pendingRequests.slice(0, 2).map((request) => (
-              <Card key={request.id} className="border-2 border-indigo-100 hover:shadow-md transition-shadow bg-white">
-                <CardContent className="pt-4 xs:pt-5">
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-slate-900 text-sm xs:text-base truncate">
-                          {request.organization_name || 'Unknown Organization'}
-                        </p>
-                        <p className="text-xs xs:text-sm text-slate-600 mt-1">
-                          Requesting: {request.credential_types?.join(', ') || 'Credentials'}
-                        </p>
-                      </div>
-                      <Badge className="bg-indigo-100 text-indigo-800 font-semibold text-[10px] xs:text-xs flex-shrink-0">
-                        Pending
-                      </Badge>
-                    </div>
-                    <div className="text-xs text-slate-500 border-t pt-2">
-                      Requested {new Date(request.created_at).toLocaleDateString()}
-                    </div>
-                    <Button
-                      size="sm"
-                      className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium h-8 xs:h-9 text-xs xs:text-sm"
-                      onClick={() => navigate('/holder/verification-history')}
-                    >
-                      Review Request
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Filters Section - Mobile-first responsive */}
-      <div className="space-y-3 xs:space-y-4">
-        <div className="flex flex-col xs:flex-row xs:items-center xs:justify-between gap-2 xs:gap-4">
-          <h2 className="text-base xs:text-lg font-semibold text-slate-900">All Credentials</h2>
-          {(searchTerm || statusFilter !== 'all' || typeFilter !== 'all') && (
-            <button
-              onClick={() => {
-                setSearchTerm('');
-                setStatusFilter('all');
-                setTypeFilter('all');
-              }}
-              className="text-xs xs:text-sm text-indigo-600 hover:text-indigo-700 font-medium text-left xs:text-right"
-            >
-              Clear all filters
-            </button>
-          )}
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-2 xs:gap-3">
+      {/* Advanced Filter Bar */}
+      <div className="bg-white border border-slate-200 rounded-[32px] p-4 shadow-sm flex flex-col lg:flex-row gap-4 items-center">
+        <div className="relative flex-1 w-full">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
           <Input
-            placeholder="Search credentials..."
+            placeholder="Search by type or issuer..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="flex-1 h-9 xs:h-10 text-xs xs:text-sm"
+            className="w-full pl-12 h-14 rounded-2xl border-transparent bg-slate-50 focus:bg-white transition-all text-base"
           />
-          <Select
-            value={typeFilter}
-            onValueChange={setTypeFilter}
-          >
-            <SelectTrigger className="w-full sm:w-40 md:w-48 h-9 xs:h-10 text-xs xs:text-sm">
-              <SelectValue placeholder="All Types" />
+        </div>
+        <div className="flex items-center gap-3 w-full lg:w-auto">
+          <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as any)}>
+            <SelectTrigger className="h-14 w-full lg:w-44 rounded-2xl border-slate-200 bg-white font-bold text-slate-700">
+              <SelectValue placeholder="All Status" />
             </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Types</SelectItem>
-              <SelectItem value="degree">Degrees</SelectItem>
-              <SelectItem value="certificate">Certificates</SelectItem>
-              <SelectItem value="professional">Professional</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select
-            value={statusFilter}
-            onValueChange={(value) =>
-              setStatusFilter(value as CredentialStatus | 'all')
-            }
-          >
-            <SelectTrigger className="w-full sm:w-40 md:w-48 h-9 xs:h-10 text-xs xs:text-sm">
-              <SelectValue placeholder="Status: Active" />
-            </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="rounded-2xl border-slate-200">
               <SelectItem value="all">All Status</SelectItem>
               <SelectItem value="active">Active</SelectItem>
               <SelectItem value="expired">Expired</SelectItem>
               <SelectItem value="revoked">Revoked</SelectItem>
-              <SelectItem value="suspended">Suspended</SelectItem>
             </SelectContent>
           </Select>
+          <Button variant="outline" className="h-14 w-14 rounded-2xl border-slate-200 p-0 hover:bg-slate-50">
+            <Filter className="w-5 h-5 text-slate-600" />
+          </Button>
         </div>
       </div>
 
-      {/* Credentials Grid - Mobile-first responsive */}
-      {isLoading ? (
-        <div className="flex items-center justify-center py-12 xs:py-16">
-          <div className="text-slate-500 text-center">
-            <div className="animate-spin mb-3 text-2xl xs:text-3xl">⏳</div>
-            <p className="text-sm xs:text-base">Loading credentials...</p>
+      {/* Pending Alerts */}
+      {pendingRequests.length > 0 && (
+        <div className="bg-amber-500/10 border border-amber-500/20 rounded-[32px] p-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-4">
+            <div className="h-12 w-12 rounded-2xl bg-amber-500/20 flex items-center justify-center text-amber-600">
+              <Clock className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-amber-900 font-bold">Pending Verifications</p>
+              <p className="text-amber-800/70 text-sm font-medium">You have {pendingRequests.length} incoming verification requests.</p>
+            </div>
           </div>
+          <Button 
+            variant="outline" 
+            onClick={() => navigate('/holder/verification-history')}
+            className="rounded-xl border-amber-500/30 text-amber-900 font-bold hover:bg-amber-500/20"
+          >
+            Review Now <ArrowRight className="w-4 h-4 ml-2" />
+          </Button>
         </div>
-      ) : filteredCredentials.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 xs:gap-5 sm:gap-6">
-          {filteredCredentials.map((credential) => {
-            const colors = statusColors[credential.status];
-            return (
-              <Card 
-                key={credential.credential_id || credential.id} 
-                className={`border-2 border-indigo-100 hover:shadow-xl transition-all duration-300 overflow-hidden bg-white`}
-              >
-                <CardHeader className="pb-2 xs:pb-3">
-                  <div className="flex items-start justify-between gap-2 xs:gap-3">
-                    <div className="flex items-start gap-2 xs:gap-3 flex-1 min-w-0">
-                       <div className="text-indigo-600 mt-0.5 xs:mt-1 flex-shrink-0">
-                         {getCredentialIcon()}
-                       </div>
-                      <div className="flex-1 min-w-0">
-                        <CardTitle className="text-sm xs:text-base font-bold text-slate-900 line-clamp-2">
-                          {credential.type}
-                        </CardTitle>
-                        <p className="text-xs xs:text-sm text-slate-600 mt-1 line-clamp-1">
-                          {credential.organization?.name || credential.issuer?.name || 'Unknown Issuer'}
-                        </p>
-                      </div>
-                    </div>
-                    <Badge className={`${colors.badge} font-semibold text-[10px] xs:text-xs flex-shrink-0`}>
-                      {credential.status}
-                    </Badge>
-                  </div>
-                </CardHeader>
+      )}
 
-                <CardContent className="space-y-3 xs:space-y-4">
-                  {/* Credential Details */}
-                  <div className="space-y-1.5 xs:space-y-2 text-xs xs:text-sm">
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-600 uppercase text-[10px] xs:text-xs font-semibold">ISSUE DATE</span>
-                      <span className="font-medium text-slate-900 text-xs xs:text-sm">
-                        {credential.issued_at ? new Date(credential.issued_at).toLocaleDateString() : 'N/A'}
-                      </span>
+      {/* Credentials Grid - Passport Style */}
+      {filteredCredentials.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+          {filteredCredentials.map((credential) => (
+            <div 
+              key={credential.credential_id || credential.id}
+              className="relative group h-full"
+            >
+              {/* Holographic Border Effect */}
+              <div className="absolute -inset-0.5 bg-gradient-to-br from-indigo-500 via-indigo-500/50 to-purple-500 rounded-[40px] opacity-10 group-hover:opacity-30 blur transition-all duration-500" />
+              
+              <Card className="relative bg-white border border-slate-200 rounded-[40px] shadow-sm overflow-hidden h-full flex flex-col group-hover:shadow-2xl group-hover:-translate-y-1 transition-all duration-500">
+                
+                {/* Visual Header */}
+                <div className="h-24 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 p-6 flex items-center justify-between relative">
+                   <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+                     <ShieldCheck size={80} className="text-white" />
+                   </div>
+                   <div className="h-12 w-12 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/10">
+                     <FileText className="text-indigo-400" size={24} />
+                   </div>
+                   <Badge className={cn(
+                     "font-black text-[10px] tracking-widest px-3 py-1 rounded-full border-0",
+                     credential.status === 'active' ? "bg-emerald-500 text-white" : "bg-rose-500 text-white"
+                   )}>
+                     {credential.status.toUpperCase()}
+                   </Badge>
+                </div>
+
+                <CardContent className="p-8 space-y-8 flex-1 flex flex-col">
+                  <div className="space-y-1">
+                    <h3 className="text-2xl font-bold text-slate-900 font-poppins leading-tight line-clamp-2">
+                      {credential.type}
+                    </h3>
+                    <div className="flex items-center gap-2 text-slate-500 font-bold text-sm">
+                      <Building2 className="w-4 h-4" />
+                      <span className="truncate">{credential.organization?.name || 'Verified Issuer'}</span>
                     </div>
-                    {credential.credential_id && (
-                      <div className="flex justify-between items-center">
-                        <span className="text-slate-600 uppercase text-[10px] xs:text-xs font-semibold">ID NUMBER</span>
-                        <span className="font-mono font-medium text-slate-900 text-[10px] xs:text-xs">
-                          {credential.credential_id.substring(0, 12)}...
-                        </span>
-                      </div>
-                    )}
                   </div>
 
-                  {/* Action Buttons - Mobile-first responsive */}
-                  <div className="flex gap-1.5 xs:gap-2 pt-2 xs:pt-3 border-t border-slate-200">
-                    <Button
-                      size="sm"
-                      className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium h-8 xs:h-9 text-xs xs:text-sm px-2 xs:px-3"
-                      onClick={() =>
-                        navigate(`/holder/credentials/${credential.credential_id || credential.id}`)
-                      }
+                  <div className="grid grid-cols-2 gap-6 pt-6 border-t border-slate-100 mt-auto">
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Issued On</p>
+                      <p className="text-sm font-bold text-slate-700">{new Date(credential.issued_at).toLocaleDateString()}</p>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Document ID</p>
+                      <p className="text-sm font-mono font-bold text-slate-700">#{credential.credential_id?.substring(0, 8) || 'VAL-000'}</p>
+                    </div>
+                  </div>
+
+                  {/* Actions Area */}
+                  <div className="pt-8 space-y-3">
+                    <Button 
+                      className="w-full h-14 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 font-bold"
+                      onClick={() => navigate(`/holder/credentials/${credential.credential_id || credential.id}`)}
                     >
-                      <Eye className="w-3 h-3 xs:w-4 xs:h-4 mr-1" />
-                      <span className="hidden xs:inline">View</span>
+                      <Eye className="w-5 h-5 mr-3" />
+                      View Document
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1 border-indigo-300 text-indigo-600 hover:bg-indigo-50 font-medium h-8 xs:h-9 text-xs xs:text-sm px-2 xs:px-3"
-                      onClick={() => handleShareClick(credential)}
-                    >
-                      <Share2 className="w-3 h-3 xs:w-4 xs:h-4 mr-1" />
-                      <span className="hidden xs:inline">Share</span>
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => deleteCredential(credential.credential_id || credential.id)}
-                      className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 h-8 xs:h-9 px-2 xs:px-3"
-                    >
-                      <Trash2 className="w-3 h-3 xs:w-4 xs:h-4" />
-                    </Button>
+                    <div className="grid grid-cols-2 gap-3">
+                      <Button 
+                        variant="outline" 
+                        className="h-14 rounded-2xl border-slate-200 text-slate-900 font-bold hover:bg-slate-50"
+                        onClick={() => handleShareClick(credential)}
+                      >
+                        <Share2 className="w-4 h-4 mr-2" />
+                        Share
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        className="h-14 rounded-2xl border-slate-200 text-rose-600 font-bold hover:bg-rose-50 hover:border-rose-200"
+                        onClick={() => deleteCredential(credential.credential_id || credential.id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
-            );
-          })}
+            </div>
+          ))}
         </div>
       ) : (
-        <Card className="border-2 border-dashed border-slate-300 bg-white">
-          <CardContent className="py-12 xs:py-16 text-center">
-            <div className="flex justify-center mb-3 xs:mb-4">
-              <FileText className="w-12 h-12 text-slate-300" />
-            </div>
-            <h3 className="text-lg xs:text-xl font-semibold text-slate-900 mb-2">No Credentials Found</h3>
-            <p className="text-sm xs:text-base text-slate-600 mb-4 xs:mb-6">
-              {searchTerm || statusFilter !== 'all' ? 'Try adjusting your filters' : 'Start by requesting your first credential'}
-            </p>
-            {!searchTerm && statusFilter === 'all' && (
-              <Button 
-                className="bg-indigo-600 hover:bg-indigo-700 text-white gap-2 h-10 xs:h-11 text-sm xs:text-base"
-                onClick={() => navigate('/holder/request-credential')}
-              >
-                <Plus className="w-4 h-4" />
-                Request Credential
-              </Button>
-            )}
-          </CardContent>
-        </Card>
+        <div className="py-32 text-center space-y-6 bg-slate-50 rounded-[40px] border-2 border-dashed border-slate-200">
+          <div className="h-20 w-20 rounded-full bg-slate-200 flex items-center justify-center mx-auto text-slate-400">
+            <Verified size={40} />
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-2xl font-bold text-slate-900 font-poppins">No Verified Assets</h3>
+            <p className="text-slate-500 max-w-sm mx-auto font-medium">Your digital portfolio is currently empty. Start by requesting a credential from an accredited institution.</p>
+          </div>
+          <Button 
+            className="h-14 px-8 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold"
+            onClick={() => navigate('/holder/request-credential')}
+          >
+            Request Your First Credential
+          </Button>
+        </div>
       )}
 
-       {/* Share Credential Dialog - Unified Component */}
-       <UnifiedShareCredentialDialog
-         open={shareDialogOpen}
-         onOpenChange={setShareDialogOpen}
-         credential={selectedCredentialForShare}
-         onSuccess={() => {
-           setShareDialogOpen(false);
-           // Refresh shares/credentials if needed
-         }}
-         defaultExpiryDays={7}
-       />
+      {/* Share Dialog */}
+      <UnifiedShareCredentialDialog
+        open={shareDialogOpen}
+        onOpenChange={setShareDialogOpen}
+        credential={selectedCredentialForShare}
+        onSuccess={() => {
+          setShareDialogOpen(false);
+          toast({ title: "Success", description: "Secure share link generated." });
+        }}
+        defaultExpiryDays={7}
+      />
     </div>
   );
 };

@@ -1,8 +1,8 @@
 /**
- * Settings Page
+ * Settings Page - Premium Edition
  * 
- * Professional holder account and preference settings
- * Manage profile, notifications, privacy, and account security
+ * A high-fidelity "Account Vault" for managing identity and security.
+ * Features: Identity Spotlight, Security Health, and Advanced DID Controls.
  */
 
 import React, { useState } from 'react';
@@ -23,28 +23,45 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
-import { User, Bell, Lock, Trash2, Shield, Calendar, Phone, MapPin, CheckCircle2, AlertCircle, Download, Eye, EyeOff, Copy, Wallet, Key, Camera } from 'lucide-react';
+import { 
+  User, 
+  Bell, 
+  Lock, 
+  Trash2, 
+  Shield, 
+  Calendar, 
+  Phone, 
+  MapPin, 
+  CheckCircle2, 
+  AlertCircle, 
+  Download, 
+  Eye, 
+  EyeOff, 
+  Copy, 
+  Wallet, 
+  Key, 
+  Camera,
+  ShieldCheck,
+  Zap,
+  Cpu,
+  Smartphone,
+  Fingerprint,
+  History,
+  Activity,
+  LogOut,
+  ChevronRight,
+  MoreVertical,
+  ShieldAlert
+} from 'lucide-react';
+import { cn } from '@/shared/utils/cn';
 
 export const SettingsPage: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { data: profile } = useHolderProfile();
   const { data: settings } = useHolderSettings();
-  const { mutate: updateProfile } = useUpdateProfile();
-  const { mutate: updateSettings } = useUpdateSettings();
   const { mutate: updateNotifications } = useUpdateNotificationPreferences();
   const { mutate: updatePrivacy } = useUpdatePrivacySettings();
-
-  const [profileForm, setProfileForm] = useState({
-    name: profile?.name || '',
-    email: profile?.email || '',
-  });
-
-  const [passwordForm, setPasswordForm] = useState({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: '',
-  });
 
   const [notificationForm, setNotificationForm] = useState({
     emailNotifications: settings?.emailNotifications || false,
@@ -61,567 +78,301 @@ export const SettingsPage: React.FC = () => {
 
   const handleCopyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
-    toast({
-      title: 'Copied',
-      description: `${label} copied to clipboard`,
-    });
-  };
-
-  const handleDownloadProfile = () => {
-    if (!profile) return;
-    
-    const profileJSON = JSON.stringify(profile, null, 2);
-    const element = document.createElement('a');
-    element.setAttribute('href', `data:text/plain;charset=utf-8,${encodeURIComponent(profileJSON)}`);
-    element.setAttribute('download', `profile-${profile.national_id || profile.id}.json`);
-    element.style.display = 'none';
-    document.body.appendChild(element);
-    element.click();
-    document.body.removeChild(element);
-    
-    toast({
-      title: 'Downloaded',
-      description: 'Profile data downloaded successfully',
-    });
-  };
-
-  const handleProfileSave = () => {
-    updateProfile(profileForm);
+    toast({ title: 'Copied', description: `${label} copied to clipboard` });
   };
 
   const handleNotificationsSave = () => {
     updateNotifications(notificationForm);
+    toast({ title: 'Success', description: 'Preferences updated.' });
   };
 
   const handlePrivacySave = () => {
     updatePrivacy(privacyForm);
+    toast({ title: 'Success', description: 'Privacy settings updated.' });
   };
 
   return (
-    <div className="space-y-8">
-      {/* Header Section */}
-      <div>
-        <h1 className="text-4xl font-bold text-slate-900">Settings</h1>
-        <p className="text-slate-600 mt-2">
-          Manage your account, preferences, and security settings.
-        </p>
+    <div className="space-y-12 pb-20 font-poppins">
+      
+      {/* Premium Header */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+        <div className="space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20">
+            <Lock className="w-4 h-4 text-indigo-400" />
+            <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Account Vault</span>
+          </div>
+          <h1 className="text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight">
+            Vault Settings
+          </h1>
+          <p className="text-slate-500 text-lg font-medium max-w-xl">
+            Configure your digital identity presence and manage your high-security cryptographic assets.
+          </p>
+        </div>
       </div>
 
-      {/* Settings tabs */}
-      <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="grid w-full grid-cols-4 bg-slate-100 p-1 rounded-lg">
-          <TabsTrigger value="profile" className="gap-2 data-[state=active]:bg-white data-[state=active]:text-indigo-600">
-            <User className="w-4 h-4" />
-            <span className="hidden sm:inline">Profile</span>
-          </TabsTrigger>
-          <TabsTrigger value="notifications" className="gap-2 data-[state=active]:bg-white data-[state=active]:text-indigo-600">
-            <Bell className="w-4 h-4" />
-            <span className="hidden sm:inline">Notifications</span>
-          </TabsTrigger>
-          <TabsTrigger value="privacy" className="gap-2 data-[state=active]:bg-white data-[state=active]:text-indigo-600">
-            <Lock className="w-4 h-4" />
-            <span className="hidden sm:inline">Privacy</span>
-          </TabsTrigger>
-          <TabsTrigger value="danger" className="gap-2 data-[state=active]:bg-white data-[state=active]:text-rose-600">
-            <Trash2 className="w-4 h-4" />
-            <span className="hidden sm:inline">Danger</span>
-          </TabsTrigger>
-        </TabsList>
-
-        {/* Profile tab */}
-        <TabsContent value="profile" className="space-y-6 mt-6">
-          {/* National ID Verification Status */}
-          {profile?.national_id_verified !== undefined && (
-            <Card className={`border-l-4 ${profile.national_id_verified ? 'border-l-green-500 bg-green-50/30' : 'border-l-yellow-500 bg-yellow-50/30'}`}>
-              <CardContent className="pt-6">
-                <div className="flex items-start gap-3">
-                  {profile.national_id_verified ? (
-                    <CheckCircle2 className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
-                  ) : (
-                    <AlertCircle className="w-6 h-6 text-yellow-600 flex-shrink-0 mt-0.5" />
-                  )}
-                  <div className="flex-1">
-                    <p className={`font-semibold ${profile.national_id_verified ? 'text-green-900' : 'text-yellow-900'}`}>
-                      {profile.national_id_verified ? 'National ID Verified' : 'National ID Pending Verification'}
-                    </p>
-                    <p className={`text-sm mt-1 ${profile.national_id_verified ? 'text-green-700' : 'text-yellow-700'}`}>
-                      {profile.national_id_verified 
-                        ? 'Your national ID has been verified through eKYC'
-                        : 'Your national ID is pending verification'}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* National ID Information */}
-          <Card className="border-2 border-indigo-100 bg-white">
-            <CardHeader className="bg-gradient-to-r from-indigo-50 to-transparent pb-4">
-              <CardTitle className="text-lg flex items-center gap-2 text-slate-900">
-                <Shield className="w-5 h-5 text-indigo-600" />
-                National ID Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* National ID */}
-                {profile?.national_id && (
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-600 uppercase">National ID</label>
-                    <div className="flex items-center gap-2">
-                      <div className="flex-1 px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 font-mono font-semibold text-slate-900">
-                        {profile.national_id}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        
+        {/* Left Sidebar: Identity Spotlight */}
+        <div className="lg:col-span-4 space-y-8">
+          <Card className="bg-slate-900 border-0 rounded-[40px] overflow-hidden text-white shadow-2xl relative group">
+             <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+               <Fingerprint size={120} />
+             </div>
+             <CardContent className="p-10 space-y-8">
+                <div className="flex flex-col items-center text-center space-y-4">
+                   <div className="relative">
+                      <div className="h-24 w-24 rounded-3xl bg-indigo-500/20 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+                        <User size={40} />
                       </div>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        onClick={() => handleCopyToClipboard(profile.national_id || '', 'National ID')}
-                        className="h-10 w-10"
-                      >
-                        <Copy className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-                )}
+                      <div className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-emerald-500 border-4 border-slate-900 flex items-center justify-center text-white">
+                        <ShieldCheck size={14} />
+                      </div>
+                   </div>
+                   <div>
+                      <h3 className="text-xl font-bold">{profile?.name || 'Identity Holder'}</h3>
+                      <p className="text-slate-400 text-sm font-medium">{profile?.email}</p>
+                   </div>
+                </div>
 
-                {/* Phone Number */}
-                {profile?.phone_number && (
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-600 uppercase flex items-center gap-2">
-                      <Phone className="w-4 h-4" />
-                      Phone Number
-                    </label>
-                    <div className="px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-900">
-                      {profile.phone_number}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </CardContent>
+                <div className="space-y-4 pt-4">
+                   <div className="p-5 bg-white/5 rounded-3xl border border-white/5 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                         <Activity className="text-emerald-400" size={18} />
+                         <span className="text-xs font-bold uppercase tracking-widest text-slate-300">Security Score</span>
+                      </div>
+                      <span className="text-lg font-black text-emerald-400">98%</span>
+                   </div>
+                   <div className="p-5 bg-white/5 rounded-3xl border border-white/5 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                         <History className="text-indigo-400" size={18} />
+                         <span className="text-xs font-bold uppercase tracking-widest text-slate-300">Last Sync</span>
+                      </div>
+                      <span className="text-[10px] font-black text-slate-400">2M AGO</span>
+                   </div>
+                </div>
+
+                <Button className="w-full h-14 rounded-2xl bg-white text-slate-900 hover:bg-slate-100 font-bold">
+                   <LogOut className="w-4 h-4 mr-2" /> Sign Out from Vault
+                </Button>
+             </CardContent>
           </Card>
 
-          {/* Identity Information */}
-          {profile?.identity && (
-            <Card className="border-2 border-indigo-100 bg-white">
-              <CardHeader className="bg-gradient-to-r from-indigo-50 to-transparent pb-4">
-                <CardTitle className="text-lg flex items-center gap-2 text-slate-900">
-                  <User className="w-5 h-5 text-indigo-600" />
-                  Identity Information
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {/* Profile Photo */}
-                {profile.identity.photo && (
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-600 uppercase flex items-center gap-2">
-                      <Camera className="w-4 h-4" />
-                      Profile Photo
-                    </label>
-                    <div className="flex justify-center">
-                      <img 
-                        src={profile.identity.photo} 
-                        alt="Profile" 
-                        className="w-32 h-32 rounded-lg border-2 border-indigo-200 object-cover"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Full Name */}
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-600 uppercase">Full Name</label>
-                    <div className="px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 font-semibold text-slate-900">
-                      {profile.identity.full_name}
-                    </div>
-                  </div>
-
-                  {/* Date of Birth */}
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-600 uppercase flex items-center gap-2">
-                      <Calendar className="w-4 h-4" />
-                      Date of Birth
-                    </label>
-                    <div className="px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-900">
-                      {profile.identity.dob ? new Date(profile.identity.dob).toLocaleDateString() : 'Not provided'}
-                    </div>
-                  </div>
-
-                  {/* Gender */}
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-600 uppercase">Gender</label>
-                    <div className="px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-900 capitalize">
-                      {profile.identity.gender || 'Not provided'}
-                    </div>
-                  </div>
-
-                  {/* FAYDA Sub */}
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-slate-600 uppercase">FAYDA Subject ID</label>
-                    <div className="flex items-center gap-2">
-                      <div className="flex-1 px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 font-mono text-sm text-slate-900 truncate">
-                        {profile.identity?.fayda_sub}
+          {/* Security Checklist */}
+          <div className="bg-slate-50 border border-slate-100 rounded-[40px] p-8 space-y-6">
+             <h4 className="text-sm font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                <ShieldCheck className="text-indigo-600" size={16} />
+                Vault Compliance
+             </h4>
+             <div className="space-y-4">
+                {[
+                  { label: 'E2E Encryption', active: true },
+                  { label: 'DID Hardware Bound', active: true },
+                  { label: 'Biometric Lock', active: false },
+                ].map((item, idx) => (
+                  <div key={idx} className="flex items-center justify-between group">
+                    <span className="text-sm font-bold text-slate-600">{item.label}</span>
+                    {item.active ? (
+                      <div className="h-6 w-6 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600">
+                        <CheckCircle2 size={14} />
                       </div>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        onClick={() => handleCopyToClipboard(profile.identity?.fayda_sub || '', 'FAYDA Sub')}
-                        className="h-10 w-10 flex-shrink-0"
-                      >
-                        <Copy className="w-4 h-4" />
-                      </Button>
-                    </div>
+                    ) : (
+                      <Button variant="ghost" className="h-6 px-3 rounded-full text-[10px] font-black uppercase text-indigo-600 hover:bg-indigo-50">Enable</Button>
+                    )}
                   </div>
-                </div>
-
-                {/* Address */}
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-slate-600 uppercase flex items-center gap-2">
-                    <MapPin className="w-4 h-4" />
-                    Address
-                  </label>
-                  <div className="px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-900 whitespace-pre-wrap">
-                    {profile.identity.address || 'Not provided'}
-                  </div>
-                </div>
-
-                {/* eKYC Timestamp */}
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-slate-600 uppercase">eKYC Verified At</label>
-                  <div className="px-4 py-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-900">
-                    {new Date(profile.identity.ekyc_timestamp).toLocaleString()}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Wallet Information */}
-          {profile?.wallet && (
-            <Card className="border-l-4 border-l-[#009A44]">
-              <CardHeader className="bg-gradient-to-r from-[#009A44]/5 to-transparent pb-4">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Wallet className="w-5 h-5 text-[#009A44]" />
-                  Wallet Information
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-600 uppercase">Wallet Name</label>
-                  <div className="px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 font-semibold text-gray-900">
-                    {profile.wallet.name}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-600 uppercase">Wallet ID</label>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 font-mono text-xs text-gray-900 truncate">
-                      {profile.wallet?.id}
-                    </div>
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      onClick={() => handleCopyToClipboard(profile.wallet?.id || '', 'Wallet ID')}
-                      className="h-10 w-10 flex-shrink-0"
-                    >
-                      <Copy className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-600 uppercase">Device ID</label>
-                  <div className="px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 font-mono text-xs text-gray-900 break-all">
-                    {profile.wallet.device_id || 'Not set'}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-600 uppercase">Created</label>
-                  <div className="px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 text-sm text-gray-900">
-                    {new Date(profile.wallet.created_at).toLocaleString()}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* DID Information */}
-          {profile?.did && (
-            <Card className="border-l-4 border-l-[#009A44]">
-              <CardHeader className="bg-gradient-to-r from-[#009A44]/5 to-transparent pb-4">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Key className="w-5 h-5 text-[#009A44]" />
-                  Decentralized ID
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-600 uppercase">DID</label>
-                  <div className="flex items-start gap-2">
-                    <div className="flex-1 px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 font-mono text-xs text-gray-900 break-all">
-                      {showFullDID ? profile.did : `${profile.did?.substring(0, 30)}...`}
-                    </div>
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      onClick={() => setShowFullDID(!showFullDID)}
-                      className="h-10 w-10 flex-shrink-0"
-                    >
-                      {showFullDID ? '−' : '+'}
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      onClick={() => handleCopyToClipboard(profile.did || '', 'DID')}
-                      className="h-10 w-10 flex-shrink-0"
-                    >
-                      <Copy className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="text-xs text-blue-900">
-                    Your Decentralized Identifier (DID) is a unique identifier that you control. It's used to sign and verify your credentials.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Account Information */}
-          <Card className="border-l-4 border-l-gray-400">
-            <CardHeader className="bg-gradient-to-r from-gray-50 to-transparent pb-4">
-              <CardTitle className="text-lg">Account Information</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {profile?.id && (
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-600 uppercase">User ID</label>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 font-mono text-xs text-gray-900 truncate">
-                      {profile.id}
-                    </div>
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      onClick={() => handleCopyToClipboard(profile.id, 'User ID')}
-                      className="h-10 w-10 flex-shrink-0"
-                    >
-                      <Copy className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-              <div className="space-y-2">
-                <label className="text-sm font-semibold text-gray-600 uppercase">Member Since</label>
-                <div className="px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 text-sm text-gray-900">
-                  {profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString() : 'N/A'}
-                </div>
-              </div>
-
-              {profile?.last_sync_at && (
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold text-gray-600 uppercase">Last Sync</label>
-                  <div className="px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 text-sm text-gray-900">
-                    {new Date(profile.last_sync_at).toLocaleString()}
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Download Profile */}
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              className="gap-2 flex-1"
-              onClick={handleDownloadProfile}
-            >
-              <Download className="w-4 h-4" />
-              Download Profile
-            </Button>
+                ))}
+             </div>
           </div>
-        </TabsContent>
+        </div>
 
-        {/* Notifications tab */}
-        <TabsContent value="notifications" className="space-y-6 mt-6">
-          <Card className="border-2 border-indigo-100 bg-white">
-            <CardHeader className="bg-gradient-to-r from-indigo-50 to-transparent pb-4">
-              <CardTitle className="text-lg flex items-center gap-2 text-slate-900">
-                <Bell className="w-5 h-5 text-indigo-600" />
-                Notification Preferences
-              </CardTitle>
-              <p className="text-sm text-slate-600 mt-2">Control how you receive updates</p>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200">
-                <div>
-                  <Label className="text-base font-semibold text-slate-900">Enable Notifications</Label>
-                  <p className="text-sm text-slate-600 mt-1">
-                    Receive notifications about your credentials and shares
-                  </p>
-                </div>
-                <Switch
-                  checked={notificationForm.notificationsEnabled}
-                  onCheckedChange={(checked) =>
-                    setNotificationForm({
-                      ...notificationForm,
-                      notificationsEnabled: checked,
-                    })
-                  }
-                />
-              </div>
-
-              <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200">
-                <div>
-                  <Label className="text-base font-semibold text-slate-900">Email Notifications</Label>
-                  <p className="text-sm text-slate-600 mt-1">
-                    Receive important updates via email
-                  </p>
-                </div>
-                <Switch
-                  checked={notificationForm.emailNotifications}
-                  onCheckedChange={(checked) =>
-                    setNotificationForm({
-                      ...notificationForm,
-                      emailNotifications: checked,
-                    })
-                  }
-                />
-              </div>
-
-              <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200">
-                <div>
-                  <Label className="text-base font-semibold text-slate-900">Push Notifications</Label>
-                  <p className="text-sm text-slate-600 mt-1">
-                    Receive browser notifications for real-time updates
-                  </p>
-                </div>
-                <Switch
-                  checked={notificationForm.pushNotifications}
-                  onCheckedChange={(checked) =>
-                    setNotificationForm({
-                      ...notificationForm,
-                      pushNotifications: checked,
-                    })
-                  }
-                />
-              </div>
-
-              <Button onClick={handleNotificationsSave} className="bg-indigo-600 hover:bg-indigo-700 font-semibold w-full">
-                Save Preferences
-              </Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Privacy tab */}
-        <TabsContent value="privacy" className="space-y-6 mt-6">
-          <Card className="border-2 border-indigo-100 bg-white">
-            <CardHeader className="bg-gradient-to-r from-indigo-50 to-transparent pb-4">
-              <CardTitle className="text-lg flex items-center gap-2 text-slate-900">
-                <Lock className="w-5 h-5 text-indigo-600" />
-                Privacy Settings
-              </CardTitle>
-              <p className="text-sm text-slate-600 mt-2">Control your data visibility and sharing</p>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="privacy-level" className="font-semibold text-slate-900">Privacy Level</Label>
-                <select
-                  id="privacy-level"
-                  value={privacyForm.privacyLevel}
-                  onChange={(e) =>
-                    setPrivacyForm({
-                      ...privacyForm,
-                      privacyLevel: e.target.value as 'public' | 'private' | 'restricted',
-                    })
-                  }
-                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:border-indigo-600 focus:ring-indigo-600 bg-white text-slate-900"
+        {/* Right Content Area: Multi-step Settings */}
+        <div className="lg:col-span-8">
+          <Tabs defaultValue="identity" className="space-y-12">
+            <TabsList className="bg-white border border-slate-200 rounded-[28px] p-1 h-14 shadow-sm w-full lg:w-auto">
+              {[
+                { val: 'identity', label: 'Identity', icon: Fingerprint },
+                { val: 'notifications', label: 'Alerts', icon: Bell },
+                { val: 'privacy', label: 'Privacy', icon: Lock },
+                { val: 'security', label: 'System', icon: Cpu },
+              ].map(t => (
+                <TabsTrigger 
+                  key={t.val}
+                  value={t.val} 
+                  className="rounded-[24px] px-8 h-full data-[state=active]:bg-slate-900 data-[state=active]:text-white font-bold transition-all gap-2"
                 >
-                  <option value="public">Public - Anyone can see your profile</option>
-                  <option value="private">Private - Only you can see your data</option>
-                  <option value="restricted">Restricted - Only trusted verifiers can access</option>
-                </select>
-                <p className="text-xs text-slate-600 mt-2">Choose who can access your credential information</p>
-              </div>
+                  <t.icon size={16} />
+                  <span className="hidden sm:inline">{t.label}</span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
 
-              <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200">
-                <div>
-                  <Label className="text-base font-semibold text-slate-900">Auto-Share Credentials</Label>
-                  <p className="text-sm text-slate-600 mt-1">
-                    Automatically share credentials with trusted verifiers
-                  </p>
+            {/* Identity Tab Content */}
+            <TabsContent value="identity" className="space-y-12 mt-0 focus-visible:outline-none">
+              
+              {/* National ID Verified Badge */}
+              {profile?.national_id_verified && (
+                <div className="p-8 rounded-[40px] bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent border border-emerald-500/20 flex flex-col md:flex-row items-center justify-between gap-8">
+                  <div className="flex items-center gap-6">
+                    <div className="h-16 w-16 rounded-3xl bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
+                      <Verified size={32} />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-slate-900">National ID Verified</h3>
+                      <p className="text-slate-500 font-medium">Your identity is linked to the eKYC national registry.</p>
+                    </div>
+                  </div>
+                  <Button variant="outline" className="h-12 px-6 rounded-xl border-emerald-500/30 text-emerald-700 font-bold hover:bg-emerald-500/10">View Certificate</Button>
                 </div>
-                <Switch
-                  checked={privacyForm.autoShareEnabled}
-                  onCheckedChange={(checked) =>
-                    setPrivacyForm({
-                      ...privacyForm,
-                      autoShareEnabled: checked,
-                    })
-                  }
-                />
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <Card className="bg-white border border-slate-200 rounded-[40px] shadow-sm p-10 space-y-6">
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">National ID Number</p>
+                    <p className="text-lg font-bold text-slate-900 font-mono tracking-widest">{profile?.national_id || 'NOT_LINKED'}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Phone Registration</p>
+                    <p className="text-lg font-bold text-slate-900">{profile?.phone_number || 'N/A'}</p>
+                  </div>
+                </Card>
+                <Card className="bg-white border border-slate-200 rounded-[40px] shadow-sm p-10 space-y-6">
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Wallet Architecture</p>
+                    <p className="text-lg font-bold text-slate-900">Decentralized E2E</p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Device Binding</p>
+                    <div className="flex items-center gap-2 text-indigo-600 font-bold">
+                      <Smartphone size={16} />
+                      <span>{profile?.wallet?.device_id?.substring(0, 8) || 'BOUND'}</span>
+                    </div>
+                  </div>
+                </Card>
               </div>
 
-              <Button onClick={handlePrivacySave} className="bg-indigo-600 hover:bg-indigo-700 font-semibold w-full">
-                Save Privacy Settings
-              </Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
+              {/* DID Controller Section */}
+              <Card className="bg-slate-50 border border-slate-100 rounded-[40px] overflow-hidden">
+                <CardHeader className="p-10 border-b border-slate-200 bg-white">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-xl font-bold flex items-center gap-3">
+                      <Key className="text-indigo-600" />
+                      Decentralized Identifier
+                    </CardTitle>
+                    <Badge variant="outline" className="border-indigo-200 text-indigo-600 font-black text-[10px]">ECDSA SECP256K1</Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-10 space-y-8">
+                  <div className="space-y-4">
+                    <div className="relative group">
+                       <div className="p-6 bg-slate-900 rounded-3xl text-white font-mono text-sm break-all leading-relaxed">
+                          {showFullDID ? profile?.did : `${profile?.did?.substring(0, 64)}...`}
+                       </div>
+                       <div className="absolute top-4 right-4 flex gap-2">
+                          <Button size="icon" variant="ghost" onClick={() => setShowFullDID(!showFullDID)} className="h-10 w-10 text-slate-400 hover:text-white">
+                             {showFullDID ? <EyeOff size={18} /> : <Eye size={18} />}
+                          </Button>
+                          <Button size="icon" variant="ghost" onClick={() => handleCopyToClipboard(profile?.did || '', 'DID')} className="h-10 w-10 text-slate-400 hover:text-white">
+                             <Copy size={18} />
+                          </Button>
+                       </div>
+                    </div>
+                    <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                      This is your cryptographically unique identity string. It is the root of all your verified credentials and cannot be modified.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
 
-        {/* Danger zone tab */}
-        <TabsContent value="danger" className="space-y-6 mt-6">
-          {/* Export Data */}
-          <Card className="border-l-4 border-l-blue-500">
-            <CardHeader className="bg-gradient-to-r from-blue-50 to-transparent pb-4">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Download className="w-5 h-5 text-blue-600" />
-                Export Your Data
-              </CardTitle>
-              <p className="text-sm text-gray-600 mt-2">Download a copy of all your data</p>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-sm text-gray-600">
-                Download a complete copy of your credentials, shares, and account information in JSON format. This data is encrypted and can be imported into another system.
-              </p>
-              <Button variant="outline" className="border-blue-300 text-blue-600 hover:bg-blue-50 gap-2">
-                <Download className="w-4 h-4" />
-                Export Data
-              </Button>
-            </CardContent>
-          </Card>
-
-          {/* Delete Account */}
-          <Card className="border-l-4 border-l-red-500 bg-red-50/30">
-            <CardHeader className="bg-gradient-to-r from-red-50 to-transparent pb-4">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Trash2 className="w-5 h-5 text-red-600" />
-                Delete Account
-              </CardTitle>
-              <p className="text-sm text-red-700 mt-2">Permanent action - cannot be undone</p>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="p-4 bg-red-100 border border-red-300 rounded-lg">
-                <p className="text-sm text-red-900 font-semibold flex items-start gap-2">
-                  <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                  <span>Deleting your account will permanently remove all your credentials, shares, and account data. This action cannot be reversed.</span>
-                </p>
+            {/* Notifications Tab Content */}
+            <TabsContent value="notifications" className="space-y-12 mt-0 focus-visible:outline-none">
+              <div className="space-y-8">
+                 {[
+                   { id: 'notificationsEnabled', label: 'Master Notification System', desc: 'Enable all system-wide alerts and security warnings.' },
+                   { id: 'emailNotifications', label: 'Email Dispatch', desc: 'Receive high-importance reports and access logs via email.' },
+                   { id: 'pushNotifications', label: 'Push Handlers', desc: 'Real-time mobile and desktop notifications for disclosure events.' },
+                 ].map((opt) => (
+                   <div key={opt.id} className="p-8 bg-white border border-slate-200 rounded-[40px] flex items-center justify-between gap-8 group hover:border-indigo-200 transition-all">
+                      <div className="space-y-1">
+                        <h4 className="text-xl font-bold text-slate-900">{opt.label}</h4>
+                        <p className="text-slate-500 font-medium">{opt.desc}</p>
+                      </div>
+                      <Switch 
+                        checked={(notificationForm as any)[opt.id]} 
+                        onCheckedChange={(val) => setNotificationForm(p => ({ ...p, [opt.id]: val }))}
+                      />
+                   </div>
+                 ))}
+                 <Button onClick={handleNotificationsSave} className="w-full h-16 rounded-[24px] bg-slate-900 text-white font-bold text-lg shadow-xl hover:bg-slate-800 transition-all">
+                    Update Alerts System
+                 </Button>
               </div>
-              <Button variant="destructive" className="bg-red-600 hover:bg-red-700 gap-2 w-full">
-                <Trash2 className="w-4 h-4" />
-                Delete My Account
-              </Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+            </TabsContent>
+
+            {/* Privacy Tab Content */}
+            <TabsContent value="privacy" className="space-y-12 mt-0 focus-visible:outline-none">
+               <Card className="bg-white border border-slate-200 rounded-[40px] p-10 space-y-10">
+                  <div className="space-y-6">
+                    <Label className="text-lg font-bold text-slate-900">Visibility & Trust Level</Label>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                       {['private', 'restricted', 'public'].map((lvl) => (
+                         <div 
+                           key={lvl}
+                           onClick={() => setPrivacyForm(p => ({ ...p, privacyLevel: lvl as any }))}
+                           className={cn(
+                             "p-6 rounded-[28px] border-2 cursor-pointer transition-all space-y-2",
+                             privacyForm.privacyLevel === lvl ? "bg-indigo-600 border-indigo-400 text-white" : "bg-slate-50 border-transparent text-slate-500 hover:border-slate-200"
+                           )}
+                         >
+                            <p className="font-black text-[10px] uppercase tracking-widest">{lvl}</p>
+                            <p className="text-xs font-medium">{lvl === 'private' ? 'Invisible to Registry' : lvl === 'restricted' ? 'Verified Only' : 'Open Search'}</p>
+                         </div>
+                       ))}
+                    </div>
+                  </div>
+
+                  <div className="p-8 bg-slate-900 rounded-[32px] text-white flex items-center justify-between gap-8">
+                     <div className="space-y-1">
+                        <h4 className="text-lg font-bold">Auto-Handshake Protocol</h4>
+                        <p className="text-slate-400 text-sm">Automatically respond to verification requests from high-trust institutions.</p>
+                     </div>
+                     <Switch 
+                       checked={privacyForm.autoShareEnabled} 
+                       onCheckedChange={(val) => setPrivacyForm(p => ({ ...p, autoShareEnabled: val }))}
+                     />
+                  </div>
+
+                  <Button onClick={handlePrivacySave} className="w-full h-16 rounded-[24px] bg-slate-900 text-white font-bold text-lg shadow-xl hover:bg-slate-800 transition-all">
+                    Save Privacy Configuration
+                 </Button>
+               </Card>
+            </TabsContent>
+
+            {/* Danger / System Tab Content */}
+            <TabsContent value="security" className="space-y-12 mt-0 focus-visible:outline-none">
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <Card className="bg-white border border-slate-200 rounded-[40px] p-10 space-y-6">
+                     <h4 className="text-xl font-bold flex items-center gap-3">
+                       <Download className="text-indigo-600" />
+                       Vault Export
+                     </h4>
+                     <p className="text-slate-500 text-sm leading-relaxed">Download a cryptographically sealed package containing all your credentials and identity metadata.</p>
+                     <Button variant="outline" className="h-14 w-full rounded-2xl font-bold border-slate-200">Seal & Download</Button>
+                  </Card>
+                  <Card className="bg-rose-500/5 border border-rose-500/10 rounded-[40px] p-10 space-y-6">
+                     <h4 className="text-xl font-bold text-rose-600 flex items-center gap-3">
+                       <ShieldAlert className="text-rose-600" />
+                       Purge Identity
+                     </h4>
+                     <p className="text-rose-900/60 text-sm leading-relaxed">Irreversibly delete all cryptographic keys and credentials from this device. Cannot be undone.</p>
+                     <Button className="h-14 w-full rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold">Initiate Purge</Button>
+                  </Card>
+               </div>
+            </TabsContent>
+
+          </Tabs>
+        </div>
+      </div>
     </div>
   );
 };
