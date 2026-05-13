@@ -83,7 +83,7 @@ const HolderLayout = lazy(() => import('@/modules/holder/layout/HolderLayout').t
 
 const App: React.FC = () => {
   return (
-    <BrowserRouter future={{ v7_relativeSplatPath: true }}>
+    <BrowserRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
       <GlobalHeader />
       <Suspense fallback={<Loader fullScreen />}>
         <Routes>

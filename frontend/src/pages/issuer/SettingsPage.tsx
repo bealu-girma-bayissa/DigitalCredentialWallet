@@ -41,7 +41,15 @@ import {
   Grid,
   ShieldCheck,
   MoreVertical,
-  Activity
+  Activity,
+  Database,
+  Layers,
+  Save,
+  ShieldAlert,
+  ArrowRight,
+  Monitor,
+  Heart,
+  Cloud
 } from 'lucide-react';
 import {
   Tabs,
@@ -49,6 +57,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@/components/ui/tabs';
+import { Label } from '@/components/ui/label';
 import { cn } from '@/shared/utils/cn';
 
 export function IssuerSettingsPage() {
@@ -85,36 +94,36 @@ export function IssuerSettingsPage() {
   const handleUpdateBranding = async () => {
     try {
       await updateBrandingMutation.mutateAsync(brandingForm);
-      toast.success('Branding Architecture Updated');
+      toast.success('Branding Architecture Synchronized');
     } catch (error: any) {
-      toast.error(error.message || 'Failed to update branding');
+      toast.error(error.message || 'Branding update failed');
     }
   };
 
   const handleUpdateContact = async () => {
     try {
       await updateContactMutation.mutateAsync(contactForm);
-      toast.success('Official Contact Record Updated');
+      toast.success('Official Authority Records Updated');
     } catch (error: any) {
-      toast.error(error.message || 'Failed to update contact info');
+      toast.error(error.message || 'Contact record update failed');
     }
   };
 
   const handleRegenerateCredentials = async () => {
-    if (!window.confirm('WARNING: Regenerating credentials will immediately invalidate existing access tokens. Authorize?')) {
+    if (!window.confirm('WARNING: Regenerating credentials will immediately invalidate existing access tokens and sever automated issuance flows. Authorize?')) {
       return;
     }
     try {
       await regenerateCredentialsMutation.mutateAsync();
-      toast.success('API Access Keys Rotated');
+      toast.success('API Access Keys Rotated & Synchronized');
     } catch (error: any) {
-      toast.error(error.message || 'Credential rotation failed');
+      toast.error(error.message || 'Credential rotation handshake failure');
     }
   };
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
-    toast.success('Copied to secure buffer');
+    toast.success('Information copied to secure buffer');
   };
 
   if (settingsLoading) return (
@@ -127,7 +136,7 @@ export function IssuerSettingsPage() {
           </div>
         </div>
         <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
-          Accessing Command Center...
+          Accessing Root Command Center...
         </p>
       </div>
     </div>
@@ -136,251 +145,319 @@ export function IssuerSettingsPage() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
       
-      {/* Command Center HUD Header */}
+      {/* Command Center Header HUD */}
       <div className="relative group">
-        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 pointer-events-none" />
+        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
         
         <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
           <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
              <Settings size={400} className="text-indigo-400" />
           </div>
           
-          <div className="max-w-[1500px] mx-auto relative z-10">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-16">
-              <div className="space-y-8 max-w-3xl">
-                <div className="flex items-center gap-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
-                    <Terminal className="w-4 h-4 text-indigo-400" />
-                    <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Command Center v2.0</span>
-                  </div>
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                    <span className="text-[10px] font-black text-emerald-300 uppercase tracking-widest">Root Authorized</span>
-                  </div>
+          <div className="max-w-[1500px] mx-auto relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-16">
+            <div className="space-y-10 max-w-3xl flex-1">
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
+                  <Terminal className="w-4 h-4 text-indigo-400" />
+                  <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Command Center v4.0</span>
                 </div>
-
-                <div className="space-y-4">
-                  <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
-                    Command <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-300 to-purple-400">Center.</span>
-                  </h1>
-                  <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
-                    Configure your organization's digital identity infrastructure. 
-                    Manage branding, security protocols, and API orchestration.
-                  </p>
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  <span className="text-[10px] font-black text-emerald-300 uppercase tracking-widest">Root Auth Active</span>
                 </div>
               </div>
 
-              {/* Status Telemetry */}
-              <div className="flex-shrink-0 grid grid-cols-1 sm:grid-cols-3 gap-6">
-                 {[
-                   { label: 'Infrastructure Status', val: settings?.status.issuer_status || 'Operational', icon: Activity, color: 'emerald' },
-                   { label: 'Authorized Since', val: settings?.status.approval_date ? new Date(settings.status.approval_date).toLocaleDateString() : 'N/A', icon: Clock, color: 'indigo' },
-                   { label: 'Root Organization', val: settings?.profile.name || 'N/A', icon: Globe, color: 'purple' },
-                 ].map((stat, i) => (
-                   <div key={i} className="bg-slate-800/30 p-8 rounded-[40px] border border-white/5 backdrop-blur-2xl shadow-inner min-w-[200px] space-y-2 group hover:border-indigo-500/30 transition-all">
-                     <stat.icon className={cn("w-6 h-6 mb-2", 
-                       stat.color === 'emerald' ? 'text-emerald-400' : 
-                       stat.color === 'indigo' ? 'text-indigo-400' : 'text-purple-400'
-                     )} />
-                     <p className="text-2xl font-black text-white truncate">{stat.val}</p>
-                     <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{stat.label}</p>
-                   </div>
-                 ))}
+              <div className="space-y-6">
+                <h1 className="text-5xl lg:text-8xl font-bold text-white tracking-tight leading-[1.1]">
+                  Command <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-200 to-purple-400">Center.</span>
+                </h1>
+                <p className="text-slate-400 text-xl lg:text-2xl font-medium leading-relaxed max-w-3xl">
+                  Configure your organization's digital authority infrastructure. 
+                  Manage branding, security protocols, and API orchestration at the root level.
+                </p>
               </div>
+
+              <div className="flex items-center gap-10 pt-4">
+                 <div className="flex flex-col">
+                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Authority Node</span>
+                    <span className="text-2xl font-bold text-white tracking-tight">{settings?.profile.name || 'Global Issuer Node'}</span>
+                 </div>
+                 <div className="h-12 w-px bg-white/10" />
+                 <div className="flex flex-col">
+                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">System Health</span>
+                    <div className="flex items-center gap-2">
+                       <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                       <span className="text-xl font-bold text-emerald-400 tracking-tight uppercase">{settings?.status.issuer_status || 'Operational'}</span>
+                    </div>
+                 </div>
+              </div>
+            </div>
+
+            {/* Config Telemetry HUD */}
+            <div className="flex-shrink-0 grid grid-cols-2 gap-6 relative hidden xl:grid">
+               {[
+                 { label: 'Authorized Since', val: settings?.status.approval_date ? new Date(settings.status.approval_date).toLocaleDateString() : 'N/A', icon: Clock, color: 'indigo' },
+                 { label: 'Cloud Synchronized', val: 'PROD-US-1', icon: Cloud, color: 'cyan' },
+               ].map((stat, i) => (
+                 <div key={i} className="bg-slate-950/40 p-10 rounded-[48px] border border-white/10 backdrop-blur-3xl shadow-inner min-w-[240px] text-center space-y-4 group/stat relative overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent opacity-0 group-hover/stat:opacity-100 transition-opacity" />
+                    <stat.icon className={cn("w-10 h-10 mx-auto mb-2 transition-transform group-hover/stat:scale-110", stat.color === 'indigo' ? 'text-indigo-400' : 'text-cyan-400')} />
+                    <div>
+                       <p className="text-2xl font-black text-white tracking-tighter">{stat.val}</p>
+                       <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-1">{stat.label}</p>
+                    </div>
+                 </div>
+               ))}
             </div>
           </div>
         </div>
       </div>
 
       <div className="max-w-[1500px] mx-auto px-10 lg:px-16">
-         <div className="grid grid-cols-1 xl:grid-cols-12 gap-12">
+         <div className="grid grid-cols-1 xl:grid-cols-12 gap-16">
             
-            {/* Navigation HUD */}
-            <div className="xl:col-span-3 space-y-6">
-               <div className="bg-slate-900 border border-white/5 rounded-[48px] p-6 backdrop-blur-xl shadow-2xl">
-                  <div className="space-y-2">
+            {/* Navigation HUD Sidebar */}
+            <div className="xl:col-span-3 space-y-10">
+               <div className="bg-slate-900 border border-white/5 rounded-[56px] p-4 backdrop-blur-3xl shadow-3xl relative overflow-hidden group/nav">
+                  <div className="absolute inset-0 bg-gradient-to-b from-indigo-500/5 to-transparent opacity-50" />
+                  <div className="relative z-10 space-y-3">
                      {[
-                       { id: 'branding', label: 'Identity Branding', icon: Palette },
-                       { id: 'contact', label: 'Official Records', icon: Mail },
-                       { id: 'notifications', label: 'Alert Protocols', icon: Bell },
-                       { id: 'security', label: 'Root Security', icon: Shield },
-                       { id: 'api', label: 'Access Keys', icon: Key },
+                       { id: 'branding', label: 'Identity Branding', icon: Palette, color: 'indigo' },
+                       { id: 'contact', label: 'Official Records', icon: Mail, color: 'purple' },
+                       { id: 'notifications', label: 'Alert Protocols', icon: Bell, color: 'amber' },
+                       { id: 'security', label: 'Root Security', icon: Shield, color: 'emerald' },
+                       { id: 'api', label: 'Access Keys', icon: Key, color: 'rose' },
                      ].map((item) => (
                        <button
                          key={item.id}
                          onClick={() => setActiveTab(item.id)}
                          className={cn(
-                           "w-full flex items-center justify-between p-5 rounded-3xl transition-all duration-300 group font-bold text-sm",
+                           "w-full flex items-center justify-between p-6 rounded-[32px] transition-all duration-500 group/btn font-bold text-sm border",
                            activeTab === item.id 
-                             ? "bg-indigo-600 text-white shadow-2xl shadow-indigo-600/20" 
-                             : "text-slate-500 hover:text-white hover:bg-white/5"
+                             ? "bg-indigo-600 border-indigo-500 text-white shadow-3xl shadow-indigo-600/30 scale-[1.02]" 
+                             : "bg-transparent border-transparent text-slate-500 hover:text-white hover:bg-white/5"
                          )}
                        >
-                         <div className="flex items-center gap-4">
-                           <item.icon className="w-5 h-5" />
+                         <div className="flex items-center gap-5">
+                           <item.icon className={cn("w-6 h-6 transition-transform group-hover/btn:scale-110", activeTab === item.id ? "text-white" : cn(
+                              item.color === 'indigo' && "text-indigo-400",
+                              item.color === 'purple' && "text-purple-400",
+                              item.color === 'amber' && "text-amber-400",
+                              item.color === 'emerald' && "text-emerald-400",
+                              item.color === 'rose' && "text-rose-400"
+                           ))} />
                            {item.label}
                          </div>
-                         <ChevronRight className={cn("w-4 h-4 transition-transform", activeTab === item.id ? "translate-x-1" : "opacity-0")} />
+                         <ChevronRight className={cn("w-5 h-5 transition-transform duration-500", activeTab === item.id ? "translate-x-2" : "opacity-0")} />
                        </button>
                      ))}
                   </div>
                </div>
+
+               {/* System Vitality Signal */}
+               <div className="p-10 bg-slate-900 border border-white/5 rounded-[56px] space-y-6 relative overflow-hidden shadow-2xl">
+                  <div className="absolute top-0 right-0 p-8 opacity-5">
+                     <Monitor size={100} />
+                  </div>
+                  <div className="flex items-center gap-4">
+                     <div className="h-3 w-3 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_12px_rgba(16,185,129,0.5)]" />
+                     <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Ecosystem Link Stable</p>
+                  </div>
+                  <div className="space-y-2">
+                     <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Trust Pulse</span>
+                        <span className="text-[10px] font-black text-white uppercase tracking-widest">99.9%</span>
+                     </div>
+                     <div className="h-1 w-full bg-slate-950 rounded-full overflow-hidden">
+                        <div className="h-full w-[99.9%] bg-indigo-500 shadow-[0_0_8px_rgba(79,70,229,0.5)]" />
+                     </div>
+                  </div>
+               </div>
             </div>
 
-            {/* Config Workspace */}
-            <div className="xl:col-span-9 space-y-12">
-               <Card className="bg-slate-900/80 border border-white/5 rounded-[64px] overflow-hidden shadow-3xl backdrop-blur-3xl min-h-[600px] relative">
-                  <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
-                     <Grid size={300} />
+            {/* Config Workspace HUD */}
+            <div className="xl:col-span-9 space-y-16">
+               <Card className="bg-slate-900 border border-white/5 rounded-[64px] overflow-hidden shadow-3xl backdrop-blur-3xl min-h-[750px] relative group/workspace">
+                  <div className="absolute top-0 right-0 p-24 opacity-5 pointer-events-none transition-transform group-hover/workspace:scale-110 duration-1000">
+                     <Grid size={400} />
                   </div>
 
-                  <CardContent className="p-12 relative z-10 h-full">
+                  <CardContent className="p-16 relative z-10 h-full">
                      <Tabs value={activeTab} className="w-full">
                         
-                        {/* Branding Tab */}
-                        <TabsContent value="branding" className="mt-0 space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700">
-                           <div className="space-y-2">
-                              <h2 className="text-3xl font-bold text-white tracking-tight">Identity Branding</h2>
-                              <p className="text-slate-500 font-medium leading-relaxed">Configure the visual signature for your organization's digital certificates.</p>
+                        {/* Identity Branding Tab */}
+                        <TabsContent value="branding" className="mt-0 space-y-16 animate-in fade-in slide-in-from-bottom-12 duration-1000">
+                           <div className="space-y-4">
+                              <h2 className="text-4xl font-bold text-white tracking-tight">Identity Branding</h2>
+                              <p className="text-slate-500 font-medium text-xl max-w-2xl">Configure the visual signature and authority seals for your organization's digital issuance output.</p>
                            </div>
 
-                           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
                               <div className="space-y-4">
-                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Official Logo Interface (URL)</Label>
-                                 <Input
-                                   type="url"
-                                   placeholder="https://vault.io/logo.png"
-                                   value={brandingForm.logo_url}
-                                   onChange={(e) => setBrandingForm({ ...brandingForm, logo_url: e.target.value })}
-                                   className="h-16 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white px-6 font-bold shadow-inner"
-                                 />
+                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Official Institutional Logo (URL)</Label>
+                                 <div className="relative group">
+                                    <Monitor className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                                    <Input
+                                      type="url"
+                                      placeholder="https://vault.institution.org/logo.png"
+                                      value={brandingForm.logo_url}
+                                      onChange={(e) => setBrandingForm({ ...brandingForm, logo_url: e.target.value })}
+                                      className="h-20 pl-16 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
+                                    />
+                                 </div>
                               </div>
 
                               <div className="space-y-4">
                                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Seal of Authenticity (URL)</Label>
-                                 <Input
-                                   type="url"
-                                   placeholder="https://vault.io/seal.png"
-                                   value={brandingForm.seal_url}
-                                   onChange={(e) => setBrandingForm({ ...brandingForm, seal_url: e.target.value })}
-                                   className="h-16 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white px-6 font-bold shadow-inner"
-                                 />
+                                 <div className="relative group">
+                                    <ShieldCheck className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                                    <Input
+                                      type="url"
+                                      placeholder="https://vault.institution.org/seal.png"
+                                      value={brandingForm.seal_url}
+                                      onChange={(e) => setBrandingForm({ ...brandingForm, seal_url: e.target.value })}
+                                      className="h-20 pl-16 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
+                                    />
+                                 </div>
                               </div>
 
-                              <div className="lg:col-span-2 space-y-4">
-                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Brand Signature Color</Label>
-                                 <div className="flex gap-4">
+                              <div className="lg:col-span-2 space-y-6">
+                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Authority Signature Color</Label>
+                                 <div className="flex flex-col sm:flex-row gap-6">
                                     <div className="relative group">
                                        <input
                                          type="color"
                                          value={brandingForm.brand_color}
                                          onChange={(e) => setBrandingForm({ ...brandingForm, brand_color: e.target.value })}
-                                         className="w-24 h-16 rounded-2xl cursor-pointer bg-slate-950 border border-white/5 appearance-none overflow-hidden"
+                                         className="w-40 h-20 rounded-[28px] cursor-pointer bg-slate-950 border border-white/5 appearance-none overflow-hidden shadow-inner"
                                        />
-                                       <div className="absolute inset-0 rounded-2xl border-2 border-white/10 pointer-events-none group-hover:border-indigo-500/50 transition-all" />
+                                       <div className="absolute inset-0 rounded-[28px] border-4 border-white/5 pointer-events-none group-hover:border-indigo-500/30 transition-all" />
                                     </div>
-                                    <Input
-                                      type="text"
-                                      placeholder="#4F46E5"
-                                      value={brandingForm.brand_color}
-                                      onChange={(e) => setBrandingForm({ ...brandingForm, brand_color: e.target.value })}
-                                      className="flex-1 h-16 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white px-6 font-mono text-lg font-bold shadow-inner uppercase"
-                                    />
+                                    <div className="flex-1 relative group">
+                                       <Palette className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                                       <Input
+                                         type="text"
+                                         placeholder="#4F46E5"
+                                         value={brandingForm.brand_color}
+                                         onChange={(e) => setBrandingForm({ ...brandingForm, brand_color: e.target.value })}
+                                         className="h-20 pl-16 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white px-8 font-mono text-xl font-bold shadow-inner uppercase tracking-widest placeholder:text-slate-800"
+                                       />
+                                    </div>
                                  </div>
                               </div>
                            </div>
 
-                           <Button
-                             onClick={handleUpdateBranding}
-                             disabled={updateBrandingMutation.isPending}
-                             className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-2xl shadow-indigo-600/30 transition-all"
-                           >
-                             {updateBrandingMutation.isPending ? <RefreshCw className="animate-spin mr-3" /> : <Save className="mr-3" />}
-                             Apply Branding Architecture
-                           </Button>
+                           <div className="pt-10 border-t border-white/5">
+                              <Button
+                                onClick={handleUpdateBranding}
+                                disabled={updateBrandingMutation.isPending}
+                                className="h-20 px-16 rounded-[32px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xl shadow-3xl shadow-indigo-600/40 transition-all hover:scale-[1.02] active:scale-95 group/save"
+                              >
+                                {updateBrandingMutation.isPending ? <RefreshCw className="animate-spin mr-4 w-7 h-7" /> : <Save className="mr-4 w-7 h-7 group-hover/save:scale-110 transition-transform" />}
+                                Apply Branding Architecture
+                              </Button>
+                           </div>
                         </TabsContent>
 
-                        {/* Contact Tab */}
-                        <TabsContent value="contact" className="mt-0 space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700">
-                           <div className="space-y-2">
-                              <h2 className="text-3xl font-bold text-white tracking-tight">Official Records</h2>
-                              <p className="text-slate-500 font-medium leading-relaxed">Update the institutional communication records for this issuer profile.</p>
+                        {/* Official Records Tab */}
+                        <TabsContent value="contact" className="mt-0 space-y-16 animate-in fade-in slide-in-from-bottom-12 duration-1000">
+                           <div className="space-y-4">
+                              <h2 className="text-4xl font-bold text-white tracking-tight">Official Records</h2>
+                              <p className="text-slate-500 font-medium text-xl max-w-2xl">Synchronize the institutional contact and directory records for this authority node.</p>
                            </div>
 
-                           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
                               <div className="space-y-4">
-                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Administrative Email</Label>
-                                 <Input
-                                   type="email"
-                                   placeholder="authority@institution.org"
-                                   value={contactForm.official_email}
-                                   onChange={(e) => setContactForm({ ...contactForm, official_email: e.target.value })}
-                                   className="h-16 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white px-6 font-bold shadow-inner"
-                                 />
+                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Administrative Email Endpoint</Label>
+                                 <div className="relative group">
+                                    <Mail className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                                    <Input
+                                      type="email"
+                                      placeholder="authority@institution.org"
+                                      value={contactForm.official_email}
+                                      onChange={(e) => setContactForm({ ...contactForm, official_email: e.target.value })}
+                                      className="h-20 pl-16 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
+                                    />
+                                 </div>
                               </div>
 
                               <div className="space-y-4">
-                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Secure Line (Phone)</Label>
+                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Secure Operations Line</Label>
                                  <Input
                                    type="tel"
                                    placeholder="+1 (555) 000-0000"
                                    value={contactForm.official_phone}
                                    onChange={(e) => setContactForm({ ...contactForm, official_phone: e.target.value })}
-                                   className="h-16 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white px-6 font-bold shadow-inner"
+                                   className="h-20 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
                                  />
                               </div>
 
                               <div className="lg:col-span-2 space-y-4">
-                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Authority Domain (URL)</Label>
-                                 <Input
-                                   type="url"
-                                   placeholder="https://institution.org"
-                                   value={contactForm.website_url}
-                                   onChange={(e) => setContactForm({ ...contactForm, website_url: e.target.value })}
-                                   className="h-16 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white px-6 font-bold shadow-inner"
-                                 />
+                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Authority Domain Repository (URL)</Label>
+                                 <div className="relative group">
+                                    <Globe className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                                    <Input
+                                      type="url"
+                                      placeholder="https://institution.org"
+                                      value={contactForm.website_url}
+                                      onChange={(e) => setContactForm({ ...contactForm, website_url: e.target.value })}
+                                      className="h-20 pl-16 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
+                                    />
+                                 </div>
                               </div>
                            </div>
 
-                           <Button
-                             onClick={handleUpdateContact}
-                             disabled={updateContactMutation.isPending}
-                             className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-2xl shadow-indigo-600/30 transition-all"
-                           >
-                             {updateContactMutation.isPending ? <RefreshCw className="animate-spin mr-3" /> : <Save className="mr-3" />}
-                             Authorize Record Update
-                           </Button>
+                           <div className="pt-10 border-t border-white/5">
+                              <Button
+                                onClick={handleUpdateContact}
+                                disabled={updateContactMutation.isPending}
+                                className="h-20 px-16 rounded-[32px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xl shadow-3xl shadow-indigo-600/40 transition-all hover:scale-[1.02] active:scale-95 group/save"
+                              >
+                                {updateContactMutation.isPending ? <RefreshCw className="animate-spin mr-4 w-7 h-7" /> : <Save className="mr-4 w-7 h-7" />}
+                                Authorize Record Synchronization
+                              </Button>
+                           </div>
                         </TabsContent>
 
-                        {/* Notifications Tab */}
-                        <TabsContent value="notifications" className="mt-0 space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700">
-                           <div className="space-y-2">
-                              <h2 className="text-3xl font-bold text-white tracking-tight">Alert Protocols</h2>
-                              <p className="text-slate-500 font-medium leading-relaxed">Configure system-wide notification hooks for critical issuance events.</p>
+                        {/* Alert Protocols Tab */}
+                        <TabsContent value="notifications" className="mt-0 space-y-16 animate-in fade-in slide-in-from-bottom-12 duration-1000">
+                           <div className="space-y-4">
+                              <h2 className="text-4xl font-bold text-white tracking-tight">Alert Protocols</h2>
+                              <p className="text-slate-500 font-medium text-xl max-w-2xl">Configure high-priority notification hooks for systemic and issuance-level events.</p>
                            </div>
 
                            {notifications && (
-                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                {[
-                                 { key: 'email_on_credential_issued', label: 'Issuance Confirmation', icon: Zap },
-                                 { key: 'email_on_credential_revoked', label: 'Revocation Alerts', icon: AlertCircle },
-                                 { key: 'email_on_bulk_job_complete', label: 'Batch Process Signal', icon: Grid },
-                                 { key: 'email_on_verification_activity', label: 'External Verifier Signal', icon: Eye },
-                                 { key: 'email_on_account_status_change', label: 'Infrastructure Status', icon: Settings },
-                                 { key: 'email_on_security_alert', label: 'Threat Intelligence', icon: Shield },
-                                 { key: 'push_notifications', label: 'Real-time Socket Alerts', icon: Bell },
+                                 { key: 'email_on_credential_issued', label: 'Issuance Handshake Signal', icon: Zap, color: 'indigo' },
+                                 { key: 'email_on_credential_revoked', label: 'Authorized Revocation Alert', icon: AlertCircle, color: 'rose' },
+                                 { key: 'email_on_bulk_job_complete', label: 'Batch Orchestration Complete', icon: Grid, color: 'cyan' },
+                                 { key: 'email_on_verification_activity', label: 'External Verifier Telemetry', icon: Eye, color: 'purple' },
+                                 { key: 'email_on_account_status_change', label: 'Infrastructure Status Alert', icon: Settings, color: 'amber' },
+                                 { key: 'email_on_security_alert', label: 'Threat Intelligence Pulse', icon: Shield, color: 'emerald' },
+                                 { key: 'push_notifications', label: 'Mobile Command Signals', icon: Bell, color: 'indigo' },
                                ].map((pref) => (
                                  <label 
                                    key={pref.key} 
-                                   className="flex items-center justify-between p-6 rounded-3xl bg-slate-950/50 border border-white/5 hover:border-indigo-500/30 cursor-pointer group transition-all"
+                                   className="flex items-center justify-between p-10 rounded-[40px] bg-slate-950/50 border border-white/5 hover:border-indigo-500/30 cursor-pointer group transition-all relative overflow-hidden shadow-inner"
                                  >
-                                   <div className="flex items-center gap-4">
-                                      <div className="p-3 bg-white/5 rounded-2xl text-slate-500 group-hover:text-indigo-400 transition-colors">
-                                         <pref.icon className="w-5 h-5" />
-                                      </div>
-                                      <span className="text-sm font-bold text-slate-300 group-hover:text-white transition-colors">{pref.label}</span>
+                                   <div className="absolute top-0 right-0 p-8 opacity-0 group-hover:opacity-5 transition-opacity">
+                                      <pref.icon size={60} />
                                    </div>
-                                   <div className="relative">
+                                   <div className="flex items-center gap-6 relative z-10">
+                                      <div className={cn("p-4 bg-white/5 rounded-3xl transition-all group-hover:scale-110 shadow-lg border border-white/5", 
+                                         pref.color === 'indigo' && "text-indigo-400 group-hover:bg-indigo-500/10",
+                                         pref.color === 'rose' && "text-rose-400 group-hover:bg-rose-500/10",
+                                         pref.color === 'cyan' && "text-cyan-400 group-hover:bg-cyan-500/10",
+                                         pref.color === 'purple' && "text-purple-400 group-hover:bg-purple-500/10",
+                                         pref.color === 'amber' && "text-amber-400 group-hover:bg-amber-500/10",
+                                         pref.color === 'emerald' && "text-emerald-400 group-hover:bg-emerald-500/10"
+                                      )}>
+                                         <pref.icon className="w-7 h-7" />
+                                      </div>
+                                      <span className="text-lg font-bold text-slate-300 group-hover:text-white transition-colors">{pref.label}</span>
+                                   </div>
+                                   <div className="relative z-10 scale-125">
                                       <input
                                         type="checkbox"
                                         checked={notifications[pref.key as keyof typeof notifications] as boolean}
@@ -399,38 +476,38 @@ export function IssuerSettingsPage() {
                            )}
                         </TabsContent>
 
-                        {/* Security Tab */}
-                        <TabsContent value="security" className="mt-0 space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700">
-                           <div className="space-y-2">
-                              <h2 className="text-3xl font-bold text-white tracking-tight">Root Security</h2>
-                              <p className="text-slate-500 font-medium leading-relaxed">System-level security protocols and forensic audit retention policies.</p>
+                        {/* Root Security Tab */}
+                        <TabsContent value="security" className="mt-0 space-y-16 animate-in fade-in slide-in-from-bottom-12 duration-1000">
+                           <div className="space-y-4">
+                              <h2 className="text-4xl font-bold text-white tracking-tight">Root Security</h2>
+                              <p className="text-slate-500 font-medium text-xl max-w-2xl">Infrastructure security parameters and forensic audit retention policies for authority nodes.</p>
                            </div>
 
                            {security && (
-                             <div className="space-y-10">
-                               <div className="p-8 bg-indigo-500/10 border border-indigo-500/20 rounded-[40px] relative overflow-hidden">
-                                 <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
-                                    <Shield size={100} />
+                             <div className="space-y-12">
+                               <div className="p-12 bg-indigo-600/10 border border-indigo-500/20 rounded-[56px] relative overflow-hidden shadow-3xl">
+                                 <div className="absolute top-0 right-0 p-12 opacity-10 pointer-events-none animate-pulse">
+                                    <ShieldAlert size={140} />
                                  </div>
-                                 <div className="flex gap-6 relative z-10">
-                                   <div className="h-14 w-14 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-md">
-                                      <AlertCircle className="w-8 h-8 text-indigo-400" />
+                                 <div className="flex gap-10 relative z-10">
+                                   <div className="h-20 w-20 bg-white/10 rounded-[32px] flex items-center justify-center backdrop-blur-xl border border-white/10 shadow-2xl transition-transform hover:rotate-12">
+                                      <ShieldCheck className="w-10 h-10 text-indigo-400" />
                                    </div>
-                                   <div className="flex-1 space-y-2">
-                                     <p className="text-lg font-bold text-white">API Orchestration Security</p>
-                                     <p className="text-sm text-indigo-200/60 leading-relaxed max-w-2xl">
-                                       These parameters control the systemic traffic and retention policies. 
-                                       Modifying these may impact production throughput and regulatory compliance.
+                                   <div className="flex-1 space-y-4">
+                                     <p className="text-3xl font-bold text-white tracking-tight">Infrastructure Policy Hub</p>
+                                     <p className="text-lg text-indigo-100/60 leading-relaxed max-w-3xl font-medium">
+                                       These parameters govern the systemic traffic thresholds and forensic data longevity. 
+                                       Modifications impact real-time issuance capacity and historical audit depth.
                                      </p>
                                    </div>
                                  </div>
                                </div>
 
-                               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                               <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                                   <div className="space-y-4">
-                                     <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Traffic Quota (Requests/Hour)</Label>
-                                     <div className="relative">
-                                        <Cpu className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 w-5 h-5" />
+                                     <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Authority Traffic Quota (Req/Hr)</Label>
+                                     <div className="relative group">
+                                        <Cpu className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-6 h-6" />
                                         <Input
                                           type="number"
                                           value={security.api_rate_limit}
@@ -439,15 +516,15 @@ export function IssuerSettingsPage() {
                                               api_rate_limit: parseInt(e.target.value),
                                             })
                                           }
-                                          className="h-16 pl-14 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white font-bold shadow-inner"
+                                          className="h-20 pl-16 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white text-xl font-bold shadow-inner transition-all"
                                         />
                                      </div>
                                   </div>
 
                                   <div className="space-y-4">
-                                     <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Log Retention Life (Days)</Label>
-                                     <div className="relative">
-                                        <Clock className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 w-5 h-5" />
+                                     <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Forensic Data Life (Retention Days)</Label>
+                                     <div className="relative group">
+                                        <Clock className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-6 h-6" />
                                         <Input
                                           type="number"
                                           value={security.audit_log_retention_days}
@@ -456,7 +533,7 @@ export function IssuerSettingsPage() {
                                               audit_log_retention_days: parseInt(e.target.value),
                                             })
                                           }
-                                          className="h-16 pl-14 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white font-bold shadow-inner"
+                                          className="h-20 pl-16 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white text-xl font-bold shadow-inner transition-all"
                                         />
                                      </div>
                                   </div>
@@ -465,88 +542,94 @@ export function IssuerSettingsPage() {
                            )}
                         </TabsContent>
 
-                        {/* API Tab */}
-                        <TabsContent value="api" className="mt-0 space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700">
-                           <div className="space-y-2">
-                              <h2 className="text-3xl font-bold text-white tracking-tight">Access Orchestration</h2>
-                              <p className="text-slate-500 font-medium leading-relaxed">Cryptographic keys for automated issuance and external system integration.</p>
+                        {/* Access Orchestration Tab */}
+                        <TabsContent value="api" className="mt-0 space-y-16 animate-in fade-in slide-in-from-bottom-12 duration-1000">
+                           <div className="space-y-4">
+                              <h2 className="text-4xl font-bold text-white tracking-tight">Access Orchestration</h2>
+                              <p className="text-slate-500 font-medium text-xl max-w-2xl">High-trust cryptographic keys for automated issuance and external authority integration.</p>
                            </div>
 
                            {apiCredentials && (
-                             <div className="space-y-8">
-                               <div className="p-8 bg-rose-500/10 border border-rose-500/20 rounded-[40px] relative overflow-hidden">
-                                 <div className="flex gap-6">
-                                   <div className="h-14 w-14 bg-rose-500/20 rounded-2xl flex items-center justify-center backdrop-blur-md">
-                                      <Lock className="w-8 h-8 text-rose-400" />
+                             <div className="space-y-12">
+                               <div className="p-12 bg-rose-600/10 border border-rose-500/20 rounded-[56px] relative overflow-hidden shadow-3xl">
+                                 <div className="flex gap-10">
+                                   <div className="h-20 w-20 bg-rose-500/20 rounded-[32px] flex items-center justify-center backdrop-blur-xl border border-rose-500/20 shadow-2xl">
+                                      <Lock className="w-10 h-10 text-rose-400" />
                                    </div>
-                                   <div className="flex-1 space-y-1">
-                                     <p className="text-lg font-bold text-white">Sensitive Access Protocol</p>
-                                     <p className="text-sm text-rose-200/60 leading-relaxed">
-                                       Client secrets are cryptographically sensitive. Rotation will immediately 
-                                       sever active API connections. Handle with extreme caution.
+                                   <div className="flex-1 space-y-3">
+                                     <p className="text-3xl font-bold text-white tracking-tight">Sensitive Access Control</p>
+                                     <p className="text-lg text-rose-200/60 leading-relaxed max-w-3xl font-medium">
+                                       Authority secrets are cryptographically sensitive assets. Rotation will 
+                                       permanently invalidate active handshake tokens across all nodes.
                                      </p>
                                    </div>
                                  </div>
                                </div>
 
-                               <div className="space-y-8">
-                                 <div className="space-y-3">
-                                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Client Infrastructure ID</Label>
-                                   <div className="flex gap-3">
-                                     <Input
-                                       type="text"
-                                       value={apiCredentials.client_id}
-                                       readOnly
-                                       className="h-16 bg-slate-950 border-white/5 rounded-2xl text-slate-400 px-6 font-mono font-bold shadow-inner flex-1"
-                                     />
+                               <div className="space-y-10">
+                                 <div className="space-y-4">
+                                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Authority Client Infrastructure ID</Label>
+                                   <div className="flex gap-4">
+                                     <div className="relative flex-1 group">
+                                        <Database className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-6 h-6" />
+                                        <Input
+                                          type="text"
+                                          value={apiCredentials.client_id}
+                                          readOnly
+                                          className="h-20 pl-16 bg-slate-950 border-white/5 rounded-[28px] text-slate-400 px-8 font-mono text-lg font-bold shadow-inner"
+                                        />
+                                     </div>
                                      <Button
                                        size="icon"
                                        variant="ghost"
                                        onClick={() => copyToClipboard(apiCredentials.client_id)}
-                                       className="h-16 w-16 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 transition-all shadow-lg"
+                                       className="h-20 w-20 bg-white/5 border border-white/10 rounded-[28px] hover:bg-white/10 transition-all shadow-3xl"
                                      >
-                                       <Copy className="w-5 h-5 text-slate-400" />
+                                       <Copy className="w-7 h-7 text-slate-400" />
                                      </Button>
                                    </div>
                                  </div>
 
-                                 <div className="space-y-3">
-                                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Encrypted Client Secret</Label>
-                                   <div className="flex gap-3">
-                                     <Input
-                                       type={showSecret ? 'text' : 'password'}
-                                       value={apiCredentials.client_secret}
-                                       readOnly
-                                       className="h-16 bg-slate-950 border-white/5 rounded-2xl text-slate-400 px-6 font-mono font-bold shadow-inner flex-1"
-                                     />
+                                 <div className="space-y-4">
+                                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Encrypted Client Authority Secret</Label>
+                                   <div className="flex gap-4">
+                                     <div className="relative flex-1 group">
+                                        <Key className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-rose-400 transition-colors w-6 h-6" />
+                                        <Input
+                                          type={showSecret ? 'text' : 'password'}
+                                          value={apiCredentials.client_secret}
+                                          readOnly
+                                          className="h-20 pl-16 bg-slate-950 border-white/5 rounded-[28px] text-slate-400 px-8 font-mono text-lg font-bold shadow-inner"
+                                        />
+                                     </div>
                                      <Button
                                        size="icon"
                                        variant="ghost"
                                        onClick={() => setShowSecret(!showSecret)}
-                                       className="h-16 w-16 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 transition-all shadow-lg"
+                                       className="h-20 w-20 bg-white/5 border border-white/10 rounded-[28px] hover:bg-white/10 transition-all shadow-3xl"
                                      >
-                                       {showSecret ? <EyeOff className="w-5 h-5 text-slate-400" /> : <Eye className="w-5 h-5 text-slate-400" />}
+                                       {showSecret ? <EyeOff className="w-7 h-7 text-slate-400" /> : <Eye className="w-7 h-7 text-slate-400" />}
                                      </Button>
                                      <Button
                                        size="icon"
                                        variant="ghost"
                                        onClick={() => copyToClipboard(apiCredentials.client_secret)}
-                                       className="h-16 w-16 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 transition-all shadow-lg"
+                                       className="h-20 w-20 bg-white/5 border border-white/10 rounded-[28px] hover:bg-white/10 transition-all shadow-3xl"
                                      >
-                                       <Copy className="w-5 h-5 text-slate-400" />
+                                       <Copy className="w-7 h-7 text-slate-400" />
                                      </Button>
                                    </div>
                                  </div>
                                </div>
 
-                               <div className="pt-6 border-t border-white/5">
+                               <div className="pt-10 border-t border-white/5">
                                   <Button
                                     onClick={handleRegenerateCredentials}
                                     disabled={regenerateCredentialsMutation.isPending}
-                                    className="h-16 px-10 rounded-[24px] bg-rose-600 hover:bg-rose-500 text-white font-bold shadow-2xl shadow-rose-600/30 transition-all"
+                                    className="h-20 px-16 rounded-[32px] bg-rose-600 hover:bg-rose-500 text-white font-bold text-xl shadow-3xl shadow-rose-600/40 transition-all hover:scale-[1.02] active:scale-95 group/rotate"
                                   >
-                                    <RefreshCw className={cn("mr-3 w-5 h-5", regenerateCredentialsMutation.isPending && "animate-spin")} />
-                                    Rotate API Access Credentials
+                                    <RefreshCw className={cn("mr-4 w-7 h-7 transition-transform", regenerateCredentialsMutation.isPending && "animate-spin", !regenerateCredentialsMutation.isPending && "group-hover/rotate:rotate-180 duration-500")} />
+                                    Rotate Authority Access Credentials
                                   </Button>
                                </div>
                              </div>
@@ -556,31 +639,43 @@ export function IssuerSettingsPage() {
                   </CardContent>
                </Card>
 
-               {/* Audit Registry */}
+               {/* Forensic Activity Ledger */}
                {auditLog && auditLog.logs.length > 0 && (
-                 <div className="space-y-6">
+                 <div className="space-y-10">
                     <div className="flex items-center justify-between px-2">
-                       <h3 className="text-xl font-bold text-white tracking-tight">Forensic Activity Log</h3>
-                       <Badge className="bg-white/5 text-slate-400 border-white/10 font-black text-[10px]">RECENT EVENTS</Badge>
+                       <div className="space-y-1">
+                          <h3 className="text-3xl font-bold text-white tracking-tight">Forensic Activity Ledger</h3>
+                          <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Historical trace of authority node modifications</p>
+                       </div>
+                       <Badge className="bg-indigo-600/10 text-indigo-400 border-indigo-500/20 font-black text-[10px] px-4 py-1 rounded-full uppercase tracking-widest">LIVE TRACE</Badge>
                     </div>
-                    <div className="grid grid-cols-1 gap-4">
+                    <div className="grid grid-cols-1 gap-6">
                        {auditLog.logs.slice(0, 5).map((log) => (
                          <div key={log.id} className="group relative">
-                            <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity" />
-                            <div className="relative bg-slate-900 border border-white/5 rounded-3xl p-6 backdrop-blur-xl transition-all group-hover:translate-x-1">
-                               <div className="flex items-start justify-between gap-6">
-                                  <div className="flex items-center gap-5">
-                                     <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-500">
-                                        <Activity size={20} />
+                            <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 rounded-[40px] opacity-0 group-hover:opacity-100 blur transition-all duration-500" />
+                            <div className="relative bg-slate-900 border border-white/5 rounded-[40px] p-8 backdrop-blur-3xl transition-all group-hover:translate-x-2 shadow-2xl">
+                               <div className="flex flex-col sm:flex-row items-start justify-between gap-8">
+                                  <div className="flex items-center gap-6">
+                                     <div className="h-16 w-16 rounded-[24px] bg-white/5 border border-white/5 flex items-center justify-center text-slate-600 group-hover:text-indigo-400 group-hover:bg-indigo-500/10 transition-all shadow-inner">
+                                        <Activity size={28} />
                                      </div>
-                                     <div className="space-y-1">
-                                        <p className="font-bold text-slate-200 group-hover:text-indigo-300 transition-colors">{log.action}</p>
-                                        <p className="text-xs text-slate-500 font-medium">{log.description}</p>
+                                     <div className="space-y-2">
+                                        <div className="flex items-center gap-3">
+                                           <p className="text-xl font-bold text-slate-200 group-hover:text-white transition-colors">{log.action}</p>
+                                           <div className="h-1.5 w-1.5 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(79,70,229,0.5)]" />
+                                        </div>
+                                        <p className="text-sm text-slate-500 font-medium leading-relaxed max-w-xl">{log.description}</p>
                                      </div>
                                   </div>
-                                  <div className="text-right space-y-1">
-                                     <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest">{new Date(log.timestamp).toLocaleTimeString()}</p>
-                                     <p className="text-[9px] font-black text-indigo-500 uppercase tracking-widest">{log.performed_by}</p>
+                                  <div className="flex flex-col items-start sm:items-end gap-2 shrink-0">
+                                     <div className="flex items-center gap-2 px-4 py-1 rounded-full bg-slate-950 border border-white/5">
+                                        <Clock className="w-3.5 h-3.5 text-slate-600" />
+                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</p>
+                                     </div>
+                                     <div className="flex items-center gap-2 px-4 py-1 rounded-full bg-indigo-600/10 border border-indigo-500/20">
+                                        <Fingerprint className="w-3.5 h-3.5 text-indigo-400" />
+                                        <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest">{log.performed_by}</p>
+                                     </div>
                                   </div>
                                </div>
                             </div>

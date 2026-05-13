@@ -479,6 +479,3 @@ export function OrganizationReviewPage() {
     </div>
   );
 }
-  </div>
-  );
-}
