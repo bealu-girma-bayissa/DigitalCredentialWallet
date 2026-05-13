@@ -507,7 +507,7 @@ class HolderService:
             device_id="default_device",
         )
 
-        did_string = generate_did()
+        did_string = generate_did(user_id=str(user.id))
         did = DID.objects.create(
             wallet=wallet,
             did=did_string,

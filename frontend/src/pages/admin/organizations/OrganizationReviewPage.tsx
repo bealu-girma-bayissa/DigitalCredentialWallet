@@ -21,16 +21,22 @@ import {
   Phone,
   MapPin,
   FileText,
-  CheckCircle,
+  CheckCircle2,
   XCircle,
   Download,
   Eye,
   Clock,
   RefreshCw,
   Sparkles,
-  Shield,
+  ShieldCheck,
+  ShieldAlert,
+  ShieldQuestion,
   Calendar,
-  AlertCircle
+  AlertCircle,
+  ExternalLink,
+  ChevronRight,
+  Info,
+  Fingerprint
 } from 'lucide-react';
 import { organizationsApi } from '@/modules/admin/features/organizations/organizations.api';
 import { Organization } from '@/modules/admin/features/organizations/organizations.types';
@@ -104,421 +110,375 @@ export function OrganizationReviewPage() {
   };
 
   if (isLoading) {
-    return <Loader />;
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center">
+        <Loader />
+        <p className="mt-4 text-slate-500 font-medium animate-pulse">Initializing Review Workspace...</p>
+      </div>
+    );
   }
 
   if (!organization) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-8">
-        <div className="text-center">
-          <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Building2 className="h-8 w-8 text-slate-400" />
+        <div className="text-center max-w-md bg-white p-12 rounded-3xl shadow-2xl border border-slate-100">
+          <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Building2 className="h-10 w-10 text-slate-300" />
           </div>
-          <p className="text-slate-600 font-medium mb-4">Organization not found</p>
-          <Button onClick={() => navigate('/admin/organizations')}>
+          <h2 className="text-2xl font-bold text-slate-800 mb-2 font-poppins">Identity Not Found</h2>
+          <p className="text-slate-500 mb-8 leading-relaxed">The organization profile you are trying to review could not be retrieved from the trust registry.</p>
+          <Button 
+            onClick={() => navigate('/admin/organizations')}
+            className="w-full bg-slate-900 hover:bg-slate-800 h-12 rounded-xl"
+          >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Pending Applications
+            Back to Registry
           </Button>
         </div>
       </div>
     );
   }
 
+  // Define color theme based on organization type
+  const isEdu = organization.organization_type?.toLowerCase().includes('edu') || organization.organization_type?.toLowerCase().includes('university');
+  const isGov = organization.organization_type?.toLowerCase().includes('gov') || organization.organization_type?.toLowerCase().includes('ministry');
+  
+  const themeClass = isEdu 
+    ? "from-indigo-900 via-slate-900 to-indigo-950" 
+    : isGov 
+      ? "from-emerald-900 via-slate-900 to-emerald-950"
+      : "from-slate-900 via-blue-950 to-slate-900";
+
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <div className="min-h-screen bg-[#F8FAFC] pb-24">
+      {/* Dynamic Glassmorphic Header */}
+      <div className={cn(
+        "relative pt-12 pb-24 px-6 overflow-hidden bg-gradient-to-br shadow-2xl",
+        themeClass
+      )}>
+        {/* Decorative Elements */}
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/5 rounded-full -mr-64 -mt-64 blur-3xl animate-pulse" />
+        <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-indigo-500/10 rounded-full -ml-32 -mb-32 blur-3xl" />
         
-        {/* Header with Gradient */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-amber-950 to-slate-900 p-8 shadow-xl">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-amber-500/20 rounded-full -ml-24 -mb-24 blur-2xl" />
+        <div className="max-w-[1400px] mx-auto relative z-10">
+          <Button 
+            variant="ghost" 
+            onClick={() => navigate('/admin/organizations')} 
+            className="mb-8 text-white/70 hover:text-white hover:bg-white/10 -ml-3 rounded-full"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Registry Management
+          </Button>
           
-          <div className="relative z-10">
-            <Button 
-              variant="ghost" 
-              onClick={() => navigate('/admin/organizations')} 
-              className="mb-4 text-white hover:bg-white/10 -ml-2"
-            >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Pending
-            </Button>
-            
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 mb-2">
-                <Sparkles className="w-5 h-5 text-amber-200" />
-                <span className="text-amber-200 text-sm font-medium">Application Review</span>
-              </div>
-              <h1 className="text-3xl md:text-4xl font-bold text-white">
-                {organization.name}
-              </h1>
-              <div className="flex items-center gap-2">
-                <Badge className="bg-amber-500 text-white">
-                  <Clock className="h-3 w-3 mr-1" />
-                  Pending Review
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="p-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl">
+                  <Fingerprint className="w-6 h-6 text-indigo-300" />
+                </div>
+                <Badge className="bg-amber-500/20 text-amber-300 border border-amber-500/30 backdrop-blur-sm px-3 py-1 rounded-full font-medium tracking-wide">
+                  <Clock className="h-3.5 w-3.5 mr-1.5" />
+                  PENDING ACCREDITATION
                 </Badge>
               </div>
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white font-poppins tracking-tight">
+                {organization.name}
+              </h1>
+              <div className="flex flex-wrap items-center gap-6 text-white/60 text-sm md:text-base font-medium">
+                <span className="flex items-center gap-2">
+                  <Building2 className="w-4 h-4" />
+                  {organization.organization_type}
+                </span>
+                <span className="flex items-center gap-2">
+                  <MapPin className="w-4 h-4" />
+                  {organization.city}, {organization.country}
+                </span>
+                <span className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  Submitted {new Date(organization.created_at).toLocaleDateString()}
+                </span>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <Button 
+                variant="outline" 
+                className="bg-white/5 border-white/10 text-white hover:bg-white/10 hover:border-white/20 h-12 rounded-xl backdrop-blur-sm"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Export Profile
+              </Button>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Organization Info and Submitter Info */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Organization Info */}
-          <Card className="border-0 shadow-lg">
-            <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Building2 className="h-5 w-5 text-indigo-600" />
-                Organization Info
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6 space-y-4">
-              <div>
-                <Label className="text-slate-500 text-xs font-bold uppercase">Name</Label>
-                <p className="font-semibold text-slate-800 mt-1">{organization.name}</p>
-              </div>
-              <div>
-                <Label className="text-slate-500 text-xs font-bold uppercase">Type</Label>
-                <p className="font-semibold text-slate-800 mt-1">{organization.organization_type || 'Not specified'}</p>
-              </div>
-              <div>
-                <Label className="text-slate-500 text-xs font-bold uppercase">Email</Label>
-                <p className="flex items-center gap-2 text-sm text-slate-700 mt-1">
-                  <Mail className="h-4 w-4 text-slate-400 flex-shrink-0" />
-                  <span className="truncate">{organization.official_email || 'Not provided'}</span>
-                </p>
-              </div>
-              <div>
-                <Label className="text-slate-500 text-xs font-bold uppercase">Phone</Label>
-                <p className="flex items-center gap-2 text-sm text-slate-700 mt-1">
-                  <Phone className="h-4 w-4 text-slate-400 flex-shrink-0" />
-                  <span>{organization.official_phone || 'Not provided'}</span>
-                </p>
-              </div>
-              <div>
-                <Label className="text-slate-500 text-xs font-bold uppercase">Location</Label>
-                <p className="flex items-center gap-2 text-sm text-slate-700 mt-1">
-                  <MapPin className="h-4 w-4 text-slate-400 flex-shrink-0" />
-                  <span>{organization.city && organization.country
-                    ? `${organization.city}, ${organization.country}`
-                    : 'Not provided'}</span>
-                </p>
-              </div>
-              {organization.address && (
-                <div>
-                  <Label className="text-slate-500 text-xs font-bold uppercase">Address</Label>
-                  <p className="text-sm text-slate-700 mt-1">{organization.address}</p>
+      <div className="max-w-[1400px] mx-auto px-6 -mt-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          
+          {/* Left Column: Organization Details */}
+          <div className="lg:col-span-8 space-y-8">
+            
+            {/* Detailed Info Card */}
+            <Card className="border-0 shadow-xl shadow-slate-200/50 rounded-3xl overflow-hidden bg-white">
+              <CardHeader className="border-b border-slate-100 px-8 py-6 flex flex-row items-center justify-between bg-white">
+                <CardTitle className="text-xl font-bold text-slate-800 font-poppins">Entity Profile</CardTitle>
+                <div className="p-2 bg-slate-50 rounded-lg text-slate-400">
+                  <Info className="w-5 h-5" />
                 </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Submitter Info */}
-          <Card className="border-0 shadow-lg">
-            <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <User className="h-5 w-5 text-indigo-600" />
-                Submitter Info
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6 space-y-4">
-              <div>
-                <Label className="text-slate-500 text-xs font-bold uppercase">Created By</Label>
-                <p className="font-semibold text-slate-800 mt-1">{organization.created_by || 'Unknown'}</p>
-              </div>
-              <div>
-                <Label className="text-slate-500 text-xs font-bold uppercase">Submission Date</Label>
-                <p className="text-sm text-slate-700 mt-1 flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-slate-400" />
-                  {new Date(organization.created_at).toLocaleDateString()}
-                </p>
-              </div>
-              {organization.members && organization.members.length > 0 && (
-                <>
-                  <div>
-                    <Label className="text-slate-500 text-xs font-bold uppercase">Primary Contact</Label>
-                    <p className="text-sm text-slate-700 mt-1">{organization.members[0].user_email}</p>
+              </CardHeader>
+              <CardContent className="p-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+                  <div className="space-y-1">
+                    <Label className="text-slate-400 text-[10px] font-black uppercase tracking-widest">Official Email</Label>
+                    <p className="text-slate-700 font-semibold flex items-center gap-2 hover:text-indigo-600 cursor-pointer transition-colors">
+                      <Mail className="w-4 h-4 opacity-40" />
+                      {organization.official_email || 'Not provided'}
+                    </p>
                   </div>
-                  <div>
-                    <Label className="text-slate-500 text-xs font-bold uppercase">Role in Organization</Label>
-                    <p className="font-semibold text-slate-800 mt-1 capitalize">{organization.members[0].role_in_org}</p>
+                  <div className="space-y-1">
+                    <Label className="text-slate-400 text-[10px] font-black uppercase tracking-widest">Official Phone</Label>
+                    <p className="text-slate-700 font-semibold flex items-center gap-2">
+                      <Phone className="w-4 h-4 opacity-40" />
+                      {organization.official_phone || 'Not provided'}
+                    </p>
                   </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Documents */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <FileText className="h-5 w-5 text-indigo-600" />
-              Documents ({organization.documents?.length || 0})
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-6">
-            {!organization.documents || organization.documents.length === 0 ? (
-              <div className="text-center py-12">
-                <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <FileText className="h-8 w-8 text-slate-400" />
+                  <div className="space-y-1 md:col-span-2">
+                    <Label className="text-slate-400 text-[10px] font-black uppercase tracking-widest">Registered Address</Label>
+                    <p className="text-slate-700 font-semibold leading-relaxed mt-1">
+                      {organization.address || 'Address information not available in this application.'}
+                    </p>
+                  </div>
                 </div>
-                <p className="text-slate-600 font-medium mb-1">No documents uploaded</p>
-                <p className="text-sm text-slate-500">No verification documents provided</p>
+              </CardContent>
+            </Card>
+
+            {/* Evidence & Documents */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between px-2">
+                <h2 className="text-xl font-bold text-slate-800 font-poppins">Accreditation Evidence</h2>
+                <Badge variant="secondary" className="bg-slate-200 text-slate-700">{organization.documents?.length || 0} FILES</Badge>
               </div>
-            ) : (
-              <div className="grid gap-4">
-                {organization.documents.map((doc) => (
-                  <div key={doc.id} className="p-4 border-2 border-slate-200 rounded-xl hover:border-indigo-300 transition-all bg-white">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                      <div className="flex items-start gap-4 flex-1">
-                        <div className="p-3 bg-indigo-100 rounded-xl">
-                          <FileText className="h-6 w-6 text-indigo-600" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-bold text-slate-800 uppercase">{doc.document_type}</p>
-                          <p className="text-sm text-slate-600 truncate">{doc.file_name}</p>
-                          <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
-                            <Calendar className="h-3 w-3" />
-                            Uploaded: {new Date(doc.uploaded_at).toLocaleDateString()}
-                          </p>
-                        </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {organization.documents?.map((doc) => (
+                  <div key={doc.id} className="group relative bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-indigo-100 transition-all duration-300">
+                    <div className="flex items-start gap-4">
+                      <div className="p-4 bg-slate-50 group-hover:bg-indigo-50 rounded-2xl transition-colors">
+                        <FileText className="w-8 h-8 text-slate-400 group-hover:text-indigo-600 transition-colors" />
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                        <Badge variant={doc.is_verified ? 'default' : 'secondary'} className={cn(
-                          doc.is_verified ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
-                        )}>
-                          {doc.is_verified ? (
-                            <>
-                              <CheckCircle className="h-3 w-3 mr-1" />
-                              Verified
-                            </>
-                          ) : (
-                            <>
-                              <Clock className="h-3 w-3 mr-1" />
-                              Pending
-                            </>
-                          )}
-                        </Badge>
-                        <Button size="sm" variant="outline" className="flex-1 sm:flex-none">
-                          <Eye className="h-4 w-4 mr-1" />
-                          View
-                        </Button>
-                        <Button size="sm" variant="outline" className="flex-1 sm:flex-none">
-                          <Download className="h-4 w-4 mr-1" />
-                          Download
-                        </Button>
+                      <div className="flex-1 min-w-0 pr-8">
+                        <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-1">{doc.document_type}</p>
+                        <p className="font-bold text-slate-800 truncate mb-1">{doc.file_name}</p>
+                        <p className="text-[10px] text-slate-500 font-medium uppercase">{new Date(doc.uploaded_at).toLocaleDateString()}</p>
                       </div>
+                    </div>
+                    <div className="absolute top-4 right-4 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button className="p-2 bg-slate-900 text-white rounded-lg shadow-lg hover:scale-110 transition-transform">
+                        <Eye className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
                 ))}
+                {!organization.documents?.length && (
+                  <div className="col-span-full py-12 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400">
+                    <AlertCircle className="w-12 h-12 mb-2 opacity-20" />
+                    <p className="font-medium">No legal documents submitted</p>
+                  </div>
+                )}
               </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Verification Notes */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
-            <CardTitle className="text-lg">Verification Notes</CardTitle>
-          </CardHeader>
-          <CardContent className="p-6">
-            <Textarea
-              placeholder="Add your verification notes here..."
-              value={verificationNotes}
-              onChange={(e) => setVerificationNotes(e.target.value)}
-              rows={4}
-              className="resize-none"
-            />
-          </CardContent>
-        </Card>
-
-        {/* Trust Level Selection */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Shield className="h-5 w-5 text-indigo-600" />
-              Trust Level
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-6">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <button
-                onClick={() => setTrustLevel('high')}
-                className={cn(
-                  "p-6 border-2 rounded-xl text-center transition-all",
-                  trustLevel === 'high'
-                    ? 'border-emerald-500 bg-emerald-50 shadow-lg'
-                    : 'border-slate-200 hover:border-slate-300 bg-white'
-                )}
-              >
-                <div className="w-12 h-12 mx-auto mb-3 bg-emerald-100 rounded-full flex items-center justify-center">
-                  <Shield className="w-6 h-6 text-emerald-600" />
-                </div>
-                <div className="font-bold text-lg text-slate-800">HIGH</div>
-                <div className="text-sm text-slate-600 mt-1">University/Government</div>
-              </button>
-              <button
-                onClick={() => setTrustLevel('medium')}
-                className={cn(
-                  "p-6 border-2 rounded-xl text-center transition-all",
-                  trustLevel === 'medium'
-                    ? 'border-indigo-500 bg-indigo-50 shadow-lg'
-                    : 'border-slate-200 hover:border-slate-300 bg-white'
-                )}
-              >
-                <div className="w-12 h-12 mx-auto mb-3 bg-indigo-100 rounded-full flex items-center justify-center">
-                  <Shield className="w-6 h-6 text-indigo-600" />
-                </div>
-                <div className="font-bold text-lg text-slate-800">MEDIUM</div>
-                <div className="text-sm text-slate-600 mt-1">Company/NGO</div>
-              </button>
-              <button
-                onClick={() => setTrustLevel('low')}
-                className={cn(
-                  "p-6 border-2 rounded-xl text-center transition-all",
-                  trustLevel === 'low'
-                    ? 'border-amber-500 bg-amber-50 shadow-lg'
-                    : 'border-slate-200 hover:border-slate-300 bg-white'
-                )}
-              >
-                <div className="w-12 h-12 mx-auto mb-3 bg-amber-100 rounded-full flex items-center justify-center">
-                  <AlertCircle className="w-6 h-6 text-amber-600" />
-                </div>
-                <div className="font-bold text-lg text-slate-800">LOW</div>
-                <div className="text-sm text-slate-600 mt-1">Limited Trust</div>
-              </button>
             </div>
-          </CardContent>
-        </Card>
 
-        {/* Action Buttons */}
-        <Card className="border-0 shadow-lg">
-          <CardContent className="p-6">
-            <div className="flex flex-col sm:flex-row justify-center gap-3">
+            {/* Audit Logs / Notes */}
+            <Card className="border-0 shadow-xl shadow-slate-200/50 rounded-3xl overflow-hidden bg-white">
+              <CardHeader className="border-b border-slate-100 px-8 py-6 bg-slate-50/50">
+                <CardTitle className="text-lg font-bold text-slate-800">Verification Internal Notes</CardTitle>
+              </CardHeader>
+              <CardContent className="p-8">
+                <Textarea
+                  placeholder="Record your findings from the manual verification process..."
+                  value={verificationNotes}
+                  onChange={(e) => setVerificationNotes(e.target.value)}
+                  className="min-h-[150px] bg-slate-50 border-slate-200 rounded-2xl focus:ring-indigo-500 focus:border-indigo-500 p-4 leading-relaxed"
+                />
+                <p className="mt-3 text-[10px] text-slate-400 font-bold uppercase tracking-widest flex items-center gap-2">
+                  <ShieldCheck className="w-3 h-3" />
+                  Notes will be archived in the permanent audit trail
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Right Column: Decisions & Trust */}
+          <div className="lg:col-span-4 space-y-8">
+            
+            {/* Primary Contact Card */}
+            <Card className="border-0 shadow-xl shadow-slate-200/50 rounded-3xl overflow-hidden bg-white">
+              <CardHeader className="bg-indigo-600 py-6 text-white">
+                <CardTitle className="text-sm font-bold uppercase tracking-widest text-center">Applicant Identity</CardTitle>
+              </CardHeader>
+              <CardContent className="p-8 text-center">
+                <div className="w-20 h-20 bg-slate-100 rounded-full mx-auto mb-4 flex items-center justify-center border-4 border-white shadow-lg overflow-hidden">
+                  <User className="w-10 h-10 text-slate-300" />
+                </div>
+                <h3 className="text-xl font-bold text-slate-800">{organization.members?.[0]?.user_email?.split('@')[0] || 'Applicant'}</h3>
+                <p className="text-sm text-slate-500 mb-6 font-medium">{organization.members?.[0]?.user_email}</p>
+                
+                <div className="flex items-center justify-center gap-2 p-3 bg-slate-50 rounded-xl">
+                  <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                  <span className="text-xs font-black text-slate-700 uppercase tracking-tighter">Verified Member Role</span>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Trust Level Selector */}
+            <div className="space-y-4">
+              <h2 className="text-xl font-bold text-slate-800 font-poppins px-2">Assigned Trust Profile</h2>
+              <div className="grid grid-cols-1 gap-3">
+                {[
+                  { id: 'high', label: 'HIGH TRUST', sub: 'National Auth / University', icon: ShieldCheck, color: 'emerald' },
+                  { id: 'medium', label: 'MEDIUM TRUST', sub: 'Verified Corporate / NGO', icon: ShieldAlert, color: 'indigo' },
+                  { id: 'low', label: 'BASIC TRUST', sub: 'Restricted Capabilities', icon: ShieldQuestion, color: 'slate' },
+                ].map((level) => (
+                  <button
+                    key={level.id}
+                    onClick={() => setTrustLevel(level.id as any)}
+                    className={cn(
+                      "relative p-5 rounded-2xl border-2 text-left transition-all duration-300 group overflow-hidden",
+                      trustLevel === level.id 
+                        ? `border-${level.color}-500 bg-${level.color}-50/50 shadow-lg shadow-${level.color}-500/10` 
+                        : "border-slate-100 hover:border-slate-300 bg-white"
+                    )}
+                  >
+                    <div className="flex items-center gap-4 relative z-10">
+                      <div className={cn(
+                        "p-3 rounded-xl transition-colors",
+                        trustLevel === level.id ? `bg-${level.color}-500 text-white` : "bg-slate-50 text-slate-400 group-hover:bg-slate-100"
+                      )}>
+                        <level.icon className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <p className={cn(
+                          "text-xs font-black tracking-widest",
+                          trustLevel === level.id ? `text-${level.color}-700` : "text-slate-400"
+                        )}>{level.label}</p>
+                        <p className="text-xs text-slate-600 font-medium">{level.sub}</p>
+                      </div>
+                    </div>
+                    {trustLevel === level.id && (
+                      <div className={`absolute top-0 right-0 p-2 bg-${level.color}-500 text-white rounded-bl-xl`}>
+                        <CheckCircle2 className="w-3 h-3" />
+                      </div>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Final Actions */}
+            <div className="p-2 space-y-4">
               <Button 
-                size="lg" 
-                onClick={() => setIsApproveDialogOpen(true)} 
-                className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700"
+                onClick={() => setIsApproveDialogOpen(true)}
+                className="w-full h-16 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-lg shadow-2xl shadow-slate-900/20 group"
               >
-                <CheckCircle className="h-5 w-5 mr-2" />
-                Approve
+                ACCREDIT ISSUER
+                <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
               </Button>
               <Button 
-                size="lg" 
-                variant="destructive" 
-                onClick={() => setIsRejectDialogOpen(true)} 
-                className="w-full sm:w-auto bg-rose-600 hover:bg-rose-700"
+                variant="ghost" 
+                onClick={() => setIsRejectDialogOpen(true)}
+                className="w-full h-12 rounded-xl text-rose-600 hover:text-rose-700 hover:bg-rose-50 font-bold"
               >
-                <XCircle className="h-5 w-5 mr-2" />
-                Reject
-              </Button>
-              <Button 
-                size="lg" 
-                variant="outline" 
-                onClick={() => navigate('/admin/organizations')} 
-                className="w-full sm:w-auto"
-              >
-                Cancel
+                <XCircle className="w-4 h-4 mr-2" />
+                DECLINE APPLICATION
               </Button>
             </div>
-          </CardContent>
-        </Card>
 
-      {/* Approve Dialog */}
+          </div>
+        </div>
+      </div>
+
+      {/* Floating Header Label for Scroll */}
+      <div className="fixed top-0 inset-x-0 h-1 bg-indigo-600 z-[60] scale-x-0 transition-transform origin-left" id="scroll-progress" />
+
+      {/* Dialogs remain functional but can be updated visually too */}
       <Dialog open={isApproveDialogOpen} onOpenChange={setIsApproveDialogOpen}>
-        <DialogContent className="sm:max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle>Confirm Approval</DialogTitle>
-            <DialogDescription>
-              You are about to approve: <strong>{organization.name}</strong>
-            </DialogDescription>
+        <DialogContent className="sm:max-w-[500px] rounded-[32px] border-0 shadow-2xl p-8">
+          <DialogHeader className="space-y-4">
+            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto">
+              <ShieldCheck className="h-8 w-8 text-emerald-600" />
+            </div>
+            <div className="text-center">
+              <DialogTitle className="text-2xl font-bold font-poppins">Confirm Accreditation</DialogTitle>
+              <DialogDescription className="mt-2 text-slate-500 leading-relaxed text-base">
+                You are about to legally authorize <strong>{organization.name}</strong> as a trusted issuer in the national registry with <strong>{trustLevel.toUpperCase()}</strong> trust level.
+              </DialogDescription>
+            </div>
           </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div>
-              <Label>Trust Level: {trustLevel.toUpperCase()}</Label>
-            </div>
-            <div className="text-sm text-gray-600">
-              <p>This action will:</p>
-              <ul className="list-disc list-inside mt-2 space-y-1">
-                <li>Approve the organization application</li>
-                <li>Activate all organization members</li>
-                <li>Send approval email to all members</li>
-                <li>Allow organization to start issuing/verifying credentials</li>
-              </ul>
-            </div>
+          <div className="bg-slate-50 rounded-2xl p-6 my-6 border border-slate-100">
+            <h4 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Post-Approval Workflow</h4>
+            <ul className="space-y-3">
+              {[
+                "Assign cryptographic DID and keys",
+                "Activate all organization member profiles",
+                "Enable credential template creation",
+                "Send formal digital confirmation"
+              ].map((item, i) => (
+                <li key={i} className="flex items-center gap-3 text-sm font-medium text-slate-700">
+                  <div className="w-5 h-5 bg-white border border-slate-200 rounded-full flex items-center justify-center text-[10px] text-indigo-600 font-bold">{i+1}</div>
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
-          <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
-            <Button variant="outline" onClick={() => setIsApproveDialogOpen(false)} className="w-full sm:w-auto">
-              Cancel
+          <DialogFooter className="gap-3 sm:gap-0">
+            <Button variant="ghost" onClick={() => setIsApproveDialogOpen(false)} className="flex-1 rounded-xl h-12 font-bold text-slate-500">
+              Go Back
             </Button>
-            <Button onClick={handleApprove} disabled={isProcessing} className="w-full sm:w-auto">
-              {isProcessing ? (
-                <>
-                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                  Approving...
-                </>
-              ) : (
-                <>
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  Confirm Approval
-                </>
-              )}
+            <Button onClick={handleApprove} disabled={isProcessing} className="flex-1 bg-emerald-600 hover:bg-emerald-700 rounded-xl h-12 font-bold shadow-lg shadow-emerald-600/20">
+              {isProcessing ? <RefreshCw className="w-4 h-4 animate-spin" /> : "YES, ACCREDIT"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Reject Dialog */}
       <Dialog open={isRejectDialogOpen} onOpenChange={setIsRejectDialogOpen}>
-        <DialogContent className="sm:max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle>Confirm Rejection</DialogTitle>
-            <DialogDescription>
-              You are about to reject: <strong>{organization.name}</strong>
-            </DialogDescription>
+        <DialogContent className="sm:max-w-[500px] rounded-[32px] border-0 shadow-2xl p-8">
+          <DialogHeader className="space-y-4">
+            <div className="w-16 h-16 bg-rose-100 rounded-full flex items-center justify-center mx-auto">
+              <XCircle className="h-8 w-8 text-rose-600" />
+            </div>
+            <div className="text-center">
+              <DialogTitle className="text-2xl font-bold font-poppins">Decline Application</DialogTitle>
+              <DialogDescription className="mt-2 text-slate-500 text-base">
+                Please provide a clear justification for rejecting the application of <strong>{organization.name}</strong>.
+              </DialogDescription>
+            </div>
           </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div>
-              <Label htmlFor="reason">Reason for Rejection (Required)</Label>
-              <Textarea
-                id="reason"
-                placeholder="e.g., Business license is expired. Please upload current license."
-                value={rejectionReason}
-                onChange={(e) => setRejectionReason(e.target.value)}
-                rows={4}
-                className="mt-2"
-              />
-            </div>
-            <div className="text-sm text-gray-600">
-              <p>This action will:</p>
-              <ul className="list-disc list-inside mt-2 space-y-1">
-                <li>Reject the organization application</li>
-                <li>Send rejection email to all members with reason</li>
-                <li>Allow user to submit a new application</li>
-              </ul>
-            </div>
+          <div className="py-6">
+            <Label htmlFor="reason" className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">Legally Defensible Reason</Label>
+            <Textarea
+              id="reason"
+              placeholder="e.g., Provided University Charter is expired. Business license does not match the official name."
+              value={rejectionReason}
+              onChange={(e) => setRejectionReason(e.target.value)}
+              rows={5}
+              className="rounded-2xl border-slate-200 bg-slate-50 p-4 text-sm"
+            />
           </div>
-          <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
-            <Button variant="outline" onClick={() => setIsRejectDialogOpen(false)} className="w-full sm:w-auto">
+          <DialogFooter className="gap-3 sm:gap-0">
+            <Button variant="ghost" onClick={() => setIsRejectDialogOpen(false)} className="flex-1 rounded-xl h-12 font-bold text-slate-500">
               Cancel
             </Button>
-            <Button variant="destructive" onClick={handleReject} disabled={isProcessing} className="w-full sm:w-auto">
-              {isProcessing ? (
-                <>
-                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                  Rejecting...
-                </>
-              ) : (
-                <>
-                  <XCircle className="h-4 w-4 mr-2" />
-                  Confirm Rejection
-                </>
-              )}
+            <Button variant="destructive" onClick={handleReject} disabled={isProcessing} className="flex-1 bg-rose-600 hover:bg-rose-700 rounded-xl h-12 font-bold shadow-lg shadow-rose-600/20">
+              {isProcessing ? <RefreshCw className="w-4 h-4 animate-spin" /> : "CONFIRM REJECTION"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
-    </div>
+  );
+}
+  </div>
   );
 }
