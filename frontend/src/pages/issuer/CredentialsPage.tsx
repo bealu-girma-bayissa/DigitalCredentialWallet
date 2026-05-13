@@ -61,7 +61,7 @@ export function IssuerCredentialsPage() {
 
   const filtered = Array.isArray(credentials) ? credentials.filter((c: any) => {
     const matchSearch = !search || 
-      c.id.toLowerCase().includes(search.toLowerCase()) || 
+      c.id?.toLowerCase().includes(search.toLowerCase()) || 
       c.credential_type?.toLowerCase().includes(search.toLowerCase()) ||
       c.holder_did?.toLowerCase().includes(search.toLowerCase());
     const matchStatus = filter === 'all' || c.status === filter;
@@ -267,7 +267,7 @@ export function IssuerCredentialsPage() {
                                  <p className="text-xl font-bold text-white group-hover:text-indigo-300 transition-colors tracking-tight leading-tight">{cred.credential_type_name || 'Standard Protocol Unit'}</p>
                                  <p className="text-[11px] font-black text-indigo-400/50 mt-1 uppercase tracking-widest flex items-center gap-2">
                                     <Lock size={10} />
-                                    {cred.id.slice(0, 16).toUpperCase()}
+                                    {cred.id?.slice(0, 16).toUpperCase() || 'N/A'}
                                  </p>
                               </div>
                            </div>
@@ -360,7 +360,7 @@ export function IssuerCredentialsPage() {
                       <div className={cn("p-8 rounded-[32px] border border-white/10 backdrop-blur-md shadow-inner space-y-4", getStatusConfig(selected.status).bg)}>
                          <div className="flex items-center justify-between">
                             <p className="text-[10px] font-black text-white/60 uppercase tracking-widest">Asset Integrity</p>
-                            <div className={cn("h-2 w-2 rounded-full animate-pulse", getStatusConfig(selected.status).color.replace('text-', 'bg-'))} />
+                            <div className={cn("h-2 w-2 rounded-full animate-pulse", getStatusConfig(selected?.status)?.color?.replace('text-', 'bg-'))} />
                          </div>
                          <p className="text-2xl font-bold flex items-center gap-3">
                             {selected.status.toUpperCase()}
@@ -415,7 +415,7 @@ export function IssuerCredentialsPage() {
                             {selected.credential_data && Object.entries(selected.credential_data).map(([k, v]) => (
                                <div key={k} className="flex justify-between items-end py-6 border-b border-white/5 last:border-0 group/item relative z-10">
                                   <div className="space-y-1">
-                                     <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest block">{k.replace('_', ' ')}</span>
+                                     <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest block">{k?.replace('_', ' ') || 'N/A'}</span>
                                      <span className="text-xl font-bold text-slate-200 group-hover/item:text-indigo-300 transition-colors tracking-tight">{String(v)}</span>
                                   </div>
                                   <div className="h-8 w-8 rounded-lg bg-white/5 flex items-center justify-center text-slate-700 opacity-0 group-hover/item:opacity-100 transition-all">

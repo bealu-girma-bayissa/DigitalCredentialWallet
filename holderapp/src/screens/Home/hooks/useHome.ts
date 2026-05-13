@@ -37,6 +37,17 @@ export function useHome() {
     );
 
     const activeCount = credentials.filter((c) => c.status === 'ACTIVE').length;
+    
+    // Identity Score Logic (0-100)
+    const calculateIdentityScore = () => {
+        let score = 60; // Base verified score for National ID
+        const uniqueTypes = new Set(credentials.map(c => c.type)).size;
+        score += (uniqueTypes * 10);
+        score += (activeCount * 5);
+        return Math.min(100, score);
+    };
+
+    const identityScore = calculateIdentityScore();
 
     return {
         credentials,
@@ -44,6 +55,7 @@ export function useHome() {
         recentActivities,
         isLoading,
         activeCount,
+        identityScore,
         finNumber,
         loadAll
     };

@@ -248,7 +248,7 @@ export const DashboardPage: React.FC = () => {
             {recentCredentials.length > 0 ? (
               recentCredentials.map((cred) => (
                 <div 
-                  key={cred.credential_id || cred.id}
+                  key={cred.credential_id || cred.id || idx}
                   className="relative group cursor-pointer"
                   onClick={() => navigate(`/holder/credentials/${cred.credential_id || cred.id}`)}
                 >
@@ -263,7 +263,7 @@ export const DashboardPage: React.FC = () => {
                         cred.status === 'active' ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-rose-500/10 text-rose-400 border-rose-500/20"
                       )}>
                         <span className={cn("h-1.5 w-1.5 rounded-full", cred.status === 'active' ? "bg-emerald-400 animate-pulse" : "bg-rose-400")} />
-                        {cred.status.toUpperCase()}
+                        {(cred.status || 'UNKNOWN').toUpperCase()}
                       </div>
                     </div>
                     <div className="space-y-2">
@@ -273,7 +273,7 @@ export const DashboardPage: React.FC = () => {
                     <div className="pt-8 border-t border-white/5 flex items-center justify-between text-[11px] font-black text-slate-500 uppercase tracking-widest">
                       <div className="flex items-center gap-2">
                          <Calendar className="w-3.5 h-3.5" />
-                         <span>{new Date(cred.issued_at).toLocaleDateString()}</span>
+                         <span>{cred.issued_at ? new Date(cred.issued_at).toLocaleDateString() : 'N/A'}</span>
                       </div>
                       <div className="h-10 w-10 rounded-full bg-indigo-500/10 flex items-center justify-center text-indigo-400 group-hover:bg-indigo-500 group-hover:text-white transition-all">
                         <ArrowRight size={18} />

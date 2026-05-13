@@ -72,14 +72,14 @@ export const CredentialsPage: React.FC = () => {
 
   const filteredCredentials = credentials.filter((credential) => {
     const matchesSearch =
-      credential.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (credential.type || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (credential.organization?.name || credential.issuer?.name || '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus =
       statusFilter === 'all' || credential.status === statusFilter;
 
     const matchesType =
-      typeFilter === 'all' || credential.type.toLowerCase().includes(typeFilter.toLowerCase());
+      typeFilter === 'all' || (credential.type || '').toLowerCase().includes(typeFilter.toLowerCase());
 
     return matchesSearch && matchesStatus && matchesType;
   });
@@ -199,7 +199,7 @@ export const CredentialsPage: React.FC = () => {
                      "font-black text-[10px] tracking-widest px-3 py-1 rounded-full border-0",
                      credential.status === 'active' ? "bg-emerald-500 text-white" : "bg-rose-500 text-white"
                    )}>
-                     {credential.status.toUpperCase()}
+                     {(credential.status || 'UNKNOWN').toUpperCase()}
                    </Badge>
                 </div>
 
@@ -217,7 +217,7 @@ export const CredentialsPage: React.FC = () => {
                   <div className="grid grid-cols-2 gap-6 pt-6 border-t border-slate-100 mt-auto">
                     <div className="space-y-1">
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Issued On</p>
-                      <p className="text-sm font-bold text-slate-700">{new Date(credential.issued_at).toLocaleDateString()}</p>
+                      <p className="text-sm font-bold text-slate-700">{credential.issued_at ? new Date(credential.issued_at).toLocaleDateString() : 'N/A'}</p>
                     </div>
                     <div className="space-y-1">
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Document ID</p>

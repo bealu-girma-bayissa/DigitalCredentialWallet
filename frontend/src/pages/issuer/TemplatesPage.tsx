@@ -72,7 +72,7 @@ export function IssuerTemplatesPage() {
   const [form, setForm] = useState({ name: '', description: '', credential_type_id: '', version: '1.0' });
   const [schema, setSchema] = useState<any>({ type: 'object', properties: {}, required: [] });
 
-  const filtered = templates?.filter((t: any) => !search || t.name.toLowerCase().includes(search.toLowerCase())) || [];
+  const filtered = templates?.filter((t: any) => !search || t.name?.toLowerCase().includes(search.toLowerCase())) || [];
 
   const handleToggle = async (t: any) => {
     try { 
@@ -291,7 +291,7 @@ export function IssuerTemplatesPage() {
                          <div className="flex items-center gap-3">
                             <Badge className="bg-indigo-600/20 text-indigo-400 border-0 px-3 py-0.5 text-[9px] font-black tracking-widest uppercase">Rev {t.version}.0</Badge>
                             <span className="h-1 w-1 rounded-full bg-slate-700" />
-                            <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Protocol ID: {t.id.slice(0, 8)}</p>
+                            <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Protocol ID: {t.id?.slice(0, 8) || 'N/A'}</p>
                          </div>
                       </div>
                       <p className="text-slate-400 font-medium leading-relaxed line-clamp-3 text-sm">

@@ -27,7 +27,8 @@ import {
   Eye,
   Key,
   ShieldAlert,
-  Verified
+  Verified,
+  Calendar
 } from 'lucide-react';
 import { cn } from '@/shared/utils/cn';
 
@@ -198,7 +199,7 @@ export const ShareLinkPage: React.FC = () => {
                     GENERATED
                   </p>
                   <p className="text-lg font-bold text-white">
-                    {new Date(verificationRequest.created_at).toLocaleDateString()}
+                    {verificationRequest.created_at ? new Date(verificationRequest.created_at).toLocaleDateString() : 'N/A'}
                   </p>
                 </div>
                 <div className="p-6 bg-white/5 rounded-3xl border border-white/5 space-y-2">
@@ -207,7 +208,7 @@ export const ShareLinkPage: React.FC = () => {
                     EXPIRES
                   </p>
                   <p className="text-lg font-bold text-white">
-                    {new Date(verificationRequest.expires_at).toLocaleDateString()}
+                    {verificationRequest.expires_at ? new Date(verificationRequest.expires_at).toLocaleDateString() : 'N/A'}
                   </p>
                 </div>
               </div>
@@ -301,6 +302,3 @@ export const ShareLinkPage: React.FC = () => {
   );
 };
 
-// Sub-components missing imports fix
-const Calendar = (props: any) => <History {...props} />;
-const History = (props: any) => <Clock {...props} />;

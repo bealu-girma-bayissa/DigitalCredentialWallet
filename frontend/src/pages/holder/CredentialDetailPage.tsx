@@ -131,6 +131,35 @@ export const CredentialDetailPage: React.FC = () => {
     fetchAccessRecords();
   }, [credentialId]);
 
+  const handleCloseShareDialog = () => {
+    setShareDialogOpen(false);
+    setShareStep('fields');
+    setGeneratedShare(null);
+  };
+
+  const handleCopyCode = () => {
+    if (generatedShare?.shortCode) {
+      navigator.clipboard.writeText(generatedShare.shortCode);
+      toast({ title: 'Copied', description: 'Access code copied to clipboard' });
+    }
+  };
+
+  const handleCopyLink = () => {
+    if (generatedShare?.url) {
+      navigator.clipboard.writeText(generatedShare.url);
+      toast({ title: 'Copied', description: 'Access link copied to clipboard' });
+    }
+  };
+
+  const handleDownloadShareQR = () => {
+    if (generatedShare?.qr_data_url) {
+      const link = document.createElement('a');
+      link.href = generatedShare.qr_data_url;
+      link.download = `share-${generatedShare.shortCode}.png`;
+      link.click();
+    }
+  };
+
   const handleCopyCredentialId = () => {
     if (credential?.id) {
       navigator.clipboard.writeText(credential.id);
@@ -177,7 +206,7 @@ export const CredentialDetailPage: React.FC = () => {
 
       const baseUrl = window.location.origin;
       const shareLink = `${baseUrl}/verify/p/${presentation.id}`;
-      const shortCode = presentation.id.split('-').pop() || presentation.id.substring(0, 8);
+      const shortCode = presentation.id?.split('-').pop() || presentation.id?.substring(0, 8) || 'SHARE';
       const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(shareLink)}`;
 
       setGeneratedShare({
@@ -387,7 +416,7 @@ export const CredentialDetailPage: React.FC = () => {
                <div className="bg-slate-50 p-6 flex items-center justify-between border-t border-slate-100">
                   <div className="flex items-center gap-3">
                     <Key className="text-slate-400" size={16} />
-                    <code className="text-[10px] font-bold text-slate-500 font-mono tracking-tighter">DID:IDN:{credential.id.substring(0, 32)}...</code>
+                    <code className="text-[10px] font-bold text-slate-500 font-mono tracking-tighter">DID:IDN:{credential.id?.substring(0, 32) || 'N/A'}...</code>
                   </div>
                   <Button variant="ghost" size="sm" onClick={handleCopyCredentialId} className="h-8 px-4 rounded-full text-indigo-600 font-bold text-[10px] uppercase tracking-widest">
                     Copy Metadata

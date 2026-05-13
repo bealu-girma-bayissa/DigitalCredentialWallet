@@ -14,6 +14,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import * as Haptics from 'expo-haptics';
 
 import { appTheme, normalize } from '@/src/constants/design';
 import { Button, ProgressIndicator } from '../../../components/common';
@@ -35,9 +36,12 @@ export default function SignupScreen() {
     handlePhoneVerification,
     isLoading,
     errors,
-    setErrors,
     goBackToNationalId,
     goBackToOtp,
+    handleNationalIdChange,
+    resendTimer,
+    canResend,
+    handleResendOTP,
   } = useSignup();
 
   // Refs for all input fields
@@ -101,16 +105,13 @@ export default function SignupScreen() {
           <TextInput
             ref={nationalIdRef}
             style={styles.input}
-            placeholder="Enter 12-digit National ID"
+            placeholder="000-000-000-000"
             placeholderTextColor="rgba(255,255,255,0.3)"
             keyboardType="numeric"
-            maxLength={12}
+            maxLength={15}
             autoFocus
             value={nationalId}
-            onChangeText={(v) => {
-              setNationalId(v);
-              setErrors((prev) => ({ ...prev, nationalId: undefined }));
-            }}
+            onChangeText={handleNationalIdChange}
             onFocus={() => setFieldFocus('nationalId', true)}
             onBlur={() => setFieldFocus('nationalId', false)}
             editable={!isLoading}
@@ -125,7 +126,10 @@ export default function SignupScreen() {
 
       <Button
         title="Request Verification Code"
-        onPress={handleRequestOTP}
+        onPress={() => {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          handleRequestOTP();
+        }}
         loading={isLoading}
         variant="primary"
         fullWidth
@@ -174,15 +178,31 @@ export default function SignupScreen() {
         {errors.otp && <Text style={styles.errorText}>{errors.otp}</Text>}
         
         {maskedPhone && (
-          <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12, marginTop: 8 }}>
-            Code sent to {maskedPhone}
-          </Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
+            <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>
+              Code sent to {maskedPhone}
+            </Text>
+            {resendTimer > 0 ? (
+              <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>
+                Resend in {resendTimer}s
+              </Text>
+            ) : (
+              <TouchableOpacity onPress={handleResendOTP}>
+                <Text style={{ color: appTheme.colors.accent, fontSize: 12, fontWeight: 'bold' }}>
+                  Resend Code
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
         )}
       </View>
 
       <Button
         title="Complete Registration"
-        onPress={handleRegister}
+        onPress={() => {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          handleRegister();
+        }}
         loading={isLoading}
         variant="primary"
         fullWidth

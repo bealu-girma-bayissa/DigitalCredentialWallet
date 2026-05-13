@@ -172,12 +172,12 @@ export const IssuerSettingsPage: React.FC = () => {
 
               {/* Quick Telemetry Cards */}
               <div className="flex-shrink-0 grid grid-cols-2 gap-4">
-                 {[
-                   { label: 'Infrastructure ID', val: organization.id.slice(0, 8), icon: Fingerprint, color: 'indigo' },
-                   { label: 'Entity Type', val: organization.organization_type, icon: Briefcase, color: 'emerald' },
-                   { label: 'Authorized Since', val: new Date(organization.created_at).toLocaleDateString(), icon: Clock, color: 'cyan' },
-                   { label: 'Compliance Status', val: 'Verified', icon: BadgeCheck, color: 'purple' },
-                 ].map((stat, i) => (
+                  {[
+                    { label: 'Infrastructure ID', val: organization.id?.slice(0, 8) || 'N/A', icon: Fingerprint, color: 'indigo' },
+                    { label: 'Entity Type', val: organization.organization_type || 'N/A', icon: Briefcase, color: 'emerald' },
+                    { label: 'Authorized Since', val: organization.created_at ? new Date(organization.created_at).toLocaleDateString() : 'N/A', icon: Clock, color: 'cyan' },
+                    { label: 'Compliance Status', val: 'Verified', icon: BadgeCheck, color: 'purple' },
+                  ].map((stat, i) => (
                    <div key={i} className="bg-slate-800/30 p-6 rounded-[32px] border border-white/5 backdrop-blur-xl shadow-inner min-w-[160px] space-y-1">
                      <stat.icon className={cn("w-5 h-5 mb-1", 
                        stat.color === 'indigo' ? 'text-indigo-400' : 
@@ -221,10 +221,10 @@ export const IssuerSettingsPage: React.FC = () => {
                   <CardContent className="p-12 space-y-12">
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         {[
-                          { label: 'Legal Entity Type', val: organization.organization_type, icon: Briefcase, color: 'indigo' },
+                          { label: 'Legal Entity Type', val: organization.organization_type || 'N/A', icon: Briefcase, color: 'indigo' },
                           { label: 'Registration Number', val: organization.registration_number || 'NOT_ON_RECORD', icon: FileText, color: 'cyan' },
-                          { label: 'Ecosystem Status', val: organization.status.replace('_', ' '), icon: Activity, color: 'emerald' },
-                          { label: 'Genesis Date', val: new Date(organization.created_at).toLocaleDateString(), icon: Clock, color: 'purple' },
+                          { label: 'Ecosystem Status', val: organization.status?.replace('_', ' ') || 'N/A', icon: Activity, color: 'emerald' },
+                          { label: 'Genesis Date', val: organization.created_at ? new Date(organization.created_at).toLocaleDateString() : 'N/A', icon: Clock, color: 'purple' },
                         ].map((item, i) => (
                           <div key={i} className="p-8 rounded-[40px] bg-slate-950 border border-white/5 shadow-inner space-y-3 group/item hover:border-indigo-500/30 transition-all">
                              <div className={cn("p-3 rounded-2xl w-fit", 

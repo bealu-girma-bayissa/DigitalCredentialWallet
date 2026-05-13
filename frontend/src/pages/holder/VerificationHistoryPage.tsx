@@ -138,7 +138,7 @@ export const VerificationHistoryPage: React.FC = () => {
                       <div className="flex-1">
                         <CardTitle className="text-base flex items-center gap-2 text-slate-900">
                           <AlertCircle className="w-4 h-4 text-indigo-600" />
-                          {request.organization_name || 'Unknown Organization'}
+                          {request.organization_name || 'Authority Node'}
                         </CardTitle>
                         <p className="text-sm text-slate-600 mt-1">
                           Credential Request
@@ -172,7 +172,7 @@ export const VerificationHistoryPage: React.FC = () => {
                     <div className="space-y-2 text-sm text-slate-600 border-t pt-3">
                       <div className="flex justify-between">
                         <span className="font-medium">Requested:</span>
-                        <span>{new Date(request.created_at).toLocaleDateString()}</span>
+                        <span>{request.created_at ? new Date(request.created_at).toLocaleDateString() : 'N/A'}</span>
                       </div>
                       {request.expires_at && (
                         <div className="flex justify-between">
@@ -294,7 +294,7 @@ export const VerificationHistoryPage: React.FC = () => {
                               </p>
                             )}
                             <p className="text-xs text-slate-500 mt-2">
-                              {new Date(entry.verifiedAt).toLocaleDateString()} at {new Date(entry.verifiedAt).toLocaleTimeString()}
+                              {entry.verifiedAt ? `${new Date(entry.verifiedAt).toLocaleDateString()} at ${new Date(entry.verifiedAt).toLocaleTimeString()}` : 'N/A'}
                             </p>
                           </div>
                         </div>

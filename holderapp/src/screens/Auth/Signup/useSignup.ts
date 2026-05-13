@@ -37,6 +37,40 @@ export function useSignup() {
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [accountRecoveryMode, setAccountRecoveryMode] = useState(false);
+  const [resendTimer, setResendTimer] = useState(0);
+  const [canResend, setCanResend] = useState(false);
+
+  // Auto-format National ID (XXX-XXX-XXX-XXX)
+  const formatNationalId = (text: string) => {
+    const cleaned = text.replace(/\D/g, '');
+    let formatted = cleaned;
+    if (cleaned.length > 3) formatted = `${cleaned.slice(0, 3)}-${cleaned.slice(3)}`;
+    if (cleaned.length > 6) formatted = `${formatted.slice(0, 7)}-${cleaned.slice(6)}`;
+    if (cleaned.length > 9) formatted = `${formatted.slice(0, 11)}-${cleaned.slice(9)}`;
+    return formatted.slice(0, 15); // 12 digits + 3 dashes
+  };
+
+  const handleNationalIdChange = (text: string) => {
+    const formatted = formatNationalId(text);
+    setNationalId(formatted);
+    setErrors((prev) => ({ ...prev, nationalId: undefined }));
+  };
+
+  // Timer for resend OTP
+  const startResendTimer = () => {
+    setResendTimer(60);
+    setCanResend(false);
+    const interval = setInterval(() => {
+      setResendTimer((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          setCanResend(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
 
    // Step 1: Request OTP
    const handleRequestOTP = async (): Promise<void> => {
@@ -74,6 +108,7 @@ export function useSignup() {
          // New registration flow: go to OTP entry
          setStep('otp');
          setAccountRecoveryMode(false);
+         startResendTimer();
          Alert.alert('OTP Sent', `Verification code sent to ${response.maskedPhone}`);
        }
      } catch (error) {
@@ -234,5 +269,9 @@ export function useSignup() {
     setErrors,
     goBackToNationalId,
     goBackToOtp,
+    handleNationalIdChange,
+    resendTimer,
+    canResend,
+    handleResendOTP: handleRequestOTP,
   };
 }

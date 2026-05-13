@@ -61,7 +61,7 @@ export function IssuerRequestsPage() {
 
   const filtered = requests?.filter((r: any) => {
     const matchSearch = !search || 
-      r.id.toLowerCase().includes(search.toLowerCase()) || 
+      r.id?.toLowerCase().includes(search.toLowerCase()) || 
       r.holder_name?.toLowerCase().includes(search.toLowerCase()) ||
       r.credential_type_name?.toLowerCase().includes(search.toLowerCase());
     const matchStatus = filter === 'all' || r.status === filter;
@@ -265,7 +265,7 @@ export function IssuerRequestsPage() {
                                 </p>
                                 <div className="flex items-center gap-3 text-sm font-bold text-slate-500 bg-slate-950 px-4 py-1.5 rounded-2xl border border-white/5">
                                    <Lock className="w-4 h-4 text-slate-600" />
-                                   ID: <span className="text-slate-300 font-mono">{r.id.slice(0, 12)}</span>
+                                   ID: <span className="text-slate-300 font-mono">{r.id?.slice(0, 12) || 'N/A'}</span>
                                 </div>
                                 <div className="flex items-center gap-3 text-sm font-bold text-slate-500">
                                    <Calendar className="w-4 h-4 text-slate-600" />
@@ -342,7 +342,7 @@ export function IssuerRequestsPage() {
                       <div className="p-8 bg-white/5 rounded-[32px] border border-white/10 backdrop-blur-md shadow-inner space-y-4">
                          <div className="flex items-center justify-between">
                             <p className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Protocol State</p>
-                            <div className={cn("h-2 w-2 rounded-full animate-pulse", getStatusConfig(selected.status).color.replace('text-', 'bg-'))} />
+                            <div className={cn("h-2 w-2 rounded-full animate-pulse", getStatusConfig(selected?.status)?.color?.replace('text-', 'bg-'))} />
                          </div>
                          <p className="text-2xl font-bold flex items-center gap-3">
                             {getStatusConfig(selected.status).label}
@@ -375,7 +375,7 @@ export function IssuerRequestsPage() {
                                   <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-10 transition-opacity">
                                      <Fingerprint size={40} className="text-indigo-400" />
                                   </div>
-                                  <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">{key.replace('_', ' ')}</span>
+                                  <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">{key?.replace('_', ' ') || 'N/A'}</span>
                                   <p className="text-lg font-bold text-slate-200 break-words leading-tight">{String(value)}</p>
                                </div>
                             ))}
@@ -394,7 +394,7 @@ export function IssuerRequestsPage() {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                {Object.entries(selected.additional_claims).map(([key, value]: [string, any]) => (
                                   <div key={key} className="p-6 bg-slate-950 border border-white/5 rounded-3xl shadow-inner relative group/meta">
-                                     <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest block mb-2">{key.replace('_', ' ')}</span>
+                                     <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest block mb-2">{key?.replace('_', ' ') || 'N/A'}</span>
                                      <p className="text-lg font-bold text-slate-300 break-words leading-tight">{String(value)}</p>
                                      <div className="absolute bottom-4 right-4 opacity-0 group-hover/meta:opacity-20 transition-opacity">
                                         <Database size={20} />

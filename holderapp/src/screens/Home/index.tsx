@@ -25,6 +25,7 @@ import { styles } from './styles';
          recentActivities,
          isLoading,
          activeCount,
+         identityScore,
          finNumber,
          loadAll,
      } = useHome();
@@ -85,11 +86,11 @@ import { styles } from './styles';
 
                         <View style={localStyles.statsRow}>
                             <StatCard 
-                                label="Total" 
-                                value={credentials.length} 
-                                iconName="layers" 
-                                iconColor={theme.colors.text} 
-                                bgColor={theme.colors.surfaceSubtle} 
+                                label="Identity Trust" 
+                                value={`${identityScore}%`} 
+                                iconName="shield-half" 
+                                iconColor={identityScore > 80 ? theme.colors.success : theme.colors.info} 
+                                bgColor={identityScore > 80 ? theme.colors.successSoft : theme.colors.surfaceSubtle} 
                             />
                             <StatCard 
                                 label="Active" 

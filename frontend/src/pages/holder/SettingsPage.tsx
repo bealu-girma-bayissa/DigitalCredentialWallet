@@ -74,6 +74,21 @@ export const SettingsPage: React.FC = () => {
     autoShareEnabled: settings?.autoShareEnabled || false,
   });
 
+  // Sync forms when settings load
+  React.useEffect(() => {
+    if (settings) {
+      setNotificationForm({
+        emailNotifications: settings.emailNotifications || false,
+        pushNotifications: settings.pushNotifications || false,
+        notificationsEnabled: settings.notificationsEnabled || false,
+      });
+      setPrivacyForm({
+        privacyLevel: (settings.privacyLevel as 'public' | 'private' | 'restricted') || 'private',
+        autoShareEnabled: settings.autoShareEnabled || false,
+      });
+    }
+  }, [settings]);
+
   const [showFullDID, setShowFullDID] = useState(false);
 
   const handleCopyToClipboard = (text: string, label: string) => {

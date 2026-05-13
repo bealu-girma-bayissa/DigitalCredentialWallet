@@ -258,11 +258,11 @@ export function IssuerIssuancePage() {
                           <FileText className="w-8 h-8 relative z-10" />
                        </div>
                        <div className="flex-1">
-                          <h3 className={cn("font-bold text-xl leading-tight group-hover:text-indigo-200 transition-colors", selectedTemplate?.id === template.id ? "text-white" : "text-slate-200")}>{template.name}</h3>
+                          <h3 className={cn("font-bold text-xl leading-tight group-hover:text-indigo-200 transition-colors", selectedTemplate?.id === template.id ? "text-white" : "text-slate-200")}>{template.name || 'Untitled Blueprint'}</h3>
                           <div className="flex items-center gap-2 mt-1">
                              <div className={cn("h-1.5 w-1.5 rounded-full animate-pulse", selectedTemplate?.id === template.id ? "bg-indigo-300" : "bg-emerald-500")} />
                              <p className={cn("text-[9px] font-black uppercase tracking-widest", selectedTemplate?.id === template.id ? "text-indigo-200" : "text-slate-500")}>
-                                NODE: {template.id.slice(0, 8).toUpperCase()}
+                                NODE: {template.id?.slice(0, 8).toUpperCase() || 'N/A'}
                              </p>
                           </div>
                        </div>

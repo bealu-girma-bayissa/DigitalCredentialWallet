@@ -6,9 +6,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState, useEffect } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View, Image, Dimensions } from 'react-native';
+import * as Haptics from 'expo-haptics';
 
 import { appTheme, normalize } from '@/src/constants/design';
-import { FadeInSection, ScreenBackground } from '../../../components/common';
+import { Button, FadeInSection, ScreenBackground } from '../../../components/common';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useAppTheme } from '../../../hooks/useAppTheme';
 
@@ -25,12 +26,25 @@ export default function PINSetupScreen() {
   const [confirmPin, setConfirmPin] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showBiometricSetup, setShowBiometricSetup] = useState(false);
+  const [isBiometricAvailable, setIsBiometricAvailable] = useState(false);
+  const [biometricType, setBiometricType] = useState<string | null>(null);
+
+  useEffect(() => {
+    const checkBiometrics = async () => {
+      const { biometricAvailable, biometricType } = useAuth(); // This might not work if I don't destructure properly
+    };
+    // Use values from context
+  }, []);
+
+  const { biometricAvailable, biometricType: type } = useAuth();
 
   const currentPin = step === 'create' ? pin : confirmPin;
   const setCurrentPin = step === 'create' ? setPin : setConfirmPin;
 
   const handleNumberPress = (num: string) => {
     if (currentPin.length < PIN_LENGTH && !isLoading) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       const newPinValue = currentPin + num;
       setCurrentPin(newPinValue);
       setError('');
@@ -51,6 +65,7 @@ export default function PINSetupScreen() {
 
   const handleBackspace = () => {
     if (!isLoading) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       setCurrentPin(currentPin.slice(0, -1));
       setError('');
     }
@@ -58,6 +73,7 @@ export default function PINSetupScreen() {
 
   const handleSetupSubmit = async (finalPin: string) => {
     if (finalPin !== pin) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setError('PINs do not match. Please try again.');
       // Keep confirmPin for a moment so dots show error, then reset
       setTimeout(() => {
@@ -70,18 +86,43 @@ export default function PINSetupScreen() {
 
     setIsLoading(true);
     try {
-      await setupLocalAuth(finalPin);
-      Alert.alert(
-        'Success!',
-        'Your vault is now secured with a PIN.',
-        [{ text: 'Continue', onPress: () => router.replace('/(tabs)') }]
-      );
+      // Don't call setupLocalAuth yet if we want to show biometric step first
+      // Or call it with biometric false, then update later.
+      // Better: Store the pin, show biometric step, then call setupLocalAuth with both.
+      if (biometricAvailable) {
+        setShowBiometricSetup(true);
+      } else {
+        await setupLocalAuth(finalPin, false);
+        Alert.alert(
+          'Success!',
+          'Your vault is now secured with a PIN.',
+          [{ text: 'Continue', onPress: () => router.replace('/(tabs)') }]
+        );
+      }
     } catch (error) {
       console.error('[PINSetup] Error:', error);
       setError('Failed to setup PIN. Please try again.');
       setPin('');
       setConfirmPin('');
       setStep('create');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleBiometricToggle = async (enable: boolean) => {
+    setIsLoading(true);
+    try {
+      await setupLocalAuth(pin, enable);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      Alert.alert(
+        'Setup Complete!',
+        `Your vault is now secured with a PIN and ${enable ? biometricType : 'no biometric'}.`,
+        [{ text: 'Enter Vault', onPress: () => router.replace('/(tabs)') }]
+      );
+    } catch (error) {
+      console.error('[PINSetup] Biometric setup error:', error);
+      setError('Failed to complete setup. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -180,37 +221,78 @@ export default function PINSetupScreen() {
   return (
     <ScreenBackground>
       <View style={styles.content}>
-        <FadeInSection style={{ alignItems: 'center' }}>
-            <View style={[styles.logoOuter, theme.shadows.premium, { backgroundColor: theme.colors.surface }]}>
-                <View style={[styles.logoInner, { backgroundColor: theme.colors.primarySoft }]}>
-                    <Image source={require('../../../../assets/images/icon.png')} style={styles.logoImage} resizeMode="contain" />
+        {showBiometricSetup ? (
+          <FadeInSection style={{ alignItems: 'center', width: '100%', paddingHorizontal: normalize(20) }}>
+             <View style={[styles.biometricCard, { backgroundColor: theme.colors.surface }]}>
+                <View style={[styles.biometricIconWrapper, { backgroundColor: theme.colors.primarySoft }]}>
+                   <Ionicons 
+                    name={biometricType?.toLowerCase().includes('face') ? 'scan' : 'finger-print'} 
+                    size={normalize(50)} 
+                    color={theme.colors.text} 
+                   />
                 </View>
-            </View>
-            
-            <Text style={[styles.title, { color: theme.colors.text }]}>
-                {step === 'create' ? 'Create Your PIN' : 'Confirm Your PIN'}
-            </Text>
-            <Text style={[styles.subtitle, { color: theme.colors.textSubtle }]}>
-                {step === 'create' ? 'SECURE YOUR VAULT WITH A 6-DIGIT PIN' : 'ENTER YOUR PIN AGAIN TO CONFIRM'}
-            </Text>
-            
-            {renderPinDots()}
-            {error ? <Text style={styles.errorText}>{error}</Text> : null}
-        </FadeInSection>
-
-        <FadeInSection delay={100} style={{ alignItems: 'center' }}>
-            {renderKeypad()}
-
-            <TouchableOpacity 
-                onPress={() => step === 'confirm' ? setStep('create') : router.back()} 
-                activeOpacity={0.7}
-                style={{ marginTop: normalize(20) }}
-            >
-                <Text style={styles.actionLinkText}>
-                    {step === 'confirm' ? 'GO BACK TO CREATE' : 'CANCEL SETUP'}
+                <Text style={[styles.title, { color: theme.colors.text, marginTop: normalize(20) }]}>
+                    Enable {biometricType}
                 </Text>
-            </TouchableOpacity>
-        </FadeInSection>
+                <Text style={[styles.subtitle, { color: theme.colors.textSubtle, marginBottom: normalize(32) }]}>
+                    USE YOUR {biometricType?.toUpperCase()} FOR QUICK AND SECURE ACCESS TO YOUR IDENTITY VAULT.
+                </Text>
+                
+                <Button 
+                    title={`Enable ${biometricType}`}
+                    onPress={() => handleBiometricToggle(true)}
+                    loading={isLoading}
+                    variant="primary"
+                    fullWidth
+                    size="lg"
+                />
+                
+                <TouchableOpacity 
+                    onPress={() => handleBiometricToggle(false)}
+                    style={{ marginTop: normalize(20) }}
+                    disabled={isLoading}
+                >
+                    <Text style={[styles.actionLinkText, { color: theme.colors.textMuted }]}>
+                        SKIP FOR NOW
+                    </Text>
+                </TouchableOpacity>
+             </View>
+          </FadeInSection>
+        ) : (
+          <>
+            <FadeInSection style={{ alignItems: 'center' }}>
+                <View style={[styles.logoOuter, theme.shadows.premium, { backgroundColor: theme.colors.surface }]}>
+                    <View style={[styles.logoInner, { backgroundColor: theme.colors.primarySoft }]}>
+                        <Image source={require('../../../../assets/images/icon.png')} style={styles.logoImage} resizeMode="contain" />
+                    </View>
+                </View>
+                
+                <Text style={[styles.title, { color: theme.colors.text }]}>
+                    {step === 'create' ? 'Create Your PIN' : 'Confirm Your PIN'}
+                </Text>
+                <Text style={[styles.subtitle, { color: theme.colors.textSubtle }]}>
+                    {step === 'create' ? 'SECURE YOUR VAULT WITH A 6-DIGIT PIN' : 'ENTER YOUR PIN AGAIN TO CONFIRM'}
+                </Text>
+                
+                {renderPinDots()}
+                {error ? <Text style={styles.errorText}>{error}</Text> : null}
+            </FadeInSection>
+    
+            <FadeInSection delay={100} style={{ alignItems: 'center' }}>
+                {renderKeypad()}
+    
+                <TouchableOpacity 
+                    onPress={() => step === 'confirm' ? setStep('create') : router.back()} 
+                    activeOpacity={0.7}
+                    style={{ marginTop: normalize(20) }}
+                >
+                    <Text style={styles.actionLinkText}>
+                        {step === 'confirm' ? 'GO BACK TO CREATE' : 'CANCEL SETUP'}
+                    </Text>
+                </TouchableOpacity>
+            </FadeInSection>
+          </>
+        )}
       </View>
 
       <View style={styles.footer}>
@@ -335,5 +417,21 @@ const styles = StyleSheet.create({
     fontSize: normalize(10),
     fontWeight: '700',
     letterSpacing: 1,
-  }
+  },
+  biometricCard: {
+    width: '100%',
+    padding: normalize(32),
+    borderRadius: normalize(32),
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  biometricIconWrapper: {
+    width: normalize(100),
+    height: normalize(100),
+    borderRadius: normalize(50),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: normalize(16),
+  },
 });

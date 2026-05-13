@@ -82,7 +82,7 @@ export function IssuerCredentialTypesPage() {
     organizationsApi.listOrganizationTypes().then(setOrgTypes).catch(console.error);
   }, []);
 
-  const filtered = credentialTypes?.filter((t: any) => !search || t.name.toLowerCase().includes(search.toLowerCase())) || [];
+  const filtered = credentialTypes?.filter((t: any) => !search || t.name?.toLowerCase().includes(search.toLowerCase())) || [];
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this type? This action is irreversible.')) return;
@@ -269,8 +269,8 @@ export function IssuerCredentialTypesPage() {
                              <FileText className="w-7 h-7 text-indigo-400" />
                           </div>
                           <div>
-                             <h3 className="text-2xl font-bold text-white group-hover:text-indigo-300 transition-colors">{t.name}</h3>
-                             <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mt-1">Schema Identifier: {t.id.slice(0, 8)}</p>
+                             <h3 className="text-2xl font-bold text-white group-hover:text-indigo-300 transition-colors">{t.name || 'Untitled Blueprint'}</h3>
+                             <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mt-1">Schema Identifier: {t.id?.slice(0, 8) || 'N/A'}</p>
                           </div>
                        </div>
                        
