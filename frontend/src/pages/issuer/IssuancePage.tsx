@@ -39,7 +39,12 @@ import {
   Fingerprint,
   Lock,
   ArrowUpRight,
-  Settings
+  Settings,
+  Layers,
+  Activity,
+  ShieldAlert,
+  ArrowRightCircle,
+  LucideIcon
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { CredentialTemplate as IssuanceTemplate, IssuanceFormData, BulkIssuanceFormData } from '@/modules/issuer/features/issuance';
@@ -86,7 +91,7 @@ export function IssuerIssuancePage() {
 
   const handleSingleIssue = async (data: IssuanceFormData) => {
     if (!selectedTemplate) {
-      toast.error('Please select a template');
+      toast.error('Please select an architectural blueprint');
       return;
     }
     try {
@@ -95,23 +100,23 @@ export function IssuerIssuancePage() {
         field_values: data.fieldValues,
         expiry_days: data.expiryDays,
       });
-      toast.success(`Asset Minted for ${data.holderEmail}`);
+      toast.success(`Asset successfully minted for ${data.holderEmail}`);
     } catch (error) {
-      toast.error('Issuance Event Failed');
+      toast.error('Minting sequence failed');
     }
   };
 
   const handleBulkValidate = async (csvFile: File) => {
     if (!selectedTemplate) {
-      toast.error('Please select a template');
-      throw new Error('No template selected');
+      toast.error('Please select an architectural blueprint');
+      throw new Error('No blueprint selected');
     }
     return await actions.validateBulkCsv(selectedTemplate.id, csvFile);
   };
 
   const handleBulkIssue = async (data: BulkIssuanceFormData) => {
     if (!selectedTemplate) {
-      toast.error('Please select a template');
+      toast.error('Please select an architectural blueprint');
       return;
     }
     try {
@@ -119,9 +124,9 @@ export function IssuerIssuancePage() {
         csv_file: data.csvFile,
         expiry_days: data.expiryDays,
       });
-      toast.success(`Batch Process Complete: ${result.success} Minted`);
+      toast.success(`Batch Process Complete: ${result.success} assets minted`);
     } catch (error) {
-      toast.error('Bulk Processing Failed');
+      toast.error('Bulk minting sequence failure');
     }
   };
 
@@ -144,176 +149,207 @@ export function IssuerIssuancePage() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
       
-      {/* Minting Terminal HUD Header */}
+      {/* Minting Terminal Header HUD */}
       <div className="relative group">
-        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 pointer-events-none" />
+        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
         
         <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
           <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
              <Zap size={400} className="text-indigo-400" />
           </div>
           
-          <div className="max-w-[1500px] mx-auto relative z-10">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-16">
-              <div className="space-y-8 max-w-3xl">
-                <div className="flex items-center gap-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
-                    <Cpu className="w-4 h-4 text-indigo-400" />
-                    <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Minting Terminal v9.0</span>
-                  </div>
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                    <span className="text-[10px] font-black text-emerald-300 uppercase tracking-widest">Signed & Verified</span>
-                  </div>
+          <div className="max-w-[1500px] mx-auto relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-16">
+            <div className="space-y-10 max-w-3xl flex-1">
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
+                  <Terminal className="w-4 h-4 text-indigo-400" />
+                  <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Minting Terminal Active</span>
                 </div>
-
-                <div className="space-y-4">
-                  <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
-                    Minting <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-300 to-purple-400">Terminal.</span>
-                  </h1>
-                  <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
-                    Transform organizational data into secure, cryptographically signed digital assets. 
-                    Support for precision manual entry and high-velocity batch processing.
-                  </p>
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  <span className="text-[10px] font-black text-emerald-300 uppercase tracking-widest">Signed & Verified</span>
                 </div>
               </div>
 
-              {/* Real-time Telemetry */}
-              <div className="flex-shrink-0 grid grid-cols-2 gap-4">
-                {[
-                  { label: 'Total Minted', val: state.stats?.total_issued || 0, icon: Box, color: 'indigo' },
-                  { label: 'Active Vaults', val: state.stats?.active || 0, icon: Database, color: 'emerald' },
-                  { label: 'System Velocity', val: state.performanceMetrics?.avg_per_day || 0, icon: TrendingUp, color: 'cyan' },
-                  { label: 'Revoked Assets', val: state.stats?.revoked || 0, icon: AlertCircle, color: 'rose' },
-                ].map((stat, i) => (
-                  <div key={i} className="bg-slate-800/30 p-6 rounded-[32px] border border-white/5 backdrop-blur-xl shadow-inner min-w-[160px] space-y-1">
-                    <stat.icon className={cn("w-5 h-5 mb-1", 
-                      stat.color === 'indigo' ? 'text-indigo-400' : 
-                      stat.color === 'emerald' ? 'text-emerald-400' : 
-                      stat.color === 'cyan' ? 'text-cyan-400' : 'text-rose-400'
-                    )} />
-                    <p className="text-2xl font-black text-white">{stat.val}</p>
-                    <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest leading-none">{stat.label}</p>
-                  </div>
-                ))}
+              <div className="space-y-6">
+                <h1 className="text-5xl lg:text-8xl font-bold text-white tracking-tight leading-[1.1]">
+                  Minting <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-200 to-purple-400">Terminal.</span>
+                </h1>
+                <p className="text-slate-400 text-xl lg:text-2xl font-medium leading-relaxed max-w-3xl">
+                  Transform organizational data into secure, cryptographically signed digital assets. 
+                  High-velocity orchestration for individual and batch issuance.
+                </p>
               </div>
+
+              <div className="flex items-center gap-8 pt-4">
+                 <div className="flex flex-col">
+                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Authorized Issuer</span>
+                    <span className="text-xl font-bold text-white tracking-tight">University Authority Node</span>
+                 </div>
+                 <div className="h-10 w-px bg-white/10" />
+                 <div className="flex flex-col">
+                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sync Priority</span>
+                    <span className="text-xl font-bold text-indigo-400 tracking-tight">Ultra High</span>
+                 </div>
+              </div>
+            </div>
+
+            {/* Real-time Telemetry Ribbon */}
+            <div className="flex-shrink-0 grid grid-cols-2 gap-6">
+              {[
+                { label: 'Total Minted', val: state.stats?.total_issued || 0, icon: Box, color: 'indigo' },
+                { label: 'Active Vaults', val: state.stats?.active || 0, icon: Database, color: 'emerald' },
+                { label: 'System Velocity', val: state.performanceMetrics?.avg_per_day || 0, icon: TrendingUp, color: 'cyan' },
+                { label: 'Revoked Nodes', val: state.stats?.revoked || 0, icon: AlertCircle, color: 'rose' },
+              ].map((stat, i) => (
+                <div key={i} className="bg-slate-950/40 p-10 rounded-[48px] border border-white/5 backdrop-blur-3xl shadow-inner min-w-[200px] space-y-4 group/stat relative overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover/stat:opacity-100 transition-opacity" />
+                  <stat.icon className={cn("w-8 h-8 mb-1 transition-transform group-hover/stat:scale-110", 
+                    stat.color === 'indigo' ? 'text-indigo-400' : 
+                    stat.color === 'emerald' ? 'text-emerald-400' : 
+                    stat.color === 'cyan' ? 'text-cyan-400' : 'text-rose-400'
+                  )} />
+                  <div>
+                     <p className="text-4xl font-black text-white tracking-tighter">{stat.val}</p>
+                     <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest leading-none mt-1">{stat.label}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </div>
 
       <div className="max-w-[1500px] mx-auto px-10 lg:px-16">
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-12">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-16">
           
-          {/* Blueprint Repository Sidebar */}
-          <div className="xl:col-span-4 space-y-8">
+          {/* Blueprint Repository HUD */}
+          <div className="xl:col-span-4 space-y-10">
             <div className="flex items-center justify-between px-2">
                <div className="space-y-1">
-                  <h2 className="text-xl font-bold text-white tracking-tight">Blueprint Repository</h2>
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Select architecture for minting</p>
+                  <h2 className="text-2xl font-bold text-white tracking-tight">Architecture Repository</h2>
+                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Select blueprint for minting</p>
                </div>
-               <Badge className="bg-white/5 text-slate-400 border-white/10 font-black text-[10px]">{templates.length} ACTIVE</Badge>
+               <Badge className="bg-indigo-600/10 text-indigo-400 border-indigo-500/20 font-black text-[10px] px-3 py-1 rounded-full">{templates.length} SCHEMAS</Badge>
             </div>
             
-            <div className="space-y-4 max-h-[800px] overflow-y-auto pr-4 custom-scrollbar">
+            <div className="space-y-5 max-h-[1000px] overflow-y-auto pr-4 custom-scrollbar">
               {templates.map((template) => (
                 <button
                   key={template.id}
                   onClick={() => setSelectedTemplate(template)}
                   className={cn(
-                    "w-full p-8 rounded-[40px] border transition-all duration-300 group relative overflow-hidden text-left",
+                    "w-full p-10 rounded-[56px] border transition-all duration-500 group relative overflow-hidden text-left",
                     selectedTemplate?.id === template.id
-                      ? "bg-indigo-600 border-indigo-500 shadow-2xl shadow-indigo-600/20"
-                      : "bg-slate-900/50 border-white/5 hover:bg-slate-800/80 backdrop-blur-xl"
+                      ? "bg-indigo-600 border-indigo-500 shadow-3xl shadow-indigo-600/30 scale-[1.02]"
+                      : "bg-slate-900 border-white/5 hover:bg-slate-800/80 backdrop-blur-3xl"
                   )}
                 >
-                  <div className="relative z-10 space-y-6">
-                    <div className="flex items-center gap-4">
+                  <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none group-hover:rotate-12 transition-transform">
+                     <FileText size={100} className={selectedTemplate?.id === template.id ? "text-white" : "text-slate-400"} />
+                  </div>
+                  <div className="relative z-10 space-y-8">
+                    <div className="flex items-center gap-6">
                        <div className={cn(
-                          "h-12 w-12 rounded-2xl flex items-center justify-center transition-colors shadow-lg",
-                          selectedTemplate?.id === template.id ? "bg-white text-indigo-600" : "bg-slate-800 text-slate-400"
+                          "h-16 w-16 rounded-[24px] flex items-center justify-center transition-all shadow-2xl relative overflow-hidden",
+                          selectedTemplate?.id === template.id ? "bg-white text-indigo-600" : "bg-slate-950 text-slate-400 border border-white/5 shadow-inner"
                        )}>
-                          <FileText className="w-6 h-6" />
+                          <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-30" />
+                          <FileText className="w-8 h-8 relative z-10" />
                        </div>
-                       <div>
-                          <h3 className={cn("font-bold text-lg", selectedTemplate?.id === template.id ? "text-white" : "text-slate-200")}>{template.name}</h3>
-                          <p className={cn("text-[9px] font-black uppercase tracking-widest", selectedTemplate?.id === template.id ? "text-indigo-200" : "text-slate-500")}>
-                             Ref: {template.id.slice(0, 8)}
-                          </p>
+                       <div className="flex-1">
+                          <h3 className={cn("font-bold text-xl leading-tight group-hover:text-indigo-200 transition-colors", selectedTemplate?.id === template.id ? "text-white" : "text-slate-200")}>{template.name}</h3>
+                          <div className="flex items-center gap-2 mt-1">
+                             <div className={cn("h-1.5 w-1.5 rounded-full animate-pulse", selectedTemplate?.id === template.id ? "bg-indigo-300" : "bg-emerald-500")} />
+                             <p className={cn("text-[9px] font-black uppercase tracking-widest", selectedTemplate?.id === template.id ? "text-indigo-200" : "text-slate-500")}>
+                                NODE: {template.id.slice(0, 8).toUpperCase()}
+                             </p>
+                          </div>
                        </div>
                     </div>
 
-                    <p className={cn("text-xs font-medium leading-relaxed line-clamp-2", selectedTemplate?.id === template.id ? "text-indigo-100" : "text-slate-400")}>
-                      {template.description || 'Standardized credential architecture for organizational data assets.'}
+                    <p className={cn("text-sm font-medium leading-relaxed line-clamp-2", selectedTemplate?.id === template.id ? "text-indigo-100" : "text-slate-400")}>
+                      {template.description || 'Standardized institutional credential architecture for organizational data assets.'}
                     </p>
 
-                    <div className="flex items-center gap-2 pt-2">
-                       <Badge variant="outline" className={cn("text-[9px] font-black uppercase border-white/10", selectedTemplate?.id === template.id ? "bg-indigo-500 text-white border-indigo-400" : "text-slate-500")}>
+                    <div className="flex items-center gap-3 pt-2">
+                       <Badge variant="outline" className={cn("text-[9px] font-black uppercase px-3 py-1 border-white/10 rounded-full", selectedTemplate?.id === template.id ? "bg-indigo-500 text-white border-indigo-400" : "text-slate-500 bg-slate-950")}>
                           {template.template_type}
                        </Badge>
-                       <Badge variant="outline" className={cn("text-[9px] font-black uppercase border-white/10", selectedTemplate?.id === template.id ? "bg-indigo-500 text-white border-indigo-400" : "text-slate-500")}>
+                       <Badge variant="outline" className={cn("text-[9px] font-black uppercase px-3 py-1 border-white/10 rounded-full", selectedTemplate?.id === template.id ? "bg-indigo-500 text-white border-indigo-400" : "text-slate-500 bg-slate-950")}>
                           {template.orientation}
                        </Badge>
+                       {selectedTemplate?.id === template.id && (
+                          <div className="ml-auto text-white">
+                             <ArrowRight size={20} />
+                          </div>
+                       )}
                     </div>
                   </div>
                 </button>
               ))}
               {templates.length === 0 && (
-                <div className="py-20 bg-white/5 rounded-[48px] border-2 border-dashed border-white/5 text-center px-10">
-                  <Layout className="w-12 h-12 text-slate-700 mx-auto mb-6" />
-                  <p className="text-slate-500 font-bold">No blueprints found in current node.</p>
-                  <p className="text-[10px] font-black text-indigo-500 uppercase tracking-widest mt-2 cursor-pointer hover:text-indigo-400">Initialize Architect Workspace</p>
+                <div className="py-24 bg-slate-900 border border-white/5 rounded-[56px] border-2 border-dashed border-white/10 text-center px-12 space-y-6">
+                  <div className="h-24 w-24 rounded-[32px] bg-slate-950 border border-white/5 flex items-center justify-center text-slate-700 mx-auto shadow-inner">
+                     <Layout className="w-10 h-10" />
+                  </div>
+                  <div className="space-y-2">
+                     <p className="text-xl font-bold text-white">Repository Offline</p>
+                     <p className="text-slate-500 text-sm font-medium leading-relaxed">No blueprints found in current authority node. Initialize Architect Workspace.</p>
+                  </div>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Minting Workspace */}
-          <div className="xl:col-span-8 space-y-10">
+          {/* Minting Command Workspace */}
+          <div className="xl:col-span-8 space-y-12">
             
-            {/* Holographic Segmented Control */}
-            <div className="p-2 bg-slate-900 border border-white/5 rounded-[32px] flex items-center gap-2 backdrop-blur-xl shadow-inner">
+            {/* Holographic Mode Selector */}
+            <div className="p-3 bg-slate-900 border border-white/5 rounded-[40px] flex items-center gap-3 backdrop-blur-3xl shadow-3xl relative overflow-hidden group/tabs">
+              <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/5 to-transparent opacity-0 group-hover/tabs:opacity-100 transition-opacity" />
               {[
-                { id: 'single', label: 'Manual Entry', icon: Send },
-                { id: 'bulk', label: 'Batch/CSV', icon: Table },
-                { id: 'list', label: 'Registry', icon: List },
-                { id: 'stats', label: 'Telemetry', icon: PieChart },
+                { id: 'single', label: 'Precision Entry', icon: Send, color: 'indigo' },
+                { id: 'bulk', label: 'Batch Stream', icon: Table, color: 'cyan' },
+                { id: 'list', label: 'Minting Registry', icon: List, color: 'purple' },
+                { id: 'stats', label: 'System Telemetry', icon: PieChart, color: 'emerald' },
               ].map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setMode(tab.id as IssuanceMode)}
                   className={cn(
-                    "flex-1 flex items-center justify-center gap-3 py-4 rounded-[24px] text-xs font-black uppercase tracking-widest transition-all duration-500",
+                    "flex-1 flex items-center justify-center gap-4 py-6 rounded-[32px] text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-700 relative z-10",
                     mode === tab.id 
-                      ? "bg-indigo-600 text-white shadow-2xl shadow-indigo-600/20 translate-y-[-1px]" 
+                      ? "bg-indigo-600 text-white shadow-2xl shadow-indigo-600/30 scale-[1.02]" 
                       : "text-slate-500 hover:text-white hover:bg-white/5"
                   )}
                 >
-                  <tab.icon className="w-4 h-4" />
+                  <tab.icon className={cn("w-5 h-5", mode === tab.id ? "text-white" : "text-slate-600")} />
                   {tab.label}
                 </button>
               ))}
             </div>
 
-            {/* Content HUD Workspace */}
-            <Card className="bg-slate-900/80 border border-white/5 rounded-[64px] overflow-hidden shadow-3xl backdrop-blur-3xl min-h-[700px] relative">
-              <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none">
-                 <Terminal size={300} />
+            {/* Immersive HUD Workspace */}
+            <Card className="bg-slate-900 border border-white/5 rounded-[64px] overflow-hidden shadow-3xl backdrop-blur-3xl min-h-[850px] relative group/workspace">
+              <div className="absolute top-0 right-0 p-24 opacity-5 pointer-events-none transition-transform group-hover/workspace:scale-110 duration-1000">
+                 <Terminal size={400} />
               </div>
 
-              <CardContent className="p-12 relative z-10 h-full">
+              <CardContent className="p-16 relative z-10 h-full">
                 {mode === 'single' && selectedTemplate && (
-                  <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
-                    <div className="flex items-center gap-5 mb-12">
-                      <div className="h-16 w-16 bg-indigo-500/10 border border-indigo-500/20 rounded-3xl flex items-center justify-center text-indigo-400">
-                        <Send className="w-8 h-8" />
+                  <div className="animate-in fade-in slide-in-from-bottom-12 duration-1000">
+                    <div className="flex items-center gap-8 mb-16">
+                      <div className="h-20 w-20 bg-indigo-500/10 border border-indigo-500/20 rounded-[28px] flex items-center justify-center text-indigo-400 shadow-2xl">
+                        <Send className="w-10 h-10" />
                       </div>
-                      <div>
-                        <h2 className="text-3xl font-bold text-white tracking-tight">Manual Minting HUD</h2>
-                        <p className="text-slate-500 font-medium">Issue a high-trust cryptographic asset via precision data entry.</p>
+                      <div className="space-y-1">
+                        <h2 className="text-4xl font-bold text-white tracking-tight leading-tight">Precision Entry HUD</h2>
+                        <p className="text-slate-500 font-medium text-lg">Initialize individual asset minting with manual data validation.</p>
                       </div>
                     </div>
-                    <div className="bg-slate-950/50 p-10 rounded-[48px] border border-white/5 shadow-inner">
+                    <div className="bg-slate-950 border border-white/5 p-12 rounded-[56px] shadow-inner relative overflow-hidden">
+                       <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500/50 to-transparent" />
                        <SingleCredentialIssueForm
                          template={selectedTemplate}
                          onSubmit={handleSingleIssue}
@@ -325,17 +361,18 @@ export function IssuerIssuancePage() {
                 )}
 
                 {mode === 'bulk' && selectedTemplate && (
-                  <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
-                    <div className="flex items-center gap-5 mb-12">
-                      <div className="h-16 w-16 bg-cyan-500/10 border border-cyan-500/20 rounded-3xl flex items-center justify-center text-cyan-400">
-                        <Table className="w-8 h-8" />
+                  <div className="animate-in fade-in slide-in-from-bottom-12 duration-1000">
+                    <div className="flex items-center gap-8 mb-16">
+                      <div className="h-20 w-20 bg-cyan-500/10 border border-cyan-500/20 rounded-[28px] flex items-center justify-center text-cyan-400 shadow-2xl">
+                        <Table className="w-10 h-10" />
                       </div>
-                      <div>
-                        <h2 className="text-3xl font-bold text-white tracking-tight">Batch Injection Engine</h2>
-                        <p className="text-slate-500 font-medium">Process organizational volumes via high-velocity CSV streams.</p>
+                      <div className="space-y-1">
+                        <h2 className="text-4xl font-bold text-white tracking-tight leading-tight">Batch Stream Engine</h2>
+                        <p className="text-slate-500 font-medium text-lg">Process institutional volumes via high-velocity CSV orchestration.</p>
                       </div>
                     </div>
-                    <div className="bg-slate-950/50 p-10 rounded-[48px] border border-white/5 shadow-inner">
+                    <div className="bg-slate-950 border border-white/5 p-12 rounded-[56px] shadow-inner relative overflow-hidden">
+                       <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-500/50 to-transparent" />
                        <BulkCredentialIssueForm
                          template={selectedTemplate}
                          onValidate={handleBulkValidate}
@@ -348,66 +385,72 @@ export function IssuerIssuancePage() {
                 )}
 
                 {mode === 'list' && (
-                  <div className="animate-in fade-in duration-700">
-                    <div className="flex items-center gap-5 mb-12">
-                      <div className="h-16 w-16 bg-indigo-500/10 border border-indigo-500/20 rounded-3xl flex items-center justify-center text-indigo-400">
-                        <List className="w-8 h-8" />
+                  <div className="animate-in fade-in duration-1000">
+                    <div className="flex items-center gap-8 mb-16">
+                      <div className="h-20 w-20 bg-purple-500/10 border border-purple-500/20 rounded-[28px] flex items-center justify-center text-purple-400 shadow-2xl">
+                        <List className="w-10 h-10" />
                       </div>
-                      <div>
-                        <h2 className="text-3xl font-bold text-white tracking-tight">Issuance Registry</h2>
-                        <p className="text-slate-500 font-medium">Forensic audit trail of all assets minted in this session.</p>
+                      <div className="space-y-1">
+                        <h2 className="text-4xl font-bold text-white tracking-tight leading-tight">Minting Registry</h2>
+                        <p className="text-slate-500 font-medium text-lg">Forensic session log for all assets issued in current terminal cycle.</p>
                       </div>
                     </div>
-                    <IssuedCredentialsList
-                      credentials={state.issuedCredentials}
-                      isLoading={state.isLoading}
-                      onRevoke={async (credentialId, reason) => {
-                        await actions.revokeCredential(credentialId, reason);
-                      }}
-                      onExpire={async (credentialId, reason) => {
-                        await actions.expireCredential(credentialId, reason);
-                      }}
-                      onSetExpiry={async (credentialId, expiryDays) => {
-                        await actions.setCredentialExpiry(credentialId, expiryDays);
-                      }}
-                    />
+                    <div className="bg-slate-950 border border-white/5 rounded-[56px] shadow-inner overflow-hidden">
+                       <IssuedCredentialsList
+                         credentials={state.issuedCredentials}
+                         isLoading={state.isLoading}
+                         onRevoke={async (credentialId, reason) => {
+                           await actions.revokeCredential(credentialId, reason);
+                         }}
+                         onExpire={async (credentialId, reason) => {
+                           await actions.expireCredential(credentialId, reason);
+                         }}
+                         onSetExpiry={async (credentialId, expiryDays) => {
+                           await actions.setCredentialExpiry(credentialId, expiryDays);
+                         }}
+                       />
+                    </div>
                   </div>
                 )}
 
                 {mode === 'stats' && (
-                  <div className="animate-in fade-in duration-700">
-                    <div className="flex items-center gap-5 mb-12">
-                      <div className="h-16 w-16 bg-emerald-500/10 border border-emerald-500/20 rounded-3xl flex items-center justify-center text-emerald-400">
-                        <PieChart className="w-8 h-8" />
+                  <div className="animate-in fade-in duration-1000">
+                    <div className="flex items-center gap-8 mb-16">
+                      <div className="h-20 w-20 bg-emerald-500/10 border border-emerald-500/20 rounded-[28px] flex items-center justify-center text-emerald-400 shadow-2xl">
+                        <PieChart className="w-10 h-10" />
                       </div>
-                      <div>
-                        <h2 className="text-3xl font-bold text-white tracking-tight">System Telemetry</h2>
-                        <p className="text-slate-500 font-medium">Real-time performance analytics and minting velocity metrics.</p>
+                      <div className="space-y-1">
+                        <h2 className="text-4xl font-bold text-white tracking-tight leading-tight">System Telemetry</h2>
+                        <p className="text-slate-500 font-medium text-lg">Real-time authority node performance and issuance velocity index.</p>
                       </div>
                     </div>
-                    <IssuanceStatsDashboard
-                      stats={state.stats}
-                      performanceMetrics={state.performanceMetrics}
-                      isLoading={state.isLoading}
-                    />
+                    <div className="bg-slate-950 border border-white/5 p-12 rounded-[56px] shadow-inner relative overflow-hidden">
+                       <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500/50 to-transparent" />
+                       <IssuanceStatsDashboard
+                         stats={state.stats}
+                         performanceMetrics={state.performanceMetrics}
+                         isLoading={state.isLoading}
+                       />
+                    </div>
                   </div>
                 )}
 
                 {!selectedTemplate && (mode === 'single' || mode === 'bulk') && (
-                  <div className="flex flex-col items-center justify-center h-full py-32 text-center space-y-8 animate-in zoom-in-95 duration-1000">
+                  <div className="flex flex-col items-center justify-center h-full py-48 text-center space-y-10 animate-in zoom-in-95 duration-1000">
                     <div className="relative">
-                      <div className="w-32 h-32 bg-indigo-500/5 rounded-[48px] flex items-center justify-center border-2 border-dashed border-indigo-500/20">
-                        <Sparkles className="w-12 h-12 text-indigo-400 animate-pulse" />
+                      <div className="w-48 h-48 bg-indigo-500/5 rounded-[64px] flex items-center justify-center border-2 border-dashed border-indigo-500/10 relative overflow-hidden">
+                        <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent animate-pulse" />
+                        <Sparkles className="w-16 h-16 text-indigo-400 relative z-10" />
                       </div>
-                      <div className="absolute -bottom-4 -right-4 w-12 h-12 bg-indigo-600 shadow-2xl rounded-3xl flex items-center justify-center text-white">
-                        <ArrowUpRight className="w-6 h-6" />
+                      <div className="absolute -bottom-6 -right-6 w-20 h-20 bg-indigo-600 shadow-3xl rounded-[28px] flex items-center justify-center text-white border-4 border-slate-900 group-hover:rotate-12 transition-transform">
+                        <ArrowUpRight className="w-10 h-10" />
                       </div>
                     </div>
-                    <div className="space-y-4 max-w-sm">
-                      <h3 className="text-2xl font-bold text-white tracking-tight">Engine Offline</h3>
-                      <p className="text-slate-500 font-medium leading-relaxed">
-                        The minting engine is awaiting instructions. Please select a blueprint architecture 
-                        from the repository to initialize the minting sequence.
+                    <div className="space-y-6 max-w-lg">
+                      <h3 className="text-4xl font-bold text-white tracking-tight">Node Synchronizing...</h3>
+                      <p className="text-slate-500 font-medium leading-relaxed text-xl">
+                        The minting engine is operational but awaiting a blueprint target. 
+                        Select an institutional architecture from the repository to initialize the forge sequence.
                       </p>
                     </div>
                   </div>
