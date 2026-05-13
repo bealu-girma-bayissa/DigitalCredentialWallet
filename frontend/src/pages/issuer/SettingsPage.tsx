@@ -33,6 +33,15 @@ import {
   AlertCircle,
   CheckCircle,
   Clock,
+  Cpu,
+  Globe,
+  Zap,
+  Fingerprint,
+  Terminal,
+  Grid,
+  ShieldCheck,
+  MoreVertical,
+  Activity
 } from 'lucide-react';
 import {
   Tabs,
@@ -40,6 +49,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@/components/ui/tabs';
+import { cn } from '@/shared/utils/cn';
 
 export function IssuerSettingsPage() {
   const [activeTab, setActiveTab] = useState('branding');
@@ -75,7 +85,7 @@ export function IssuerSettingsPage() {
   const handleUpdateBranding = async () => {
     try {
       await updateBrandingMutation.mutateAsync(brandingForm);
-      toast.success('Branding updated successfully');
+      toast.success('Branding Architecture Updated');
     } catch (error: any) {
       toast.error(error.message || 'Failed to update branding');
     }
@@ -84,448 +94,503 @@ export function IssuerSettingsPage() {
   const handleUpdateContact = async () => {
     try {
       await updateContactMutation.mutateAsync(contactForm);
-      toast.success('Contact information updated successfully');
+      toast.success('Official Contact Record Updated');
     } catch (error: any) {
-      toast.error(error.message || 'Failed to update contact information');
+      toast.error(error.message || 'Failed to update contact info');
     }
   };
 
   const handleRegenerateCredentials = async () => {
-    if (!window.confirm('Are you sure? This will invalidate your current API credentials.')) {
+    if (!window.confirm('WARNING: Regenerating credentials will immediately invalidate existing access tokens. Authorize?')) {
       return;
     }
     try {
       await regenerateCredentialsMutation.mutateAsync();
-      toast.success('API credentials regenerated successfully');
+      toast.success('API Access Keys Rotated');
     } catch (error: any) {
-      toast.error(error.message || 'Failed to regenerate credentials');
+      toast.error(error.message || 'Credential rotation failed');
     }
   };
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
-    toast.success('Copied to clipboard');
+    toast.success('Copied to secure buffer');
   };
 
-  if (settingsLoading) return <Loader />;
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-violet-50/30 to-slate-50">
-      <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
-        
-        {/* Header */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-violet-950 to-slate-900 p-8 shadow-xl">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl" />
-          <div className="relative z-10">
-            <div className="flex items-center gap-3 mb-2">
-              <Settings className="w-6 h-6 text-violet-200" />
-              <span className="text-violet-200 text-sm font-medium">Configuration</span>
-            </div>
-            <h1 className="text-3xl md:text-4xl font-bold text-white">
-              Issuer Settings
-            </h1>
-            <p className="text-violet-100 mt-2">
-              Manage your organization's branding, contact information, and security settings
-            </p>
+  if (settingsLoading) return (
+    <div className="flex items-center justify-center py-32 min-h-[70vh] bg-slate-950">
+      <div className="text-center space-y-6">
+        <div className="relative">
+          <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <Settings className="w-8 h-8 text-indigo-400 animate-pulse" />
           </div>
         </div>
+        <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+          Accessing Command Center...
+        </p>
+      </div>
+    </div>
+  );
 
-        {/* Status Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="border-0 shadow-lg bg-white">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-emerald-100 rounded-xl">
-                  <CheckCircle className="w-6 h-6 text-emerald-600" />
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
+      
+      {/* Command Center HUD Header */}
+      <div className="relative group">
+        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 pointer-events-none" />
+        
+        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+          <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
+             <Settings size={400} className="text-indigo-400" />
+          </div>
+          
+          <div className="max-w-[1500px] mx-auto relative z-10">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-16">
+              <div className="space-y-8 max-w-3xl">
+                <div className="flex items-center gap-4">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
+                    <Terminal className="w-4 h-4 text-indigo-400" />
+                    <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Command Center v2.0</span>
+                  </div>
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                    <span className="text-[10px] font-black text-emerald-300 uppercase tracking-widest">Root Authorized</span>
+                  </div>
                 </div>
-                <Badge className="bg-emerald-100 text-emerald-700 border-0">Active</Badge>
-              </div>
-              <p className="text-sm font-medium text-slate-600 mb-1">Status</p>
-              <p className="text-2xl font-bold text-slate-800 capitalize">
-                {settings?.status.issuer_status || 'Pending'}
-              </p>
-            </CardContent>
-          </Card>
 
-          <Card className="border-0 shadow-lg bg-white">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-violet-100 rounded-xl">
-                  <Clock className="w-6 h-6 text-violet-600" />
+                <div className="space-y-4">
+                  <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
+                    Command <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-300 to-purple-400">Center.</span>
+                  </h1>
+                  <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
+                    Configure your organization's digital identity infrastructure. 
+                    Manage branding, security protocols, and API orchestration.
+                  </p>
                 </div>
               </div>
-              <p className="text-sm font-medium text-slate-600 mb-1">Approved Date</p>
-              <p className="text-lg font-bold text-slate-800">
-                {settings?.status.approval_date
-                  ? new Date(settings.status.approval_date).toLocaleDateString()
-                  : 'N/A'}
-              </p>
-            </CardContent>
-          </Card>
 
-          <Card className="border-0 shadow-lg bg-white">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-blue-100 rounded-xl">
-                  <Shield className="w-6 h-6 text-blue-600" />
-                </div>
+              {/* Status Telemetry */}
+              <div className="flex-shrink-0 grid grid-cols-1 sm:grid-cols-3 gap-6">
+                 {[
+                   { label: 'Infrastructure Status', val: settings?.status.issuer_status || 'Operational', icon: Activity, color: 'emerald' },
+                   { label: 'Authorized Since', val: settings?.status.approval_date ? new Date(settings.status.approval_date).toLocaleDateString() : 'N/A', icon: Clock, color: 'indigo' },
+                   { label: 'Root Organization', val: settings?.profile.name || 'N/A', icon: Globe, color: 'purple' },
+                 ].map((stat, i) => (
+                   <div key={i} className="bg-slate-800/30 p-8 rounded-[40px] border border-white/5 backdrop-blur-2xl shadow-inner min-w-[200px] space-y-2 group hover:border-indigo-500/30 transition-all">
+                     <stat.icon className={cn("w-6 h-6 mb-2", 
+                       stat.color === 'emerald' ? 'text-emerald-400' : 
+                       stat.color === 'indigo' ? 'text-indigo-400' : 'text-purple-400'
+                     )} />
+                     <p className="text-2xl font-black text-white truncate">{stat.val}</p>
+                     <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{stat.label}</p>
+                   </div>
+                 ))}
               </div>
-              <p className="text-sm font-medium text-slate-600 mb-1">Organization</p>
-              <p className="text-lg font-bold text-slate-800 truncate">
-                {settings?.profile.name || 'N/A'}
-              </p>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
+      </div>
 
-        {/* Settings Tabs */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
-            <CardTitle className="text-lg font-bold text-slate-800">Settings</CardTitle>
-          </CardHeader>
-          <CardContent className="p-6">
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-5">
-                <TabsTrigger value="branding" className="flex items-center gap-2">
-                  <Palette className="w-4 h-4" />
-                  <span className="hidden sm:inline">Branding</span>
-                </TabsTrigger>
-                <TabsTrigger value="contact" className="flex items-center gap-2">
-                  <Mail className="w-4 h-4" />
-                  <span className="hidden sm:inline">Contact</span>
-                </TabsTrigger>
-                <TabsTrigger value="notifications" className="flex items-center gap-2">
-                  <Bell className="w-4 h-4" />
-                  <span className="hidden sm:inline">Notifications</span>
-                </TabsTrigger>
-                <TabsTrigger value="security" className="flex items-center gap-2">
-                  <Lock className="w-4 h-4" />
-                  <span className="hidden sm:inline">Security</span>
-                </TabsTrigger>
-                <TabsTrigger value="api" className="flex items-center gap-2">
-                  <Key className="w-4 h-4" />
-                  <span className="hidden sm:inline">API</span>
-                </TabsTrigger>
-              </TabsList>
+      <div className="max-w-[1500px] mx-auto px-10 lg:px-16">
+         <div className="grid grid-cols-1 xl:grid-cols-12 gap-12">
+            
+            {/* Navigation HUD */}
+            <div className="xl:col-span-3 space-y-6">
+               <div className="bg-slate-900 border border-white/5 rounded-[48px] p-6 backdrop-blur-xl shadow-2xl">
+                  <div className="space-y-2">
+                     {[
+                       { id: 'branding', label: 'Identity Branding', icon: Palette },
+                       { id: 'contact', label: 'Official Records', icon: Mail },
+                       { id: 'notifications', label: 'Alert Protocols', icon: Bell },
+                       { id: 'security', label: 'Root Security', icon: Shield },
+                       { id: 'api', label: 'Access Keys', icon: Key },
+                     ].map((item) => (
+                       <button
+                         key={item.id}
+                         onClick={() => setActiveTab(item.id)}
+                         className={cn(
+                           "w-full flex items-center justify-between p-5 rounded-3xl transition-all duration-300 group font-bold text-sm",
+                           activeTab === item.id 
+                             ? "bg-indigo-600 text-white shadow-2xl shadow-indigo-600/20" 
+                             : "text-slate-500 hover:text-white hover:bg-white/5"
+                         )}
+                       >
+                         <div className="flex items-center gap-4">
+                           <item.icon className="w-5 h-5" />
+                           {item.label}
+                         </div>
+                         <ChevronRight className={cn("w-4 h-4 transition-transform", activeTab === item.id ? "translate-x-1" : "opacity-0")} />
+                       </button>
+                     ))}
+                  </div>
+               </div>
+            </div>
 
-              {/* Branding Tab */}
-              <TabsContent value="branding" className="space-y-6 mt-6">
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-sm font-semibold text-slate-700 mb-2 block">
-                      Logo URL
-                    </label>
-                    <Input
-                      type="url"
-                      placeholder="https://example.com/logo.png"
-                      value={brandingForm.logo_url}
-                      onChange={(e) =>
-                        setBrandingForm({ ...brandingForm, logo_url: e.target.value })
-                      }
-                      className="rounded-lg"
-                    />
+            {/* Config Workspace */}
+            <div className="xl:col-span-9 space-y-12">
+               <Card className="bg-slate-900/80 border border-white/5 rounded-[64px] overflow-hidden shadow-3xl backdrop-blur-3xl min-h-[600px] relative">
+                  <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
+                     <Grid size={300} />
                   </div>
 
-                  <div>
-                    <label className="text-sm font-semibold text-slate-700 mb-2 block">
-                      Seal URL
-                    </label>
-                    <Input
-                      type="url"
-                      placeholder="https://example.com/seal.png"
-                      value={brandingForm.seal_url}
-                      onChange={(e) =>
-                        setBrandingForm({ ...brandingForm, seal_url: e.target.value })
-                      }
-                      className="rounded-lg"
-                    />
-                  </div>
+                  <CardContent className="p-12 relative z-10 h-full">
+                     <Tabs value={activeTab} className="w-full">
+                        
+                        {/* Branding Tab */}
+                        <TabsContent value="branding" className="mt-0 space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700">
+                           <div className="space-y-2">
+                              <h2 className="text-3xl font-bold text-white tracking-tight">Identity Branding</h2>
+                              <p className="text-slate-500 font-medium leading-relaxed">Configure the visual signature for your organization's digital certificates.</p>
+                           </div>
 
-                  <div>
-                    <label className="text-sm font-semibold text-slate-700 mb-2 block">
-                      Brand Color
-                    </label>
-                    <div className="flex gap-3">
-                      <input
-                        type="color"
-                        value={brandingForm.brand_color}
-                        onChange={(e) =>
-                          setBrandingForm({ ...brandingForm, brand_color: e.target.value })
-                        }
-                        className="w-16 h-10 rounded-lg cursor-pointer"
-                      />
-                      <Input
-                        type="text"
-                        placeholder="#FF5733"
-                        value={brandingForm.brand_color}
-                        onChange={(e) =>
-                          setBrandingForm({ ...brandingForm, brand_color: e.target.value })
-                        }
-                        className="flex-1 rounded-lg"
-                      />
+                           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                              <div className="space-y-4">
+                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Official Logo Interface (URL)</Label>
+                                 <Input
+                                   type="url"
+                                   placeholder="https://vault.io/logo.png"
+                                   value={brandingForm.logo_url}
+                                   onChange={(e) => setBrandingForm({ ...brandingForm, logo_url: e.target.value })}
+                                   className="h-16 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white px-6 font-bold shadow-inner"
+                                 />
+                              </div>
+
+                              <div className="space-y-4">
+                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Seal of Authenticity (URL)</Label>
+                                 <Input
+                                   type="url"
+                                   placeholder="https://vault.io/seal.png"
+                                   value={brandingForm.seal_url}
+                                   onChange={(e) => setBrandingForm({ ...brandingForm, seal_url: e.target.value })}
+                                   className="h-16 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white px-6 font-bold shadow-inner"
+                                 />
+                              </div>
+
+                              <div className="lg:col-span-2 space-y-4">
+                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Brand Signature Color</Label>
+                                 <div className="flex gap-4">
+                                    <div className="relative group">
+                                       <input
+                                         type="color"
+                                         value={brandingForm.brand_color}
+                                         onChange={(e) => setBrandingForm({ ...brandingForm, brand_color: e.target.value })}
+                                         className="w-24 h-16 rounded-2xl cursor-pointer bg-slate-950 border border-white/5 appearance-none overflow-hidden"
+                                       />
+                                       <div className="absolute inset-0 rounded-2xl border-2 border-white/10 pointer-events-none group-hover:border-indigo-500/50 transition-all" />
+                                    </div>
+                                    <Input
+                                      type="text"
+                                      placeholder="#4F46E5"
+                                      value={brandingForm.brand_color}
+                                      onChange={(e) => setBrandingForm({ ...brandingForm, brand_color: e.target.value })}
+                                      className="flex-1 h-16 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white px-6 font-mono text-lg font-bold shadow-inner uppercase"
+                                    />
+                                 </div>
+                              </div>
+                           </div>
+
+                           <Button
+                             onClick={handleUpdateBranding}
+                             disabled={updateBrandingMutation.isPending}
+                             className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-2xl shadow-indigo-600/30 transition-all"
+                           >
+                             {updateBrandingMutation.isPending ? <RefreshCw className="animate-spin mr-3" /> : <Save className="mr-3" />}
+                             Apply Branding Architecture
+                           </Button>
+                        </TabsContent>
+
+                        {/* Contact Tab */}
+                        <TabsContent value="contact" className="mt-0 space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700">
+                           <div className="space-y-2">
+                              <h2 className="text-3xl font-bold text-white tracking-tight">Official Records</h2>
+                              <p className="text-slate-500 font-medium leading-relaxed">Update the institutional communication records for this issuer profile.</p>
+                           </div>
+
+                           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                              <div className="space-y-4">
+                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Administrative Email</Label>
+                                 <Input
+                                   type="email"
+                                   placeholder="authority@institution.org"
+                                   value={contactForm.official_email}
+                                   onChange={(e) => setContactForm({ ...contactForm, official_email: e.target.value })}
+                                   className="h-16 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white px-6 font-bold shadow-inner"
+                                 />
+                              </div>
+
+                              <div className="space-y-4">
+                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Secure Line (Phone)</Label>
+                                 <Input
+                                   type="tel"
+                                   placeholder="+1 (555) 000-0000"
+                                   value={contactForm.official_phone}
+                                   onChange={(e) => setContactForm({ ...contactForm, official_phone: e.target.value })}
+                                   className="h-16 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white px-6 font-bold shadow-inner"
+                                 />
+                              </div>
+
+                              <div className="lg:col-span-2 space-y-4">
+                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Authority Domain (URL)</Label>
+                                 <Input
+                                   type="url"
+                                   placeholder="https://institution.org"
+                                   value={contactForm.website_url}
+                                   onChange={(e) => setContactForm({ ...contactForm, website_url: e.target.value })}
+                                   className="h-16 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white px-6 font-bold shadow-inner"
+                                 />
+                              </div>
+                           </div>
+
+                           <Button
+                             onClick={handleUpdateContact}
+                             disabled={updateContactMutation.isPending}
+                             className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-2xl shadow-indigo-600/30 transition-all"
+                           >
+                             {updateContactMutation.isPending ? <RefreshCw className="animate-spin mr-3" /> : <Save className="mr-3" />}
+                             Authorize Record Update
+                           </Button>
+                        </TabsContent>
+
+                        {/* Notifications Tab */}
+                        <TabsContent value="notifications" className="mt-0 space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700">
+                           <div className="space-y-2">
+                              <h2 className="text-3xl font-bold text-white tracking-tight">Alert Protocols</h2>
+                              <p className="text-slate-500 font-medium leading-relaxed">Configure system-wide notification hooks for critical issuance events.</p>
+                           </div>
+
+                           {notifications && (
+                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                               {[
+                                 { key: 'email_on_credential_issued', label: 'Issuance Confirmation', icon: Zap },
+                                 { key: 'email_on_credential_revoked', label: 'Revocation Alerts', icon: AlertCircle },
+                                 { key: 'email_on_bulk_job_complete', label: 'Batch Process Signal', icon: Grid },
+                                 { key: 'email_on_verification_activity', label: 'External Verifier Signal', icon: Eye },
+                                 { key: 'email_on_account_status_change', label: 'Infrastructure Status', icon: Settings },
+                                 { key: 'email_on_security_alert', label: 'Threat Intelligence', icon: Shield },
+                                 { key: 'push_notifications', label: 'Real-time Socket Alerts', icon: Bell },
+                               ].map((pref) => (
+                                 <label 
+                                   key={pref.key} 
+                                   className="flex items-center justify-between p-6 rounded-3xl bg-slate-950/50 border border-white/5 hover:border-indigo-500/30 cursor-pointer group transition-all"
+                                 >
+                                   <div className="flex items-center gap-4">
+                                      <div className="p-3 bg-white/5 rounded-2xl text-slate-500 group-hover:text-indigo-400 transition-colors">
+                                         <pref.icon className="w-5 h-5" />
+                                      </div>
+                                      <span className="text-sm font-bold text-slate-300 group-hover:text-white transition-colors">{pref.label}</span>
+                                   </div>
+                                   <div className="relative">
+                                      <input
+                                        type="checkbox"
+                                        checked={notifications[pref.key as keyof typeof notifications] as boolean}
+                                        onChange={(e) =>
+                                          updateNotificationsMutation.mutate({
+                                            [pref.key]: e.target.checked,
+                                          })
+                                        }
+                                        className="sr-only peer"
+                                      />
+                                      <div className="w-12 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600 shadow-inner" />
+                                   </div>
+                                 </label>
+                               ))}
+                             </div>
+                           )}
+                        </TabsContent>
+
+                        {/* Security Tab */}
+                        <TabsContent value="security" className="mt-0 space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700">
+                           <div className="space-y-2">
+                              <h2 className="text-3xl font-bold text-white tracking-tight">Root Security</h2>
+                              <p className="text-slate-500 font-medium leading-relaxed">System-level security protocols and forensic audit retention policies.</p>
+                           </div>
+
+                           {security && (
+                             <div className="space-y-10">
+                               <div className="p-8 bg-indigo-500/10 border border-indigo-500/20 rounded-[40px] relative overflow-hidden">
+                                 <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
+                                    <Shield size={100} />
+                                 </div>
+                                 <div className="flex gap-6 relative z-10">
+                                   <div className="h-14 w-14 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-md">
+                                      <AlertCircle className="w-8 h-8 text-indigo-400" />
+                                   </div>
+                                   <div className="flex-1 space-y-2">
+                                     <p className="text-lg font-bold text-white">API Orchestration Security</p>
+                                     <p className="text-sm text-indigo-200/60 leading-relaxed max-w-2xl">
+                                       These parameters control the systemic traffic and retention policies. 
+                                       Modifying these may impact production throughput and regulatory compliance.
+                                     </p>
+                                   </div>
+                                 </div>
+                               </div>
+
+                               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                                  <div className="space-y-4">
+                                     <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Traffic Quota (Requests/Hour)</Label>
+                                     <div className="relative">
+                                        <Cpu className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 w-5 h-5" />
+                                        <Input
+                                          type="number"
+                                          value={security.api_rate_limit}
+                                          onChange={(e) =>
+                                            updateSecurityMutation.mutate({
+                                              api_rate_limit: parseInt(e.target.value),
+                                            })
+                                          }
+                                          className="h-16 pl-14 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white font-bold shadow-inner"
+                                        />
+                                     </div>
+                                  </div>
+
+                                  <div className="space-y-4">
+                                     <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Log Retention Life (Days)</Label>
+                                     <div className="relative">
+                                        <Clock className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 w-5 h-5" />
+                                        <Input
+                                          type="number"
+                                          value={security.audit_log_retention_days}
+                                          onChange={(e) =>
+                                            updateSecurityMutation.mutate({
+                                              audit_log_retention_days: parseInt(e.target.value),
+                                            })
+                                          }
+                                          className="h-16 pl-14 bg-slate-950 border-white/5 focus:border-indigo-500/50 rounded-2xl text-white font-bold shadow-inner"
+                                        />
+                                     </div>
+                                  </div>
+                               </div>
+                             </div>
+                           )}
+                        </TabsContent>
+
+                        {/* API Tab */}
+                        <TabsContent value="api" className="mt-0 space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-700">
+                           <div className="space-y-2">
+                              <h2 className="text-3xl font-bold text-white tracking-tight">Access Orchestration</h2>
+                              <p className="text-slate-500 font-medium leading-relaxed">Cryptographic keys for automated issuance and external system integration.</p>
+                           </div>
+
+                           {apiCredentials && (
+                             <div className="space-y-8">
+                               <div className="p-8 bg-rose-500/10 border border-rose-500/20 rounded-[40px] relative overflow-hidden">
+                                 <div className="flex gap-6">
+                                   <div className="h-14 w-14 bg-rose-500/20 rounded-2xl flex items-center justify-center backdrop-blur-md">
+                                      <Lock className="w-8 h-8 text-rose-400" />
+                                   </div>
+                                   <div className="flex-1 space-y-1">
+                                     <p className="text-lg font-bold text-white">Sensitive Access Protocol</p>
+                                     <p className="text-sm text-rose-200/60 leading-relaxed">
+                                       Client secrets are cryptographically sensitive. Rotation will immediately 
+                                       sever active API connections. Handle with extreme caution.
+                                     </p>
+                                   </div>
+                                 </div>
+                               </div>
+
+                               <div className="space-y-8">
+                                 <div className="space-y-3">
+                                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Client Infrastructure ID</Label>
+                                   <div className="flex gap-3">
+                                     <Input
+                                       type="text"
+                                       value={apiCredentials.client_id}
+                                       readOnly
+                                       className="h-16 bg-slate-950 border-white/5 rounded-2xl text-slate-400 px-6 font-mono font-bold shadow-inner flex-1"
+                                     />
+                                     <Button
+                                       size="icon"
+                                       variant="ghost"
+                                       onClick={() => copyToClipboard(apiCredentials.client_id)}
+                                       className="h-16 w-16 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 transition-all shadow-lg"
+                                     >
+                                       <Copy className="w-5 h-5 text-slate-400" />
+                                     </Button>
+                                   </div>
+                                 </div>
+
+                                 <div className="space-y-3">
+                                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Encrypted Client Secret</Label>
+                                   <div className="flex gap-3">
+                                     <Input
+                                       type={showSecret ? 'text' : 'password'}
+                                       value={apiCredentials.client_secret}
+                                       readOnly
+                                       className="h-16 bg-slate-950 border-white/5 rounded-2xl text-slate-400 px-6 font-mono font-bold shadow-inner flex-1"
+                                     />
+                                     <Button
+                                       size="icon"
+                                       variant="ghost"
+                                       onClick={() => setShowSecret(!showSecret)}
+                                       className="h-16 w-16 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 transition-all shadow-lg"
+                                     >
+                                       {showSecret ? <EyeOff className="w-5 h-5 text-slate-400" /> : <Eye className="w-5 h-5 text-slate-400" />}
+                                     </Button>
+                                     <Button
+                                       size="icon"
+                                       variant="ghost"
+                                       onClick={() => copyToClipboard(apiCredentials.client_secret)}
+                                       className="h-16 w-16 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 transition-all shadow-lg"
+                                     >
+                                       <Copy className="w-5 h-5 text-slate-400" />
+                                     </Button>
+                                   </div>
+                                 </div>
+                               </div>
+
+                               <div className="pt-6 border-t border-white/5">
+                                  <Button
+                                    onClick={handleRegenerateCredentials}
+                                    disabled={regenerateCredentialsMutation.isPending}
+                                    className="h-16 px-10 rounded-[24px] bg-rose-600 hover:bg-rose-500 text-white font-bold shadow-2xl shadow-rose-600/30 transition-all"
+                                  >
+                                    <RefreshCw className={cn("mr-3 w-5 h-5", regenerateCredentialsMutation.isPending && "animate-spin")} />
+                                    Rotate API Access Credentials
+                                  </Button>
+                               </div>
+                             </div>
+                           )}
+                        </TabsContent>
+                     </Tabs>
+                  </CardContent>
+               </Card>
+
+               {/* Audit Registry */}
+               {auditLog && auditLog.logs.length > 0 && (
+                 <div className="space-y-6">
+                    <div className="flex items-center justify-between px-2">
+                       <h3 className="text-xl font-bold text-white tracking-tight">Forensic Activity Log</h3>
+                       <Badge className="bg-white/5 text-slate-400 border-white/10 font-black text-[10px]">RECENT EVENTS</Badge>
                     </div>
-                  </div>
-                </div>
-
-                <Button
-                  onClick={handleUpdateBranding}
-                  disabled={updateBrandingMutation.isPending}
-                  className="bg-violet-600 hover:bg-violet-700 text-white rounded-lg"
-                >
-                  {updateBrandingMutation.isPending ? 'Saving...' : 'Save Branding'}
-                </Button>
-              </TabsContent>
-
-              {/* Contact Tab */}
-              <TabsContent value="contact" className="space-y-6 mt-6">
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-sm font-semibold text-slate-700 mb-2 block">
-                      Email
-                    </label>
-                    <Input
-                      type="email"
-                      placeholder="contact@example.com"
-                      value={contactForm.official_email}
-                      onChange={(e) =>
-                        setContactForm({ ...contactForm, official_email: e.target.value })
-                      }
-                      className="rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-sm font-semibold text-slate-700 mb-2 block">
-                      Phone
-                    </label>
-                    <Input
-                      type="tel"
-                      placeholder="+1 (555) 000-0000"
-                      value={contactForm.official_phone}
-                      onChange={(e) =>
-                        setContactForm({ ...contactForm, official_phone: e.target.value })
-                      }
-                      className="rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-sm font-semibold text-slate-700 mb-2 block">
-                      Website
-                    </label>
-                    <Input
-                      type="url"
-                      placeholder="https://example.com"
-                      value={contactForm.website_url}
-                      onChange={(e) =>
-                        setContactForm({ ...contactForm, website_url: e.target.value })
-                      }
-                      className="rounded-lg"
-                    />
-                  </div>
-                </div>
-
-                <Button
-                  onClick={handleUpdateContact}
-                  disabled={updateContactMutation.isPending}
-                  className="bg-violet-600 hover:bg-violet-700 text-white rounded-lg"
-                >
-                  {updateContactMutation.isPending ? 'Saving...' : 'Save Contact Info'}
-                </Button>
-              </TabsContent>
-
-              {/* Notifications Tab */}
-              <TabsContent value="notifications" className="space-y-6 mt-6">
-                {notifications && (
-                  <div className="space-y-4">
-                    {[
-                      { key: 'email_on_credential_issued', label: 'Email on Credential Issued' },
-                      { key: 'email_on_credential_revoked', label: 'Email on Credential Revoked' },
-                      { key: 'email_on_bulk_job_complete', label: 'Email on Bulk Job Complete' },
-                      { key: 'email_on_verification_activity', label: 'Email on Verification Activity' },
-                      { key: 'email_on_account_status_change', label: 'Email on Account Status Change' },
-                      { key: 'email_on_security_alert', label: 'Email on Security Alert' },
-                      { key: 'push_notifications', label: 'Push Notifications' },
-                    ].map((pref) => (
-                      <label key={pref.key} className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={notifications[pref.key as keyof typeof notifications] as boolean}
-                          onChange={(e) =>
-                            updateNotificationsMutation.mutate({
-                              [pref.key]: e.target.checked,
-                            })
-                          }
-                          className="w-4 h-4 rounded"
-                        />
-                        <span className="text-sm font-medium text-slate-700">{pref.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                )}
-              </TabsContent>
-
-              {/* Security Tab */}
-              <TabsContent value="security" className="space-y-6 mt-6">
-                {security && (
-                  <div className="space-y-4">
-                    <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                      <div className="flex gap-3">
-                        <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-semibold text-blue-900 mb-1">API Security</p>
-                          <p className="text-sm text-blue-800">
-                            Your API credentials are used to authenticate requests to our platform.
-                            Keep them secure and never share them publicly.
-                          </p>
-                        </div>
-                      </div>
+                    <div className="grid grid-cols-1 gap-4">
+                       {auditLog.logs.slice(0, 5).map((log) => (
+                         <div key={log.id} className="group relative">
+                            <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity" />
+                            <div className="relative bg-slate-900 border border-white/5 rounded-3xl p-6 backdrop-blur-xl transition-all group-hover:translate-x-1">
+                               <div className="flex items-start justify-between gap-6">
+                                  <div className="flex items-center gap-5">
+                                     <div className="h-12 w-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-500">
+                                        <Activity size={20} />
+                                     </div>
+                                     <div className="space-y-1">
+                                        <p className="font-bold text-slate-200 group-hover:text-indigo-300 transition-colors">{log.action}</p>
+                                        <p className="text-xs text-slate-500 font-medium">{log.description}</p>
+                                     </div>
+                                  </div>
+                                  <div className="text-right space-y-1">
+                                     <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest">{new Date(log.timestamp).toLocaleTimeString()}</p>
+                                     <p className="text-[9px] font-black text-indigo-500 uppercase tracking-widest">{log.performed_by}</p>
+                                  </div>
+                               </div>
+                            </div>
+                         </div>
+                       ))}
                     </div>
-
-                    <div>
-                      <label className="text-sm font-semibold text-slate-700 mb-2 block">
-                        API Rate Limit (requests/hour)
-                      </label>
-                      <Input
-                        type="number"
-                        value={security.api_rate_limit}
-                        onChange={(e) =>
-                          updateSecurityMutation.mutate({
-                            api_rate_limit: parseInt(e.target.value),
-                          })
-                        }
-                        className="rounded-lg"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="text-sm font-semibold text-slate-700 mb-2 block">
-                        Audit Log Retention (days)
-                      </label>
-                      <Input
-                        type="number"
-                        value={security.audit_log_retention_days}
-                        onChange={(e) =>
-                          updateSecurityMutation.mutate({
-                            audit_log_retention_days: parseInt(e.target.value),
-                          })
-                        }
-                        className="rounded-lg"
-                      />
-                    </div>
-                  </div>
-                )}
-              </TabsContent>
-
-              {/* API Tab */}
-              <TabsContent value="api" className="space-y-6 mt-6">
-                {apiCredentials && (
-                  <div className="space-y-4">
-                    <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
-                      <div className="flex gap-3">
-                        <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-semibold text-amber-900 mb-1">Keep Credentials Secure</p>
-                          <p className="text-sm text-amber-800">
-                            Never share your client secret. If compromised, regenerate immediately.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="text-sm font-semibold text-slate-700 mb-2 block">
-                        Client ID
-                      </label>
-                      <div className="flex gap-2">
-                        <Input
-                          type="text"
-                          value={apiCredentials.client_id}
-                          readOnly
-                          className="rounded-lg bg-slate-50"
-                        />
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => copyToClipboard(apiCredentials.client_id)}
-                          className="rounded-lg"
-                        >
-                          <Copy className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="text-sm font-semibold text-slate-700 mb-2 block">
-                        Client Secret
-                      </label>
-                      <div className="flex gap-2">
-                        <Input
-                          type={showSecret ? 'text' : 'password'}
-                          value={apiCredentials.client_secret}
-                          readOnly
-                          className="rounded-lg bg-slate-50"
-                        />
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setShowSecret(!showSecret)}
-                          className="rounded-lg"
-                        >
-                          {showSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => copyToClipboard(apiCredentials.client_secret)}
-                          className="rounded-lg"
-                        >
-                          <Copy className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-
-                    <Button
-                      onClick={handleRegenerateCredentials}
-                      disabled={regenerateCredentialsMutation.isPending}
-                      variant="destructive"
-                      className="rounded-lg"
-                    >
-                      <RefreshCw className="w-4 h-4 mr-2" />
-                      {regenerateCredentialsMutation.isPending ? 'Regenerating...' : 'Regenerate Credentials'}
-                    </Button>
-                  </div>
-                )}
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
-
-        {/* Audit Log */}
-        {auditLog && auditLog.logs.length > 0 && (
-          <Card className="border-0 shadow-lg">
-            <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
-              <CardTitle className="text-lg font-bold text-slate-800">Audit Log</CardTitle>
-            </CardHeader>
-            <CardContent className="p-6">
-              <div className="space-y-3">
-                {auditLog.logs.slice(0, 10).map((log) => (
-                  <div key={log.id} className="flex items-start justify-between p-4 rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors">
-                    <div className="flex-1">
-                      <p className="font-semibold text-slate-800">{log.action}</p>
-                      <p className="text-sm text-slate-600 mt-1">{log.description}</p>
-                      <div className="flex gap-4 mt-2 text-xs text-slate-500">
-                        <span>By: {log.performed_by}</span>
-                        <span>{new Date(log.timestamp).toLocaleString()}</span>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-5 h-5 text-slate-400 flex-shrink-0" />
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
+                 </div>
+               )}
+            </div>
+         </div>
       </div>
     </div>
   );

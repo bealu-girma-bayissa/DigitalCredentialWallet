@@ -2,8 +2,34 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
-import { Building2, Mail, Phone, MapPin, Globe, FileText, CheckCircle2, Clock } from 'lucide-react';
+import { 
+  Building2, 
+  Mail, 
+  Phone, 
+  MapPin, 
+  Globe, 
+  FileText, 
+  CheckCircle2, 
+  Clock, 
+  ShieldCheck, 
+  Fingerprint, 
+  Globe2, 
+  ArrowRight,
+  Briefcase,
+  Flag,
+  Map,
+  BadgeCheck,
+  Cpu,
+  Zap,
+  Activity,
+  Terminal,
+  Shield,
+  Box,
+  Layout
+} from 'lucide-react';
 import baseClient from '@/core/api/baseClient';
+import { cn } from '@/shared/utils/cn';
+import { Badge } from '@/components/ui/badge';
 
 interface Organization {
   id: string;
@@ -41,38 +67,45 @@ export const IssuerSettingsPage: React.FC = () => {
       }
     } catch (error: any) {
       console.error('Failed to fetch organization details:', error);
-      toast({ title: 'Error', description: 'Failed to load organization details', variant: 'destructive' });
+      toast({ title: 'Synchronization Error', description: 'Failed to access institutional records', variant: 'destructive' });
     } finally {
       setIsLoading(false);
     }
   };
 
   const getStatusBadge = (status?: string) => {
-    const statusMap: Record<string, { bg: string; text: string; icon: React.ReactNode }> = {
-      'org_details': { bg: 'bg-blue-100 border-blue-300', text: 'text-blue-800', icon: <Clock size={16} /> },
-      'submitted': { bg: 'bg-amber-100 border-amber-300', text: 'text-amber-800', icon: <Clock size={16} /> },
-      'approved': { bg: 'bg-emerald-100 border-emerald-300', text: 'text-emerald-800', icon: <CheckCircle2 size={16} /> },
-      'rejected': { bg: 'bg-rose-100 border-rose-300', text: 'text-rose-800', icon: <FileText size={16} /> },
+    const statusMap: Record<string, { bg: string; text: string; icon: React.ReactNode; glow: string }> = {
+      'org_details': { bg: 'bg-blue-500/10 border-blue-500/20', text: 'text-blue-400', icon: <Clock size={16} />, glow: 'shadow-blue-500/20' },
+      'submitted': { bg: 'bg-amber-500/10 border-amber-500/20', text: 'text-amber-400', icon: <Clock size={16} />, glow: 'shadow-amber-500/20' },
+      'approved': { bg: 'bg-emerald-500/10 border-emerald-500/20', text: 'text-emerald-400', icon: <CheckCircle2 size={16} />, glow: 'shadow-emerald-500/20' },
+      'rejected': { bg: 'bg-rose-500/10 border-rose-500/20', text: 'text-rose-400', icon: <FileText size={16} />, glow: 'shadow-rose-500/20' },
     };
     const safeStatus = status || 'org_details';
     const config = statusMap[safeStatus] || statusMap['org_details'];
     return (
-      <div className={`flex items-center gap-2 px-4 py-2 rounded-xl border-2 ${config.bg} ${config.text} text-sm font-bold w-fit shadow-sm`}>
+      <div className={cn(
+        "flex items-center gap-2 px-5 py-2.5 rounded-full border backdrop-blur-md text-[10px] font-black uppercase tracking-widest shadow-lg transition-all duration-500",
+        config.bg, config.text, config.glow
+      )}>
         {config.icon}
-        {safeStatus.replace('_', ' ').toUpperCase()}
+        {safeStatus.replace('_', ' ')}
       </div>
     );
   };
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-violet-50/30 to-slate-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="relative w-16 h-16 mx-auto mb-6">
-            <div className="absolute inset-0 rounded-full border-4 border-violet-200"></div>
-            <div className="absolute inset-0 rounded-full border-4 border-violet-600 border-t-transparent animate-spin"></div>
+      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-slate-950">
+        <div className="text-center space-y-6">
+          <div className="relative">
+            <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Building2 className="w-8 h-8 text-indigo-400 animate-pulse" />
+            </div>
           </div>
-          <p className="text-slate-600 font-medium">Loading organization details...</p>
+          <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+            Accessing Institutional Records...
+          </p>
         </div>
       </div>
     );
@@ -80,219 +113,263 @@ export const IssuerSettingsPage: React.FC = () => {
 
   if (!organization) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-violet-50/30 to-slate-50 flex items-center justify-center p-8">
-        <Card className="w-full max-w-md bg-white shadow-2xl border-0">
-          <CardContent className="pt-12 pb-12 text-center">
-            <div className="p-6 bg-gradient-to-br from-violet-100 to-purple-100 rounded-2xl w-fit mx-auto mb-6">
-              <Building2 size={64} className="text-violet-600" />
+      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-10 font-poppins">
+        <div className="relative group text-center space-y-8 max-w-lg">
+          <div className="absolute -inset-4 bg-indigo-500/10 rounded-full blur-3xl opacity-50" />
+          <div className="relative bg-slate-900 border border-white/5 p-12 rounded-[64px] shadow-3xl backdrop-blur-3xl space-y-8">
+            <div className="p-8 bg-indigo-500/10 rounded-3xl w-fit mx-auto border border-indigo-500/20 shadow-inner">
+              <Building2 size={64} className="text-indigo-400" />
             </div>
-            <h2 className="text-2xl font-bold text-slate-800 mb-3">No Organization Found</h2>
-            <p className="text-slate-600 mb-8">You need to create an organization to continue</p>
-            <Button className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 shadow-lg h-12 px-8 rounded-xl">
-              Create Organization
+            <div className="space-y-3">
+              <h2 className="text-3xl font-bold text-white tracking-tight">No Authority Node Found</h2>
+              <p className="text-slate-500 font-medium leading-relaxed">
+                Your account is not currently associated with an authorized organization. 
+                Please initialize your institutional profile to continue.
+              </p>
+            </div>
+            <Button className="w-full h-16 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl shadow-2xl shadow-indigo-600/30 transition-all active:scale-95">
+              Initialize Organization
             </Button>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-violet-50/30 to-slate-50">
-      <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
-        {/* Hero Header */}
-        <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-violet-950 to-slate-900 rounded-2xl p-8 shadow-2xl">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full -ml-24 -mb-24" />
-          <div className="relative z-10">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
-                <Building2 className="w-8 h-8 text-white" />
+    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
+      
+      {/* Institutional Header HUD */}
+      <div className="relative group">
+        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 pointer-events-none" />
+        
+        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+          <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
+             <Building2 size={400} className="text-indigo-400" />
+          </div>
+          
+          <div className="max-w-[1500px] mx-auto relative z-10">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-16">
+              <div className="space-y-8 max-w-3xl">
+                <div className="flex items-center gap-4">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
+                    <ShieldCheck className="w-4 h-4 text-indigo-400" />
+                    <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Authorized Issuer v2.0</span>
+                  </div>
+                  {getStatusBadge(organization.status)}
+                </div>
+
+                <div className="space-y-4">
+                  <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
+                    Institutional <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-300 to-purple-400">Profile.</span>
+                  </h1>
+                  <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
+                    Manage your organization's legal identity and compliance parameters. 
+                    These records define your authority within the trust ecosystem.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h1 className="text-4xl font-bold text-white">Organization Settings</h1>
-                <p className="text-violet-100 mt-1">Manage your organization information and details</p>
+
+              {/* Quick Telemetry Cards */}
+              <div className="flex-shrink-0 grid grid-cols-2 gap-4">
+                 {[
+                   { label: 'Infrastructure ID', val: organization.id.slice(0, 8), icon: Fingerprint, color: 'indigo' },
+                   { label: 'Entity Type', val: organization.organization_type, icon: Briefcase, color: 'emerald' },
+                   { label: 'Authorized Since', val: new Date(organization.created_at).toLocaleDateString(), icon: Clock, color: 'cyan' },
+                   { label: 'Compliance Status', val: 'Verified', icon: BadgeCheck, color: 'purple' },
+                 ].map((stat, i) => (
+                   <div key={i} className="bg-slate-800/30 p-6 rounded-[32px] border border-white/5 backdrop-blur-xl shadow-inner min-w-[160px] space-y-1">
+                     <stat.icon className={cn("w-5 h-5 mb-1", 
+                       stat.color === 'indigo' ? 'text-indigo-400' : 
+                       stat.color === 'emerald' ? 'text-emerald-400' : 
+                       stat.color === 'cyan' ? 'text-cyan-400' : 'text-purple-400'
+                     )} />
+                     <p className="text-xl font-black text-white truncate">{stat.val}</p>
+                     <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">{stat.label}</p>
+                   </div>
+                 ))}
               </div>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Organization Overview */}
-        <Card className="border-0 shadow-2xl hover:shadow-2xl transition-all duration-300 bg-white">
-          <CardHeader className="bg-gradient-to-r from-slate-50 to-white border-b pb-6">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl">
-                  <Building2 size={28} className="text-white" />
-                </div>
-                <CardTitle className="text-2xl text-slate-800">
-                  {organization.name}
-                </CardTitle>
-              </div>
-              {getStatusBadge(organization.status)}
+      <div className="max-w-[1500px] mx-auto px-10 lg:px-16">
+         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            
+            {/* Core Records Column */}
+            <div className="lg:col-span-8 space-y-12">
+               
+               {/* Organization Architecture Card */}
+               <Card className="bg-slate-900 border border-white/5 rounded-[64px] overflow-hidden shadow-3xl backdrop-blur-3xl relative group">
+                  <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
+                     <Activity size={200} />
+                  </div>
+                  
+                  <CardHeader className="p-12 border-b border-white/5 bg-white/5">
+                     <div className="flex items-center gap-6">
+                        <div className="p-5 bg-indigo-500/10 border border-indigo-500/20 rounded-3xl text-indigo-400 shadow-inner">
+                           <Building2 size={32} />
+                        </div>
+                        <div>
+                           <CardTitle className="text-3xl font-bold text-white tracking-tight">{organization.name}</CardTitle>
+                           <p className="text-slate-500 font-medium mt-1 uppercase tracking-[0.2em] text-[10px] font-black">Official Registered Entity</p>
+                        </div>
+                     </div>
+                  </CardHeader>
+                  
+                  <CardContent className="p-12 space-y-12">
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        {[
+                          { label: 'Legal Entity Type', val: organization.organization_type, icon: Briefcase, color: 'indigo' },
+                          { label: 'Registration Number', val: organization.registration_number || 'NOT_ON_RECORD', icon: FileText, color: 'cyan' },
+                          { label: 'Ecosystem Status', val: organization.status.replace('_', ' '), icon: Activity, color: 'emerald' },
+                          { label: 'Genesis Date', val: new Date(organization.created_at).toLocaleDateString(), icon: Clock, color: 'purple' },
+                        ].map((item, i) => (
+                          <div key={i} className="p-8 rounded-[40px] bg-slate-950 border border-white/5 shadow-inner space-y-3 group/item hover:border-indigo-500/30 transition-all">
+                             <div className={cn("p-3 rounded-2xl w-fit", 
+                               item.color === 'indigo' ? 'bg-indigo-500/10 text-indigo-400' :
+                               item.color === 'cyan' ? 'bg-cyan-500/10 text-cyan-400' :
+                               item.color === 'emerald' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-purple-500/10 text-purple-400'
+                             )}>
+                                <item.icon size={20} />
+                             </div>
+                             <div>
+                                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{item.label}</p>
+                                <p className="text-xl font-bold text-white mt-1 capitalize">{item.val}</p>
+                             </div>
+                          </div>
+                        ))}
+                     </div>
+
+                     {organization.use_case_description && (
+                       <div className="p-10 rounded-[48px] bg-indigo-500/5 border border-indigo-500/10 space-y-4">
+                          <div className="flex items-center gap-3">
+                             <Layout className="w-5 h-5 text-indigo-400" />
+                             <h4 className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Authority Scope & Use Case</h4>
+                          </div>
+                          <p className="text-slate-400 font-medium leading-relaxed italic text-lg">
+                             "{organization.use_case_description}"
+                          </p>
+                       </div>
+                     )}
+                  </CardContent>
+               </Card>
+
+               {/* Authorized Representative HUD */}
+               <Card className={cn(
+                 "bg-slate-900/50 border rounded-[64px] overflow-hidden backdrop-blur-3xl shadow-2xl transition-all",
+                 organization.is_authorized_representative ? "border-emerald-500/20" : "border-amber-500/20"
+               )}>
+                  <CardContent className="p-12 flex flex-col md:flex-row items-center gap-10">
+                     <div className={cn(
+                       "h-24 w-24 rounded-[32px] flex items-center justify-center shadow-inner shrink-0",
+                       organization.is_authorized_representative ? "bg-emerald-500/10 text-emerald-400" : "bg-amber-500/10 text-amber-400"
+                     )}>
+                        {organization.is_authorized_representative ? <BadgeCheck size={48} /> : <Clock size={48} />}
+                     </div>
+                     <div className="flex-1 space-y-2 text-center md:text-left">
+                        <h3 className="text-2xl font-bold text-white tracking-tight">
+                           {organization.is_authorized_representative ? "Authorized Representative Signal Active" : "Authorization Signal Pending"}
+                        </h3>
+                        <p className="text-slate-500 font-medium max-w-xl">
+                           {organization.is_authorized_representative 
+                             ? "You have been cryptographically verified as an official representative of this institution. Full administrative protocols are enabled."
+                             : "The system is awaiting manual verification of your representative status. Some administrative functions may be currently restricted."}
+                        </p>
+                     </div>
+                     <Button variant="outline" className="h-16 px-10 rounded-2xl border-white/5 bg-white/5 hover:bg-white/10 text-white font-bold backdrop-blur-xl shrink-0">
+                        View Verification Data
+                     </Button>
+                  </CardContent>
+               </Card>
             </div>
-          </CardHeader>
-          <CardContent className="p-8 bg-white">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {/* Organization Type */}
-              <div className="p-4 bg-gradient-to-br from-violet-50 to-purple-50 rounded-xl border border-violet-200">
-                <p className="text-sm font-bold text-slate-600 mb-2 uppercase tracking-wider">Organization Type</p>
-                <p className="text-lg font-semibold text-slate-800">{organization.organization_type}</p>
-              </div>
 
-              {/* Registration Number */}
-              {organization.registration_number && (
-                <div className="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-200">
-                  <p className="text-sm font-bold text-slate-600 mb-2 uppercase tracking-wider">Registration Number</p>
-                  <p className="text-lg font-semibold text-slate-800">{organization.registration_number}</p>
-                </div>
-              )}
+            {/* Side Intelligence Column */}
+            <div className="lg:col-span-4 space-y-10">
+               
+               {/* Contact Intelligence */}
+               <Card className="bg-slate-900 border border-white/5 rounded-[48px] overflow-hidden shadow-2xl backdrop-blur-3xl">
+                  <CardHeader className="p-10 border-b border-white/5 bg-white/5">
+                     <CardTitle className="text-xl font-bold text-white flex items-center gap-4">
+                        <Mail className="w-6 h-6 text-indigo-400" />
+                        Communication Nodes
+                     </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-10 space-y-6">
+                     {[
+                       { label: 'Official Email', val: organization.official_email, icon: Mail, type: 'mailto' },
+                       { label: 'Official Phone', val: organization.official_phone, icon: Phone, type: 'tel' },
+                       { label: 'Authority Website', val: organization.website_url, icon: Globe2, type: 'link' },
+                     ].map((node, i) => (
+                       node.val && (
+                         <a 
+                           key={i} 
+                           href={node.type === 'mailto' ? `mailto:${node.val}` : node.type === 'tel' ? `tel:${node.val}` : node.val}
+                           target={node.type === 'link' ? '_blank' : undefined}
+                           className="flex items-center justify-between p-6 rounded-3xl bg-slate-950 border border-white/5 hover:border-indigo-500/30 group transition-all"
+                         >
+                           <div className="space-y-1">
+                              <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">{node.label}</p>
+                              <p className="text-sm font-bold text-slate-200 group-hover:text-indigo-300 transition-colors truncate max-w-[200px]">{node.val}</p>
+                           </div>
+                           <ArrowRight className="w-4 h-4 text-slate-700 group-hover:text-indigo-400 transition-all group-hover:translate-x-1" />
+                         </a>
+                       )
+                     ))}
+                  </CardContent>
+               </Card>
 
-              {/* Created Date */}
-              <div className="p-4 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl border border-emerald-200">
-                <p className="text-sm font-bold text-slate-600 mb-2 uppercase tracking-wider">Created Date</p>
-                <p className="text-lg font-semibold text-slate-800">{organization.created_at ? new Date(organization.created_at).toLocaleDateString() : 'N/A'}</p>
-              </div>
+               {/* Physical Jurisdiction */}
+               <Card className="bg-slate-900 border border-white/5 rounded-[48px] overflow-hidden shadow-2xl backdrop-blur-3xl">
+                  <CardHeader className="p-10 border-b border-white/5 bg-white/5">
+                     <CardTitle className="text-xl font-bold text-white flex items-center gap-4">
+                        <MapPin className="w-6 h-6 text-indigo-400" />
+                        Jurisdiction HUD
+                     </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-10 space-y-6">
+                     <div className="grid grid-cols-2 gap-4">
+                        <div className="p-6 rounded-3xl bg-slate-950 border border-white/5 space-y-1">
+                           <Flag className="w-4 h-4 text-slate-600 mb-2" />
+                           <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Country</p>
+                           <p className="font-bold text-white">{organization.country}</p>
+                        </div>
+                        <div className="p-6 rounded-3xl bg-slate-950 border border-white/5 space-y-1">
+                           <Map className="w-4 h-4 text-slate-600 mb-2" />
+                           <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">City</p>
+                           <p className="font-bold text-white">{organization.city}</p>
+                        </div>
+                     </div>
+                     <div className="p-6 rounded-3xl bg-slate-950 border border-white/5 space-y-1">
+                        <Terminal className="w-4 h-4 text-slate-600 mb-2" />
+                        <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Registered Physical Address</p>
+                        <p className="font-bold text-white text-sm leading-relaxed">{organization.address}</p>
+                     </div>
+                  </CardContent>
+               </Card>
 
-              {/* Status */}
-              <div className="p-4 bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl border border-amber-200">
-                <p className="text-sm font-bold text-slate-600 mb-2 uppercase tracking-wider">Registration Status</p>
-                <p className="text-lg font-semibold text-slate-800 capitalize">{organization.status ? organization.status.replace('_', ' ') : 'Pending'}</p>
-              </div>
+               {/* Root Authority Badge */}
+               <div className="relative overflow-hidden rounded-[48px] bg-gradient-to-br from-indigo-600 to-indigo-800 p-10 text-white shadow-2xl">
+                  <div className="absolute top-0 right-0 p-10 opacity-10 rotate-12 pointer-events-none">
+                    <Shield size={160} />
+                  </div>
+                  <div className="relative z-10 space-y-6">
+                    <div className="h-14 w-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+                       <ShieldCheck className="text-white" size={28} />
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="text-2xl font-bold tracking-tight">Root Authority</h3>
+                      <p className="text-indigo-100 text-sm font-medium leading-relaxed">
+                        This institutional profile is anchored in the national trust registry. 
+                        All data assets issued by this entity maintain global interoperability 
+                        under W3C Verifiable Credentials standards.
+                      </p>
+                    </div>
+                  </div>
+               </div>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Contact Information */}
-        <Card className="border-0 shadow-2xl hover:shadow-2xl transition-all duration-300 bg-white">
-          <CardHeader className="bg-gradient-to-r from-slate-50 to-white border-b pb-6">
-            <CardTitle className="flex items-center gap-3 text-slate-800">
-              <div className="p-3 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl">
-                <Mail size={24} className="text-white" />
-              </div>
-              <span className="text-xl font-bold">Contact Information</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-8 bg-white">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="group p-5 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-200 hover:shadow-lg transition-all">
-                <p className="text-sm font-bold text-slate-600 mb-3 uppercase tracking-wider flex items-center gap-2">
-                  <Mail size={16} className="text-blue-600" />
-                  Official Email
-                </p>
-                <a href={`mailto:${organization.official_email}`} className="text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-2 group-hover:underline">
-                  {organization.official_email}
-                </a>
-              </div>
-
-              <div className="group p-5 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl border border-emerald-200 hover:shadow-lg transition-all">
-                <p className="text-sm font-bold text-slate-600 mb-3 uppercase tracking-wider flex items-center gap-2">
-                  <Phone size={16} className="text-emerald-600" />
-                  Official Phone
-                </p>
-                <a href={`tel:${organization.official_phone}`} className="text-emerald-600 hover:text-emerald-700 font-semibold flex items-center gap-2 group-hover:underline">
-                  {organization.official_phone}
-                </a>
-              </div>
-
-              {organization.website_url && (
-                <div className="group p-5 bg-gradient-to-br from-violet-50 to-purple-50 rounded-xl border border-violet-200 hover:shadow-lg transition-all md:col-span-2">
-                  <p className="text-sm font-bold text-slate-600 mb-3 uppercase tracking-wider flex items-center gap-2">
-                    <Globe size={16} className="text-violet-600" />
-                    Website
-                  </p>
-                  <a href={organization.website_url} target="_blank" rel="noopener noreferrer" className="text-violet-600 hover:text-violet-700 font-semibold flex items-center gap-2 group-hover:underline">
-                    {organization.website_url}
-                  </a>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Location Information */}
-        <Card className="border-0 shadow-2xl hover:shadow-2xl transition-all duration-300 bg-white">
-          <CardHeader className="bg-gradient-to-r from-slate-50 to-white border-b pb-6">
-            <CardTitle className="flex items-center gap-3 text-slate-800">
-              <div className="p-3 bg-gradient-to-br from-rose-500 to-pink-600 rounded-xl">
-                <MapPin size={24} className="text-white" />
-              </div>
-              <span className="text-xl font-bold">Location</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-8 bg-white">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-5 bg-gradient-to-br from-rose-50 to-pink-50 rounded-xl border border-rose-200">
-                <p className="text-sm font-bold text-slate-600 mb-3 uppercase tracking-wider">Country</p>
-                <p className="text-lg font-semibold text-slate-800">{organization.country}</p>
-              </div>
-
-              <div className="p-5 bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl border border-amber-200">
-                <p className="text-sm font-bold text-slate-600 mb-3 uppercase tracking-wider">City</p>
-                <p className="text-lg font-semibold text-slate-800">{organization.city}</p>
-              </div>
-
-              <div className="md:col-span-2 p-5 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-xl border border-indigo-200">
-                <p className="text-sm font-bold text-slate-600 mb-3 uppercase tracking-wider">Address</p>
-                <p className="text-lg font-semibold text-slate-800">{organization.address}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Use Case Information */}
-        {organization.use_case_description && (
-          <Card className="border-0 shadow-2xl hover:shadow-2xl transition-all duration-300 bg-white">
-            <CardHeader className="bg-gradient-to-r from-slate-50 to-white border-b pb-6">
-              <CardTitle className="flex items-center gap-3 text-slate-800">
-                <div className="p-3 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl">
-                  <FileText size={24} className="text-white" />
-                </div>
-                <span className="text-xl font-bold">Use Case</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-8 bg-white">
-              <div className="p-6 bg-gradient-to-br from-cyan-50 to-blue-50 rounded-xl border border-cyan-200">
-                <p className="text-slate-800 leading-relaxed text-base">{organization.use_case_description}</p>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Authorization Status */}
-        <Card className="border-0 shadow-2xl hover:shadow-2xl transition-all duration-300 bg-white">
-          <CardHeader className="bg-gradient-to-r from-slate-50 to-white border-b pb-6">
-            <CardTitle className="flex items-center gap-3 text-slate-800">
-              <div className="p-3 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl">
-                <CheckCircle2 size={24} className="text-white" />
-              </div>
-              <span className="text-xl font-bold">Authorization Status</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-8 bg-white">
-            {organization.is_authorized_representative ? (
-              <div className="p-6 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl border-2 border-emerald-300 flex items-start gap-4">
-                <div className="p-3 bg-emerald-100 rounded-xl">
-                  <CheckCircle2 size={32} className="text-emerald-600" />
-                </div>
-                <div>
-                  <p className="font-bold text-xl text-emerald-900 mb-2">Authorized Representative</p>
-                  <p className="text-base text-emerald-700">You are authorized to represent this organization</p>
-                </div>
-              </div>
-            ) : (
-              <div className="p-6 bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl border-2 border-amber-300 flex items-start gap-4">
-                <div className="p-3 bg-amber-100 rounded-xl">
-                  <Clock size={32} className="text-amber-600" />
-                </div>
-                <div>
-                  <p className="font-bold text-xl text-amber-900 mb-2">Pending Authorization</p>
-                  <p className="text-base text-amber-700">Authorization status pending</p>
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+         </div>
       </div>
     </div>
   );
