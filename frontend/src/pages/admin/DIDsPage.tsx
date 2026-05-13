@@ -14,7 +14,34 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Search, RefreshCw, Copy, Download, Trash2, Plus, Fingerprint, Globe, Key, Link2 } from 'lucide-react';
+import { 
+  Search, 
+  RefreshCw, 
+  Copy, 
+  Download, 
+  Trash2, 
+  Plus, 
+  Fingerprint, 
+  Globe, 
+  Key, 
+  Link2,
+  Shield,
+  Activity,
+  Layers,
+  Zap,
+  Cpu,
+  Verified,
+  Lock,
+  Smartphone,
+  ExternalLink,
+  ChevronRight,
+  MoreVertical,
+  Terminal,
+  History,
+  Database,
+  ArrowRight,
+  ShieldCheck
+} from 'lucide-react';
 import { useDIDs, useCreateDID, useDeleteDID, useExportDID } from '@/modules/admin/features/dids/dids.hook';
 import { DID, DIDCreatePayload } from '@/modules/admin/features/dids/dids.types';
 import { Loader } from '@/shared/components/Loader';
@@ -41,6 +68,7 @@ export function AdminDIDsPage() {
       await createDIDMutation.mutateAsync(newDID);
       setIsCreateOpen(false);
       setNewDID({ method: 'key' });
+      toast.success('Decentralized Identity generated');
     } catch {}
   };
 
@@ -50,217 +78,295 @@ export function AdminDIDsPage() {
       await deleteDIDMutation.mutateAsync(selectedDID.id);
       setIsDeleteOpen(false);
       setSelectedDID(null);
+      toast.success('DID record purged from ledger');
     } catch {}
   };
 
   const handleExport = async (id: string) => {
-    try { await exportDIDMutation.mutateAsync(id); } catch {}
+    try { 
+      await exportDIDMutation.mutateAsync(id); 
+      toast.success('DID document exported');
+    } catch {}
   };
 
   const handleCopyDID = (didString: string) => {
     navigator.clipboard.writeText(didString);
-    toast.success('DID copied to clipboard');
+    toast.success('DID URI copied to clipboard');
   };
 
   const getMethodBadge = (method: string) => {
     switch (method) {
-      case 'key': return <Badge className="bg-indigo-100 text-indigo-700"><Key className="h-3 w-3 mr-1" />did:key</Badge>;
-      case 'web': return <Badge className="bg-emerald-100 text-emerald-700"><Globe className="h-3 w-3 mr-1" />did:web</Badge>;
-      case 'ion': return <Badge className="bg-amber-100 text-amber-700"><Link2 className="h-3 w-3 mr-1" />did:ion</Badge>;
-      case 'ethr': return <Badge className="bg-cyan-100 text-cyan-700"><Fingerprint className="h-3 w-3 mr-1" />did:ethr</Badge>;
-      default: return <Badge variant="outline">{method}</Badge>;
+      case 'key': return <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><Key className="h-3 w-3 mr-1" />did:key</Badge>;
+      case 'web': return <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><Globe className="h-3 w-3 mr-1" />did:web</Badge>;
+      case 'ion': return <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><Link2 className="h-3 w-3 mr-1" />did:ion</Badge>;
+      case 'ethr': return <Badge className="bg-cyan-500/10 text-cyan-400 border-cyan-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><Fingerprint className="h-3 w-3 mr-1" />did:ethr</Badge>;
+      default: return <Badge variant="outline" className="text-[9px] font-black">{method}</Badge>;
     }
   };
 
-  return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="bg-white border-b border-slate-200 shadow-sm">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-indigo-100 rounded-lg">
-                <Fingerprint className="w-6 h-6 text-indigo-600" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-slate-900">DIDs Management</h1>
-                <p className="text-sm text-slate-600">View and manage Decentralized Identifiers</p>
-              </div>
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-slate-950">
+        <div className="text-center space-y-6">
+          <div className="relative">
+            <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Fingerprint className="w-8 h-8 text-indigo-400 animate-pulse" />
             </div>
-            <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => setIsCreateOpen(true)}>
-              <Plus className="w-4 h-4 mr-2" />
-              Create DID
-            </Button>
           </div>
+          <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+            Resolving Decentralized Identifiers...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
-          <div className="flex items-center gap-4">
-            <div className="flex-1 flex gap-2">
-              <Input
-                placeholder="Search by DID string or holder..."
-                value={searchQuery}
-                onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
-                className="max-w-md"
-              />
-              <Button variant="outline" size="sm"><Search className="w-4 h-4" /></Button>
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
+      
+      {/* DID Index Header */}
+      <div className="relative group">
+        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
+        
+        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+          <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
+             <Layers size={400} className="text-indigo-400" />
+          </div>
+          
+          <div className="max-w-[1500px] mx-auto relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-12">
+            <div className="space-y-6">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
+                <Fingerprint className="w-4 h-4 text-indigo-400" />
+                <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Global DID Index</span>
+              </div>
+              <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
+                Identity <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-indigo-400">Endpoints.</span>
+              </h1>
+              <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
+                Cryptographic directory of Decentralized Identifiers (DIDs). 
+                Manage institutional endpoints, resolution protocols, and anchor points.
+              </p>
             </div>
-            <Button variant="outline" size="sm" onClick={() => setPage(1)}>
-              <RefreshCw className="w-4 h-4 mr-2" />
-              Refresh
+            <Button 
+              onClick={() => setIsCreateOpen(true)}
+              className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-lg shadow-2xl shadow-indigo-600/20 transition-all hover:scale-[1.02] active:scale-95 group"
+            >
+              <Plus className="w-6 h-6 mr-3 group-hover:rotate-90 transition-transform duration-300" />
+              Generate DID
             </Button>
           </div>
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {isLoading ? <Loader /> : dids.length === 0 ? (
-          <div className="text-center py-16">
-            <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Fingerprint className="h-10 w-10 text-slate-400" />
+      <div className="max-w-[1500px] mx-auto px-10 lg:px-16 space-y-12">
+        
+        {/* DID Intelligence Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          {[
+            { label: 'Indexed DIDs', val: dids.length, icon: Fingerprint, color: 'indigo' },
+            { label: 'Active Endpoints', val: dids.filter((d: DID) => d.is_active).length, icon: Activity, color: 'emerald' },
+            { label: 'did:key Protocol', val: dids.filter((d: DID) => d.method === 'key').length, icon: Key, color: 'amber' },
+            { label: 'did:web Protocol', val: dids.filter((d: DID) => d.method === 'web').length, icon: Globe, color: 'cyan' },
+          ].map((stat, i) => (
+            <div key={i} className="relative group p-8 rounded-[40px] bg-slate-900 border border-white/5 hover:border-white/10 transition-all shadow-inner overflow-hidden">
+               <div className={cn(
+                 "absolute top-0 right-0 p-8 opacity-5 pointer-events-none translate-x-4 translate-y-[-4px]",
+                 stat.color === 'indigo' && "text-indigo-400",
+                 stat.color === 'emerald' && "text-emerald-400",
+                 stat.color === 'amber' && "text-amber-400",
+                 stat.color === 'cyan' && "text-cyan-400"
+               )}>
+                  <stat.icon size={80} />
+               </div>
+               <div className="relative z-10 space-y-2">
+                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{stat.label}</p>
+                  <p className="text-4xl font-bold text-white">{stat.val}</p>
+               </div>
             </div>
-            <h3 className="text-xl font-semibold text-slate-800 mb-2">No DIDs Found</h3>
-            <p className="text-slate-500 mb-6">
-              {searchQuery ? 'No DIDs match your search.' : 'No DIDs have been created yet.'}
-            </p>
-            {!searchQuery && (
-              <Button className="bg-indigo-600 hover:bg-indigo-700" onClick={() => setIsCreateOpen(true)}>
-                <Plus className="w-4 h-4 mr-2" />
-                Create First DID
-              </Button>
-            )}
+          ))}
+        </div>
+
+        {/* Search & Action HUD */}
+        <div className="flex flex-col lg:flex-row gap-6 items-center">
+          <div className="flex-1 w-full relative group">
+            <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+            <Input
+              placeholder="Scan ledger by DID URI, Holder name, or Wallet identifier..."
+              value={searchQuery}
+              onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
+              className="h-16 pl-16 rounded-[24px] bg-slate-900 border-white/5 focus:ring-indigo-500/20 text-white font-medium"
+            />
           </div>
-        ) : (
-          <Card className="border-0 shadow-lg">
-            <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Fingerprint className="w-5 h-5 text-indigo-600" />
-                DIDs ({dids.length})
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-slate-50 border-b">
-                    <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase">DID</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase">Method</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase">Holder</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase">Wallet</th>
-                      <th className="px-6 py-3 text-center text-xs font-medium text-slate-600 uppercase">Primary</th>
-                      <th className="px-6 py-3 text-center text-xs font-medium text-slate-600 uppercase">Active</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-slate-600 uppercase">Created</th>
-                      <th className="px-6 py-3 text-right text-xs font-medium text-slate-600 uppercase">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    {dids.map((did: DID) => (
-                      <tr key={did.id} className="hover:bg-slate-50">
-                        <td className="px-6 py-4">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono text-sm text-slate-900 truncate max-w-[200px]" title={did.did}>
-                              {did.did}
-                            </span>
-                            <button onClick={() => handleCopyDID(did.did)} className="text-slate-400 hover:text-indigo-600">
-                              <Copy className="h-3 w-3" />
-                            </button>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4">{getMethodBadge(did.method)}</td>
-                        <td className="px-6 py-4 text-sm text-slate-600">{did.holder || '-'}</td>
-                        <td className="px-6 py-4 text-sm text-slate-600">{did.wallet_name || '-'}</td>
-                        <td className="px-6 py-4 text-center">
-                          {did.is_primary ? (
-                            <Badge className="bg-emerald-100 text-emerald-700">Yes</Badge>
-                          ) : (
-                            <Badge variant="outline">No</Badge>
-                          )}
-                        </td>
-                        <td className="px-6 py-4 text-center">
-                          {did.is_active ? (
-                            <Badge className="bg-emerald-100 text-emerald-700">Active</Badge>
-                          ) : (
-                            <Badge variant="secondary">Inactive</Badge>
-                          )}
-                        </td>
-                        <td className="px-6 py-4 text-sm text-slate-600">
-                          {did.created_at ? new Date(did.created_at).toLocaleDateString() : '-'}
-                        </td>
-                        <td className="px-6 py-4 text-right">
-                          <div className="flex justify-end gap-2">
-                            <Button size="sm" variant="outline" onClick={() => handleExport(did.id)} title="Export DID">
-                              <Download className="h-3 w-3" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="text-red-600 hover:text-red-700"
-                              onClick={() => { setSelectedDID(did); setIsDeleteOpen(true); }}
-                            >
-                              <Trash2 className="h-3 w-3" />
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+          <Button 
+            variant="outline" 
+            onClick={() => setPage(1)}
+            className="h-16 px-8 rounded-[24px] border-white/10 bg-white/5 hover:bg-white/10 text-white font-bold backdrop-blur-xl transition-all"
+          >
+             <RefreshCw className="w-5 h-5 mr-3" />
+             Reload Ledger
+          </Button>
+        </div>
+
+        {/* DID Feed */}
+        <div className="grid grid-cols-1 gap-6">
+          {dids.length === 0 ? (
+            <div className="py-32 text-center space-y-6 bg-slate-900/50 rounded-[48px] border-2 border-dashed border-white/5">
+              <div className="h-24 w-24 rounded-[32px] bg-slate-950 flex items-center justify-center mx-auto text-slate-700 shadow-inner">
+                <Fingerprint size={48} />
               </div>
-            </CardContent>
-          </Card>
-        )}
+              <div className="space-y-2">
+                <h3 className="text-2xl font-bold text-white">Endpoints Not Found</h3>
+                <p className="text-slate-500 max-w-sm mx-auto font-medium">No decentralized identifiers matched your search query in the current ledger state.</p>
+              </div>
+            </div>
+          ) : (
+            dids.map((did: DID) => (
+              <div key={did.id} className="group relative">
+                <div className="absolute -inset-0.5 bg-gradient-to-r from-white/10 to-transparent rounded-[40px] opacity-0 group-hover:opacity-100 transition-opacity" />
+                <Card className="relative bg-slate-900/50 border border-white/5 rounded-[40px] overflow-hidden backdrop-blur-xl shadow-2xl transition-all group-hover:translate-y-[-2px]">
+                  <CardContent className="p-10">
+                    <div className="flex flex-col xl:flex-row items-center justify-between gap-12">
+                      
+                      {/* DID Info Block */}
+                      <div className="flex flex-col md:flex-row items-center gap-10 flex-1 w-full min-w-0">
+                         <div className="h-24 w-24 rounded-[32px] bg-indigo-500/10 flex items-center justify-center text-indigo-400 border border-indigo-500/20 group-hover:scale-110 group-hover:rotate-3 shadow-inner transition-all flex-shrink-0">
+                            <Fingerprint size={40} />
+                         </div>
+                         <div className="space-y-4 flex-1 text-center md:text-left min-w-0">
+                            <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
+                               <div className="flex items-center gap-3 bg-slate-950 px-4 py-2 rounded-2xl border border-white/5 min-w-0 max-w-full">
+                                  <span className="font-mono text-sm text-indigo-300 truncate">{did.did}</span>
+                                  <button onClick={() => handleCopyDID(did.did)} className="text-slate-500 hover:text-white transition-colors">
+                                     <Copy size={16} />
+                                  </button>
+                               </div>
+                               {getMethodBadge(did.method)}
+                               {did.is_primary && (
+                                 <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest">Primary Endpoint</Badge>
+                               )}
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                               <div className="flex items-center justify-center md:justify-start gap-3 text-slate-400 font-medium">
+                                  <Database className="w-4 h-4 text-indigo-400" />
+                                  <span className="truncate">Holder: {did.holder || 'System Anchor'}</span>
+                               </div>
+                               <div className="flex items-center justify-center md:justify-start gap-3 text-slate-400 font-medium">
+                                  <Smartphone className="w-4 h-4 text-indigo-400" />
+                                  <span className="truncate">Wallet: {did.wallet_name || 'Cloud HSM'}</span>
+                               </div>
+                               <div className="flex items-center justify-center md:justify-start gap-3 text-slate-400 font-medium">
+                                  <Calendar className="w-4 h-4 text-indigo-400" />
+                                  <span className="truncate">Anchored: {did.created_at ? new Date(did.created_at).toLocaleDateString() : 'Genesis'}</span>
+                               </div>
+                            </div>
+                         </div>
+                      </div>
+
+                      {/* DID Actions HUD */}
+                      <div className="flex items-center gap-4 flex-shrink-0 w-full xl:w-auto border-t xl:border-t-0 pt-8 xl:pt-0 border-white/5">
+                        <Button
+                          variant="outline"
+                          className="flex-1 xl:flex-none h-14 px-8 rounded-2xl border-white/5 bg-white/5 hover:bg-white/10 text-white font-bold transition-all"
+                          onClick={() => handleExport(did.id)}
+                        >
+                          <Download className="w-5 h-5 mr-3" />
+                          Resolve Document
+                        </Button>
+                        <Button
+                          variant="outline"
+                          className="h-14 w-14 p-0 rounded-2xl border border-white/5 bg-white/5 text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/30 transition-all"
+                          onClick={() => { setSelectedDID(did); setIsDeleteOpen(true); }}
+                        >
+                          <Trash2 size={20} />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            ))
+          )}
+        </div>
       </div>
 
-      {/* Create DID Dialog */}
+      {/* Modern Holographic Dialogs */}
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2"><Fingerprint className="w-5 h-5 text-indigo-600" />Create DID</DialogTitle>
-            <DialogDescription>Create a new Decentralized Identifier</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label>DID Method</Label>
-              <div className="grid grid-cols-2 gap-3">
+        <DialogContent className="max-w-md bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
+          <div className="bg-indigo-600 p-8 text-white relative">
+             <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
+                <ShieldCheck size={80} />
+             </div>
+             <DialogHeader className="relative z-10">
+                <DialogTitle className="text-2xl font-bold tracking-tight">Generate DID</DialogTitle>
+                <DialogDescription className="text-indigo-100/70 font-medium">Anchor a new decentralized identifier to the trust framework.</DialogDescription>
+             </DialogHeader>
+          </div>
+          <div className="p-8 space-y-8">
+            <div className="space-y-4">
+              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Cryptographic Method</Label>
+              <div className="grid grid-cols-2 gap-4">
                 {(['key', 'web'] as const).map((method) => (
                   <button
                     key={method}
                     type="button"
                     onClick={() => setNewDID({ ...newDID, method })}
                     className={cn(
-                      "p-4 border-2 rounded-lg text-center transition-all",
+                      "p-6 rounded-3xl border-2 transition-all group flex flex-col items-center gap-3",
                       newDID.method === method
-                        ? 'border-indigo-500 bg-indigo-50'
-                        : 'border-slate-200 hover:border-slate-300'
+                        ? 'border-indigo-500 bg-indigo-500/10'
+                        : 'border-white/5 bg-slate-950 hover:border-white/10'
                     )}
                   >
-                    {method === 'key' ? <Key className="h-6 w-6 mx-auto mb-2 text-indigo-500" /> : <Globe className="h-6 w-6 mx-auto mb-2 text-emerald-500" />}
-                    <div className="text-sm font-medium">did:{method}</div>
+                    <div className={cn(
+                      "h-12 w-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110",
+                      method === 'key' ? 'text-indigo-400 bg-indigo-500/10' : 'text-emerald-400 bg-emerald-500/10'
+                    )}>
+                       {method === 'key' ? <Key size={24} /> : <Globe size={24} />}
+                    </div>
+                    <div className="text-sm font-bold text-white uppercase tracking-widest">did:{method}</div>
                   </button>
                 ))}
               </div>
             </div>
+            <div className="flex gap-4">
+              <Button variant="outline" onClick={() => setIsCreateOpen(false)} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 text-white font-bold">Cancel</Button>
+              <Button 
+                onClick={handleCreate} 
+                disabled={createDIDMutation.isPending} 
+                className="flex-1 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-600/20"
+              >
+                {createDIDMutation.isPending ? 'Anchoring...' : 'Generate Node'}
+              </Button>
+            </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsCreateOpen(false)}>Cancel</Button>
-            <Button onClick={handleCreate} disabled={createDIDMutation.isPending} className="bg-indigo-600 hover:bg-indigo-700">
-              {createDIDMutation.isPending ? 'Creating...' : 'Create DID'}
-            </Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation */}
       <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete DID</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete this DID? This action cannot be undone.
-              {selectedDID && <p className="font-mono text-sm mt-2 text-slate-700">{selectedDID.did}</p>}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <DialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700">Delete</AlertDialogAction>
-          </DialogFooter>
+        <AlertDialogContent className="bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl text-white font-poppins p-0 overflow-hidden">
+          <div className="bg-rose-600 p-8 text-white">
+             <AlertDialogHeader>
+                <AlertDialogTitle className="text-2xl font-bold">DID Revocation</AlertDialogTitle>
+                <AlertDialogDescription className="text-rose-100/70 font-medium">
+                  Protocol: Permanently purging the following endpoint from the active ledger.
+                </AlertDialogDescription>
+             </AlertDialogHeader>
+          </div>
+          <div className="p-8 space-y-6">
+            <div className="bg-slate-950 p-6 rounded-3xl border border-white/5 font-mono text-xs text-indigo-300 break-all shadow-inner">
+               {selectedDID?.did}
+            </div>
+            <div className="flex gap-4">
+              <AlertDialogCancel className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 text-white hover:bg-white/10 font-bold">Cancel</AlertDialogCancel>
+              <AlertDialogAction 
+                onClick={handleDelete} 
+                className="flex-1 h-14 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold border-0 shadow-lg shadow-rose-600/20"
+              >
+                Purge Endpoint
+              </AlertDialogAction>
+            </div>
+          </div>
         </AlertDialogContent>
       </AlertDialog>
     </div>

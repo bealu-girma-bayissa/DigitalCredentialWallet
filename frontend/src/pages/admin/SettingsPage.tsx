@@ -18,7 +18,26 @@ import {
   Calendar,
   Key,
   Smartphone,
-  LogOut
+  LogOut,
+  Activity,
+  Layers,
+  Zap,
+  Cpu,
+  Verified,
+  Globe,
+  MoreVertical,
+  Fingerprint,
+  ArrowRight,
+  ShieldCheck,
+  ShieldAlert,
+  Terminal,
+  History,
+  Database,
+  Monitor,
+  Search,
+  CheckCircle,
+  XCircle,
+  AlertCircle
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -41,6 +60,7 @@ import {
   useEnableTwoFactor,
   useActiveSessions,
 } from '@/modules/admin/features/settings';
+import { cn } from '@/shared/utils/cn';
 
 export function AdminSettingsPage() {
   const navigate = useNavigate();
@@ -133,6 +153,7 @@ export function AdminSettingsPage() {
         email: profile.email,
         phone: profile.phone,
       });
+      toast.success('Root profile synchronized');
     } catch (error) {
       // Error handled by mutation
     }
@@ -140,15 +161,15 @@ export function AdminSettingsPage() {
 
   const handlePasswordChange = async () => {
     if (!passwordForm.currentPassword || !passwordForm.newPassword || !passwordForm.confirmPassword) {
-      toast.error('Please fill in all password fields');
+      toast.error('Please fill in all protocol fields');
       return;
     }
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      toast.error('New passwords do not match');
+      toast.error('Cryptographic keys do not match');
       return;
     }
     if (passwordForm.newPassword.length < 8) {
-      toast.error('Password must be at least 8 characters');
+      toast.error('Key entropy insufficient (min 8 chars)');
       return;
     }
     try {
@@ -158,6 +179,7 @@ export function AdminSettingsPage() {
       });
       setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setChangePasswordOpen(false);
+      toast.success('Root access key rotated successfully');
     } catch (error) {
       // Error handled by mutation
     }
@@ -166,6 +188,7 @@ export function AdminSettingsPage() {
   const handleNotificationUpdate = async () => {
     try {
       await updateNotificationsMutation.mutateAsync(notifications);
+      toast.success('Broadcast preferences updated');
     } catch (error) {
       // Error handled by mutation
     }
@@ -176,8 +199,10 @@ export function AdminSettingsPage() {
       if (security.twoFactorEnabled) {
         await disableTwoFactorMutation.mutateAsync();
         setSecurity({ ...security, twoFactorEnabled: false });
+        toast.success('MFA protocol deactivated');
       } else {
         await enableTwoFactorMutation.mutateAsync();
+        toast.success('MFA protocol activated');
       }
       setTwoFactorOpen(false);
     } catch (error) {
@@ -186,368 +211,400 @@ export function AdminSettingsPage() {
   };
 
   if (profileLoading) {
-    return <Loader fullScreen />;
+    return (
+      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-slate-950">
+        <div className="text-center space-y-6">
+          <div className="relative">
+            <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Settings className="w-8 h-8 text-indigo-400 animate-pulse" />
+            </div>
+          </div>
+          <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+            Loading System Configuration...
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <div className="bg-white border-b border-slate-200 shadow-sm">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-indigo-100 rounded-lg">
-              <Settings className="w-6 h-6 text-indigo-600" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900">Settings</h1>
-              <p className="text-sm text-slate-600">Manage your account and preferences</p>
+    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
+      
+      {/* Root Config Header HUD */}
+      <div className="relative group">
+        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
+        
+        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+          <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
+             <Settings size={400} className="text-indigo-400" />
+          </div>
+          
+          <div className="max-w-[1500px] mx-auto relative z-10">
+            <div className="space-y-6">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
+                <Lock className="w-4 h-4 text-indigo-400" />
+                <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Root Configuration Hub</span>
+              </div>
+              <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
+                System <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-indigo-400">Control.</span>
+              </h1>
+              <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
+                Configure administrative profile, manage security protocols, and orchestrate global notification parameters.
+              </p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Sidebar Navigation */}
-          <div className="lg:col-span-1">
-            <Card className="border-0 shadow-lg sticky top-24">
-              <CardContent className="p-0">
-                <div className="space-y-1">
-                  <button
-                    onClick={() => setActiveTab('profile')}
-                    className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
-                      activeTab === 'profile'
-                        ? 'bg-indigo-50 border-l-4 border-indigo-600 text-indigo-600'
-                        : 'text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <User className="w-5 h-5" />
-                    <span className="font-medium">Profile</span>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('security')}
-                    className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
-                      activeTab === 'security'
-                        ? 'bg-indigo-50 border-l-4 border-indigo-600 text-indigo-600'
-                        : 'text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <Shield className="w-5 h-5" />
-                    <span className="font-medium">Security</span>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('notifications')}
-                    className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
-                      activeTab === 'notifications'
-                        ? 'bg-indigo-50 border-l-4 border-indigo-600 text-indigo-600'
-                        : 'text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <Bell className="w-5 h-5" />
-                    <span className="font-medium">Notifications</span>
-                  </button>
+      <div className="max-w-[1500px] mx-auto px-10 lg:px-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+          
+          {/* Navigation Matrix */}
+          <div className="lg:col-span-3 space-y-8">
+             <div className="bg-slate-900 border border-white/5 rounded-[40px] p-4 shadow-xl backdrop-blur-xl">
+                <div className="space-y-2">
+                   {[
+                     { id: 'profile', label: 'Root Profile', icon: User },
+                     { id: 'security', label: 'Security Matrix', icon: Shield },
+                     { id: 'notifications', label: 'Broadcast Logic', icon: Bell },
+                   ].map(tab => (
+                     <button
+                       key={tab.id}
+                       onClick={() => setActiveTab(tab.id)}
+                       className={cn(
+                         "w-full flex items-center gap-4 p-5 rounded-[24px] font-bold transition-all group",
+                         activeTab === tab.id
+                           ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20'
+                           : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                       )}
+                     >
+                        <tab.icon className={cn("w-5 h-5 transition-transform group-hover:scale-110", activeTab === tab.id ? "text-white" : "text-indigo-400")} />
+                        <span className="text-sm">{tab.label}</span>
+                     </button>
+                   ))}
                 </div>
-              </CardContent>
-            </Card>
+             </div>
+
+             {/* Quick Health Stats */}
+             <div className="bg-slate-900 border border-white/5 rounded-[40px] p-8 space-y-6 shadow-xl backdrop-blur-xl">
+                <div className="flex items-center justify-between">
+                   <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Account Health</p>
+                   <CheckCircle size={14} className="text-emerald-400" />
+                </div>
+                <div className="space-y-4">
+                   <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-400">2FA Status</span>
+                      <Badge className={cn("text-[9px] font-black border-0 px-2 py-0.5", security.twoFactorEnabled ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400")}>
+                         {security.twoFactorEnabled ? 'PROTECTED' : 'AT RISK'}
+                      </Badge>
+                   </div>
+                   <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-400">Sessions</span>
+                      <span className="text-xs font-black text-white">{sessionsData?.length || 1} ACTIVE</span>
+                   </div>
+                </div>
+             </div>
           </div>
 
-          {/* Main Content */}
-          <div className="lg:col-span-3 space-y-6">
-            {/* Profile Tab */}
+          {/* Configuration Workspace */}
+          <div className="lg:col-span-9 space-y-12">
+            
+            {/* Profile Workspace */}
             {activeTab === 'profile' && (
-              <Card className="border-0 shadow-lg">
-                <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
-                  <CardTitle className="text-lg font-bold text-slate-800 flex items-center gap-2">
-                    <User className="w-5 h-5 text-indigo-600" />
-                    Profile Information
-                  </CardTitle>
+              <Card className="bg-slate-900/50 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
+                <CardHeader className="p-10 border-b border-white/5 bg-white/5">
+                   <CardTitle className="text-2xl font-bold text-white flex items-center gap-4">
+                      <User className="w-7 h-7 text-indigo-400" />
+                      Administrative Profile
+                   </CardTitle>
                 </CardHeader>
-                <CardContent className="p-6 space-y-6">
-                  {/* Profile Overview */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b">
-                    <div>
-                      <p className="text-sm font-medium text-slate-600 mb-1">First Name</p>
+                <CardContent className="p-10 space-y-12">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">First Name</Label>
                       <Input
                         value={profile.firstName}
                         onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}
-                        className="h-10"
+                        className="h-16 px-6 rounded-[24px] bg-slate-950 border-white/5 text-white font-bold"
                       />
                     </div>
-                    <div>
-                      <p className="text-sm font-medium text-slate-600 mb-1">Last Name</p>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">Last Name</Label>
                       <Input
                         value={profile.lastName}
                         onChange={(e) => setProfile({ ...profile, lastName: e.target.value })}
-                        className="h-10"
+                        className="h-16 px-6 rounded-[24px] bg-slate-950 border-white/5 text-white font-bold"
                       />
                     </div>
-                    <div>
-                      <p className="text-sm font-medium text-slate-600 mb-1 flex items-center gap-2">
-                        <Mail className="w-4 h-4" />
-                        Email Address
-                      </p>
-                      <Input
-                        type="email"
-                        value={profile.email}
-                        onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                        className="h-10"
-                      />
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">Ecosystem Email</Label>
+                      <div className="relative group">
+                         <Mail className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                         <Input
+                           type="email"
+                           value={profile.email}
+                           onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+                           className="h-16 pl-16 rounded-[24px] bg-slate-950 border-white/5 text-white font-bold"
+                         />
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-sm font-medium text-slate-600 mb-1 flex items-center gap-2">
-                        <Phone className="w-4 h-4" />
-                        Phone Number
-                      </p>
-                      <Input
-                        value={profile.phone}
-                        onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-                        className="h-10"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Account Information */}
-                  <div className="space-y-4">
-                    <h3 className="font-semibold text-slate-800">Account Information</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="p-4 bg-slate-50 rounded-lg">
-                        <p className="text-xs text-slate-600 mb-1">Organization</p>
-                        <p className="font-medium text-slate-900">{profile.organization}</p>
-                      </div>
-                      <div className="p-4 bg-slate-50 rounded-lg">
-                        <p className="text-xs text-slate-600 mb-1">Role</p>
-                        <Badge className="bg-indigo-100 text-indigo-700">{profile.role}</Badge>
-                      </div>
-                      <div className="p-4 bg-slate-50 rounded-lg">
-                        <p className="text-xs text-slate-600 mb-1 flex items-center gap-1">
-                          <Calendar className="w-3 h-3" />
-                          Member Since
-                        </p>
-                        <p className="font-medium text-slate-900">{new Date(profile.joinDate).toLocaleDateString()}</p>
-                      </div>
-                      <div className="p-4 bg-slate-50 rounded-lg">
-                        <p className="text-xs text-slate-600 mb-1">Account Status</p>
-                        <Badge className="bg-emerald-100 text-emerald-700">Active</Badge>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">Secure Line (Phone)</Label>
+                      <div className="relative group">
+                         <Phone className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                         <Input
+                           value={profile.phone}
+                           onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                           className="h-16 pl-16 rounded-[24px] bg-slate-950 border-white/5 text-white font-bold"
+                         />
                       </div>
                     </div>
                   </div>
 
-                  {/* Action Buttons */}
-                  <div className="flex gap-3 pt-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-white/5">
+                     {[
+                       { label: 'Authority Organization', val: profile.organization, icon: Building2 },
+                       { label: 'System Role', val: profile.role, icon: Shield, badge: true },
+                       { label: 'Anchor Date', val: new Date(profile.joinDate).toLocaleDateString(), icon: Calendar },
+                       { label: 'Integrity State', val: 'Verified', icon: Verified, green: true },
+                     ].map((item, i) => (
+                       <div key={i} className="flex items-center justify-between p-6 rounded-[32px] bg-slate-950 border border-white/5 shadow-inner">
+                          <div className="flex items-center gap-4">
+                             <item.icon size={20} className="text-indigo-400" />
+                             <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{item.label}</span>
+                          </div>
+                          {item.badge ? (
+                            <Badge className="bg-indigo-600/20 text-indigo-400 border-indigo-600/30 px-3 py-1 text-[10px] font-black uppercase tracking-widest">{item.val}</Badge>
+                          ) : (
+                            <span className={cn("text-sm font-bold", item.green ? "text-emerald-400" : "text-white")}>{item.val}</span>
+                          )}
+                       </div>
+                     ))}
+                  </div>
+
+                  <div className="flex gap-4 pt-4">
                     <Button
-                      className="bg-indigo-600 hover:bg-indigo-700"
                       onClick={handleProfileUpdate}
                       disabled={updateProfileMutation.isPending}
+                      className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-600/20 transition-all group"
                     >
-                      <Save className="w-4 h-4 mr-2" />
-                      {updateProfileMutation.isPending ? 'Saving...' : 'Save Changes'}
+                      <Save className="w-5 h-5 mr-3 group-hover:rotate-12 transition-transform" />
+                      Synchronize Root Profile
                     </Button>
-                    <Button variant="outline">Cancel</Button>
+                    <Button variant="outline" className="h-16 px-10 rounded-[24px] border-white/10 bg-white/5 hover:bg-white/10 text-white font-bold">Discard Changes</Button>
                   </div>
                 </CardContent>
               </Card>
             )}
 
-            {/* Security Tab */}
+            {/* Security Matrix Workspace */}
             {activeTab === 'security' && (
-              <div className="space-y-6">
-                {/* Password Section */}
-                <Card className="border-0 shadow-lg">
-                  <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
-                    <CardTitle className="text-lg font-bold text-slate-800 flex items-center gap-2">
-                      <Lock className="w-5 h-5 text-indigo-600" />
-                      Password & Authentication
-                    </CardTitle>
+              <div className="space-y-12">
+                <Card className="bg-slate-900/50 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
+                  <CardHeader className="p-10 border-b border-white/5 bg-white/5">
+                     <CardTitle className="text-2xl font-bold text-white flex items-center gap-4">
+                        <Lock className="w-7 h-7 text-indigo-400" />
+                        Access Protocols
+                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="p-6 space-y-4">
-                    <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
-                      <div>
-                        <p className="font-medium text-slate-900">Password</p>
-                        <p className="text-sm text-slate-600 mt-1">Last changed: {security.lastPasswordChange}</p>
-                      </div>
-                      <Button
-                        variant="outline"
-                        onClick={() => setChangePasswordOpen(true)}
-                      >
-                        <Key className="w-4 h-4 mr-2" />
-                        Change Password
-                      </Button>
-                    </div>
+                  <CardContent className="p-10 space-y-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                       <div className="p-10 rounded-[40px] bg-slate-950 border border-white/5 space-y-6 flex flex-col justify-between group hover:border-indigo-500/30 transition-all shadow-inner">
+                          <div className="space-y-2">
+                             <div className="h-14 w-14 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 border border-indigo-500/20 mb-4">
+                                <Key size={28} />
+                             </div>
+                             <h4 className="text-xl font-bold text-white">Root Access Key</h4>
+                             <p className="text-xs text-slate-500 font-medium leading-relaxed">Last rotated: {security.lastPasswordChange || 'Never'}</p>
+                          </div>
+                          <Button
+                            variant="outline"
+                            onClick={() => setChangePasswordOpen(true)}
+                            className="h-14 rounded-2xl border-white/5 bg-white/5 hover:bg-white/10 text-white font-bold"
+                          >
+                            Rotate Protocol Key
+                          </Button>
+                       </div>
 
-                    <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
-                      <div>
-                        <p className="font-medium text-slate-900">Two-Factor Authentication</p>
-                        <p className="text-sm text-slate-600 mt-1">
-                          {security.twoFactorEnabled ? 'Enabled' : 'Disabled'} - Add an extra layer of security
-                        </p>
-                      </div>
-                      <Button
-                        variant={security.twoFactorEnabled ? 'destructive' : 'default'}
-                        onClick={() => setTwoFactorOpen(true)}
-                      >
-                        <Smartphone className="w-4 h-4 mr-2" />
-                        {security.twoFactorEnabled ? 'Disable' : 'Enable'}
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Session Security */}
-                <Card className="border-0 shadow-lg">
-                  <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
-                    <CardTitle className="text-lg font-bold text-slate-800 flex items-center gap-2">
-                      <Shield className="w-5 h-5 text-indigo-600" />
-                      Session Security
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-6 space-y-4">
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
-                        <div>
-                          <p className="font-medium text-slate-900">Session Timeout</p>
-                          <p className="text-sm text-slate-600 mt-1">Auto-logout after {security.sessionTimeout} minutes of inactivity</p>
-                        </div>
-                        <select className="px-3 py-2 border border-slate-300 rounded-lg text-slate-900">
-                          <option value="15">15 minutes</option>
-                          <option value="30" selected>30 minutes</option>
-                          <option value="60">1 hour</option>
-                          <option value="120">2 hours</option>
-                        </select>
-                      </div>
-
-                      <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
-                        <div>
-                          <p className="font-medium text-slate-900">Failed Login Attempts</p>
-                          <p className="text-sm text-slate-600 mt-1">Current: {security.loginAttempts}</p>
-                        </div>
-                        <Badge className="bg-emerald-100 text-emerald-700">Safe</Badge>
-                      </div>
+                       <div className="p-10 rounded-[40px] bg-slate-950 border border-white/5 space-y-6 flex flex-col justify-between group hover:border-emerald-500/30 transition-all shadow-inner">
+                          <div className="space-y-2">
+                             <div className={cn(
+                               "h-14 w-14 rounded-2xl flex items-center justify-center border mb-4",
+                               security.twoFactorEnabled ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-rose-500/10 text-rose-400 border-rose-500/20"
+                             )}>
+                                <Smartphone size={28} />
+                             </div>
+                             <h4 className="text-xl font-bold text-white">Multi-Factor Protocol</h4>
+                             <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                               State: {security.twoFactorEnabled ? 'ENFORCED' : 'UNPROTECTED'}
+                             </p>
+                          </div>
+                          <Button
+                            onClick={() => setTwoFactorOpen(true)}
+                            className={cn(
+                              "h-14 rounded-2xl font-bold transition-all",
+                              security.twoFactorEnabled 
+                                ? "bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20" 
+                                : "bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20"
+                            )}
+                          >
+                            {security.twoFactorEnabled ? 'Deactivate MFA' : 'Activate MFA'}
+                          </Button>
+                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
-                {/* Active Sessions */}
-                <Card className="border-0 shadow-lg">
-                  <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
-                    <CardTitle className="text-lg font-bold text-slate-800">Active Sessions</CardTitle>
+                {/* Session Forensics */}
+                <Card className="bg-slate-900/50 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
+                  <CardHeader className="p-10 border-b border-white/5 bg-white/5 flex flex-row items-center justify-between">
+                     <CardTitle className="text-2xl font-bold text-white flex items-center gap-4">
+                        <Monitor className="w-7 h-7 text-indigo-400" />
+                        Active Forensics (Sessions)
+                     </CardTitle>
+                     <Badge variant="outline" className="border-indigo-500/30 text-indigo-400 px-3 py-1 font-black text-[9px] uppercase tracking-widest">Global Sync</Badge>
                   </CardHeader>
-                  <CardContent className="p-6 space-y-3">
+                  <CardContent className="p-10 space-y-6">
                     {sessionsData && sessionsData.length > 0 ? (
                       sessionsData.map((session) => (
-                        <div key={session.id} className={`flex items-center justify-between p-4 rounded-lg border ${
-                          session.isCurrent ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'
-                        }`}>
-                          <div>
-                            <p className="font-medium text-slate-900">{session.device} • {session.browser}</p>
-                            <p className="text-sm text-slate-600 mt-1">{session.ipAddress}</p>
+                        <div key={session.id} className={cn(
+                          "relative group p-8 rounded-[32px] border transition-all flex flex-col md:flex-row items-center justify-between gap-8",
+                          session.isCurrent 
+                            ? 'bg-emerald-500/5 border-emerald-500/20' 
+                            : 'bg-slate-950 border-white/5 hover:border-white/10'
+                        )}>
+                          <div className="flex items-center gap-6 flex-1 min-w-0 w-full">
+                             <div className={cn(
+                               "h-14 w-14 rounded-2xl flex items-center justify-center border",
+                               session.isCurrent ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-white/5 text-slate-500 border-white/5"
+                             )}>
+                                {session.device.toLowerCase().includes('phone') ? <Smartphone size={24} /> : <Monitor size={24} />}
+                             </div>
+                             <div className="space-y-1 flex-1 min-w-0">
+                                <p className="font-bold text-white text-lg">{session.device} • {session.browser}</p>
+                                <p className="text-xs text-slate-500 font-medium flex items-center gap-2">
+                                   <Globe size={12} /> {session.ipAddress}
+                                </p>
+                             </div>
                           </div>
-                          <Badge className={session.isCurrent ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}>
-                            {session.isCurrent ? 'Current' : 'Active'}
-                          </Badge>
+                          <div className="flex items-center gap-4 w-full md:w-auto border-t md:border-t-0 pt-6 md:pt-0 border-white/5">
+                             {session.isCurrent ? (
+                               <Badge className="bg-emerald-500 text-white border-0 px-4 py-1.5 rounded-full font-black text-[9px] uppercase tracking-widest shadow-lg shadow-emerald-500/20">Active Node</Badge>
+                             ) : (
+                               <Button variant="outline" className="h-12 px-6 rounded-xl border-white/5 bg-white/5 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30 text-slate-500 transition-all font-bold text-xs">
+                                  Terminate
+                               </Button>
+                             )}
+                          </div>
                         </div>
                       ))
                     ) : (
-                      <p className="text-center text-slate-500 py-4">No active sessions</p>
+                      <div className="py-20 text-center space-y-4">
+                         <div className="h-20 w-20 rounded-3xl bg-slate-950 border border-white/5 flex items-center justify-center mx-auto text-slate-700 shadow-inner">
+                            <Activity size={32} />
+                         </div>
+                         <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">Awaiting session telemetry...</p>
+                      </div>
                     )}
                   </CardContent>
                 </Card>
               </div>
             )}
 
-            {/* Notifications Tab */}
+            {/* Broadcast Logic Workspace */}
             {activeTab === 'notifications' && (
-              <Card className="border-0 shadow-lg">
-                <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
-                  <CardTitle className="text-lg font-bold text-slate-800 flex items-center gap-2">
-                    <Bell className="w-5 h-5 text-indigo-600" />
-                    Notification Preferences
-                  </CardTitle>
+              <Card className="bg-slate-900/50 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
+                <CardHeader className="p-10 border-b border-white/5 bg-white/5">
+                   <CardTitle className="text-2xl font-bold text-white flex items-center gap-4">
+                      <Bell className="w-7 h-7 text-indigo-400" />
+                      Global Broadcast Logic
+                   </CardTitle>
                 </CardHeader>
-                <CardContent className="p-6 space-y-6">
-                  {/* Email Notifications */}
-                  <div>
-                    <h3 className="font-semibold text-slate-800 mb-4">Email Notifications</h3>
-                    <div className="space-y-3">
+                <CardContent className="p-10 space-y-12">
+                  <div className="space-y-6">
+                    <h3 className="text-xs font-black text-slate-500 uppercase tracking-[0.3em] px-2 mb-8">Email Distribution Vectors</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {[
-                        { key: 'emailOnNewIssuer', label: 'New Issuer Applications', desc: 'Get notified when new issuers apply' },
-                        { key: 'emailOnCredentialIssued', label: 'Credentials Issued', desc: 'Receive updates on credential issuance' },
-                        { key: 'emailOnVerification', label: 'Verification Activity', desc: 'Get notified of verification requests' },
-                        { key: 'emailOnUserActivity', label: 'User Activity', desc: 'Track user login and activity' },
-                        { key: 'emailOnSecurityAlert', label: 'Security Alerts', desc: 'Important security notifications' },
+                        { key: 'emailOnNewIssuer', label: 'Issuer Applications', desc: 'Alert upon new authority node requests' },
+                        { key: 'emailOnCredentialIssued', label: 'Issuance Protocol', desc: 'Sync with global issuance events' },
+                        { key: 'emailOnVerification', label: 'Verification Trace', desc: 'Monitor cryptographic handshakes' },
+                        { key: 'emailOnUserActivity', label: 'Node Activity', desc: 'Track participant lifecycle events' },
+                        { key: 'emailOnSecurityAlert', label: 'Security Breaches', desc: 'Critical infrastructure alerts' },
                       ].map((item) => (
-                        <label key={item.key} className="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={notifications[item.key as keyof typeof notifications] as boolean}
-                            onChange={(e) =>
-                              setNotifications({
-                                ...notifications,
-                                [item.key]: e.target.checked,
-                              })
-                            }
-                            className="mt-1 w-4 h-4 rounded border-slate-300"
-                          />
-                          <div className="flex-1">
-                            <p className="font-medium text-slate-900">{item.label}</p>
-                            <p className="text-sm text-slate-600">{item.desc}</p>
+                        <button 
+                          key={item.key} 
+                          onClick={() => setNotifications({ ...notifications, [item.key]: !notifications[item.key as keyof typeof notifications] })}
+                          className={cn(
+                            "group p-6 rounded-[32px] border-2 text-left transition-all flex items-center justify-between",
+                            notifications[item.key as keyof typeof notifications] 
+                              ? "bg-indigo-500/5 border-indigo-500/30" 
+                              : "bg-slate-950 border-white/5 hover:border-white/10"
+                          )}
+                        >
+                          <div className="space-y-1 flex-1 pr-4">
+                            <p className={cn("font-bold text-sm transition-colors", notifications[item.key as keyof typeof notifications] ? "text-white" : "text-slate-400")}>{item.label}</p>
+                            <p className="text-[10px] text-slate-500 font-medium leading-relaxed">{item.desc}</p>
                           </div>
-                        </label>
+                          <div className={cn(
+                            "h-6 w-11 rounded-full p-1 transition-colors relative flex-shrink-0",
+                            notifications[item.key as keyof typeof notifications] ? "bg-indigo-600" : "bg-slate-800"
+                          )}>
+                             <div className={cn(
+                               "h-4 w-4 rounded-full bg-white transition-transform shadow-md",
+                               notifications[item.key as keyof typeof notifications] ? "translate-x-5" : "translate-x-0"
+                             )} />
+                          </div>
+                        </button>
                       ))}
                     </div>
                   </div>
 
-                  {/* SMS & Push Notifications */}
-                  <div className="border-t pt-6">
-                    <h3 className="font-semibold text-slate-800 mb-4">Other Notifications</h3>
-                    <div className="space-y-3">
-                      <label className="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={notifications.smsOnSecurityAlert}
-                          onChange={(e) =>
-                            setNotifications({
-                              ...notifications,
-                              smsOnSecurityAlert: e.target.checked,
-                            })
-                          }
-                          className="mt-1 w-4 h-4 rounded border-slate-300"
-                        />
-                        <div className="flex-1">
-                          <p className="font-medium text-slate-900">SMS Security Alerts</p>
-                          <p className="text-sm text-slate-600">Receive critical security alerts via SMS</p>
-                        </div>
-                      </label>
-                      <label className="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={notifications.pushNotifications}
-                          onChange={(e) =>
-                            setNotifications({
-                              ...notifications,
-                              pushNotifications: e.target.checked,
-                            })
-                          }
-                          className="mt-1 w-4 h-4 rounded border-slate-300"
-                        />
-                        <div className="flex-1">
-                          <p className="font-medium text-slate-900">Push Notifications</p>
-                          <p className="text-sm text-slate-600">Receive browser push notifications</p>
-                        </div>
-                      </label>
+                  <div className="space-y-6 pt-12 border-t border-white/5">
+                    <h3 className="text-xs font-black text-slate-500 uppercase tracking-[0.3em] px-2 mb-8">Secondary Signal Vectors</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                       {[
+                         { key: 'smsOnSecurityAlert', label: 'SMS Security Gate', desc: 'Critical signal via cellular protocol' },
+                         { key: 'pushNotifications', label: 'Real-time Browser Push', desc: 'Instant desktop terminal alerts' },
+                       ].map((item) => (
+                         <button 
+                           key={item.key} 
+                           onClick={() => setNotifications({ ...notifications, [item.key]: !notifications[item.key as keyof typeof notifications] })}
+                           className={cn(
+                             "group p-6 rounded-[32px] border-2 text-left transition-all flex items-center justify-between",
+                             notifications[item.key as keyof typeof notifications] 
+                               ? "bg-purple-500/5 border-purple-500/30" 
+                               : "bg-slate-950 border-white/5 hover:border-white/10"
+                           )}
+                         >
+                           <div className="space-y-1 flex-1 pr-4">
+                             <p className={cn("font-bold text-sm transition-colors", notifications[item.key as keyof typeof notifications] ? "text-white" : "text-slate-400")}>{item.label}</p>
+                             <p className="text-[10px] text-slate-500 font-medium leading-relaxed">{item.desc}</p>
+                           </div>
+                           <div className={cn(
+                             "h-6 w-11 rounded-full p-1 transition-colors relative flex-shrink-0",
+                             notifications[item.key as keyof typeof notifications] ? "bg-purple-600" : "bg-slate-800"
+                           )}>
+                              <div className={cn(
+                                "h-4 w-4 rounded-full bg-white transition-transform shadow-md",
+                                notifications[item.key as keyof typeof notifications] ? "translate-x-5" : "translate-x-0"
+                              )} />
+                           </div>
+                         </button>
+                       ))}
                     </div>
                   </div>
 
-                  {/* Action Buttons */}
-                  <div className="flex gap-3 pt-4 border-t">
+                  <div className="flex gap-4 pt-8">
                     <Button
-                      className="bg-indigo-600 hover:bg-indigo-700"
                       onClick={handleNotificationUpdate}
                       disabled={updateNotificationsMutation.isPending}
+                      className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-600/20 transition-all group"
                     >
-                      <Save className="w-4 h-4 mr-2" />
-                      {updateNotificationsMutation.isPending ? 'Saving...' : 'Save Preferences'}
+                      <Save className="w-5 h-5 mr-3 group-hover:rotate-12 transition-transform" />
+                      Save Preferences
                     </Button>
-                    <Button variant="outline">Cancel</Button>
+                    <Button variant="outline" className="h-16 px-10 rounded-[24px] border-white/10 bg-white/5 hover:bg-white/10 text-white font-bold">Discard</Button>
                   </div>
                 </CardContent>
               </Card>
@@ -556,102 +613,112 @@ export function AdminSettingsPage() {
         </div>
       </div>
 
-      {/* Change Password Dialog */}
+      {/* Modern Holographic Dialogs */}
       <Dialog open={changePasswordOpen} onOpenChange={setChangePasswordOpen}>
-        <DialogContent className="max-w-md bg-white">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-slate-800">Change Password</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700">Current Password</Label>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={passwordForm.currentPassword}
-                  onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
-                  placeholder="Enter current password"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-                <button
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+        <DialogContent className="max-w-md bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
+           <div className="bg-indigo-600 p-8 text-white relative">
+              <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
+                 <Lock size={80} />
               </div>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700">New Password</Label>
-              <input
-                type="password"
-                value={passwordForm.newPassword}
-                onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                placeholder="Enter new password"
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700">Confirm Password</Label>
-              <input
-                type="password"
-                value={passwordForm.confirmPassword}
-                onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                placeholder="Confirm new password"
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setChangePasswordOpen(false)}>Cancel</Button>
-            <Button
-              className="bg-indigo-600 hover:bg-indigo-700"
-              onClick={handlePasswordChange}
-              disabled={changePasswordMutation.isPending}
-            >
-              {changePasswordMutation.isPending ? 'Changing...' : 'Change Password'}
-            </Button>
-          </DialogFooter>
+              <DialogHeader className="relative z-10">
+                 <DialogTitle className="text-2xl font-bold tracking-tight">Rotate Access Key</DialogTitle>
+              </DialogHeader>
+           </div>
+           <div className="p-8 space-y-6">
+              <div className="space-y-2">
+                 <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Current Protocol Key</Label>
+                 <div className="relative group">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={passwordForm.currentPassword}
+                      onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+                      placeholder="Enter current password"
+                      className="w-full h-14 px-5 bg-slate-950 border border-white/5 rounded-2xl text-white font-medium focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none"
+                    />
+                    <button onClick={() => setShowPassword(!showPassword)} className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors">
+                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                 </div>
+              </div>
+              <div className="space-y-2">
+                 <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">New Protocol Key</Label>
+                 <input
+                   type="password"
+                   value={passwordForm.newPassword}
+                   onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                   placeholder="Enter new password"
+                   className="w-full h-14 px-5 bg-slate-950 border border-white/5 rounded-2xl text-white font-medium focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none"
+                 />
+              </div>
+              <div className="space-y-2">
+                 <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Confirm New Key</Label>
+                 <input
+                   type="password"
+                   value={passwordForm.confirmPassword}
+                   onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+                   placeholder="Confirm new password"
+                   className="w-full h-14 px-5 bg-slate-950 border border-white/5 rounded-2xl text-white font-medium focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none"
+                 />
+              </div>
+              <div className="flex gap-4 pt-4">
+                 <Button variant="outline" onClick={() => setChangePasswordOpen(false)} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 text-white font-bold">Abort</Button>
+                 <Button onClick={handlePasswordChange} disabled={changePasswordMutation.isPending} className="flex-1 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-600/20">
+                    {changePasswordMutation.isPending ? 'Rotating...' : 'Rotate Key'}
+                 </Button>
+              </div>
+           </div>
         </DialogContent>
       </Dialog>
 
-      {/* Two-Factor Authentication Dialog */}
       <Dialog open={twoFactorOpen} onOpenChange={setTwoFactorOpen}>
-        <DialogContent className="max-w-md bg-white">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-slate-800">
-              {security.twoFactorEnabled ? 'Disable' : 'Enable'} Two-Factor Authentication
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <p className="text-sm text-blue-900">
-                {security.twoFactorEnabled
-                  ? 'Two-factor authentication is currently enabled. Disabling it will reduce your account security.'
-                  : 'Two-factor authentication adds an extra layer of security to your account. You will need to enter a code from your authenticator app when logging in.'}
-              </p>
-            </div>
-            {!security.twoFactorEnabled && (
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-slate-700">Steps to enable:</p>
-                <ol className="text-sm text-slate-600 space-y-1 list-decimal list-inside">
-                  <li>Download an authenticator app (Google Authenticator, Authy, etc.)</li>
-                  <li>Scan the QR code with your app</li>
-                  <li>Enter the 6-digit code to verify</li>
-                </ol>
+        <DialogContent className="max-w-md bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
+           <div className={cn("p-8 text-white relative", security.twoFactorEnabled ? "bg-rose-600" : "bg-emerald-600")}>
+              <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
+                 <ShieldCheck size={80} />
               </div>
-            )}
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setTwoFactorOpen(false)}>Cancel</Button>
-            <Button
-              className={security.twoFactorEnabled ? 'bg-rose-600 hover:bg-rose-700' : 'bg-indigo-600 hover:bg-indigo-700'}
-              onClick={handleTwoFactorToggle}
-              disabled={enableTwoFactorMutation.isPending || disableTwoFactorMutation.isPending}
-            >
-              {security.twoFactorEnabled ? 'Disable 2FA' : 'Enable 2FA'}
-            </Button>
-          </DialogFooter>
+              <DialogHeader className="relative z-10">
+                 <DialogTitle className="text-2xl font-bold tracking-tight">
+                    {security.twoFactorEnabled ? 'Deactivate MFA' : 'Enforce MFA'}
+                 </DialogTitle>
+              </DialogHeader>
+           </div>
+           <div className="p-8 space-y-6">
+              <div className={cn("p-6 rounded-[32px] border text-sm leading-relaxed", security.twoFactorEnabled ? "bg-rose-500/10 border-rose-500/20 text-rose-200" : "bg-emerald-500/10 border-emerald-500/20 text-emerald-200")}>
+                 {security.twoFactorEnabled
+                   ? 'Warning: Deactivating MFA will reduce the security level of the root authority node. This is not recommended.'
+                   : 'MFA adds a second layer of cryptographic verification. You will be required to provide a temporal token from your authenticator device.'}
+              </div>
+              {!security.twoFactorEnabled && (
+                <div className="space-y-4">
+                   <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">Enforcement Sequence</p>
+                   <ol className="space-y-3">
+                      {[
+                        'Synchronize with Authenticator Protocol (Google/Authy)',
+                        'Scan Holographic QR Code on next screen',
+                        'Verify Synchronized Time-based Token'
+                      ].map((step, i) => (
+                        <li key={i} className="flex items-center gap-4 text-xs font-bold text-white bg-slate-950 p-4 rounded-2xl border border-white/5">
+                           <span className="h-6 w-6 rounded-full bg-indigo-600 flex items-center justify-center text-[10px]">{i+1}</span>
+                           {step}
+                        </li>
+                      ))}
+                   </ol>
+                </div>
+              )}
+              <div className="flex gap-4 pt-4">
+                 <Button variant="outline" onClick={() => setTwoFactorOpen(false)} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 text-white font-bold">Cancel</Button>
+                 <Button
+                   onClick={handleTwoFactorToggle}
+                   disabled={enableTwoFactorMutation.isPending || disableTwoFactorMutation.isPending}
+                   className={cn(
+                     "flex-1 h-14 rounded-2xl font-bold shadow-lg transition-all",
+                     security.twoFactorEnabled ? "bg-rose-600 hover:bg-rose-500 shadow-rose-600/20" : "bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/20"
+                   )}
+                 >
+                    {security.twoFactorEnabled ? 'Disable MFA' : 'Enable MFA'}
+                 </Button>
+              </div>
+           </div>
         </DialogContent>
       </Dialog>
     </div>

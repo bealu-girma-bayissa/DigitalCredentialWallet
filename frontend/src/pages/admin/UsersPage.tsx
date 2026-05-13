@@ -18,12 +18,29 @@ import {
   UserX, 
   Filter,
   RefreshCw,
-  Users as UsersIcon
+  Users as UsersIcon,
+  Shield,
+  Activity,
+  Layers,
+  Zap,
+  Cpu,
+  Lock,
+  Unlock,
+  Smartphone,
+  Globe,
+  MoreVertical,
+  Fingerprint,
+  Mail,
+  Phone,
+  ArrowRight,
+  ShieldCheck,
+  ShieldAlert
 } from 'lucide-react';
 import { useUsers } from '@/modules/admin/features/users/users.hook';
 import { usersApi } from '@/modules/admin/features/users/users.api';
 import { Loader } from '@/shared/components/Loader';
 import { toast } from 'sonner';
+import { cn } from '@/shared/utils/cn';
 
 export function AdminUsersPage() {
   const [selectedRole, setSelectedRole] = useState<string | undefined>(undefined);
@@ -37,17 +54,17 @@ export function AdminUsersPage() {
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) {
-      toast.error('Please enter a National ID to search');
+      toast.error('Please enter a National ID or Keyword to search');
       return;
     }
     
     setIsSearching(true);
     try {
       const result = await usersApi.searchHolderByNationalId(searchQuery);
-      toast.success('Holder found!');
+      toast.success('Identity node located');
       console.log('Search result:', result);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || 'Holder not found');
+      toast.error(error.response?.data?.detail || 'Identity not found in registry');
     } finally {
       setIsSearching(false);
     }
@@ -56,20 +73,20 @@ export function AdminUsersPage() {
   const handleActivate = async (userId: string, nationalId: string) => {
     try {
       await usersApi.activateHolder(userId);
-      toast.success(`Holder ${nationalId} activated successfully`);
+      toast.success(`Identity ${nationalId} activated`);
       reload();
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || 'Failed to activate holder');
+      toast.error(error.response?.data?.detail || 'Activation protocol failed');
     }
   };
 
   const handleDeactivate = async (userId: string, nationalId: string) => {
     try {
       await usersApi.deactivateHolder(userId);
-      toast.success(`Holder ${nationalId} deactivated successfully`);
+      toast.success(`Identity ${nationalId} restricted`);
       reload();
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || 'Failed to deactivate holder');
+      toast.error(error.response?.data?.detail || 'Restriction protocol failed');
     }
   };
 
@@ -79,11 +96,11 @@ export function AdminUsersPage() {
     setIsSuspending(true);
     try {
       await usersApi.suspendUser(suspendConfirmDialog.userId);
-      toast.success(`User ${suspendConfirmDialog.userName} suspended successfully`);
+      toast.success(`User ${suspendConfirmDialog.userName} suspended`);
       setSuspendConfirmDialog({ open: false, userId: '', userName: '' });
       reload();
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || 'Failed to suspend user');
+      toast.error(error.response?.data?.detail || 'Suspension protocol failed');
     } finally {
       setIsSuspending(false);
     }
@@ -95,11 +112,11 @@ export function AdminUsersPage() {
     setIsSuspending(true);
     try {
       await usersApi.reactivateUser(reactivateConfirmDialog.userId);
-      toast.success(`User ${reactivateConfirmDialog.userName} reactivated successfully`);
+      toast.success(`User ${reactivateConfirmDialog.userName} reactivated`);
       setReactivateConfirmDialog({ open: false, userId: '', userName: '' });
       reload();
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || 'Failed to reactivate user');
+      toast.error(error.response?.data?.detail || 'Reactivation protocol failed');
     } finally {
       setIsSuspending(false);
     }
@@ -114,7 +131,7 @@ export function AdminUsersPage() {
   };
 
   const roleFilters = [
-    { value: undefined, label: 'All Users', count: users.length },
+    { value: undefined, label: 'All Identities', count: users.length },
     { value: 'holder', label: 'Holders' },
     { value: 'issuer', label: 'Issuers' },
     { value: 'verifier', label: 'Verifiers' },
@@ -133,295 +150,324 @@ export function AdminUsersPage() {
   });
 
   if (isLoading) {
-    return <Loader fullScreen />;
+    return (
+      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-slate-950">
+        <div className="text-center space-y-6">
+          <div className="relative">
+            <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <UsersIcon className="w-8 h-8 text-indigo-400 animate-pulse" />
+            </div>
+          </div>
+          <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+            Synchronizing Global Identity Index...
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="p-6 sm:p-8 lg:p-10">
-      <div className="mb-6 sm:mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">User Management</h1>
-        <p className="text-slate-600 mt-1 sm:mt-2 text-sm sm:text-base">View, search, and manage system users</p>
-      </div>
-
-      {/* Search and Filters */}
-      <Card className="mb-6 border border-slate-200 shadow-sm bg-white">
-        <CardHeader className="border-b border-slate-100 bg-slate-50">
-          <CardTitle className="flex items-center gap-2 text-lg sm:text-xl text-slate-900">
-            <Filter size={20} />
-            Search & Filter
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex-1 flex gap-2">
-              <Input
-                placeholder="Search by National ID, email, phone, or username..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                className="flex-1"
-              />
-              <Button onClick={handleSearch} disabled={isSearching} className="w-full md:w-auto">
-                {isSearching ? (
-                  <RefreshCw className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Search className="h-4 w-4" />
-                )}
+    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
+      
+      {/* Identity Control Header */}
+      <div className="relative group">
+        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
+        
+        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+          <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
+             <Fingerprint size={400} className="text-indigo-400" />
+          </div>
+          
+          <div className="max-w-[1500px] mx-auto relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-12">
+            <div className="space-y-6">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
+                <ShieldCheck className="w-4 h-4 text-indigo-400" />
+                <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Global Access Control Terminal</span>
+              </div>
+              <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
+                Identity <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-indigo-400">Vault.</span>
+              </h1>
+              <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
+                Comprehensive oversight of all platform participants. Manage lifecycle, 
+                verify national IDs, and enforce ecosystem-wide access protocols.
+              </p>
+            </div>
+            <div className="flex gap-4">
+              <Button 
+                onClick={reload}
+                variant="outline"
+                className="h-16 px-8 rounded-[24px] border-white/10 bg-white/5 hover:bg-white/10 text-white font-bold backdrop-blur-xl transition-all"
+              >
+                <RefreshCw className={cn("w-5 h-5 mr-3", isSuspending && "animate-spin")} />
+                Refresh Index
               </Button>
             </div>
-            <Button variant="outline" onClick={reload} className="w-full md:w-auto">
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Refresh
-            </Button>
           </div>
+        </div>
+      </div>
 
-          {/* Role Filters */}
-          <div className="flex flex-wrap gap-2 mt-4">
-            {roleFilters.map((filter) => (
-              <Button
-                key={filter.label}
-                variant={selectedRole === filter.value ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setSelectedRole(filter.value)}
-              >
-                {filter.label}
-                {filter.count !== undefined && (
-                  <Badge variant="secondary" className="ml-2">
-                    {filter.count}
-                  </Badge>
-                )}
-              </Button>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      <div className="max-w-[1500px] mx-auto px-10 lg:px-16 space-y-12">
+        
+        {/* Registry Summary HUD */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          {[
+            { label: 'Total Identities', val: users.length, icon: UsersIcon, color: 'indigo' },
+            { label: 'Active Sessions', val: users.filter(u => u.is_active).length, icon: UserCheck, color: 'emerald' },
+            { label: 'Restricted Nodes', val: users.filter(u => !u.is_active).length, icon: UserX, color: 'rose' },
+            { label: 'System Admins', val: users.filter(u => u.role === 'admin').length, icon: Shield, color: 'amber' },
+          ].map((stat, i) => (
+            <div key={i} className="relative group p-8 rounded-[40px] bg-slate-900 border border-white/5 hover:border-white/10 transition-all shadow-inner overflow-hidden">
+               <div className={cn(
+                 "absolute top-0 right-0 p-8 opacity-5 pointer-events-none translate-x-4 translate-y-[-4px]",
+                 stat.color === 'indigo' && "text-indigo-400",
+                 stat.color === 'emerald' && "text-emerald-400",
+                 stat.color === 'rose' && "text-rose-400",
+                 stat.color === 'amber' && "text-amber-400"
+               )}>
+                  <stat.icon size={80} />
+               </div>
+               <div className="relative z-10 space-y-2">
+                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{stat.label}</p>
+                  <p className="text-4xl font-bold text-white">{stat.val}</p>
+               </div>
+            </div>
+          ))}
+        </div>
 
-      {/* Users Table */}
-      <Card className="border border-slate-200 shadow-sm bg-white">
-        <CardHeader className="border-b border-slate-100 bg-slate-50">
-          <CardTitle className="flex items-center gap-2 text-lg sm:text-xl text-slate-900">
-            <UsersIcon size={20} />
-            Users ({filteredUsers.length})
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+        {/* Identity Search & Filter HUD */}
+        <Card className="bg-slate-900/50 border border-white/5 rounded-[48px] p-10 shadow-3xl backdrop-blur-3xl">
+           <div className="space-y-8">
+              <div className="flex flex-col lg:flex-row gap-6 items-center">
+                 <div className="flex-1 w-full relative group">
+                    <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                    <Input
+                      placeholder="Trace by National ID, Email, Phone, or Cryptographic ID..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                      className="h-16 pl-16 rounded-[24px] bg-slate-950 border-white/5 focus:ring-indigo-500/20 text-white font-medium shadow-inner"
+                    />
+                 </div>
+                 <Button 
+                   onClick={handleSearch} 
+                   disabled={isSearching}
+                   className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all shadow-xl shadow-indigo-600/20"
+                 >
+                    {isSearching ? <RefreshCw className="h-5 w-5 animate-spin" /> : 'Execute Trace'}
+                 </Button>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                 {roleFilters.map((filter) => (
+                    <Button
+                      key={filter.label}
+                      onClick={() => setSelectedRole(filter.value)}
+                      className={cn(
+                        "h-12 px-6 rounded-2xl font-bold transition-all",
+                        selectedRole === filter.value 
+                          ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/20" 
+                          : "bg-slate-950 border border-white/5 text-slate-400 hover:text-white"
+                      )}
+                    >
+                      {filter.label}
+                      {filter.count !== undefined && (
+                        <Badge className="ml-3 bg-white/10 text-white border-0 text-[10px]">
+                          {filter.count}
+                        </Badge>
+                      )}
+                    </Button>
+                 ))}
+              </div>
+           </div>
+        </Card>
+
+        {/* Identity Grid */}
+        <div className="grid grid-cols-1 gap-6">
           {filteredUsers.length === 0 ? (
-            <div className="text-center py-8 sm:py-12 text-slate-500">
-              <UsersIcon className="h-10 sm:h-12 w-10 sm:w-12 mx-auto mb-4 text-slate-300" />
-              <p>No users found</p>
+            <div className="py-32 text-center space-y-6 bg-slate-900/50 rounded-[48px] border-2 border-dashed border-white/5">
+              <div className="h-24 w-24 rounded-[32px] bg-slate-950 flex items-center justify-center mx-auto text-slate-700 shadow-inner">
+                <UsersIcon size={48} />
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-2xl font-bold text-white">Registry Entry Not Found</h3>
+                <p className="text-slate-500 max-w-sm mx-auto font-medium">No identities match your current trace parameters in the global index.</p>
+              </div>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-slate-50 border-b border-slate-200">
-                  <tr>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase">User</th>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase hidden md:table-cell">National ID</th>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase hidden lg:table-cell">Phone</th>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase">Role</th>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase">Status</th>
-                    <th className="px-2 sm:px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {filteredUsers.map((user) => (
-                    <tr key={user.id} className="hover:bg-slate-50">
-                      <td className="px-2 sm:px-4 py-4">
-                        <div>
-                          <p className="font-medium text-slate-900 text-sm sm:text-base">
-                            {user.identity?.full_name || user.username}
-                          </p>
-                          <p className="text-xs sm:text-sm text-slate-500">{user.email}</p>
-                        </div>
-                      </td>
-                      <td className="px-2 sm:px-4 py-4 text-sm text-slate-900 hidden md:table-cell">
-                        {user.national_id || '-'}
-                      </td>
-                      <td className="px-2 sm:px-4 py-4 text-sm text-slate-900 hidden lg:table-cell">
-                        {user.phone_number || '-'}
-                      </td>
-                      <td className="px-2 sm:px-4 py-4">
-                        <Badge
-                          variant={
-                            user.role === 'admin'
-                              ? 'destructive'
-                              : user.role === 'issuer'
-                              ? 'default'
-                              : 'secondary'
-                          }
+            filteredUsers.map((user) => (
+              <div key={user.id} className="group relative">
+                <div className="absolute -inset-0.5 bg-gradient-to-r from-white/10 to-transparent rounded-[40px] opacity-0 group-hover:opacity-100 transition-opacity" />
+                <Card className="relative bg-slate-900/50 border border-white/5 rounded-[40px] overflow-hidden backdrop-blur-xl shadow-2xl transition-all group-hover:translate-y-[-2px]">
+                  <CardContent className="p-10">
+                    <div className="flex flex-col xl:flex-row items-center justify-between gap-12">
+                      
+                      {/* Identity Profile Block */}
+                      <div className="flex flex-col md:flex-row items-center gap-10 flex-1 w-full">
+                         <div className="h-24 w-24 rounded-[32px] bg-indigo-500/10 flex items-center justify-center text-indigo-400 border border-indigo-500/20 group-hover:scale-110 group-hover:rotate-3 shadow-inner transition-all flex-shrink-0">
+                            <Fingerprint size={40} />
+                         </div>
+                         <div className="space-y-4 flex-1 text-center md:text-left min-w-0">
+                            <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
+                               <h3 className="text-2xl font-bold text-white truncate max-w-md">{user.identity?.full_name || user.username}</h3>
+                               <Badge className={cn(
+                                 "px-4 py-1 rounded-full border-0 font-black text-[9px] uppercase tracking-[0.2em] shadow-lg",
+                                 user.is_active ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
+                               )}>
+                                  {user.is_active ? 'Active Node' : 'Restricted'}
+                               </Badge>
+                               <Badge variant="outline" className={cn(
+                                 "border-white/10 text-[9px] font-black uppercase tracking-widest px-3 py-1",
+                                 user.role === 'admin' ? "text-rose-400" : "text-slate-500"
+                               )}>
+                                 {user.role}
+                               </Badge>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                               <div className="flex items-center justify-center md:justify-start gap-3 text-slate-400 font-medium">
+                                  <Mail className="w-4 h-4 text-indigo-400" />
+                                  <span className="truncate">{user.email}</span>
+                               </div>
+                               <div className="flex items-center justify-center md:justify-start gap-3 text-slate-400 font-medium">
+                                  <Smartphone className="w-4 h-4 text-indigo-400" />
+                                  <span className="truncate">{user.phone_number || 'N/A'}</span>
+                               </div>
+                               <div className="flex items-center justify-center md:justify-start gap-3 text-slate-400 font-medium">
+                                  <Shield className="w-4 h-4 text-indigo-400" />
+                                  <span className="truncate">ID: {user.national_id || 'N/A'}</span>
+                               </div>
+                            </div>
+                         </div>
+                      </div>
+
+                      {/* Access Control HUD */}
+                      <div className="flex items-center gap-4 flex-shrink-0 w-full xl:w-auto border-t xl:border-t-0 pt-8 xl:pt-0 border-white/5">
+                        {user.role === 'holder' && (
+                          <Button
+                            variant="outline"
+                            className={cn(
+                              "flex-1 xl:flex-none h-14 px-8 rounded-2xl border-white/5 font-bold transition-all",
+                              user.is_active 
+                                ? "bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 hover:border-rose-500/30" 
+                                : "bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/30"
+                            )}
+                            onClick={() => user.is_active ? handleDeactivate(user.id, user.national_id || '') : handleActivate(user.id, user.national_id || '')}
+                          >
+                             {user.is_active ? <UserX className="w-5 h-5 mr-3" /> : <UserCheck className="w-5 h-5 mr-3" />}
+                             {user.is_active ? 'Restrict Node' : 'Activate Node'}
+                          </Button>
+                        )}
+                        {user.role !== 'holder' && (
+                           <Button
+                             variant="outline"
+                             className={cn(
+                               "flex-1 xl:flex-none h-14 px-8 rounded-2xl border-white/5 font-bold transition-all",
+                               user.is_active 
+                                 ? "bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 hover:border-rose-500/30" 
+                                 : "bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/30"
+                             )}
+                             onClick={() => user.is_active ? openSuspendDialog(user.id, user.username || user.email || '') : openReactivateDialog(user.id, user.username || user.email || '')}
+                           >
+                              {user.is_active ? <Lock className="w-5 h-5 mr-3" /> : <Unlock className="w-5 h-5 mr-3" />}
+                              {user.is_active ? 'Suspend Access' : 'Restore Access'}
+                           </Button>
+                        )}
+                        <Button
+                          variant="ghost"
+                          className="h-14 w-14 p-0 rounded-2xl border border-white/5 bg-white/5 text-slate-500 hover:text-white"
                         >
-                          {user.role}
-                        </Badge>
-                      </td>
-                      <td className="px-2 sm:px-4 py-4">
-                        <Badge variant={user.is_active ? 'default' : 'secondary'}>
-                          {user.is_active ? 'Active' : 'Suspended'}
-                        </Badge>
-                      </td>
-                      <td className="px-2 sm:px-4 py-4">
-                        <div className="flex gap-1 sm:gap-2 flex-wrap">
-                          {user.role === 'holder' && (
-                            <>
-                              {user.is_active ? (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="text-xs px-2"
-                                  onClick={() => handleDeactivate(user.id, user.national_id || '')}
-                                >
-                                  <UserX className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
-                                  <span className="hidden sm:inline">Deactivate</span>
-                                </Button>
-                              ) : (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="text-xs px-2"
-                                  onClick={() => handleActivate(user.id, user.national_id || '')}
-                                >
-                                  <UserCheck className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
-                                  <span className="hidden sm:inline">Activate</span>
-                                </Button>
-                              )}
-                            </>
-                          )}
-                          {user.role !== 'holder' && (
-                            <>
-                              {user.is_active ? (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="text-xs px-2 text-red-600 hover:text-red-700 hover:bg-red-50"
-                                  onClick={() => openSuspendDialog(user.id, user.username || user.email || '')}
-                                >
-                                  <UserX className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
-                                  <span className="hidden sm:inline">Suspend</span>
-                                </Button>
-                              ) : (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="text-xs px-2 text-green-600 hover:text-green-700 hover:bg-green-50"
-                                  onClick={() => openReactivateDialog(user.id, user.username || user.email || '')}
-                                >
-                                  <UserCheck className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
-                                  <span className="hidden sm:inline">Reactivate</span>
-                                </Button>
-                              )}
-                            </>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                           <MoreVertical size={20} />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            ))
           )}
-        </CardContent>
-      </Card>
-
-      {/* Suspend Confirmation Dialog */}
-      <AlertDialog open={suspendConfirmDialog.open} onOpenChange={(open) => setSuspendConfirmDialog({ ...suspendConfirmDialog, open })}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Suspend User</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to suspend <span className="font-semibold">{suspendConfirmDialog.userName}</span>? This user will not be able to access the system until reactivated.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">
-            <p className="font-medium mb-1">This action will:</p>
-            <ul className="list-disc list-inside space-y-1 ml-1">
-              <li>Invalidate all active sessions</li>
-              <li>Prevent future logins</li>
-              <li>Preserve all historical data</li>
-            </ul>
-          </div>
-          <div className="flex justify-end gap-3 pt-2">
-            <AlertDialogCancel disabled={isSuspending}>Cancel</AlertDialogCancel>
-            <AlertDialogAction 
-              onClick={handleSuspendUser} 
-              disabled={isSuspending}
-              className="bg-red-600 hover:bg-red-700"
-            >
-              {isSuspending ? 'Suspending...' : 'Suspend User'}
-            </AlertDialogAction>
-          </div>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* Reactivate Confirmation Dialog */}
-      <AlertDialog open={reactivateConfirmDialog.open} onOpenChange={(open) => setReactivateConfirmDialog({ ...reactivateConfirmDialog, open })}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Reactivate User</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to reactivate <span className="font-semibold">{reactivateConfirmDialog.userName}</span>? This user will be able to access the system again.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-800">
-            <p className="font-medium mb-1">This action will:</p>
-            <ul className="list-disc list-inside space-y-1 ml-1">
-              <li>Enable user login</li>
-              <li>Restore system access</li>
-              <li>Keep all existing data intact</li>
-            </ul>
-          </div>
-          <div className="flex justify-end gap-3 pt-2">
-            <AlertDialogCancel disabled={isSuspending}>Cancel</AlertDialogCancel>
-            <AlertDialogAction 
-              onClick={handleReactivateUser} 
-              disabled={isSuspending}
-              className="bg-green-600 hover:bg-green-700"
-            >
-              {isSuspending ? 'Reactivating...' : 'Reactivate User'}
-            </AlertDialogAction>
-          </div>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* Summary Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
-        <Card className="border border-slate-200 shadow-sm bg-white">
-          <CardContent className="pt-4 sm:pt-6">
-            <div className="text-center">
-              <p className="text-xl sm:text-2xl font-bold text-slate-900">{users.length}</p>
-              <p className="text-xs sm:text-sm text-slate-600">Total Users</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border border-emerald-200 shadow-sm bg-white">
-          <CardContent className="pt-4 sm:pt-6">
-            <div className="text-center">
-              <p className="text-xl sm:text-2xl font-bold text-emerald-600">
-                {users.filter(u => u.is_active).length}
-              </p>
-              <p className="text-xs sm:text-sm text-slate-600">Active</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border border-rose-200 shadow-sm bg-white">
-          <CardContent className="pt-4 sm:pt-6">
-            <div className="text-center">
-              <p className="text-xl sm:text-2xl font-bold text-rose-600">
-                {users.filter(u => !u.is_active).length}
-              </p>
-              <p className="text-xs sm:text-sm text-slate-600">Suspended</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border border-indigo-200 shadow-sm bg-white">
-          <CardContent className="pt-4 sm:pt-6">
-            <div className="text-center">
-              <p className="text-xl sm:text-2xl font-bold text-indigo-600">
-                {users.filter(u => u.role === 'holder').length}
-              </p>
-              <p className="text-xs sm:text-sm text-slate-600">Holders</p>
-            </div>
-          </CardContent>
-        </Card>
+        </div>
       </div>
+
+      {/* Modern Holographic Alerts */}
+      <AlertDialog open={suspendConfirmDialog.open} onOpenChange={(open) => setSuspendConfirmDialog({ ...suspendConfirmDialog, open })}>
+        <AlertDialogContent className="bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl text-white font-poppins p-0 overflow-hidden">
+          <div className="bg-rose-600 p-8 text-white relative">
+             <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
+                <ShieldAlert size={80} />
+             </div>
+             <AlertDialogHeader className="relative z-10">
+                <AlertDialogTitle className="text-2xl font-bold tracking-tight">Identity Suspension</AlertDialogTitle>
+                <AlertDialogDescription className="text-rose-100/70 font-medium">
+                  Protocol: Revoking all active access tokens for <strong className="text-white">{suspendConfirmDialog.userName}</strong>.
+                </AlertDialogDescription>
+             </AlertDialogHeader>
+          </div>
+          <div className="p-8 space-y-6">
+            <div className="bg-slate-950 p-6 rounded-3xl border border-white/5 shadow-inner space-y-3">
+              {[
+                'Invalidate all active sessions immediately',
+                'Block all future authentication attempts',
+                'Maintain forensic audit trail for this identity'
+              ].map((item, i) => (
+                <div key={i} className="flex items-center gap-3 text-xs font-bold text-rose-400">
+                   <Lock size={14} />
+                   <span>{item}</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-4">
+              <AlertDialogCancel disabled={isSuspending} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 text-white hover:bg-white/10 font-bold">Cancel</AlertDialogCancel>
+              <AlertDialogAction 
+                onClick={handleSuspendUser} 
+                disabled={isSuspending}
+                className="flex-1 h-14 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold border-0 shadow-lg shadow-rose-600/20"
+              >
+                {isSuspending ? 'Executing...' : 'Suspend Node'}
+              </AlertDialogAction>
+            </div>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={reactivateConfirmDialog.open} onOpenChange={(open) => setReactivateConfirmDialog({ ...reactivateConfirmDialog, open })}>
+        <AlertDialogContent className="bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl text-white font-poppins p-0 overflow-hidden">
+          <div className="bg-emerald-600 p-8 text-white relative">
+             <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
+                <ShieldCheck size={80} />
+             </div>
+             <AlertDialogHeader className="relative z-10">
+                <AlertDialogTitle className="text-2xl font-bold tracking-tight">Identity Restoration</AlertDialogTitle>
+                <AlertDialogDescription className="text-emerald-100/70 font-medium">
+                  Protocol: Restoring cryptographic access for <strong className="text-white">{reactivateConfirmDialog.userName}</strong>.
+                </AlertDialogDescription>
+             </AlertDialogHeader>
+          </div>
+          <div className="p-8 space-y-6">
+            <div className="bg-slate-950 p-6 rounded-3xl border border-white/5 shadow-inner space-y-3">
+              {[
+                'Enable authentication protocols',
+                'Restore access to credential vaults',
+                'Log restoration event in forensic stream'
+              ].map((item, i) => (
+                <div key={i} className="flex items-center gap-3 text-xs font-bold text-emerald-400">
+                   <Unlock size={14} />
+                   <span>{item}</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-4">
+              <AlertDialogCancel disabled={isSuspending} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 text-white hover:bg-white/10 font-bold">Cancel</AlertDialogCancel>
+              <AlertDialogAction 
+                onClick={handleReactivateUser} 
+                disabled={isSuspending}
+                className="flex-1 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold border-0 shadow-lg shadow-emerald-600/20"
+              >
+                {isSuspending ? 'Executing...' : 'Restore Node'}
+              </AlertDialogAction>
+            </div>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
