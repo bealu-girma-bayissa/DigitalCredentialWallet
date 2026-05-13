@@ -5,6 +5,7 @@
 
 import { ApiClient } from '../api/client';
 import { getApiConfig } from '../api/config';
+import { authService } from '../auth';
 
 export interface SharedCredentialData {
   id: string;
@@ -59,10 +60,7 @@ class VerificationApi {
 
   async getSharedCredential(shareToken: string): Promise<SharedCredentialData> {
     try {
-      const response = await this.apiClient.get(`/credentials/share/${shareToken}/`, {
-        headers: { Authorization: '' }
-      });
-      return response.data;
+      return await this.apiClient.get<SharedCredentialData>(`/credentials/share/${shareToken}/`);
     } catch (error) {
       console.error('[VerificationApi] Error getting shared credential:', error);
       throw error;
@@ -71,10 +69,7 @@ class VerificationApi {
 
   async verifySharedCredential(shareToken: string): Promise<VerificationResult> {
     try {
-      const response = await this.apiClient.get(`/credentials/share/${shareToken}/verify/`, {
-        headers: { Authorization: '' }
-      });
-      return response.data;
+      return await this.apiClient.post<VerificationResult>(`/credentials/share/${shareToken}/verify/`, {});
     } catch (error) {
       console.error('[VerificationApi] Error verifying credential:', error);
       throw error;
@@ -83,10 +78,7 @@ class VerificationApi {
 
   async getSharedCredentialQR(shareToken: string): Promise<{ qr_code: string }> {
     try {
-      const response = await this.apiClient.get(`/credentials/share/${shareToken}/qr/`, {
-        headers: { Authorization: '' }
-      });
-      return response.data;
+      return await this.apiClient.get<{ qr_code: string }>(`/credentials/share/${shareToken}/qr/`);
     } catch (error) {
       console.error('[VerificationApi] Error getting QR code:', error);
       throw error;
@@ -95,12 +87,10 @@ class VerificationApi {
 
   async scanCredentialQR(qrData: string): Promise<ScanQRResponse> {
     try {
-      const response = await this.apiClient.post(
+      return await this.apiClient.post<ScanQRResponse>(
         '/credentials/share/scan/',
-        { qr_data: qrData },
-        { headers: { Authorization: '' } }
+        { qr_data: qrData }
       );
-      return response.data;
     } catch (error) {
       console.error('[VerificationApi] Error scanning QR code:', error);
       throw error;
@@ -109,8 +99,15 @@ class VerificationApi {
 
   async getVerificationHistory(page = 1): Promise<{ count: number; results: VerificationLog[] }> {
     try {
-      const response = await this.apiClient.get('/verification/history/', { params: { page } });
-      return response.data;
+      const token = await authService.getToken();
+      if (!token) {
+        return { count: 0, results: [] };
+      }
+
+      return await this.apiClient.get<{ count: number; results: VerificationLog[] }>(
+        `/verification/verifier/history/list/?page=${page}`,
+        token
+      );
     } catch (error) {
       console.error('[VerificationApi] Error getting verification history:', error);
       throw error;

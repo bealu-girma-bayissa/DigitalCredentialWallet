@@ -5,7 +5,8 @@
  * Includes credential listing, viewing, downloading, and verification tracking.
  */
 
-import { baseClient } from '@/core/api';
+import { credentialApi } from './credentialApi';
+import { sharingApi } from '../sharing/sharingApi';
 
 export interface HolderCredential {
   id: string;
@@ -71,26 +72,33 @@ class HolderCredentialApi {
     startDate?: string,
     endDate?: string
   ): Promise<{ count: number; results: HolderCredential[] }> {
-    const params = new URLSearchParams();
-    if (status) params.append('status', status);
-    if (templateId) params.append('template_id', templateId);
-    if (startDate) params.append('start_date', startDate);
-    if (endDate) params.append('end_date', endDate);
+    const response = await credentialApi.listHolderCredentials({
+      status: status as 'active' | 'revoked' | 'expired' | undefined,
+      template_id: templateId,
+      start_date: startDate,
+      end_date: endDate,
+    });
 
-    const response = await baseClient.get<{ count: number; results: HolderCredential[] }>(
-      `/credentials/holder/credentials/?${params.toString()}`
-    );
-    return response.data;
+    if (!response) {
+      return { count: 0, results: [] };
+    }
+
+    if (Array.isArray(response)) {
+      return { count: response.length, results: response as HolderCredential[] };
+    }
+
+    if (Array.isArray(response.results)) {
+      return response as { count: number; results: HolderCredential[] };
+    }
+
+    return { count: 0, results: [] };
   }
 
   /**
    * Get credential detail
    */
   async getCredential(credentialId: string): Promise<HolderCredentialDetail> {
-    const response = await baseClient.get<HolderCredentialDetail>(
-      `/credentials/holder/credentials/${credentialId}/`
-    );
-    return response.data;
+    return await credentialApi.getHolderCredentialDetail(credentialId);
   }
 
   /**
@@ -105,40 +113,28 @@ class HolderCredentialApi {
     expires_at?: string;
     download_url: string;
   }> {
-    const response = await baseClient.get(
-      `/credentials/holder/credentials/${credentialId}/download/`
-    );
-    return response.data;
+    return await credentialApi.downloadCredential(credentialId);
   }
 
   /**
    * Get verification activity for a credential
    */
   async getVerificationActivity(credentialId: string): Promise<VerificationActivity> {
-    const response = await baseClient.get<VerificationActivity>(
-      `/credentials/holder/credentials/${credentialId}/verification-activity/`
-    );
-    return response.data;
+    return await credentialApi.getCredentialVerificationActivity(credentialId);
   }
 
   /**
    * Get credential statistics
    */
   async getCredentialStats(): Promise<CredentialStats> {
-    const response = await baseClient.get<CredentialStats>(
-      '/credentials/holder/credentials/stats/'
-    );
-    return response.data;
+    return await credentialApi.getHolderCredentialStats();
   }
 
   /**
    * Get verification summary for all credentials
    */
   async getVerificationSummary(): Promise<VerificationSummary> {
-    const response = await baseClient.get<VerificationSummary>(
-      '/credentials/holder/credentials/verification-summary/'
-    );
-    return response.data;
+    return await credentialApi.getHolderVerificationSummary();
   }
 
   /**
@@ -148,10 +144,7 @@ class HolderCredentialApi {
     verification_url: string;
     qr_code: string;
   }> {
-    const response = await baseClient.get(
-      `/credentials/holder/credentials/${credentialId}/`
-    );
-    const data = response.data;
+    const data = await credentialApi.getHolderCredentialDetail(credentialId);
     return {
       verification_url: data.verification_url,
       qr_code: data.qr_code,
@@ -170,10 +163,31 @@ class HolderCredentialApi {
    * Get credential by verification token (for public verification)
    */
   async getCredentialByVerificationToken(token: string): Promise<HolderCredentialDetail> {
-    const response = await baseClient.get<HolderCredentialDetail>(
-      `/credentials/holder/credentials/by-token/${token}/`
-    );
-    return response.data;
+    const shared = await sharingApi.getSharedCredential(token);
+    return {
+      id: shared.id,
+      credential_uuid: shared.credential_uuid,
+      status: shared.status as 'active' | 'revoked' | 'expired',
+      issued_at: shared.issued_at,
+      expires_at: shared.expires_at ?? undefined,
+      template_name: shared.type,
+      template_type: shared.type,
+      issuer_name: shared.issuer?.name ?? 'Unknown Issuer',
+      verification_count: 0,
+      title: shared.type,
+      body_text: '',
+      issuer_info: {
+        organization_id: '',
+        organization_name: shared.issuer?.name ?? 'Unknown Issuer',
+        issuer_id: undefined,
+        logo_url: undefined,
+        seal_url: undefined,
+        brand_color: '#072e54',
+      },
+      field_values: shared.claims ?? {},
+      verification_url: shared.share_url,
+      qr_code: shared.qr_code,
+    };
   }
 }
 
