@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useAppTheme } from '../../../hooks/useAppTheme';
 
@@ -12,6 +12,17 @@ interface IDCardProps {
 export function IDCard({ finNumber, fullName }: IDCardProps) {
     const theme = useAppTheme();
     const [showNumber, setShowNumber] = useState(false);
+    const [pulseScale, setPulseScale] = useState(1);
+
+    useEffect(() => {
+        let interval: NodeJS.Timeout;
+        const animate = () => {
+            setPulseScale(1.1);
+            setTimeout(() => setPulseScale(1), 500);
+        };
+        interval = setInterval(animate, 2000);
+        return () => clearInterval(interval);
+    }, []);
     const last4 = finNumber.slice(-4);
     const maskedFin = '•••• •••• ' + last4;
     
@@ -29,7 +40,7 @@ export function IDCard({ finNumber, fullName }: IDCardProps) {
                 <View style={{ flex: 1 }}>
                     <Text style={cardStyles.headerLabel}>FEDERAL DIGITAL IDENTITY</Text>
                     <View style={cardStyles.badgeRow}>
-                        <View style={cardStyles.checkCircle}>
+                        <View style={[cardStyles.checkCircle, { transform: [{ scale: pulseScale }] }]}>
                             <Ionicons name="checkmark" size={10} color="#fff" />
                         </View>
                         <Text style={cardStyles.badgeText}>Official Credential Wallet</Text>
@@ -112,6 +123,7 @@ const cardStyles = StyleSheet.create({
         backgroundColor: '#10B981',
         alignItems: 'center',
         justifyContent: 'center',
+        transform: [{ scale: 1 }], // Default, will use inline style for animation
     },
     badgeText: {
         fontSize: 16,

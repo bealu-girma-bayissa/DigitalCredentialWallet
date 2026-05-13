@@ -20,6 +20,7 @@ import { appTheme, normalize } from '@/src/constants/design';
 import { Button, ProgressIndicator } from '../../../components/common';
 import { AuthLayout } from '../components/AuthLayout';
 import { authStyles as styles } from '../components/AuthStyles';
+import { OTPInput } from '../components/OTPInput';
 import { useSignup } from './useSignup';
 
 export default function SignupScreen() {
@@ -144,37 +145,15 @@ export default function SignupScreen() {
     <View style={styles.form}>
       <View style={styles.fieldGroup}>
         <Text style={styles.fieldLabel}>Verification Code</Text>
-        <Pressable
-          onPress={() => otpRef.current?.focus()}
-          style={[
-            styles.inputRow,
-            focused.otp && styles.inputFocused,
-            errors.otp ? styles.inputError : null,
-          ]}
-        >
-          <Ionicons
-            name="keypad"
-            size={20}
-            color={focused.otp ? appTheme.colors.accent : 'rgba(255,255,255,0.4)'}
-          />
-          <TextInput
-            ref={otpRef}
-            style={[styles.input, { fontSize: 20, letterSpacing: 8, textAlign: 'center' }]}
-            placeholder="000000"
-            placeholderTextColor="rgba(255,255,255,0.3)"
-            keyboardType="number-pad"
-            maxLength={6}
-            autoFocus
-            value={otp}
-            onChangeText={(v) => {
-              setOtp(v);
-              setErrors((prev) => ({ ...prev, otp: undefined }));
-            }}
-            onFocus={() => setFieldFocus('otp', true)}
-            onBlur={() => setFieldFocus('otp', false)}
-            editable={!isLoading}
-          />
-        </Pressable>
+        <OTPInput
+          value={otp}
+          onChange={(v) => {
+            setOtp(v);
+            setErrors((prev) => ({ ...prev, otp: undefined }));
+          }}
+          error={!!errors.otp}
+          disabled={isLoading}
+        />
         {errors.otp && <Text style={styles.errorText}>{errors.otp}</Text>}
         
         {maskedPhone && (
@@ -318,36 +297,15 @@ export default function SignupScreen() {
 
           {/* OTP Field */}
           <Text style={styles.fieldLabel}>Verification Code</Text>
-          <Pressable
-            onPress={() => recoveryOtpRef.current?.focus()}
-            style={[
-              styles.inputRow,
-              focused.recoveryOtp && styles.inputFocused,
-              errors.otp ? styles.inputError : null,
-            ]}
-          >
-            <Ionicons
-              name="keypad"
-              size={20}
-              color={focused.recoveryOtp ? appTheme.colors.accent : 'rgba(255,255,255,0.4)'}
-            />
-            <TextInput
-              ref={recoveryOtpRef}
-              style={[styles.input, { fontSize: 20, letterSpacing: 8, textAlign: 'center' }]}
-              placeholder="000000"
-              placeholderTextColor="rgba(255,255,255,0.3)"
-              keyboardType="number-pad"
-              maxLength={6}
-              value={recoveryOtp}
-              onChangeText={(v) => {
-                setRecoveryOtp(v);
-                setValidationError('');
-              }}
-              onFocus={() => setFieldFocus('recoveryOtp', true)}
-              onBlur={() => setFieldFocus('recoveryOtp', false)}
-              editable={!isLoading}
-            />
-          </Pressable>
+          <OTPInput
+          value={recoveryOtp}
+          onChange={(v) => {
+            setRecoveryOtp(v);
+            setValidationError('');
+          }}
+          error={!!errors.otp || !!validationError}
+          disabled={isLoading}
+        />
           {errors.otp && <Text style={styles.errorText}>{errors.otp}</Text>}
           
           {validationError && <Text style={styles.errorText}>{validationError}</Text>}

@@ -105,6 +105,7 @@ export default function CredentialsScreen() {
                         <View style={[styles.statusIndicator, { backgroundColor: appTheme.colors.successSoft, borderColor: appTheme.colors.success + '40' }]}>
                             <View style={[styles.statusDot, { backgroundColor: appTheme.colors.success }]} />
                             <Text style={styles.statusText}>Hardware-Secured Vault</Text>
+                            <Ionicons name="checkmark-circle" size={12} color={appTheme.colors.success} style={{ marginLeft: 6 }} />
                         </View>
                     </View>
                     <TouchableOpacity
@@ -145,6 +146,24 @@ export default function CredentialsScreen() {
                         );
                     })}
                 </ScrollView>
+
+                {/* Wallet Health Summary */}
+                <View style={localStyles.healthSummary}>
+                    <View style={localStyles.healthItem}>
+                        <Text style={[localStyles.healthValue, { color: theme.colors.text }]}>{activeCount}</Text>
+                        <Text style={[localStyles.healthLabel, { color: theme.colors.textSubtle }]}>ACTIVE</Text>
+                    </View>
+                    <View style={[localStyles.healthDivider, { backgroundColor: theme.colors.border }]} />
+                    <View style={localStyles.healthItem}>
+                        <Text style={[localStyles.healthValue, { color: theme.colors.text }]}>{revokedCount}</Text>
+                        <Text style={[localStyles.healthLabel, { color: theme.colors.textSubtle }]}>REVOKED</Text>
+                    </View>
+                    <View style={[localStyles.healthDivider, { backgroundColor: theme.colors.border }]} />
+                    <View style={localStyles.healthItem}>
+                        <Text style={[localStyles.healthValue, { color: theme.colors.primary }]}>{requestHistory.length}</Text>
+                        <Text style={[localStyles.healthLabel, { color: theme.colors.textSubtle }]}>REQUESTS</Text>
+                    </View>
+                </View>
             </View>
 
             {/* Rich Vault Content */}
@@ -343,4 +362,37 @@ const styles = StyleSheet.create({
     credList: {
         gap: 6,
     },
+});
+
+const localStyles = StyleSheet.create({
+    healthSummary: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginTop: 20,
+        backgroundColor: appTheme.colors.surface,
+        padding: 16,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: appTheme.colors.border,
+    },
+    healthItem: {
+        flex: 1,
+        alignItems: 'center',
+    },
+    healthValue: {
+        fontSize: 18,
+        fontWeight: '900',
+        letterSpacing: -0.5,
+    },
+    healthLabel: {
+        fontSize: 9,
+        fontWeight: '800',
+        marginTop: 2,
+        letterSpacing: 1,
+    },
+    healthDivider: {
+        width: 1,
+        height: 24,
+    }
 });

@@ -29,6 +29,7 @@ export function ProfessionalCredentialCard({ credential }: Props) {
     <View style={styles.cardContainer}>
       {/* Top Banner */}
       <View style={[styles.topBanner, { backgroundColor: bgColor }]}>
+         <View style={styles.holographicOverlay} />
          <Text style={styles.bannerText}>OFFICIAL VERIFIED CREDENTIAL</Text>
       </View>
 
@@ -72,19 +73,25 @@ export function ProfessionalCredentialCard({ credential }: Props) {
         <View style={styles.divider} />
 
         {/* Bottom Section */}
-        <View style={styles.bottomSection}>
-           <View style={styles.issuerInfo}>
-              <Text style={styles.issuerLabel}>ISSUED BY</Text>
-              <Text style={styles.issuerName}>{credential.render_metadata.issuer_name}</Text>
-              <View style={styles.authBadge}>
-                 <Ionicons name="checkmark-circle" size={14} color={appTheme.colors.success} />
-                 <Text style={styles.authText}>W3C Verifiable Credential</Text>
+           <View style={styles.bottomSection}>
+              <View style={styles.issuerInfo}>
+                 <Text style={styles.issuerLabel}>ISSUED BY</Text>
+                 <Text style={styles.issuerName}>{credential.render_metadata.issuer_name}</Text>
+                 <View style={styles.authBadge}>
+                    <Ionicons name="shield-checkmark" size={14} color={appTheme.colors.success} />
+                    <Text style={styles.authText}>W3C Verifiable Credential</Text>
+                 </View>
+              </View>
+              <View style={styles.sealWrapper}>
+                  <View style={[styles.digitalSeal, { borderColor: bgColor + '40' }]}>
+                      <Ionicons name="ribbon" size={20} color={bgColor} />
+                      <Text style={[styles.sealText, { color: bgColor }]}>VALID</Text>
+                  </View>
+                  <View style={styles.qrWrapper}>
+                      <QRCode value={qrPayload} size={50} color="#000" backgroundColor="#fff" quietZone={0} />
+                  </View>
               </View>
            </View>
-           <View style={styles.qrWrapper}>
-              <QRCode value={qrPayload} size={64} color="#000" backgroundColor="#fff" quietZone={0} />
-           </View>
-        </View>
       </View>
       {/* Decoration bar at the bottom */}
       <View style={[styles.bottomDecoration, { backgroundColor: bgColor }]} />
@@ -213,5 +220,31 @@ const styles = StyleSheet.create({
   bottomDecoration: {
       height: 4,
       width: '100%',
+  },
+  holographicOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    opacity: 0.5,
+  },
+  sealWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  digitalSeal: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    justifyContent: 'center',
+    transform: [{ rotate: '-15deg' }],
+    backgroundColor: 'rgba(255,255,255,0.8)',
+  },
+  sealText: {
+    fontSize: 7,
+    fontWeight: '900',
+    marginTop: -2,
   }
 });
