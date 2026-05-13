@@ -27,6 +27,7 @@ import {
   Megaphone,
   AlertCircle,
   Eye,
+  Fingerprint,
   Settings
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

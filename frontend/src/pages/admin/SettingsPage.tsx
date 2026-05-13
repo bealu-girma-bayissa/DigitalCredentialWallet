@@ -27,6 +27,7 @@ import {
   Globe,
   MoreVertical,
   Fingerprint,
+  Building2,
   ArrowRight,
   ShieldCheck,
   ShieldAlert,
