@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { 
   useTemplates,
@@ -32,7 +32,15 @@ import {
   ChevronRight,
   History,
   Copy,
-  CheckCircle2
+  CheckCircle2,
+  Cpu,
+  Zap,
+  Globe,
+  RefreshCw,
+  Fingerprint,
+  Calendar,
+  Lock,
+  Box
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -75,7 +83,7 @@ export function IssuerTemplatesPage() {
       name: t.name, 
       description: t.description || '', 
       credential_type_id: t.type_id || t.credential_type_id, 
-      version: t.version 
+      version: String(t.version) 
     });
     setSchema(t.schema_data || { type: 'object', properties: {}, required: [] });
     setEditOpen(true);
@@ -121,219 +129,261 @@ export function IssuerTemplatesPage() {
   };
 
   if (isLoading) return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center">
-      <Loader />
-      <p className="mt-4 text-slate-500 font-medium animate-pulse">Syncing Template Registry...</p>
+    <div className="flex items-center justify-center py-32 min-h-[70vh]">
+      <div className="text-center space-y-6">
+        <div className="relative">
+          <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <Cpu className="w-8 h-8 text-indigo-400 animate-pulse" />
+          </div>
+        </div>
+        <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+          Synchronizing Schema Registry...
+        </p>
+      </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-24">
-      {/* Premium Hero Header */}
-      <div className="relative pt-12 pb-24 px-8 overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 shadow-2xl">
-        {/* Decorative Elements */}
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-white/5 rounded-full -mr-72 -mt-72 blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-indigo-500/10 rounded-full -ml-48 -mb-48 blur-3xl" />
+    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12">
+      {/* Ultra-Premium Hero HUD */}
+      <div className="relative group">
+        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 pointer-events-none" />
         
-        <div className="max-w-[1500px] mx-auto relative z-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-            <div className="space-y-6">
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl">
-                  <Layers className="w-6 h-6 text-indigo-300" />
+        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+          <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
+             <Layers size={400} className="text-indigo-400" />
+          </div>
+          
+          <div className="max-w-[1500px] mx-auto relative z-10">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-16">
+              <div className="space-y-8 max-w-3xl">
+                <div className="flex items-center gap-4">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
+                    <Cpu className="w-4 h-4 text-indigo-400" />
+                    <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Architect Engine v3.0</span>
+                  </div>
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                    <span className="text-[10px] font-black text-emerald-300 uppercase tracking-widest">Registry Sync Active</span>
+                  </div>
                 </div>
-                <Badge className="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 backdrop-blur-sm px-3 py-1 rounded-full font-bold tracking-widest text-[10px]">
-                  SCHEMA ENGINE v2.4
-                </Badge>
+
+                <div className="space-y-4">
+                  <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
+                    Credential <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-300 to-purple-400">Architect.</span>
+                  </h1>
+                  <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
+                    Design high-trust cryptographic structures for your organization's credentials. 
+                    Define specialized fields, verification parameters, and presentation rules.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-5">
+                  <Button 
+                    onClick={() => setCreateOpen(true)}
+                    className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-lg shadow-2xl shadow-indigo-600/20 transition-all hover:scale-[1.02] active:scale-95 group"
+                  >
+                    <Plus className="w-6 h-6 mr-3 group-hover:rotate-90 transition-transform duration-300" />
+                    Create New Blueprint
+                  </Button>
+                </div>
               </div>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white font-poppins tracking-tight">
-                Credential Templates
-              </h1>
-              <p className="text-white/60 text-lg max-w-2xl font-medium leading-relaxed">
-                Design the cryptographic structure of your credentials. Define fields, 
-                data types, and verification rules for the national wallet.
-              </p>
-            </div>
-            
-            <div className="flex items-center gap-4">
-              <Button 
-                onClick={() => setCreateOpen(true)} 
-                className="h-14 px-8 bg-white text-indigo-950 hover:bg-indigo-50 font-bold rounded-2xl shadow-xl hover:shadow-2xl transition-all hover:scale-105 active:scale-95"
-              >
-                <Plus className="w-5 h-5 mr-2" />
-                New Architecture
-              </Button>
+
+              {/* Stats HUD */}
+              <div className="flex-shrink-0 flex flex-col md:flex-row items-center gap-6">
+                {[
+                  { label: 'Active Blueprints', val: templates?.filter((t: any) => t.is_active).length || 0, icon: Box, color: 'indigo' },
+                  { label: 'Pending Drafts', val: templates?.filter((t: any) => !t.is_active).length || 0, icon: History, color: 'amber' },
+                ].map((stat, i) => (
+                  <div key={i} className="bg-slate-800/30 p-8 rounded-[40px] border border-white/5 backdrop-blur-2xl shadow-inner min-w-[220px] text-center space-y-2">
+                    <stat.icon className={cn("w-8 h-8 mx-auto mb-2", stat.color === 'indigo' ? 'text-indigo-400' : 'text-amber-400')} />
+                    <p className="text-3xl font-black text-white">{stat.val}</p>
+                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{stat.label}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-[1500px] mx-auto px-8 -mt-12">
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
-          {[
-            { label: 'Architectures', value: templates?.length || 0, icon: FileText, color: 'indigo' },
-            { label: 'Active Status', value: templates?.filter((t: any) => t.is_active).length || 0, icon: ShieldCheck, color: 'emerald' },
-            { label: 'Legacy/Archived', value: templates?.filter((t: any) => !t.is_active).length || 0, icon: History, color: 'slate' },
-            { label: 'Usage Growth', value: '+12%', icon: TrendingUp, color: 'blue' },
-          ].map((stat, i) => (
-            <Card key={i} className="border-0 shadow-xl shadow-slate-200/50 rounded-3xl overflow-hidden bg-white hover:scale-[1.02] transition-transform duration-300">
-              <CardContent className="p-6 flex items-center gap-5">
-                <div className={cn("p-4 rounded-2xl", `bg-${stat.color}-50 text-${stat.color}-600`)}>
-                  <stat.icon className="w-6 h-6" />
-                </div>
-                <div>
-                  <p className="text-xs font-black text-slate-400 uppercase tracking-widest">{stat.label}</p>
-                  <p className="text-2xl font-bold text-slate-800">{stat.value}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {/* Template List Workspace */}
-        <Card className="border-0 shadow-2xl shadow-slate-200/60 rounded-[40px] overflow-hidden bg-white">
-          <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between flex-wrap gap-4">
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+      <div className="max-w-[1500px] mx-auto px-10 lg:px-16 space-y-12">
+        {/* Search & Filter HUD */}
+        <div className="flex flex-col md:flex-row items-center justify-between gap-8 bg-slate-900/50 border border-white/5 p-6 rounded-[32px] backdrop-blur-xl">
+           <div className="relative flex-1 max-w-xl">
+              <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 w-5 h-5" />
               <Input 
-                placeholder="Filter by architecture name..." 
+                placeholder="Search blueprint registry..." 
                 value={search} 
                 onChange={(e) => setSearch(e.target.value)} 
-                className="pl-12 h-14 bg-slate-50 border-transparent focus:bg-white focus:ring-2 focus:ring-indigo-500 rounded-2xl font-medium" 
+                className="pl-14 h-16 bg-slate-800/50 border-white/5 focus:border-indigo-500/50 rounded-2xl font-medium text-white transition-all shadow-inner" 
               />
-            </div>
-            <div className="flex items-center gap-2 text-slate-400 text-sm font-bold uppercase tracking-widest">
-              <Settings2 className="w-4 h-4" />
-              System Filter
-            </div>
-          </CardHeader>
-          <CardContent className="p-8">
-            {!filtered.length ? (
-              <div className="py-24 text-center">
-                <div className="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <Layout className="w-10 h-10 text-slate-200" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-800 mb-2">No Architectures Found</h3>
-                <p className="text-slate-500 max-w-xs mx-auto">Start by creating a new credential template architecture.</p>
+           </div>
+           <div className="flex items-center gap-6">
+              <div className="flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                 <Settings2 className="w-4 h-4" />
+                 Registry Filtering: All Assets
               </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filtered.map((t: any) => (
-                  <div 
-                    key={t.id} 
-                    className="group relative p-8 rounded-[32px] border border-slate-100 bg-white hover:border-indigo-200 hover:shadow-2xl transition-all duration-500"
-                  >
-                    <div className="space-y-6">
-                      <div className="flex items-center justify-between">
-                        <div className="p-3 bg-slate-50 group-hover:bg-indigo-50 rounded-2xl transition-colors">
-                          <Layout className="w-6 h-6 text-slate-400 group-hover:text-indigo-600" />
-                        </div>
-                        <Badge className={cn(
-                          "px-3 py-1 rounded-full font-bold text-[10px] tracking-widest",
-                          t.is_active ? "bg-emerald-50 text-emerald-600" : "bg-slate-50 text-slate-400"
-                        )}>
-                          {t.is_active ? 'LIVE' : 'DRAFT'}
-                        </Badge>
+           </div>
+        </div>
+
+        {/* Blueprint Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-10">
+          {!filtered.length ? (
+            <div className="col-span-full py-32 rounded-[64px] border-2 border-dashed border-white/5 bg-white/5 flex flex-col items-center justify-center text-center space-y-6">
+              <div className="h-24 w-24 rounded-[32px] bg-slate-800 flex items-center justify-center text-slate-600 shadow-inner">
+                <Box size={40} />
+              </div>
+              <div className="space-y-2">
+                <p className="text-2xl font-bold text-white">No Blueprints Found</p>
+                <p className="text-slate-500 font-medium max-w-xs mx-auto">Initialize your schema engine by creating your first credential blueprint.</p>
+              </div>
+              <Button 
+                onClick={() => setCreateOpen(true)}
+                className="h-14 px-8 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all"
+              >
+                Initiate Architecture
+              </Button>
+            </div>
+          ) : (
+            filtered.map((t: any) => (
+              <div 
+                key={t.id} 
+                className="group relative"
+              >
+                <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-[48px] opacity-0 group-hover:opacity-100 blur transition-all duration-500" />
+                <div className="relative bg-slate-900 border border-white/10 rounded-[48px] p-10 space-y-8 h-full backdrop-blur-xl shadow-2xl transition-all group-hover:translate-y-[-8px]">
+                   <div className="flex items-start justify-between">
+                      <div className="h-16 w-16 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 group-hover:scale-110 group-hover:rotate-6 transition-all shadow-lg">
+                        <Layers size={32} />
                       </div>
-                      
-                      <div className="space-y-1">
-                        <h3 className="text-xl font-bold text-slate-800 group-hover:text-indigo-900 transition-colors">{t.name}</h3>
-                        <p className="text-sm text-slate-500 font-medium flex items-center gap-2">
-                          <History className="w-3.5 h-3.5" />
-                          Version {t.version}.0
-                        </p>
+                      <div className={cn(
+                        "flex items-center gap-1.5 font-black text-[10px] tracking-widest px-4 py-1.5 rounded-full border shadow-lg",
+                        t.is_active ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-slate-800 text-slate-500 border-white/5"
+                      )}>
+                        <span className={cn("h-1.5 w-1.5 rounded-full", t.is_active ? "bg-emerald-400 animate-pulse" : "bg-slate-600")} />
+                        {t.is_active ? 'LIVE' : 'DRAFT'}
                       </div>
-                      
-                      <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed h-10">
-                        {t.description || 'No specialized architecture description provided for this template.'}
+                   </div>
+
+                   <div className="space-y-3">
+                      <h3 className="text-2xl font-bold text-white group-hover:text-indigo-300 transition-colors">{t.name}</h3>
+                      <p className="text-sm text-slate-500 font-medium flex items-center gap-2">
+                        <Cpu className="w-3.5 h-3.5" />
+                        Version {t.version}.0 Alpha
                       </p>
-                      
-                      <div className="pt-6 flex items-center gap-2">
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          onClick={() => { setSelected(t); setViewOpen(true); }}
-                          className="flex-1 h-12 rounded-xl font-bold text-slate-600 hover:bg-slate-50"
-                        >
-                          <Eye className="w-4 h-4 mr-2" />
-                          View
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => openEdit(t)}
-                          className="flex-1 h-12 rounded-xl font-bold border-slate-100 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200"
-                        >
-                          <Edit className="w-4 h-4 mr-2" />
-                          Design
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                   </div>
+
+                   <p className="text-slate-400 font-medium leading-relaxed h-12 line-clamp-2">
+                      {t.description || 'Institutional-grade credential architecture defined with cryptographic security parameters.'}
+                   </p>
+
+                   <div className="pt-8 border-t border-white/5 flex items-center gap-3">
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => { setSelected(t); setViewOpen(true); }}
+                        className="flex-1 h-14 rounded-2xl font-bold text-slate-400 hover:bg-white/5 hover:text-white transition-all"
+                      >
+                        <Eye className="w-5 h-5 mr-2" />
+                        Audit
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => openEdit(t)}
+                        className="flex-1 h-14 rounded-2xl font-bold border-white/10 bg-white/5 hover:bg-indigo-500 hover:text-white hover:border-indigo-400 transition-all"
+                      >
+                        <Settings2 className="w-5 h-5 mr-2" />
+                        Refine
+                      </Button>
+                   </div>
+                </div>
               </div>
-            )}
-          </CardContent>
-        </Card>
+            ))
+          )}
+        </div>
       </div>
 
-      {/* --- CREATE DIALOG OVERHAUL --- */}
+      {/* Blueprint Designer HUD - CREATE */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="max-w-5xl bg-white rounded-[40px] border-0 shadow-2xl p-0 overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 max-h-[90vh]">
-            <div className="lg:col-span-4 bg-slate-900 p-10 text-white space-y-8">
-              <div className="p-3 bg-white/10 w-fit rounded-2xl">
-                <Sparkles className="w-8 h-8 text-indigo-300" />
-              </div>
-              <div>
-                <h2 className="text-3xl font-bold font-poppins mb-4">Template Architect</h2>
-                <p className="text-white/60 leading-relaxed font-medium">
-                  Define the fields and verification logic that will be embedded in every issued credential.
-                </p>
-              </div>
-              <div className="space-y-4 pt-8">
-                <div className="flex items-center gap-3 text-sm font-medium">
-                  <div className="w-6 h-6 rounded-full border border-white/20 flex items-center justify-center text-[10px]">1</div>
-                  Define Core Metadata
-                </div>
-                <div className="flex items-center gap-3 text-sm font-medium opacity-50">
-                  <div className="w-6 h-6 rounded-full border border-white/20 flex items-center justify-center text-[10px]">2</div>
-                  Architect Schema Fields
-                </div>
-              </div>
+        <DialogContent className="max-w-6xl bg-slate-900 border border-white/10 rounded-[48px] p-0 overflow-hidden shadow-3xl backdrop-blur-3xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[700px] max-h-[90vh]">
+            <div className="lg:col-span-4 bg-gradient-to-br from-indigo-900 to-slate-950 p-12 text-white space-y-10 border-r border-white/5 relative overflow-hidden">
+               <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none rotate-45">
+                  <Cpu size={240} />
+               </div>
+               
+               <div className="p-4 bg-white/10 w-fit rounded-3xl backdrop-blur-md shadow-2xl">
+                 <Sparkles className="w-10 h-10 text-indigo-300" />
+               </div>
+               
+               <div className="space-y-4 relative z-10">
+                 <h2 className="text-4xl font-bold tracking-tight">Blueprint Designer</h2>
+                 <p className="text-indigo-200/60 leading-relaxed font-medium text-lg">
+                   Define the cryptographic structure and validation rules for this credential template.
+                 </p>
+               </div>
+
+               <div className="space-y-6 pt-12 relative z-10">
+                 {[
+                   { label: 'System Metadata', status: 'current' },
+                   { label: 'Schema Architecture', status: 'pending' },
+                   { label: 'Registry Publication', status: 'pending' }
+                 ].map((step, i) => (
+                   <div key={i} className={cn("flex items-center gap-4 text-sm font-bold", step.status === 'pending' ? 'opacity-30' : 'opacity-100')}>
+                     <div className="h-8 w-8 rounded-full border-2 border-white/20 flex items-center justify-center text-xs">{i+1}</div>
+                     {step.label}
+                   </div>
+                 ))}
+               </div>
             </div>
-            <div className="lg:col-span-8 p-10 overflow-y-auto custom-scrollbar space-y-8 bg-white">
-              <div className="grid grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Architecture Name</Label>
-                  <Input value={form.name} onChange={(e) => setForm({...form, name: e.target.value})} placeholder="e.g. Master Diploma" className="h-12 rounded-xl bg-slate-50 border-transparent focus:bg-white" />
+
+            <div className="lg:col-span-8 p-12 overflow-y-auto custom-scrollbar space-y-10 bg-slate-950 text-white">
+              <div className="grid grid-cols-2 gap-8">
+                <div className="space-y-3">
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Blueprint Title</Label>
+                  <Input 
+                    value={form.name} 
+                    onChange={(e) => setForm({...form, name: e.target.value})} 
+                    placeholder="e.g. Senior Professional License" 
+                    className="h-16 rounded-2xl bg-slate-900 border-white/5 focus:border-indigo-500/50 text-lg px-6" 
+                  />
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Base Version</Label>
-                  <Input value={form.version} onChange={(e) => setForm({...form, version: e.target.value})} placeholder="1.0" className="h-12 rounded-xl bg-slate-50 border-transparent focus:bg-white" />
+                <div className="space-y-3">
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">System Version</Label>
+                  <Input 
+                    value={form.version} 
+                    onChange={(e) => setForm({...form, version: e.target.value})} 
+                    placeholder="1.0" 
+                    className="h-16 rounded-2xl bg-slate-900 border-white/5 focus:border-indigo-500/50 text-lg px-6" 
+                  />
                 </div>
               </div>
               
-              <div className="space-y-2">
-                <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Credential Type Authority</Label>
-                <select className="w-full h-12 px-4 border-transparent bg-slate-50 rounded-xl text-slate-800 focus:ring-2 focus:ring-indigo-500 transition-all font-medium" value={form.credential_type_id} onChange={(e) => setForm({...form, credential_type_id: e.target.value})}>
-                  <option value="">Select type authority...</option>
+              <div className="space-y-3">
+                <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Credential Authority Link</Label>
+                <select className="w-full h-16 px-6 border border-white/5 bg-slate-900 rounded-2xl text-slate-200 focus:ring-2 focus:ring-indigo-500 transition-all font-medium text-lg appearance-none" value={form.credential_type_id} onChange={(e) => setForm({...form, credential_type_id: e.target.value})}>
+                  <option value="">Link to Registry Type...</option>
                   {credentialTypes?.map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
               </div>
 
-              <div className="space-y-4">
-                <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Schema Field Designer</Label>
-                <div className="p-6 bg-slate-50 rounded-[32px] border border-slate-100 min-h-[300px]">
+              <div className="space-y-6">
+                <div className="flex items-center justify-between ml-1">
+                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Forensic Schema Field Designer</Label>
+                   <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 font-black text-[9px]">ENCRYPTED</Badge>
+                </div>
+                <div className="p-8 bg-slate-900/50 rounded-[40px] border border-white/5 min-h-[400px] shadow-inner">
                   <SchemaFieldBuilder value={schema} onChange={setSchema} mode="standard" />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-100">
-                <Button variant="ghost" onClick={() => setCreateOpen(false)} className="h-12 px-6 rounded-xl font-bold text-slate-400">Discard</Button>
-                <Button onClick={handleCreate} disabled={saving} className="h-12 px-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg shadow-indigo-600/20">
-                  {saving ? <RefreshCw className="w-4 h-4 animate-spin" /> : "Publish Architecture"}
+              <div className="flex items-center justify-end gap-5 pt-10 border-t border-white/5">
+                <Button variant="ghost" onClick={() => setCreateOpen(false)} className="h-14 px-8 rounded-2xl font-bold text-slate-500 hover:text-white">Discard</Button>
+                <Button onClick={handleCreate} disabled={saving} className="h-16 px-12 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-2xl shadow-indigo-600/30">
+                  {saving ? <RefreshCw className="w-5 h-5 animate-spin" /> : "Publish Architecture"}
                 </Button>
               </div>
             </div>
@@ -341,44 +391,61 @@ export function IssuerTemplatesPage() {
         </DialogContent>
       </Dialog>
 
-      {/* --- EDIT DIALOG (Same style as create) --- */}
+      {/* Blueprint Designer HUD - EDIT */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-w-5xl bg-white rounded-[40px] border-0 shadow-2xl p-0 overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 max-h-[90vh]">
-            <div className="lg:col-span-4 bg-indigo-950 p-10 text-white space-y-8">
-              <div className="p-3 bg-white/10 w-fit rounded-2xl">
-                <Settings2 className="w-8 h-8 text-indigo-300" />
-              </div>
-              <div>
-                <h2 className="text-3xl font-bold font-poppins mb-4">Revision Engine</h2>
-                <p className="text-white/60 leading-relaxed font-medium">
-                  You are editing an existing architecture. Changes will affect future issuances.
-                </p>
-              </div>
+        <DialogContent className="max-w-6xl bg-slate-900 border border-white/10 rounded-[48px] p-0 overflow-hidden shadow-3xl backdrop-blur-3xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[700px] max-h-[90vh]">
+            <div className="lg:col-span-4 bg-gradient-to-br from-purple-900 to-slate-950 p-12 text-white space-y-10 border-r border-white/5 relative overflow-hidden">
+               <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none -rotate-12">
+                  <Settings2 size={240} />
+               </div>
+               
+               <div className="p-4 bg-white/10 w-fit rounded-3xl backdrop-blur-md shadow-2xl">
+                 <RefreshCw className="w-10 h-10 text-purple-300" />
+               </div>
+               
+               <div className="space-y-4 relative z-10">
+                 <h2 className="text-4xl font-bold tracking-tight">Revision Hub</h2>
+                 <p className="text-purple-200/60 leading-relaxed font-medium text-lg">
+                   Optimizing existing architecture. Updates will be propagated to future issuance cycles.
+                 </p>
+               </div>
             </div>
-            <div className="lg:col-span-8 p-10 overflow-y-auto space-y-8 bg-white">
-              <div className="grid grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Architecture Name</Label>
-                  <Input value={form.name} onChange={(e) => setForm({...form, name: e.target.value})} className="h-12 rounded-xl bg-slate-50 border-transparent focus:bg-white" />
+
+            <div className="lg:col-span-8 p-12 overflow-y-auto custom-scrollbar space-y-10 bg-slate-950 text-white">
+              <div className="grid grid-cols-2 gap-8">
+                <div className="space-y-3">
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Blueprint Title</Label>
+                  <Input 
+                    value={form.name} 
+                    onChange={(e) => setForm({...form, name: e.target.value})} 
+                    className="h-16 rounded-2xl bg-slate-900 border-white/5 focus:border-purple-500/50 text-lg px-6" 
+                  />
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Version</Label>
-                  <Input value={form.version} onChange={(e) => setForm({...form, version: e.target.value})} className="h-12 rounded-xl bg-slate-50 border-transparent focus:bg-white" />
+                <div className="space-y-3">
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">System Version</Label>
+                  <Input 
+                    value={form.version} 
+                    onChange={(e) => setForm({...form, version: e.target.value})} 
+                    className="h-16 rounded-2xl bg-slate-900 border-white/5 focus:border-purple-500/50 text-lg px-6" 
+                  />
                 </div>
               </div>
               
-              <div className="space-y-4">
-                <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Schema Field Designer</Label>
-                <div className="p-6 bg-slate-50 rounded-[32px] border border-slate-100">
+              <div className="space-y-6">
+                <div className="flex items-center justify-between ml-1">
+                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Forensic Schema Field Designer</Label>
+                   <Badge className="bg-purple-500/10 text-purple-400 border-purple-500/20 font-black text-[9px]">REVISION MODE</Badge>
+                </div>
+                <div className="p-8 bg-slate-900/50 rounded-[40px] border border-white/5 min-h-[400px] shadow-inner">
                   <SchemaFieldBuilder value={schema} onChange={setSchema} mode="standard" />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-100">
-                <Button variant="ghost" onClick={() => setEditOpen(false)} className="h-12 px-6 rounded-xl font-bold text-slate-400">Cancel</Button>
-                <Button onClick={handleEdit} disabled={saving} className="h-12 px-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg shadow-indigo-600/20">
-                  {saving ? <RefreshCw className="w-4 h-4 animate-spin" /> : "Save Changes"}
+              <div className="flex items-center justify-end gap-5 pt-10 border-t border-white/5">
+                <Button variant="ghost" onClick={() => setEditOpen(false)} className="h-14 px-8 rounded-2xl font-bold text-slate-500 hover:text-white">Cancel</Button>
+                <Button onClick={handleEdit} disabled={saving} className="h-16 px-12 rounded-[24px] bg-purple-600 hover:bg-purple-500 text-white font-bold shadow-2xl shadow-purple-600/30">
+                  {saving ? <RefreshCw className="w-5 h-5 animate-spin" /> : "Authorize Updates"}
                 </Button>
               </div>
             </div>
