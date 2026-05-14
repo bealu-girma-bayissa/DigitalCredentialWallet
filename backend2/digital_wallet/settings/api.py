@@ -1,6 +1,11 @@
 from datetime import timedelta
 from .base import SECRET_KEY, os
 
+
+def _get_list(name: str) -> list[str]:
+    raw = os.getenv(name, '')
+    return [item.strip() for item in raw.split(',') if item.strip()]
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': ('rest_framework_simplejwt.authentication.JWTAuthentication',),
     'DEFAULT_PERMISSION_CLASSES': ('rest_framework.permissions.IsAuthenticated',),
@@ -28,7 +33,13 @@ SPECTACULAR_SETTINGS = {
     'COMPONENT_SPLIT_REQUEST': True,
 }
 
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = os.getenv('CORS_ALLOW_ALL_ORIGINS', 'False').lower() == 'true'
 CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOWED_ORIGINS = _get_list('CORS_ALLOWED_ORIGINS') or [
+    'http://localhost:3000',
+    'http://localhost:5173',
+    'http://localhost:8081',
+]
+CSRF_TRUSTED_ORIGINS = _get_list('CSRF_TRUSTED_ORIGINS')
 
 NID_SERVICE_URL = os.getenv('NID_SERVICE_URL', 'http://localhost:8001/nid')

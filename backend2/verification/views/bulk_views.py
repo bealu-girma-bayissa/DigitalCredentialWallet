@@ -2,9 +2,9 @@
 verification/views/bulk_views.py
 
 Endpoints:
-    POST /api/verifications/bulk/          — submit a list of presentation IDs for batch verification
-    GET  /api/verifications/bulk/{id}/     — poll status of a bulk job
-    GET  /api/verifications/bulk/{id}/results/ — get per-presentation results
+    POST /api/verification/bulk/             — submit a list of presentation IDs for batch verification
+    GET  /api/verification/bulk/{id}/        — poll status of a bulk job
+    GET  /api/verification/bulk/{id}/results/ — get per-presentation results
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from verification.services import VerificationService
 
 class BulkVerificationView(APIView):
     """
-    POST /api/verifications/bulk/
+    POST /api/verification/bulk/
     Body: { "verifier_org_id": "<uuid>", "presentation_ids": ["<uuid>", ...] }
 
     Synchronously verifies each presentation and stores results.
@@ -101,7 +101,7 @@ class BulkVerificationView(APIView):
 
 class BulkVerificationJobView(APIView):
     """
-    GET /api/verifications/bulk/{job_id}/
+    GET /api/verification/bulk/{job_id}/
     Returns the cached job summary.
     """
     permission_classes = [IsAuthenticated, IsVerifier]
@@ -115,7 +115,7 @@ class BulkVerificationJobView(APIView):
 
 class BulkVerificationResultsView(APIView):
     """
-    GET /api/verifications/bulk/{job_id}/results/
+    GET /api/verification/bulk/{job_id}/results/
     Returns full VerificationResult objects for a completed bulk job.
     """
     permission_classes = [IsAuthenticated, IsVerifier]

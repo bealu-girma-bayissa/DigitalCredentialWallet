@@ -16,6 +16,7 @@ The repository is organized to support local development, integration testing, a
 - `test_integration/` - Integration test environment
 - `doc/` and `frontend/doc/` - Architecture and project notes
 - `docs/` - System architecture, portal descriptions, and flow documentation
+- `docs/API_SOURCE_OF_TRUTH.md` - OpenAPI contract workflow and schema generation
 
 ## Requirements
 

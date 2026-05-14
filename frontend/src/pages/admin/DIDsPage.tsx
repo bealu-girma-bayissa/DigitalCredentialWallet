@@ -40,7 +40,8 @@ import {
   History,
   Database,
   ArrowRight,
-  ShieldCheck
+  ShieldCheck,
+  Calendar,
 } from 'lucide-react';
 import { useDIDs, useCreateDID, useDeleteDID, useExportDID } from '@/modules/admin/features/dids/dids.hook';
 import { DID, DIDCreatePayload } from '@/modules/admin/features/dids/dids.types';
