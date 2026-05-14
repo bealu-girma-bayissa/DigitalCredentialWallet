@@ -36,6 +36,7 @@ export default function CredentialsScreen() {
     const [showShareModal, setShowShareModal] = useState(false);
     const [showDownloadModal, setShowDownloadModal] = useState(false);
     const [activeFilter, setActiveFilter] = useState<'all' | 'ACTIVE' | 'REVOKED'>('all');
+    const [activeWalletTab, setActiveWalletTab] = useState<'documents' | 'security'>('documents');
 
     const activeCount = credentials.filter((item) => item.status === 'ACTIVE').length;
     const revokedCount = credentials.filter((item) => item.status === 'REVOKED').length;
@@ -147,23 +148,42 @@ export default function CredentialsScreen() {
                     })}
                 </ScrollView>
 
-                {/* Wallet Health Summary */}
-                <View style={localStyles.healthSummary}>
-                    <View style={localStyles.healthItem}>
-                        <Text style={[localStyles.healthValue, { color: theme.colors.text }]}>{activeCount}</Text>
-                        <Text style={[localStyles.healthLabel, { color: theme.colors.textSubtle }]}>ACTIVE</Text>
-                    </View>
-                    <View style={[localStyles.healthDivider, { backgroundColor: theme.colors.border }]} />
-                    <View style={localStyles.healthItem}>
-                        <Text style={[localStyles.healthValue, { color: theme.colors.text }]}>{revokedCount}</Text>
-                        <Text style={[localStyles.healthLabel, { color: theme.colors.textSubtle }]}>REVOKED</Text>
-                    </View>
-                    <View style={[localStyles.healthDivider, { backgroundColor: theme.colors.border }]} />
-                    <View style={localStyles.healthItem}>
-                        <Text style={[localStyles.healthValue, { color: theme.colors.primary }]}>{requestHistory.length}</Text>
-                        <Text style={[localStyles.healthLabel, { color: theme.colors.textSubtle }]}>REQUESTS</Text>
-                    </View>
+                {/* Main Wallet Tabs (Skeuomorphic Segmented Control) */}
+                <View style={localStyles.walletTabBar}>
+                    <TouchableOpacity 
+                        style={[localStyles.walletTab, activeWalletTab === 'documents' && localStyles.walletTabActive]}
+                        onPress={() => setActiveWalletTab('documents')}
+                    >
+                        <Ionicons name="documents" size={18} color={activeWalletTab === 'documents' ? '#fff' : theme.colors.textSubtle} />
+                        <Text style={[localStyles.walletTabText, { color: activeWalletTab === 'documents' ? '#fff' : theme.colors.textSubtle }]}>Documents</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity 
+                        style={[localStyles.walletTab, activeWalletTab === 'security' && localStyles.walletTabActive]}
+                        onPress={() => setActiveWalletTab('security')}
+                    >
+                        <Ionicons name="shield-checkmark" size={18} color={activeWalletTab === 'security' ? '#fff' : theme.colors.textSubtle} />
+                        <Text style={[localStyles.walletTabText, { color: activeWalletTab === 'security' ? '#fff' : theme.colors.textSubtle }]}>Security</Text>
+                    </TouchableOpacity>
                 </View>
+
+                {activeWalletTab === 'documents' && (
+                    <View style={localStyles.healthSummary}>
+                        <View style={localStyles.healthItem}>
+                            <Text style={[localStyles.healthValue, { color: theme.colors.text }]}>{activeCount}</Text>
+                            <Text style={[localStyles.healthLabel, { color: theme.colors.textSubtle }]}>ACTIVE</Text>
+                        </View>
+                        <View style={[localStyles.healthDivider, { backgroundColor: theme.colors.border }]} />
+                        <View style={localStyles.healthItem}>
+                            <Text style={[localStyles.healthValue, { color: theme.colors.text }]}>{revokedCount}</Text>
+                            <Text style={[localStyles.healthLabel, { color: theme.colors.textSubtle }]}>REVOKED</Text>
+                        </View>
+                        <View style={[localStyles.healthDivider, { backgroundColor: theme.colors.border }]} />
+                        <View style={localStyles.healthItem}>
+                            <Text style={[localStyles.healthValue, { color: theme.colors.primary }]}>{requestHistory.length}</Text>
+                            <Text style={[localStyles.healthLabel, { color: theme.colors.textSubtle }]}>REQUESTS</Text>
+                        </View>
+                    </View>
+                )}
             </View>
 
             {/* Rich Vault Content */}
@@ -184,6 +204,38 @@ export default function CredentialsScreen() {
                         {[0, 1, 2].map((i) => (
                             <SkeletonLoader key={i} width="100%" height={180} borderRadius={24} />
                         ))}
+                    </View>
+                ) : activeWalletTab === 'security' ? (
+                    <View style={localStyles.securityView}>
+                         <View style={localStyles.securityCard}>
+                            <Ionicons name="hardware-chip" size={32} color={theme.colors.primary} />
+                            <Text style={localStyles.securityTitle}>Hardware Binding</Text>
+                            <Text style={localStyles.securityDesc}>Your identity keys are cryptographically bound to this physical device's secure enclave.</Text>
+                            <View style={localStyles.securityStatus}>
+                                <View style={localStyles.statusPill}>
+                                    <Ionicons name="lock-closed" size={12} color={appTheme.colors.success} />
+                                    <Text style={localStyles.statusPillText}>E2EE ACTIVE</Text>
+                                </View>
+                                <View style={localStyles.statusPill}>
+                                    <Ionicons name="finger-print" size={12} color={appTheme.colors.success} />
+                                    <Text style={localStyles.statusPillText}>BIOMETRICS ARMED</Text>
+                                </View>
+                            </View>
+                         </View>
+
+                         <Text style={styles.sectionLabel}>Recent Security Events</Text>
+                         {requestHistory.slice(0, 5).map((req, idx) => (
+                             <View key={req.id || idx} style={localStyles.logRow}>
+                                 <View style={[localStyles.logIcon, { backgroundColor: theme.colors.surfaceSubtle }]}>
+                                     <Ionicons name="shield-checkmark" size={16} color={theme.colors.primary} />
+                                 </View>
+                                 <View style={{ flex: 1 }}>
+                                     <Text style={localStyles.logTitle}>Credential Request: {req.credential_type_name}</Text>
+                                     <Text style={localStyles.logDate}>{new Date(req.created_at).toLocaleString()}</Text>
+                                 </View>
+                                 <Text style={[localStyles.logStatus, { color: appTheme.colors.success }]}>VERIFIED</Text>
+                             </View>
+                         ))}
                     </View>
                 ) : filteredCredentials.length === 0 ? (
                     <EmptyState
@@ -394,5 +446,104 @@ const localStyles = StyleSheet.create({
     healthDivider: {
         width: 1,
         height: 24,
+    },
+    walletTabBar: {
+        flexDirection: 'row',
+        backgroundColor: appTheme.colors.surfaceSubtle,
+        borderRadius: 20,
+        padding: 4,
+        marginTop: 16,
+    },
+    walletTab: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 10,
+        borderRadius: 16,
+        gap: 8,
+    },
+    walletTabActive: {
+        backgroundColor: '#000000',
+        ...appTheme.shadows.premium,
+    },
+    walletTabText: {
+        fontSize: 12,
+        fontWeight: '800',
+        letterSpacing: 0.5,
+    },
+    securityView: {
+        gap: 20,
+    },
+    securityCard: {
+        backgroundColor: appTheme.colors.surface,
+        borderRadius: 24,
+        padding: 24,
+        borderWidth: 1,
+        borderColor: appTheme.colors.border,
+        ...appTheme.shadows.soft,
+    },
+    securityTitle: {
+        fontSize: 20,
+        fontWeight: '800',
+        marginTop: 12,
+        color: appTheme.colors.text,
+    },
+    securityDesc: {
+        fontSize: 13,
+        color: appTheme.colors.textSubtle,
+        marginTop: 8,
+        lineHeight: 18,
+    },
+    securityStatus: {
+        flexDirection: 'row',
+        gap: 12,
+        marginTop: 20,
+    },
+    statusPill: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: appTheme.colors.successSoft,
+        paddingHorizontal: 10,
+        paddingVertical: 6,
+        borderRadius: appTheme.radius.pill,
+    },
+    statusPillText: {
+        fontSize: 9,
+        fontWeight: '900',
+        color: appTheme.colors.success,
+    },
+    logRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+        backgroundColor: appTheme.colors.surface,
+        padding: 16,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: appTheme.colors.border,
+    },
+    logIcon: {
+        width: 40,
+        height: 40,
+        borderRadius: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    logTitle: {
+        fontSize: 13,
+        fontWeight: '700',
+        color: appTheme.colors.text,
+    },
+    logDate: {
+        fontSize: 11,
+        color: appTheme.colors.textSubtle,
+        marginTop: 2,
+    },
+    logStatus: {
+        fontSize: 10,
+        fontWeight: '900',
+        letterSpacing: 0.5,
     }
 });

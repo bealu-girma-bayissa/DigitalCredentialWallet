@@ -4,26 +4,33 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.6%;
+    --background: 210 20% 98%; /* #F7F9FA */
+    --foreground: 210 20% 10%; /* #121A21 */
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.6%;
+    --card-foreground: 210 20% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.6%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 9.0%;
-    --accent-foreground: 0 0% 98%;
+    --popover-foreground: 210 20% 10%;
+    --muted: 210 20% 96%;
+    --muted-foreground: 210 20% 45%;
+    --accent: 210 20% 90%;
+    --accent-foreground: 210 20% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --primary: 0 0% 9.0%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9.0%;
-    --ring: 0 0% 3.6%;
-    --radius: 0.5rem;
+    --border: 210 20% 92%; /* #E2E6EA */
+    --input: 210 20% 92%;
+    --primary: 192 98% 45%; /* #02B3E4 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 221 100% 50%; /* #0050FF */
+    --secondary-foreground: 0 0% 100%;
+    --ring: 192 98% 45%;
+    --radius: 0.75rem;
+
+    /* Udacity Veritas Brand Tokens */
+    --ud-blue: #02B3E4;
+    --ud-brand: #0050FF;
+    --ud-charcoal: #121A21;
+    --ud-gray: #5C6F84;
+    --ud-off-white: #F7F9FA;
   }
 
   .dark {

@@ -92,13 +92,13 @@ export default function HomePage() {
       {/* Role Selection Section - Mobile-First Responsive */}
       <section id="role-selection" className="py-16 xs:py-20 sm:py-24 md:py-28 lg:py-32 bg-gradient-to-b from-gray-50 via-white to-gray-50 relative overflow-hidden">
         {/* Modern gradient mesh background */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-[#2EC4B6]/5 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-[#02B3E4]/5 via-transparent to-transparent pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-blue-500/5 via-transparent to-transparent pointer-events-none" />
         
         <div className="max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 lg:px-8 relative z-10">
           {/* Header - Responsive Text Sizing */}
           <div className="text-center mb-10 xs:mb-12 sm:mb-14 md:mb-18">
-            <span className="text-xs xs:text-sm sm:text-base font-extrabold text-[#2EC4B6] uppercase tracking-widest inline-block mb-4">
+            <span className="text-xs xs:text-sm sm:text-base font-extrabold text-[#02B3E4] uppercase tracking-widest inline-block mb-4">
               Get Started
             </span>
             <h2 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-extrabold text-gray-900 mb-5 xs:mb-6 leading-tight font-poppins tracking-tight">
@@ -113,13 +113,13 @@ export default function HomePage() {
           {/* Cards Grid - Mobile-First: 1 col → 2 cols (tablet) → 3 cols (desktop) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 xs:gap-5 sm:gap-6 md:gap-8">
             {/* Citizens Card */}
-            <div className="group bg-white/90 backdrop-blur-sm rounded-2xl xs:rounded-3xl p-6 xs:p-7 sm:p-9 hover:shadow-2xl transition-all duration-500 border-2 border-gray-100 hover:border-[#2EC4B6]/40 flex flex-col relative overflow-hidden hover:-translate-y-2">
+            <div className="group bg-white/90 backdrop-blur-sm rounded-2xl xs:rounded-3xl p-6 xs:p-7 sm:p-9 hover:shadow-2xl transition-all duration-500 border-2 border-gray-100 hover:border-[#02B3E4]/40 flex flex-col relative overflow-hidden hover:-translate-y-2">
               {/* Gradient overlay on hover */}
-              <div className="absolute inset-0 bg-gradient-to-br from-[#2EC4B6]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
+              <div className="absolute inset-0 bg-gradient-to-br from-[#02B3E4]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
               
               <div className="relative z-10">
-                <div className="h-14 xs:h-16 sm:h-18 w-14 xs:w-16 sm:w-18 rounded-xl xs:rounded-2xl bg-gradient-to-br from-[#2EC4B6]/10 to-[#1ABC9C]/5 flex items-center justify-center mb-5 xs:mb-6 sm:mb-7 group-hover:from-[#2EC4B6] group-hover:to-[#1ABC9C] transition-all duration-500 shadow-lg group-hover:shadow-xl group-hover:shadow-[#2EC4B6]/30 group-hover:scale-110 transform">
-                  <User className="h-7 xs:h-8 sm:h-9 w-7 xs:w-8 sm:w-9 text-[#2EC4B6] group-hover:text-white transition-colors duration-500" />
+                <div className="h-14 xs:h-16 sm:h-18 w-14 xs:w-16 sm:w-18 rounded-xl xs:rounded-2xl bg-gradient-to-br from-[#02B3E4]/10 to-[#0050FF]/5 flex items-center justify-center mb-5 xs:mb-6 sm:mb-7 group-hover:from-[#02B3E4] group-hover:to-[#0050FF] transition-all duration-500 shadow-lg group-hover:shadow-xl group-hover:shadow-[#02B3E4]/30 group-hover:scale-110 transform">
+                  <User className="h-7 xs:h-8 sm:h-9 w-7 xs:w-8 sm:w-9 text-[#02B3E4] group-hover:text-white transition-colors duration-500" />
                 </div>
                 <h3 className="text-xl xs:text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3 xs:mb-4 font-poppins">For Citizens</h3>
                 <p className="text-gray-600 mb-6 xs:mb-7 sm:mb-9 flex-grow text-sm xs:text-base sm:text-lg leading-relaxed font-roboto">
@@ -128,7 +128,7 @@ export default function HomePage() {
                 </p>
                 <Button 
                   onClick={openHolderRegistration} 
-                  className="w-full bg-gradient-to-r from-[#2EC4B6] to-[#1ABC9C] hover:from-[#1ABC9C] hover:to-[#0FA89A] text-white font-bold py-4 xs:py-4.5 sm:py-5 rounded-xl xs:rounded-2xl flex items-center justify-center gap-2.5 text-sm xs:text-base sm:text-lg transition-all font-poppins shadow-lg shadow-[#2EC4B6]/30 hover:shadow-xl hover:shadow-[#2EC4B6]/40 hover:scale-105 transform"
+                  className="w-full bg-gradient-to-r from-[#02B3E4] to-[#0050FF] hover:from-[#0050FF] hover:to-[#0038B3] text-white font-bold py-4 xs:py-4.5 sm:py-5 rounded-xl xs:rounded-2xl flex items-center justify-center gap-2.5 text-sm xs:text-base sm:text-lg transition-all font-poppins shadow-lg shadow-[#02B3E4]/30 hover:shadow-xl hover:shadow-[#02B3E4]/40 hover:scale-105 transform"
                 >
                   Create Digital Wallet <ArrowRight className="w-4.5 h-4.5 xs:w-5 xs:h-5 sm:w-6 sm:h-6" />
                 </Button>
@@ -200,22 +200,22 @@ export default function HomePage() {
               </p>
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm text-gray-700 mt-2">
                 <span className="flex items-center gap-1.5 sm:gap-2 bg-gray-100 px-2.5 py-1.5 rounded-lg w-max border border-gray-200">
-                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#2EC4B6] flex-shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#02B3E4] flex-shrink-0" />
                   <span className="font-medium">No account</span>
                 </span>
                 <span className="flex items-center gap-1.5 sm:gap-2 bg-gray-100 px-2.5 py-1.5 rounded-lg w-max border border-gray-200">
-                  <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#2EC4B6] flex-shrink-0" />
+                  <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#02B3E4] flex-shrink-0" />
                   <span className="font-medium">Secure</span>
                 </span>
                 <span className="flex items-center gap-1.5 sm:gap-2 bg-gray-100 px-2.5 py-1.5 rounded-lg w-max border border-gray-200">
-                  <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#2EC4B6] flex-shrink-0" />
+                  <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#02B3E4] flex-shrink-0" />
                   <span className="font-medium">Instant</span>
                 </span>
               </div>
             </div>
             <Button
               onClick={() => navigate('/verify')}
-              className="w-full sm:w-auto bg-gradient-to-r from-[#2EC4B6] to-[#1ABC9C] hover:from-[#1ABC9C] hover:to-[#0FA89A] active:from-[#0FA89A] active:to-[#0D9A8C] text-white font-semibold px-4 xs:px-5 sm:px-8 py-3 xs:py-3.5 sm:py-6 rounded-xl flex items-center justify-center sm:justify-start gap-1.5 xs:gap-2 text-xs xs:text-sm sm:text-base flex-shrink-0 order-1 sm:order-2 transition-all duration-200 font-poppins"
+              className="w-full sm:w-auto bg-gradient-to-r from-[#02B3E4] to-[#0050FF] hover:from-[#0050FF] hover:to-[#0038B3] active:from-[#0038B3] active:to-[#002B90] text-white font-semibold px-4 xs:px-5 sm:px-8 py-3 xs:py-3.5 sm:py-6 rounded-xl flex items-center justify-center sm:justify-start gap-1.5 xs:gap-2 text-xs xs:text-sm sm:text-base flex-shrink-0 order-1 sm:order-2 transition-all duration-200 font-poppins"
             >
               <span>Verify</span>
               <ArrowRight className="w-3.5 h-3.5 xs:w-4 xs:h-4 sm:w-5 sm:h-5" />

@@ -44,7 +44,8 @@ import {
   ShieldAlert,
   SearchCheck,
   ZapOff,
-  MoreVertical
+  MoreVertical,
+  Calendar
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/shared/utils/cn';
@@ -91,98 +92,90 @@ export const DashboardPage: React.FC = () => {
     );
   }
 
+  
   return (
-    <div className="space-y-16 pb-32 font-poppins text-slate-200">
+    <div className="space-y-12 pb-32 font-poppins bg-[#F7F9FA] min-h-screen -mt-8 -mx-8 px-8 pt-12 text-[#121A21]">
       
-      {/* Ultra-Premium Identity Spotlight HUD */}
-      <div className="relative group">
-        {/* Animated Background Glow */}
-        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-cyan-500/10 rounded-[60px] blur-3xl opacity-50 group-hover:opacity-70 transition-opacity duration-1000" />
-        
-        <div className="relative overflow-hidden rounded-[48px] bg-slate-900 border border-white/10 p-10 lg:p-16 shadow-2xl backdrop-blur-3xl">
-          {/* Subtle Decorative Elements */}
-          <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none rotate-12">
-            <Fingerprint size={280} className="text-indigo-400" />
+      {/* Udacity-Style Identity Header */}
+      <div className="relative">
+        <div className="bg-white rounded-3xl border border-[#E2E6EA] p-8 lg:p-12 shadow-sm relative overflow-hidden">
+          {/* Subtle Background Pattern */}
+          <div className="absolute top-0 right-0 p-8 opacity-[0.03] pointer-events-none rotate-12">
+            <ShieldCheck size={320} className="text-[#02B3E4]" />
           </div>
-          <div className="absolute -bottom-24 -left-24 h-64 w-64 bg-indigo-500/10 rounded-full blur-3xl" />
           
-          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-16">
+          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-12">
             <div className="space-y-8 max-w-3xl">
-              <div className="flex items-center gap-4">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
-                  <ShieldCheck className="w-4 h-4 text-indigo-400" />
-                  <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Vault Session: Secured</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#E5F0FF] border border-[#B3D4FF]">
+                  <ShieldCheck className="w-4 h-4 text-[#0056D2]" />
+                  <span className="text-[11px] font-bold text-[#0056D2] uppercase tracking-wider">Identity Secured</span>
                 </div>
                 {profile?.national_id_verified && (
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-                    <Verified className="w-4 h-4 text-emerald-400" />
-                    <span className="text-[10px] font-black text-emerald-300 uppercase tracking-widest">Registry Matched</span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#E6F6EC] border border-[#B7EB8F]">
+                    <Verified className="w-4 h-4 text-[#389E0D]" />
+                    <span className="text-[11px] font-bold text-[#389E0D] uppercase tracking-wider">Verified Citizen</span>
                   </div>
                 )}
               </div>
 
-              <div className="space-y-4">
-                <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
-                  {greeting}, <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-cyan-400">{profile?.name || 'Identity Holder'}.</span>
+              <div className="space-y-3">
+                <h1 className="text-4xl lg:text-6xl font-extrabold text-[#121A21] tracking-tight leading-tight">
+                  {greeting}, <span className="text-[#02B3E4]">{profile?.name || 'Identity Holder'}.</span>
                 </h1>
-                <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
-                  Your cryptographic identity is currently synchronized with the national registry. 
-                  All vault operations are performing within optimal security parameters.
+                <p className="text-[#5C6F84] text-lg font-medium leading-relaxed max-w-2xl">
+                  Manage your verifiable credentials and secure your digital presence with bank-grade cryptographic security.
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-5">
+              <div className="flex flex-wrap gap-4 pt-4">
                 <Button 
-                  className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-lg shadow-2xl shadow-indigo-600/20 transition-all hover:scale-[1.02] active:scale-95 group"
+                  className="h-14 px-8 rounded-xl bg-[#02B3E4] hover:bg-[#0298C2] text-white font-bold text-base shadow-lg shadow-[#02B3E4]/20 transition-all flex items-center gap-2"
                   onClick={() => navigate('/holder/request-credential')}
                 >
-                  <Plus className="w-6 h-6 mr-3 group-hover:rotate-90 transition-transform duration-300" />
-                  New Credential
+                  <Plus className="w-5 h-5" />
+                  Request Credential
                 </Button>
                 <Button 
                   variant="outline"
-                  className="h-16 px-10 rounded-[24px] border-white/10 bg-white/5 hover:bg-white/10 text-white font-bold text-lg backdrop-blur-xl transition-all"
+                  className="h-14 px-8 rounded-xl border-[#D1D7DC] bg-white hover:bg-[#F7F9FA] text-[#121A21] font-bold text-base transition-all flex items-center gap-2"
                   onClick={() => navigate('/holder/shares')}
                 >
-                  <Share2 className="w-6 h-6 mr-3" />
-                  Secure Presentation
+                  <Share2 className="w-5 h-5" />
+                  Share Safely
                 </Button>
               </div>
             </div>
 
-            {/* Trust Health HUD */}
-            <div className="flex-shrink-0 relative">
-               <div className="absolute -inset-8 bg-indigo-500/5 rounded-full blur-2xl" />
-               <div className="relative flex flex-col items-center gap-6 bg-slate-800/30 p-10 rounded-[48px] border border-white/5 backdrop-blur-2xl shadow-inner min-w-[280px]">
-                  <div className="relative h-40 w-40">
-                    {/* Background Progress Circle */}
+            {/* Trust Health Gauge - Udacity Style */}
+            <div className="flex-shrink-0">
+               <div className="flex flex-col items-center gap-4 bg-[#F7F9FA] p-8 rounded-2xl border border-[#E2E6EA] min-w-[240px]">
+                  <div className="relative h-32 w-32">
                     <svg className="h-full w-full transform -rotate-90">
                       <circle
-                        cx="80" cy="80" r="74"
-                        className="stroke-slate-800/50 fill-none"
-                        strokeWidth="10"
+                        cx="64" cy="64" r="58"
+                        className="stroke-[#E2E6EA] fill-none"
+                        strokeWidth="8"
                       />
                       <circle
-                        cx="80" cy="80" r="74"
-                        className="stroke-indigo-500 fill-none transition-all duration-[2000ms] ease-in-out"
-                        strokeWidth="10"
-                        strokeDasharray="465"
-                        strokeDashoffset={465 - (465 * trustScore) / 100}
+                        cx="64" cy="64" r="58"
+                        className="stroke-[#02B3E4] fill-none transition-all duration-1000 ease-out"
+                        strokeWidth="8"
+                        strokeDasharray="364.4"
+                        strokeDashoffset={364.4 - (364.4 * trustScore) / 100}
                         strokeLinecap="round"
-                        style={{ filter: 'drop-shadow(0 0 8px rgba(99, 102, 241, 0.4))' }}
                       />
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="text-4xl font-black text-white">{trustScore}%</span>
-                      <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Health Index</span>
+                      <span className="text-3xl font-black text-[#121A21]">{trustScore}%</span>
+                      <span className="text-[9px] font-bold text-[#5C6F84] uppercase tracking-widest">Health</span>
                     </div>
                   </div>
-                  <div className="text-center space-y-1">
-                    <p className="text-sm font-bold text-white flex items-center justify-center gap-2">
-                       <Zap className="w-4 h-4 text-amber-400 fill-amber-400" />
-                       Forensic Shield Active
+                  <div className="text-center">
+                    <p className="text-xs font-bold text-[#121A21] flex items-center justify-center gap-1.5">
+                       <Shield className="w-3.5 h-3.5 text-[#02B3E4]" />
+                       Protection Active
                     </p>
-                    <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest animate-pulse">Synchronized 2M ago</p>
                   </div>
                </div>
             </div>
@@ -190,32 +183,26 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Real-time Telemetry Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      {/* Udacity-Style Stats Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
-          { label: 'Registry Assets', val: credentials.length, icon: Wallet, color: 'indigo', sub: 'Verified Documents' },
-          { label: 'Disclosure Channels', val: activeShares.length, icon: Share2, color: 'cyan', sub: 'External Verifications' },
-          { label: 'Chain of Trust', val: 'Verified', icon: Cpu, color: 'emerald', sub: 'End-to-End Encryption' },
-          { label: 'Security Handshakes', val: 12, icon: History, color: 'purple', sub: 'Activity Log History' },
+          { label: 'Total Credentials', val: credentials.length, icon: Wallet, color: '#02B3E4', sub: 'Verified Assets' },
+          { label: 'Active Shares', val: activeShares.length, icon: Share2, color: '#0050FF', sub: 'Current Disclosures' },
+          { label: 'Security Status', val: 'Protected', icon: Cpu, color: '#389E0D', sub: 'Hardware Binding' },
+          { label: 'Recent Logs', val: activity?.length || 0, icon: History, color: '#0056D2', sub: 'Activity Events' },
         ].map((item, idx) => (
-          <div key={idx} className="group relative">
-            <div className="absolute -inset-0.5 bg-gradient-to-b from-white/10 to-transparent rounded-[32px] opacity-0 group-hover:opacity-100 transition-opacity" />
-            <div className="relative h-full bg-slate-900/50 border border-white/5 rounded-[32px] p-8 hover:bg-slate-800/50 transition-all shadow-lg">
-              <div className="flex items-start justify-between">
-                <div className="space-y-3">
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">{item.label}</p>
-                  <p className="text-4xl font-bold text-white font-poppins">{item.val}</p>
-                  <p className="text-xs font-medium text-slate-400">{item.sub}</p>
-                </div>
-                <div className={cn(
-                  "h-14 w-14 rounded-2xl flex items-center justify-center transition-all group-hover:scale-110 group-hover:rotate-3 shadow-lg",
-                  item.color === 'indigo' && "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20",
-                  item.color === 'cyan' && "bg-cyan-500/10 text-cyan-400 border border-cyan-500/20",
-                  item.color === 'emerald' && "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
-                  item.color === 'purple' && "bg-purple-500/10 text-purple-400 border border-purple-500/20"
-                )}>
-                  <item.icon size={28} />
-                </div>
+          <div key={idx} className="bg-white border border-[#E2E6EA] rounded-2xl p-6 shadow-sm hover:shadow-md transition-all">
+            <div className="flex items-start justify-between">
+              <div className="space-y-2">
+                <p className="text-[10px] font-bold text-[#5C6F84] uppercase tracking-widest">{item.label}</p>
+                <p className="text-3xl font-extrabold text-[#121A21]">{item.val}</p>
+                <p className="text-xs font-medium text-[#5C6F84]">{item.sub}</p>
+              </div>
+              <div 
+                className="h-12 w-12 rounded-xl flex items-center justify-center shadow-inner"
+                style={{ backgroundColor: `${item.color}10`, color: item.color }}
+              >
+                <item.icon size={24} />
               </div>
             </div>
           </div>
@@ -226,76 +213,75 @@ export const DashboardPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         
         {/* Left Component: Asset Gallery Preview */}
-        <div className="lg:col-span-8 space-y-10">
-          <div className="flex items-center justify-between px-6">
+        <div className="lg:col-span-8 space-y-8">
+          <div className="flex items-center justify-between px-2">
             <div className="space-y-1">
-               <h2 className="text-3xl font-bold text-white font-poppins tracking-tight flex items-center gap-3">
-                  <Verified className="w-8 h-8 text-indigo-400" />
-                  Identity Assets
+               <h2 className="text-2xl font-extrabold text-[#121A21] tracking-tight flex items-center gap-2">
+                  <ShieldCheck className="w-6 h-6 text-[#02B3E4]" />
+                  Your Credentials
                </h2>
-               <p className="text-sm text-slate-500 font-medium">Your high-trust verifiable documents</p>
+               <p className="text-sm text-[#5C6F84] font-medium">Recently issued verifiable documents</p>
             </div>
             <Button 
               variant="ghost" 
               onClick={() => navigate('/holder/credentials')}
-              className="text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 font-bold text-sm h-12 px-6 rounded-2xl transition-all"
+              className="text-[#02B3E4] hover:text-[#0298C2] hover:bg-[#02B3E4]/5 font-bold text-sm h-10 px-4 rounded-lg transition-all"
             >
-              Gallery View <ChevronRight className="w-4 h-4 ml-2" />
+              See All <ChevronRight className="w-4 h-4 ml-1" />
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {recentCredentials.length > 0 ? (
-              recentCredentials.map((cred) => (
+              recentCredentials.map((cred, idx) => (
                 <div 
                   key={cred.credential_id || cred.id || idx}
-                  className="relative group cursor-pointer"
+                  className="group relative cursor-pointer"
                   onClick={() => navigate(`/holder/credentials/${cred.credential_id || cred.id}`)}
                 >
-                  <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-[40px] opacity-0 group-hover:opacity-100 blur transition-all duration-500" />
-                  <div className="relative bg-slate-900/80 border border-white/10 rounded-[40px] p-10 space-y-8 h-full backdrop-blur-xl shadow-2xl transition-all group-hover:translate-y-[-4px]">
+                  <div className="bg-white border border-[#E2E6EA] rounded-2xl p-8 space-y-6 h-full shadow-sm hover:shadow-md transition-all hover:translate-y-[-2px]">
                     <div className="flex items-start justify-between">
-                      <div className="h-16 w-16 rounded-2xl bg-slate-800/50 flex items-center justify-center border border-white/5">
-                        <FileText className="text-indigo-400" size={32} />
+                      <div className="h-14 w-14 rounded-xl bg-[#F7F9FA] flex items-center justify-center border border-[#E2E6EA]">
+                        <FileText className="text-[#02B3E4]" size={28} />
                       </div>
                       <div className={cn(
-                        "flex items-center gap-1.5 font-black text-[10px] tracking-widest px-4 py-1.5 rounded-full border shadow-lg",
-                        cred.status === 'active' ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-rose-500/10 text-rose-400 border-rose-500/20"
+                        "flex items-center gap-1.5 font-bold text-[10px] tracking-wider px-3 py-1 rounded-full border",
+                        cred.status === 'active' ? "bg-[#E6F6EC] text-[#389E0D] border-[#B7EB8F]" : "bg-[#FFF1F0] text-[#F5222D] border-[#FFA39E]"
                       )}>
-                        <span className={cn("h-1.5 w-1.5 rounded-full", cred.status === 'active' ? "bg-emerald-400 animate-pulse" : "bg-rose-400")} />
+                        <span className={cn("h-1.5 w-1.5 rounded-full", cred.status === 'active' ? "bg-[#52C41A]" : "bg-[#F5222D]")} />
                         {(cred.status || 'UNKNOWN').toUpperCase()}
                       </div>
                     </div>
-                    <div className="space-y-2">
-                      <h3 className="text-2xl font-bold text-white font-poppins leading-tight">{cred.type}</h3>
-                      <p className="text-slate-400 font-medium">{cred.organization?.name || 'National Authority'}</p>
+                    <div className="space-y-1">
+                      <h3 className="text-xl font-extrabold text-[#121A21] leading-tight">{cred.type}</h3>
+                      <p className="text-[#5C6F84] text-sm font-medium">{cred.organization?.name || 'National Authority'}</p>
                     </div>
-                    <div className="pt-8 border-t border-white/5 flex items-center justify-between text-[11px] font-black text-slate-500 uppercase tracking-widest">
-                      <div className="flex items-center gap-2">
+                    <div className="pt-6 border-t border-[#F0F2F5] flex items-center justify-between text-[11px] font-bold text-[#5C6F84] uppercase tracking-wider">
+                      <div className="flex items-center gap-1.5">
                          <Calendar className="w-3.5 h-3.5" />
                          <span>{cred.issued_at ? new Date(cred.issued_at).toLocaleDateString() : 'N/A'}</span>
                       </div>
-                      <div className="h-10 w-10 rounded-full bg-indigo-500/10 flex items-center justify-center text-indigo-400 group-hover:bg-indigo-500 group-hover:text-white transition-all">
-                        <ArrowRight size={18} />
+                      <div className="h-8 w-8 rounded-full bg-[#F7F9FA] flex items-center justify-center text-[#121A21] group-hover:bg-[#02B3E4] group-hover:text-white transition-all">
+                        <ArrowRight size={14} />
                       </div>
                     </div>
                   </div>
                 </div>
               ))
             ) : (
-              <div className="col-span-full py-20 rounded-[48px] border-2 border-dashed border-white/5 bg-white/5 flex flex-col items-center justify-center text-center space-y-6">
-                <div className="h-24 w-24 rounded-[32px] bg-slate-800 flex items-center justify-center text-slate-600 shadow-inner">
-                  <Plus size={40} />
+              <div className="col-span-full py-20 rounded-2xl border-2 border-dashed border-[#D1D7DC] bg-white flex flex-col items-center justify-center text-center space-y-4">
+                <div className="h-16 w-16 rounded-full bg-[#F7F9FA] flex items-center justify-center text-[#D1D7DC]">
+                  <Plus size={32} />
                 </div>
-                <div className="space-y-2">
-                  <p className="text-2xl font-bold text-white">Vault Empty</p>
-                  <p className="text-slate-500 font-medium max-w-xs mx-auto">Initialize your digital identity by requesting your first credential from an accredited authority.</p>
+                <div className="space-y-1">
+                  <p className="text-xl font-extrabold text-[#121A21]">No Credentials Found</p>
+                  <p className="text-[#5C6F84] text-sm max-w-xs mx-auto">Start by requesting a document from an issuer or organization.</p>
                 </div>
                 <Button 
                   onClick={() => navigate('/holder/request-credential')}
-                  className="h-14 px-8 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all"
+                  className="mt-2 bg-[#02B3E4] hover:bg-[#0298C2] text-white font-bold rounded-lg px-6"
                 >
-                  Initiate Request
+                  Request First
                 </Button>
               </div>
             )}
@@ -303,30 +289,32 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* Right Component: Forensic Activity Feed */}
-        <div className="lg:col-span-4 space-y-10">
+        <div className="lg:col-span-4 space-y-8">
           
-          {/* Security Summary Badge */}
-          <Card className="bg-gradient-to-br from-indigo-600 to-indigo-800 rounded-[48px] border-0 text-white overflow-hidden relative shadow-2xl">
-            <div className="absolute top-0 right-0 p-10 opacity-10 rotate-12 pointer-events-none">
-              <Lock size={140} />
+          {/* Security Summary Badge - Udacity Style */}
+          <Card className="bg-white rounded-2xl border border-[#E2E6EA] overflow-hidden relative shadow-sm">
+            <div className="absolute top-0 right-0 p-8 opacity-[0.05] rotate-12 pointer-events-none">
+              <Lock size={120} className="text-[#02B3E4]" />
             </div>
-            <CardContent className="p-10 space-y-8">
-              <div className="space-y-2">
-                <div className="h-12 w-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-                   <ShieldAlert className="text-white" size={24} />
-                </div>
-                <h3 className="text-2xl font-bold font-poppins pt-4">Hardware Binding</h3>
-                <p className="text-indigo-100/70 text-sm font-medium leading-relaxed">Your identity keys are cryptographically bound to this physical device's secure enclave.</p>
-              </div>
+            <CardContent className="p-8 space-y-6">
               <div className="space-y-4">
+                <div className="h-10 w-10 rounded-lg bg-[#E5F0FF] flex items-center justify-center">
+                   <ShieldAlert className="text-[#0056D2]" size={20} />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-xl font-extrabold text-[#121A21]">Hardware Security</h3>
+                  <p className="text-[#5C6F84] text-xs font-medium leading-relaxed">Your identity keys are bound to this physical device's secure enclave.</p>
+                </div>
+              </div>
+              <div className="space-y-3">
                 {[
-                  { icon: CheckCircle, label: 'E2E Encryption: ACTIVE' },
-                  { icon: Fingerprint, label: 'Biometric Lock: ENABLED' },
+                  { icon: CheckCircle, label: 'Encryption: ACTIVE' },
+                  { icon: Fingerprint, label: 'Biometrics: ENABLED' },
                   { icon: Shield, label: 'Fraud Shield: ARMED' },
                 ].map((s, idx) => (
-                  <div key={idx} className="flex items-center gap-4 text-[10px] font-black uppercase tracking-widest bg-white/10 p-4 rounded-[20px] backdrop-blur-lg border border-white/10">
-                    <s.icon size={16} className="text-indigo-200" />
-                    <span>{s.label}</span>
+                  <div key={idx} className="flex items-center gap-3 text-[9px] font-bold uppercase tracking-wider bg-[#F7F9FA] p-3 rounded-lg border border-[#E2E6EA]">
+                    <s.icon size={14} className="text-[#02B3E4]" />
+                    <span className="text-[#121A21]">{s.label}</span>
                   </div>
                 ))}
               </div>
@@ -334,44 +322,43 @@ export const DashboardPage: React.FC = () => {
           </Card>
 
           {/* Forensic Audit Log */}
-          <div className="space-y-6">
-            <div className="flex items-center justify-between px-6">
-               <h3 className="text-xl font-bold text-white font-poppins flex items-center gap-3">
-                  <History className="w-6 h-6 text-indigo-400" />
+          <div className="space-y-4">
+            <div className="flex items-center justify-between px-2">
+               <h3 className="text-lg font-extrabold text-[#121A21] flex items-center gap-2">
+                  <History className="w-5 h-5 text-[#02B3E4]" />
                   Security Logs
                </h3>
-               <SearchCheck className="text-slate-600 w-5 h-5" />
+               <SearchCheck className="text-[#D1D7DC] w-4 h-4" />
             </div>
-            <div className="bg-slate-900/50 border border-white/5 rounded-[48px] p-8 space-y-8 max-h-[600px] overflow-y-auto custom-scrollbar shadow-xl backdrop-blur-md">
+            <div className="bg-white border border-[#E2E6EA] rounded-2xl p-6 space-y-6 max-h-[500px] overflow-y-auto shadow-sm">
               {activityLoading ? (
-                <div className="space-y-6">
-                  {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24 w-full rounded-[24px] bg-slate-800" />)}
+                <div className="space-y-4">
+                  {[1, 2, 3].map(i => <Skeleton key={i} className="h-20 w-full rounded-xl bg-[#F7F9FA]" />)}
                 </div>
               ) : activity && activity.length > 0 ? (
                 activity.map((item: any, idx: number) => (
-                  <div key={idx} className="relative pl-10 pb-8 border-l-2 border-white/5 last:border-0 last:pb-0 group">
-                    <div className="absolute left-[-9px] top-1 h-4 w-4 rounded-full bg-slate-900 border-2 border-indigo-500 group-hover:bg-indigo-500 transition-colors shadow-[0_0_12px_rgba(99,102,241,0.4)]" />
-                    <div className="space-y-2">
+                  <div key={idx} className="relative pl-6 pb-6 border-l border-[#E2E6EA] last:border-0 last:pb-0 group">
+                    <div className="absolute left-[-5px] top-1 h-2.5 w-2.5 rounded-full bg-white border-2 border-[#02B3E4] group-hover:bg-[#02B3E4] transition-colors" />
+                    <div className="space-y-1">
                       <div className="flex items-center justify-between">
-                         <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest leading-none">
+                         <p className="text-[9px] font-bold text-[#02B3E4] uppercase tracking-wider">
                             {new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                          </p>
-                         <p className="text-[10px] font-bold text-slate-600">{new Date(item.timestamp).toLocaleDateString()}</p>
+                         <p className="text-[9px] font-medium text-[#5C6F84]">{new Date(item.timestamp).toLocaleDateString()}</p>
                       </div>
-                      <p className="text-base font-bold text-white leading-tight group-hover:text-indigo-300 transition-colors">{item.title}</p>
-                      <p className="text-sm text-slate-500 font-medium leading-relaxed">{item.description}</p>
+                      <p className="text-sm font-bold text-[#121A21] leading-tight group-hover:text-[#02B3E4] transition-colors">{item.title}</p>
+                      <p className="text-xs text-[#5C6F84] font-medium leading-relaxed">{item.description}</p>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="text-center py-20 text-slate-700">
-                  <Activity size={48} className="mx-auto mb-4 opacity-10" />
-                  <p className="text-xs font-black uppercase tracking-widest opacity-50">Log Stream Cleared</p>
+                <div className="text-center py-12 text-[#D1D7DC]">
+                  <Activity size={32} className="mx-auto mb-2 opacity-20" />
+                  <p className="text-[10px] font-bold uppercase tracking-widest">Log Stream Empty</p>
                 </div>
               )}
             </div>
           </div>
-
         </div>
       </div>
     </div>

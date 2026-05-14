@@ -54,7 +54,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
       <div className="max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 h-14 xs:h-16 sm:h-18 md:h-20 flex items-center justify-between">
         {/* Logo - Mobile-first responsive */}
         <div className="flex items-center gap-2 xs:gap-2.5 sm:gap-3">
-          <div className="h-9 w-9 xs:h-10 xs:w-10 sm:h-11 sm:w-11 bg-gradient-to-br from-[#2EC4B6] to-[#1ABC9C] flex items-center justify-center rounded-xl shadow-lg shadow-[#2EC4B6]/30 hover:shadow-xl hover:shadow-[#2EC4B6]/40 transition-all duration-300 hover:scale-105 transform">
+          <div className="h-9 w-9 xs:h-10 xs:w-10 sm:h-11 sm:w-11 bg-gradient-to-br from-[#02B3E4] to-[#0050FF] flex items-center justify-center rounded-xl shadow-lg shadow-[#02B3E4]/30 hover:shadow-xl hover:shadow-[#02B3E4]/40 transition-all duration-300 hover:scale-105 transform">
             <ShieldCheck className="w-5 h-5 xs:w-5.5 xs:h-5.5 sm:w-6 sm:h-6 text-white" aria-hidden="true" />
           </div>
           <div>
@@ -65,7 +65,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
             >
               Digital Wallet
             </h1>
-            <p className="text-[10px] xs:text-xs sm:text-sm font-bold text-[#2EC4B6] tracking-wide mt-0.5">
+            <p className="text-[10px] xs:text-xs sm:text-sm font-bold text-[#02B3E4] tracking-wide mt-0.5">
               Ethiopia
             </p>
           </div>
@@ -79,7 +79,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
               href={link.href}
               className={`text-xs xl:text-sm font-medium transition-colors duration-200 font-roboto ${
                 scrolled 
-                  ? "text-gray-700 hover:text-[#2EC4B6]" 
+                  ? "text-gray-700 hover:text-[#02B3E4]" 
                   : "text-white hover:text-white/90"
               }`}
               aria-label={`Navigate to ${link.label}`}
@@ -120,7 +120,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
           </Button>
           <Button
             size="sm"
-            className="h-9 xl:h-10 px-4 xl:px-6 text-xs xl:text-sm font-bold rounded-xl bg-gradient-to-r from-[#2EC4B6] to-[#1ABC9C] hover:from-[#1ABC9C] hover:to-[#0FA89A] text-white shadow-lg shadow-[#2EC4B6]/30 transition-all duration-300 hover:shadow-xl hover:shadow-[#2EC4B6]/40 font-poppins hover:scale-105 transform"
+            className="h-9 xl:h-10 px-4 xl:px-6 text-xs xl:text-sm font-bold rounded-xl bg-gradient-to-r from-[#02B3E4] to-[#0050FF] hover:from-[#0050FF] hover:to-[#0038B3] text-white shadow-lg shadow-[#02B3E4]/30 transition-all duration-300 hover:shadow-xl hover:shadow-[#02B3E4]/40 font-poppins hover:scale-105 transform"
             onClick={onRegisterClick}
             aria-label="Get started with registration"
           >
@@ -146,7 +146,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
             <a
               key={link.label}
               href={link.href}
-              className="block py-1.5 xs:py-2 text-xs xs:text-sm font-medium text-gray-700 hover:text-[#2EC4B6] transition-colors font-roboto"
+              className="block py-1.5 xs:py-2 text-xs xs:text-sm font-medium text-gray-700 hover:text-[#02B3E4] transition-colors font-roboto"
               onClick={() => setMobileOpen(false)}
             >
               {link.label}
@@ -165,7 +165,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
               Sign In
             </Button>
             <Button
-              className="w-full rounded-lg bg-[#2EC4B6] hover:bg-[#1ABC9C] text-white h-9 xs:h-10 text-xs xs:text-sm font-semibold font-poppins"
+              className="w-full rounded-lg bg-[#02B3E4] hover:bg-[#0050FF] text-white h-9 xs:h-10 text-xs xs:text-sm font-semibold font-poppins"
               onClick={onRegisterClick}
             >
               Get Started

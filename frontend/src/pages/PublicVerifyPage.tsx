@@ -159,14 +159,14 @@ export const PublicVerifyPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-[#F7F9FA] flex flex-col items-center justify-center p-4">
         <div className="relative">
-          <div className="w-24 h-24 border-t-2 border-indigo-500 rounded-full animate-spin" />
+          <div className="w-20 h-20 border-t-2 border-[#02B3E4] rounded-full animate-spin" />
           <div className="absolute inset-0 flex items-center justify-center">
-            <Shield className="w-8 h-8 text-indigo-400 animate-pulse" />
+            <ShieldCheck className="w-8 h-8 text-[#02B3E4] animate-pulse" />
           </div>
         </div>
-        <p className="mt-8 text-white/60 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+        <p className="mt-8 text-[#5C6F84] font-bold tracking-widest text-[10px] uppercase animate-pulse">
           Establishing Chain of Trust...
         </p>
       </div>
@@ -174,24 +174,25 @@ export const PublicVerifyPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#0F172A] text-slate-200 selection:bg-indigo-500/30">
-      {/* Premium Header */}
-      <header className="border-b border-white/5 bg-slate-900/50 backdrop-blur-xl sticky top-0 z-50">
+    <div className="min-h-screen bg-[#F7F9FA] text-[#121A21]">
+      {/* Udacity-Style Verification Header */}
+      <header className="border-b border-[#E2E6EA] bg-white sticky top-0 z-50 shadow-sm">
         <div className="max-w-[1400px] mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-4 cursor-pointer group" onClick={() => navigate('/')}>
-            <div className="h-10 w-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/20 group-hover:scale-110 transition-transform">
+          <div className="flex items-center gap-3 cursor-pointer group" onClick={() => navigate('/')}>
+            <div className="h-10 w-10 rounded-lg bg-[#02B3E4] flex items-center justify-center shadow-lg shadow-[#02B3E4]/20 group-hover:scale-105 transition-transform">
               <ShieldCheck className="w-6 h-6 text-white" />
             </div>
             <div>
-              <span className="text-xl font-bold text-white font-poppins block leading-none">Trust Registry</span>
-              <span className="text-[10px] font-black text-indigo-400 tracking-[0.2em] uppercase">National Verifier</span>
+              <span className="text-lg font-extrabold text-[#121A21] block leading-none">Trust Registry</span>
+              <span className="text-[10px] font-bold text-[#02B3E4] tracking-widest uppercase">Certified Verifier</span>
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase hidden sm:block">
-              SECURE SESSION
-            </Badge>
-            <Button variant="ghost" onClick={() => navigate('/')} className="text-slate-400 hover:text-white hover:bg-white/5 h-10 w-10 rounded-xl">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-md bg-[#E6F6EC] border border-[#B7EB8F]">
+              <Verified className="w-3.5 h-3.5 text-[#389E0D]" />
+              <span className="text-[10px] font-bold text-[#389E0D] uppercase tracking-wider">Secured Session</span>
+            </div>
+            <Button variant="ghost" onClick={() => navigate('/')} className="text-[#5C6F84] hover:text-[#121A21] hover:bg-[#F7F9FA] h-10 w-10 rounded-lg">
               <Home className="w-5 h-5" />
             </Button>
           </div>
@@ -205,64 +206,58 @@ export const PublicVerifyPage: React.FC = () => {
           <div className="lg:col-span-7 space-y-12">
             
             <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20">
-                <SearchCheck className="w-4 h-4 text-indigo-400" />
-                <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest font-poppins">Verification Active</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E5F0FF] border border-[#B3D4FF]">
+                <SearchCheck className="w-4 h-4 text-[#0056D2]" />
+                <span className="text-[10px] font-extrabold text-[#0056D2] uppercase tracking-widest">Validation Active</span>
               </div>
-              <h1 className="text-4xl lg:text-6xl font-bold text-white font-poppins tracking-tight leading-[1.1]">
+              <h1 className="text-4xl lg:text-6xl font-extrabold text-[#121A21] tracking-tight leading-tight">
                 {isExpired ? 'Verification Link Expired' : 'Digital Credential Verified'}
               </h1>
-              <p className="text-slate-400 text-lg lg:text-xl font-medium leading-relaxed max-w-2xl">
-                This identity presentation has been cryptographically validated against the 
-                national issuer registry. All claims are authentic and untampered.
+              <p className="text-[#5C6F84] text-lg lg:text-xl font-medium leading-relaxed max-w-2xl">
+                This presentation has been cryptographically validated against the 
+                official issuer registry. The data is authentic and untampered.
               </p>
             </div>
 
-            {/* Credential "Holographic" Cards */}
+            {/* Clean Udacity-Style Document Cards */}
             {!isExpired && verificationData?.credential_disclosures.map((cred, idx) => (
-              <div key={idx} className="relative group">
-                {/* Holographic Glow */}
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 rounded-[32px] opacity-20 group-hover:opacity-40 blur transition duration-1000 group-hover:duration-200" />
-                
-                <div className="relative bg-[#1E293B] border border-white/10 rounded-[32px] overflow-hidden shadow-2xl">
-                  {/* Card Interior */}
-                  <div className="p-8 lg:p-12 space-y-8">
-                    <div className="flex items-start justify-between">
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <Building2 className="w-4 h-4 text-indigo-400" />
-                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{cred.issuer_org}</span>
-                        </div>
-                        <h3 className="text-2xl lg:text-3xl font-bold text-white font-poppins">{cred.credential_type}</h3>
+              <div key={idx} className="relative bg-white border border-[#E2E6EA] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all">
+                <div className="p-8 lg:p-12 space-y-8">
+                  <div className="flex items-start justify-between">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Building2 className="w-4 h-4 text-[#5C6F84]" />
+                        <span className="text-[10px] font-bold text-[#5C6F84] uppercase tracking-widest">{cred.issuer_org}</span>
                       </div>
-                      <div className="h-16 w-16 rounded-2xl bg-slate-800/50 flex items-center justify-center border border-white/5">
-                        <Verified className="w-10 h-10 text-indigo-400" />
+                      <h3 className="text-2xl lg:text-3xl font-extrabold text-[#121A21]">{cred.credential_type}</h3>
+                    </div>
+                    <div className="h-16 w-16 rounded-xl bg-[#F7F9FA] flex items-center justify-center border border-[#E2E6EA]">
+                      <ShieldCheck className="w-10 h-10 text-[#02B3E4]" />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8 border-t border-[#F0F2F5]">
+                    <div className="space-y-6">
+                      <h4 className="text-[10px] font-bold text-[#5C6F84] uppercase tracking-widest">Disclosed Attributes</h4>
+                      <div className="space-y-4">
+                        {cred.disclosed_claims.map((claim, cIdx) => (
+                          <div key={cIdx} className="flex items-center gap-3">
+                            <div className="h-1.5 w-1.5 rounded-full bg-[#02B3E4]" />
+                            <span className="text-sm font-bold text-[#121A21] capitalize">{claim.replace(/_/g, ' ')}</span>
+                          </div>
+                        ))}
                       </div>
                     </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8 border-t border-white/5">
-                      <div className="space-y-6">
-                        <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Disclosed Attributes</h4>
-                        <div className="space-y-4">
-                          {cred.disclosed_claims.map((claim, cIdx) => (
-                            <div key={cIdx} className="flex items-center gap-3">
-                              <div className="h-2 w-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.6)]" />
-                              <span className="text-sm font-bold text-slate-300 capitalize">{claim.replace(/_/g, ' ')}</span>
-                            </div>
-                          ))}
+                    <div className="space-y-6">
+                      <h4 className="text-[10px] font-bold text-[#5C6F84] uppercase tracking-widest">Lifecycle Status</h4>
+                      <div className="space-y-4">
+                        <div className="flex justify-between items-center text-sm">
+                          <span className="text-[#5C6F84] font-medium">Registry Status</span>
+                          <span className="bg-[#E6F6EC] text-[#389E0D] border border-[#B7EB8F] font-bold px-3 py-0.5 rounded-full text-[11px]">ACTIVE</span>
                         </div>
-                      </div>
-                      <div className="space-y-6">
-                        <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Security Lifecycle</h4>
-                        <div className="space-y-4">
-                          <div className="flex justify-between items-center text-sm">
-                            <span className="text-slate-500 font-medium">Registry Status</span>
-                            <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 font-bold px-3 py-0.5 rounded-full">ACTIVE</Badge>
-                          </div>
-                          <div className="flex justify-between items-center text-sm">
-                            <span className="text-slate-500 font-medium">Valid Until</span>
-                            <span className="text-white font-bold font-mono">{new Date(cred.expires_at).toLocaleDateString()}</span>
-                          </div>
+                        <div className="flex justify-between items-center text-sm">
+                          <span className="text-[#5C6F84] font-medium">Valid Until</span>
+                          <span className="text-[#121A21] font-bold">{new Date(cred.expires_at).toLocaleDateString()}</span>
                         </div>
                       </div>
                     </div>
@@ -275,35 +270,35 @@ export const PublicVerifyPage: React.FC = () => {
           {/* Right Column: Trust Diagnostics */}
           <div className="lg:col-span-5 space-y-8">
             
-            {/* Chain of Trust Visualization */}
-            <Card className="bg-slate-900/80 border-white/5 rounded-[40px] shadow-2xl overflow-hidden backdrop-blur-xl">
-              <CardHeader className="p-8 border-b border-white/5">
-                <CardTitle className="text-white font-poppins text-lg flex items-center gap-3">
-                  <ShieldCheck className="w-5 h-5 text-indigo-400" />
+            {/* Chain of Trust - Udacity Style */}
+            <Card className="bg-white border-[#E2E6EA] rounded-2xl shadow-sm overflow-hidden">
+              <CardHeader className="p-6 border-b border-[#F0F2F5]">
+                <CardTitle className="text-[#121A21] text-lg flex items-center gap-2">
+                  <ShieldCheck className="w-5 h-5 text-[#02B3E4]" />
                   Chain of Trust
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-8">
-                <div className="relative space-y-12">
+                <div className="relative space-y-10">
                   {/* Vertical Line */}
-                  <div className="absolute left-[11px] top-4 bottom-4 w-0.5 bg-gradient-to-b from-indigo-500 via-indigo-500 to-slate-800" />
+                  <div className="absolute left-[9px] top-4 bottom-4 w-0.5 bg-[#E2E6EA]" />
                   
                   {[
-                    { title: 'Issuer Accreditation', desc: 'Verified by National Trust Registry', icon: Building2, status: 'validated' },
-                    { title: 'Cryptographic Signature', desc: 'Ed25519 Hardware-bound key', icon: Lock, status: 'validated' },
-                    { title: 'Revocation Check', desc: 'Real-time registry status query', icon: RefreshCw, status: 'validated' },
-                    { title: 'Public Presentation', desc: 'End-to-End Encrypted Link', icon: ExternalLink, status: 'active' },
+                    { title: 'Issuer Accreditation', desc: 'Verified by National Trust Registry', status: 'validated' },
+                    { title: 'Signature Integrity', desc: 'Hardware-bound cryptographic check', status: 'validated' },
+                    { title: 'Revocation Check', desc: 'Real-time status query completed', status: 'validated' },
+                    { title: 'Public Presentation', desc: 'Secure ephemeral presentation link', status: 'active' },
                   ].map((step, sIdx) => (
-                    <div key={sIdx} className="relative flex items-start gap-6">
+                    <div key={sIdx} className="relative flex items-start gap-5">
                       <div className={cn(
-                        "z-10 h-6 w-6 rounded-full flex items-center justify-center border-2",
-                        step.status === 'validated' ? "bg-indigo-500 border-indigo-500" : "bg-slate-900 border-indigo-500 shadow-[0_0_12px_rgba(99,102,241,0.5)]"
+                        "z-10 h-5 w-5 rounded-full flex items-center justify-center border-2",
+                        step.status === 'validated' ? "bg-[#02B3E4] border-[#02B3E4]" : "bg-white border-[#02B3E4]"
                       )}>
-                        {step.status === 'validated' ? <CheckCircle2 className="w-3 h-3 text-white" /> : <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-ping" />}
+                        {step.status === 'validated' ? <CheckCircle2 className="w-3 h-3 text-white" /> : <div className="w-1.5 h-1.5 bg-[#02B3E4] rounded-full animate-pulse" />}
                       </div>
                       <div className="space-y-1">
-                        <p className="text-sm font-bold text-white font-poppins leading-none">{step.title}</p>
-                        <p className="text-xs text-slate-500 font-medium">{step.desc}</p>
+                        <p className="text-sm font-bold text-[#121A21] leading-none">{step.title}</p>
+                        <p className="text-xs text-[#5C6F84] font-medium">{step.desc}</p>
                       </div>
                     </div>
                   ))}
@@ -356,27 +351,26 @@ export const PublicVerifyPage: React.FC = () => {
         </div>
       </main>
 
-      {/* Premium Footer */}
-      <footer className="border-t border-white/5 bg-slate-900/30 py-20 mt-20">
-        <div className="max-w-[1400px] mx-auto px-6 text-center space-y-12">
-          <div className="flex flex-col items-center space-y-6">
-            <div className="h-16 w-16 rounded-[24px] bg-indigo-600/10 border border-indigo-500/20 flex items-center justify-center">
-              <Cpu className="w-8 h-8 text-indigo-400" />
+      {/* Udacity-Style Footer */}
+      <footer className="border-t border-[#E2E6EA] bg-white py-16 mt-16">
+        <div className="max-w-[1400px] mx-auto px-6 text-center space-y-10">
+          <div className="flex flex-col items-center space-y-4">
+            <div className="h-12 w-12 rounded-xl bg-[#F7F9FA] border border-[#E2E6EA] flex items-center justify-center">
+              <ShieldCheck className="w-6 h-6 text-[#02B3E4]" />
             </div>
-            <h2 className="text-3xl font-bold text-white font-poppins max-w-lg leading-tight">
-              Powered by National Trust Infrastructure
+            <h2 className="text-2xl font-extrabold text-[#121A21] max-w-lg leading-tight">
+              Powered by Global Trust Infrastructure
             </h2>
-            <p className="text-slate-500 max-w-md mx-auto text-sm font-medium">
-              Every credential presented through this portal is protected by multi-layer encryption and 
-              distributed trust registries.
+            <p className="text-[#5C6F84] max-w-md mx-auto text-sm font-medium">
+              Every credential verified through this registry is protected by bank-grade encryption and standardized W3C decentralized identity protocols.
             </p>
           </div>
-          <div className="flex items-center justify-center gap-8 text-[10px] font-black text-slate-600 tracking-[0.3em] uppercase">
-            <span>End-to-End Encrypted</span>
-            <div className="w-1.5 h-1.5 rounded-full bg-slate-800" />
-            <span>W3C VC Standards</span>
-            <div className="w-1.5 h-1.5 rounded-full bg-slate-800" />
-            <span>GDPR Compliant</span>
+          <div className="flex flex-wrap items-center justify-center gap-6 text-[10px] font-bold text-[#D1D7DC] tracking-widest uppercase">
+            <span>Encrypted Session</span>
+            <div className="w-1 h-1 rounded-full bg-[#D1D7DC]" />
+            <span>W3C Standard</span>
+            <div className="w-1 h-1 rounded-full bg-[#D1D7DC]" />
+            <span>National Registry</span>
           </div>
         </div>
       </footer>

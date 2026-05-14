@@ -31,7 +31,7 @@ const stats = [
 const roles = [
   {
     role: "Citizens & Residents",
-    color: "bg-[#2EC4B6]",
+    color: "bg-[#02B3E4]",
     description:
       "Students, graduates, professionals, and everyday Ethiopians who need to store, share, and verify their digital credentials securely.",
     examples: ["University students", "Job applicants", "License holders", "Government services"],
@@ -67,11 +67,11 @@ export function Stats() {
       <div className="relative max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 lg:px-8 z-10">
         {/* Header - Mobile-first responsive */}
         <div className="text-center max-w-2xl mx-auto mb-8 xs:mb-10 sm:mb-12 md:mb-16">
-          <span className="text-[10px] xs:text-xs sm:text-sm font-bold text-[#2EC4B6] uppercase tracking-widest inline-block font-poppins">
+          <span className="text-[10px] xs:text-xs sm:text-sm font-bold text-[#02B3E4] uppercase tracking-widest inline-block font-poppins">
             Trusted Nationwide
           </span>
           <h2 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mt-2 xs:mt-3 mb-2 xs:mb-3 sm:mb-4 leading-tight font-poppins">
-            Building digital trust <span className="text-[#2EC4B6]">from day one</span>
+            Building digital trust <span className="text-[#02B3E4]">from day one</span>
           </h2>
           <p className="text-gray-600 text-xs xs:text-sm sm:text-base leading-relaxed px-1">
             Our platform is trusted by citizens and organizations across Ethiopia. 
@@ -86,12 +86,12 @@ export function Stats() {
               key={idx}
               className="rounded-2xl bg-white p-5 sm:p-6 flex flex-col items-center text-center gap-2.5 sm:gap-3 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-gray-100 group"
             >
-              <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-[#2EC4B6]/10 flex items-center justify-center group-hover:bg-[#2EC4B6] transition-colors duration-300 mb-1">
-                <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-[#2EC4B6] group-hover:text-white transition-colors duration-300" />
+              <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-[#02B3E4]/10 flex items-center justify-center group-hover:bg-[#02B3E4] transition-colors duration-300 mb-1">
+                <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-[#02B3E4] group-hover:text-white transition-colors duration-300" />
               </div>
               <div>
                 <div className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight leading-none">{stat.value}</div>
-                <div className="text-sm sm:text-base font-bold text-[#2EC4B6] mt-1 mb-1 font-poppins">{stat.label}</div>
+                <div className="text-sm sm:text-base font-bold text-[#02B3E4] mt-1 mb-1 font-poppins">{stat.label}</div>
                 <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">{stat.description}</p>
               </div>
             </div>
@@ -114,7 +114,7 @@ export function Stats() {
                   <div className={`h-10 w-10 rounded-xl ${item.color.replace('bg-', 'bg-opacity-10 text-').replace('-600', '-600 bg-')} flex items-center justify-center`}>
                     <span className={`h-3 w-3 rounded-full ${item.color} flex-shrink-0`} />
                   </div>
-                  <h4 className="text-base sm:text-lg font-bold text-gray-900 font-poppins leading-tight group-hover:text-[#2EC4B6] transition-colors">{item.role}</h4>
+                  <h4 className="text-base sm:text-lg font-bold text-gray-900 font-poppins leading-tight group-hover:text-[#02B3E4] transition-colors">{item.role}</h4>
                 </div>
                 
                 <p className="text-sm text-gray-600 leading-relaxed mb-6 h-auto md:h-20 lg:h-16">
@@ -125,7 +125,7 @@ export function Stats() {
                   <ul className="space-y-3">
                     {item.examples.map((ex) => (
                       <li key={ex} className="text-sm text-gray-700 flex items-start gap-2.5">
-                        <ShieldCheck className="w-4 h-4 text-[#2EC4B6] shrink-0 mt-0.5" />
+                        <ShieldCheck className="w-4 h-4 text-[#02B3E4] shrink-0 mt-0.5" />
                         <span className="font-medium">{ex}</span>
                       </li>
                     ))}

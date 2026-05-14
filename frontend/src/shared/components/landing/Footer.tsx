@@ -31,12 +31,12 @@ export function Footer() {
     <footer id="contact" className="bg-[#0B1120] text-gray-400">
       {/* CTA Banner - Premium Gradient Overlay */}
       <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-[#2EC4B6]/10 via-transparent to-[#1ABC9C]/10 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#02B3E4]/10 via-transparent to-[#0050FF]/10 pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 xs:py-16 sm:py-20 border-b border-gray-800">
           <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-10">
             <div className="flex-1 text-center lg:text-left max-w-2xl">
               <h3 className="text-2xl xs:text-3xl sm:text-4xl font-bold text-white mb-4 leading-tight font-poppins">
-                Ready to secure your <span className="text-[#2EC4B6]">digital future</span>?
+                Ready to secure your <span className="text-[#02B3E4]">digital future</span>?
               </h3>
               <p className="text-gray-400 text-base sm:text-lg leading-relaxed font-roboto">
                 Join millions of Ethiopians who trust our platform for their most important documents. 
@@ -47,7 +47,7 @@ export function Footer() {
             <div className="flex flex-col xs:flex-row gap-4 w-full lg:w-auto">
               <a
                 href="#role-selection"
-                className="inline-flex items-center justify-center gap-2 h-14 px-8 bg-[#2EC4B6] hover:bg-[#1ABC9C] text-white font-semibold rounded-xl transition-all duration-300 shadow-lg shadow-[#2EC4B6]/20 hover:shadow-[#2EC4B6]/40 hover:-translate-y-1 font-poppins"
+                className="inline-flex items-center justify-center gap-2 h-14 px-8 bg-[#02B3E4] hover:bg-[#0050FF] text-white font-semibold rounded-xl transition-all duration-300 shadow-lg shadow-[#02B3E4]/20 hover:shadow-[#02B3E4]/40 hover:-translate-y-1 font-poppins"
               >
                 Create Digital Wallet
               </a>
@@ -67,12 +67,12 @@ export function Footer() {
         {/* Brand Section */}
         <div className="md:col-span-2 space-y-8">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 bg-[#2EC4B6] flex items-center justify-center rounded-xl shadow-lg shadow-[#2EC4B6]/20">
+            <div className="h-10 w-10 bg-[#02B3E4] flex items-center justify-center rounded-xl shadow-lg shadow-[#02B3E4]/20">
               <ShieldCheck className="w-6 h-6 text-white" />
             </div>
             <div>
               <h3 className="text-lg font-bold text-white font-poppins leading-none">Digital Wallet</h3>
-              <p className="text-xs text-[#2EC4B6] font-semibold mt-1 uppercase tracking-wider">Ethiopia</p>
+              <p className="text-xs text-[#02B3E4] font-semibold mt-1 uppercase tracking-wider">Ethiopia</p>
             </div>
           </div>
           
@@ -87,7 +87,7 @@ export function Footer() {
               { icon: Linkedin, href: "#" },
               { icon: Github, href: "#" }
             ].map((social, i) => (
-              <a key={i} href={social.href} className="p-2 rounded-lg bg-white/5 hover:bg-[#2EC4B6]/20 hover:text-[#2EC4B6] transition-all border border-gray-800 hover:border-[#2EC4B6]/30">
+              <a key={i} href={social.href} className="p-2 rounded-lg bg-white/5 hover:bg-[#02B3E4]/20 hover:text-[#02B3E4] transition-all border border-gray-800 hover:border-[#02B3E4]/30">
                 <social.icon className="w-5 h-5" />
               </a>
             ))}
@@ -105,7 +105,7 @@ export function Footer() {
                 <li key={item.label}>
                   <a
                     href={item.href}
-                    className="text-sm hover:text-[#2EC4B6] transition-all duration-200 font-roboto"
+                    className="text-sm hover:text-[#02B3E4] transition-all duration-200 font-roboto"
                   >
                     {item.label}
                   </a>
@@ -121,22 +121,22 @@ export function Footer() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row justify-between items-center gap-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full md:w-auto text-gray-400">
             <div className="flex items-center gap-3 text-sm">
-              <MapPin className="w-4 h-4 text-[#2EC4B6]" />
+              <MapPin className="w-4 h-4 text-[#02B3E4]" />
               <span>Addis Ababa, Ethiopia</span>
             </div>
             <div className="flex items-center gap-3 text-sm">
-              <Mail className="w-4 h-4 text-[#2EC4B6]" />
+              <Mail className="w-4 h-4 text-[#02B3E4]" />
               <span>support@digitalwallet.et</span>
             </div>
             <div className="flex items-center gap-3 text-sm">
-              <Phone className="w-4 h-4 text-[#2EC4B6]" />
+              <Phone className="w-4 h-4 text-[#02B3E4]" />
               <span>+251 (0) 1 234 5678</span>
             </div>
           </div>
           
           <button 
             onClick={scrollToTop}
-            className="group flex items-center gap-2 text-sm font-semibold text-white hover:text-[#2EC4B6] transition-colors"
+            className="group flex items-center gap-2 text-sm font-semibold text-white hover:text-[#02B3E4] transition-colors"
           >
             <span>Back to top</span>
             <ArrowUpCircle className="w-5 h-5 group-hover:-translate-y-1 transition-transform" />

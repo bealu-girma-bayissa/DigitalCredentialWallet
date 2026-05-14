@@ -9,7 +9,7 @@ interface HeroProps {
 
 export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
   return (
-    <section className="relative min-h-screen bg-gradient-to-br from-gray-50 via-white to-[#2EC4B6]/5 text-gray-900 flex items-center overflow-hidden">
+    <section className="relative min-h-screen bg-gradient-to-br from-gray-50 via-white to-[#02B3E4]/5 text-gray-900 flex items-center overflow-hidden">
       {/* Background Image - Subtle and elegant */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none"
@@ -20,13 +20,13 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
       />
 
       {/* Modern gradient mesh overlay */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#2EC4B6]/10 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#02B3E4]/10 via-transparent to-transparent pointer-events-none" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-blue-500/5 via-transparent to-transparent pointer-events-none" />
 
       {/* Enhanced Animated accent elements - Modern glassmorphism style */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {/* Floating orbs with glassmorphism effect */}
-        <div className="absolute top-20 right-10 w-96 h-96 bg-gradient-to-br from-[#2EC4B6]/20 to-[#1ABC9C]/10 rounded-full blur-3xl" style={{
+        <div className="absolute top-20 right-10 w-96 h-96 bg-gradient-to-br from-[#02B3E4]/20 to-[#0050FF]/10 rounded-full blur-3xl" style={{
           animation: 'float 8s ease-in-out infinite'
         }} />
         
@@ -34,7 +34,7 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
           animation: 'float 10s ease-in-out infinite 2s'
         }} />
 
-        <div className="absolute top-1/3 left-1/3 w-80 h-80 bg-gradient-to-br from-cyan-400/10 to-[#2EC4B6]/5 rounded-full blur-3xl" style={{
+        <div className="absolute top-1/3 left-1/3 w-80 h-80 bg-gradient-to-br from-cyan-400/10 to-[#02B3E4]/5 rounded-full blur-3xl" style={{
           animation: 'float 12s ease-in-out infinite 1s'
         }} />
       </div>
@@ -88,10 +88,10 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
       <div className="relative z-10 max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 py-12 xs:py-16 sm:py-20 w-full">
         {/* Main Title Section */}
         <div className="text-center mb-12 xs:mb-14 sm:mb-16 md:mb-20 max-w-4xl mx-auto animate-slide-in-down" style={{ animationDelay: '0.1s' }}>
-          <div className="inline-flex items-center gap-2 xs:gap-2.5 px-4 xs:px-5 sm:px-6 py-2 xs:py-2.5 bg-white/80 backdrop-blur-md text-[#2EC4B6] rounded-full border-2 border-[#2EC4B6]/30 shadow-lg shadow-[#2EC4B6]/10 w-fit mx-auto mb-6 xs:mb-8 hover:bg-white hover:border-[#2EC4B6]/50 hover:shadow-xl hover:shadow-[#2EC4B6]/20 transition-all duration-300 cursor-default group">
+          <div className="inline-flex items-center gap-2 xs:gap-2.5 px-4 xs:px-5 sm:px-6 py-2 xs:py-2.5 bg-white/80 backdrop-blur-md text-[#02B3E4] rounded-full border-2 border-[#02B3E4]/30 shadow-lg shadow-[#02B3E4]/10 w-fit mx-auto mb-6 xs:mb-8 hover:bg-white hover:border-[#02B3E4]/50 hover:shadow-xl hover:shadow-[#02B3E4]/20 transition-all duration-300 cursor-default group">
             <div className="relative">
               <ShieldCheck className="w-4 h-4 xs:w-5 xs:h-5 sm:w-5 sm:h-5 animate-shimmer" />
-              <div className="absolute inset-0 bg-[#2EC4B6]/20 rounded-full blur-md group-hover:blur-lg transition-all" />
+              <div className="absolute inset-0 bg-[#02B3E4]/20 rounded-full blur-md group-hover:blur-lg transition-all" />
             </div>
             <span className="text-xs xs:text-sm sm:text-base font-bold tracking-wide">
               🇪🇹 Ethiopia's Digital Credentials Ecosystem
@@ -99,14 +99,14 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
           </div>
 
           <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold leading-[1.1] font-poppins text-gray-900 mb-6 xs:mb-7 sm:mb-8 animate-slide-in-up tracking-tight" style={{ animationDelay: '0.2s' }}>
-            <span className="bg-gradient-to-r from-[#2EC4B6] via-[#1ABC9C] to-[#0FA89A] bg-clip-text text-transparent animate-shimmer drop-shadow-sm">
+            <span className="bg-gradient-to-r from-[#02B3E4] via-[#0050FF] to-[#0038B3] bg-clip-text text-transparent animate-shimmer drop-shadow-sm">
               Digital Credentials
             </span>
             <br />
             <span className="text-gray-900">for Everyone</span>
           </h1>
           <p className="text-sm xs:text-base sm:text-lg md:text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto font-roboto animate-slide-in-up font-medium" style={{ animationDelay: '0.3s' }}>
-            A complete ecosystem connecting <span className="text-[#2EC4B6] font-semibold">Issuers</span>, <span className="text-[#2EC4B6] font-semibold">Wallet Holders</span>, and <span className="text-[#2EC4B6] font-semibold">Verifiers</span> with cryptographic security and blockchain verification.
+            A complete ecosystem connecting <span className="text-[#02B3E4] font-semibold">Issuers</span>, <span className="text-[#02B3E4] font-semibold">Wallet Holders</span>, and <span className="text-[#02B3E4] font-semibold">Verifiers</span> with cryptographic security and blockchain verification.
           </p>
         </div>
 
@@ -153,18 +153,18 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
           <div className="relative animate-scale-in" style={{ animationDelay: '0.5s' }}>
 
             {/* Center: Digital Wallet */}
-            <div className="bg-gradient-to-br from-white/95 via-[#2EC4B6]/5 to-white/95 backdrop-blur-xl rounded-3xl xs:rounded-[2rem] p-6 xs:p-7 sm:p-9 border-2 border-[#2EC4B6]/40 shadow-2xl relative z-10 hover:shadow-[0_20px_60px_rgba(46,196,182,0.25)] transition-all duration-500 hover:border-[#2EC4B6]/70 hover:scale-105 group cursor-pointer overflow-hidden">
+            <div className="bg-gradient-to-br from-white/95 via-[#02B3E4]/5 to-white/95 backdrop-blur-xl rounded-3xl xs:rounded-[2rem] p-6 xs:p-7 sm:p-9 border-2 border-[#02B3E4]/40 shadow-2xl relative z-10 hover:shadow-[0_20px_60px_rgba(46,196,182,0.25)] transition-all duration-500 hover:border-[#02B3E4]/70 hover:scale-105 group cursor-pointer overflow-hidden">
               {/* Animated gradient background */}
-              <div className="absolute inset-0 bg-gradient-to-br from-[#2EC4B6]/10 via-transparent to-[#1ABC9C]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-br from-[#02B3E4]/10 via-transparent to-[#0050FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               
               <div className="relative z-10">
                 <div className="flex items-center justify-center mb-5 xs:mb-6 sm:mb-7">
                   <div className="relative">
-                    <div className="h-16 w-16 xs:h-20 xs:w-20 sm:h-24 sm:w-24 rounded-2xl bg-gradient-to-br from-[#2EC4B6] via-[#1ABC9C] to-[#0FA89A] flex items-center justify-center shadow-2xl shadow-[#2EC4B6]/40 group-hover:shadow-[0_0_40px_rgba(46,196,182,0.6)] transition-all duration-500 group-hover:scale-110 transform">
+                    <div className="h-16 w-16 xs:h-20 xs:w-20 sm:h-24 sm:w-24 rounded-2xl bg-gradient-to-br from-[#02B3E4] via-[#0050FF] to-[#0038B3] flex items-center justify-center shadow-2xl shadow-[#02B3E4]/40 group-hover:shadow-[0_0_40px_rgba(46,196,182,0.6)] transition-all duration-500 group-hover:scale-110 transform">
                       <Smartphone className="w-8 h-8 xs:w-10 xs:h-10 sm:w-12 sm:h-12 text-white drop-shadow-lg" />
                     </div>
                     {/* Pulse ring effect */}
-                    <div className="absolute inset-0 rounded-2xl bg-[#2EC4B6]/30 animate-ping opacity-75" />
+                    <div className="absolute inset-0 rounded-2xl bg-[#02B3E4]/30 animate-ping opacity-75" />
                   </div>
                 </div>
                 <h3 className="text-lg xs:text-xl sm:text-2xl font-extrabold text-gray-900 text-center font-poppins mb-3 xs:mb-4 tracking-tight">Your Digital Wallet</h3>
@@ -173,15 +173,15 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
                 </p>
                 <div className="space-y-2.5 xs:space-y-3">
                   <div className="flex items-center gap-3 text-xs xs:text-sm sm:text-base text-gray-700 bg-white/70 backdrop-blur-sm px-3 xs:px-4 py-2.5 xs:py-3 rounded-xl hover:bg-white transition-all duration-300 group-hover:translate-x-2 transform shadow-sm hover:shadow-md border border-gray-100">
-                    <CheckCircle2 className="w-4 h-4 xs:w-5 xs:h-5 text-[#2EC4B6] flex-shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 xs:w-5 xs:h-5 text-[#02B3E4] flex-shrink-0" />
                     <span className="font-semibold">National ID</span>
                   </div>
                   <div className="flex items-center gap-3 text-xs xs:text-sm sm:text-base text-gray-700 bg-white/70 backdrop-blur-sm px-3 xs:px-4 py-2.5 xs:py-3 rounded-xl hover:bg-white transition-all duration-300 group-hover:translate-x-2 transform shadow-sm hover:shadow-md border border-gray-100">
-                    <CheckCircle2 className="w-4 h-4 xs:w-5 xs:h-5 text-[#2EC4B6] flex-shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 xs:w-5 xs:h-5 text-[#02B3E4] flex-shrink-0" />
                     <span className="font-semibold">Diploma</span>
                   </div>
                   <div className="flex items-center gap-3 text-xs xs:text-sm sm:text-base text-gray-700 bg-white/70 backdrop-blur-sm px-3 xs:px-4 py-2.5 xs:py-3 rounded-xl hover:bg-white transition-all duration-300 group-hover:translate-x-2 transform shadow-sm hover:shadow-md border border-gray-100">
-                    <CheckCircle2 className="w-4 h-4 xs:w-5 xs:h-5 text-[#2EC4B6] flex-shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 xs:w-5 xs:h-5 text-[#02B3E4] flex-shrink-0" />
                     <span className="font-semibold">License</span>
                   </div>
                 </div>
@@ -190,7 +190,7 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
 
             {/* Mobile flow indicators */}
             <div className="md:hidden flex justify-center gap-2 mt-4 xs:mt-5 sm:mt-6">
-              <ArrowRight className="w-4 h-4 xs:w-5 xs:h-5 text-[#2EC4B6] rotate-90 animate-bounce" />
+              <ArrowRight className="w-4 h-4 xs:w-5 xs:h-5 text-[#02B3E4] rotate-90 animate-bounce" />
             </div>
           </div>
 
@@ -236,7 +236,7 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
         <div className="flex flex-col sm:flex-row gap-4 xs:gap-5 sm:gap-6 justify-center mb-10 xs:mb-12 sm:mb-14 animate-slide-in-up" style={{ animationDelay: '0.7s' }}>
           <Button
             size="lg"
-            className="bg-gradient-to-r from-[#2EC4B6] via-[#1ABC9C] to-[#0FA89A] hover:from-[#1ABC9C] hover:via-[#0FA89A] hover:to-[#0D9A8C] text-white h-12 xs:h-13 sm:h-14 px-8 xs:px-10 sm:px-12 text-sm xs:text-base sm:text-lg font-bold rounded-xl xs:rounded-2xl shadow-2xl shadow-[#2EC4B6]/50 transition-all duration-300 hover:shadow-[#2EC4B6]/70 hover:-translate-y-2 hover:scale-105 group font-poppins relative overflow-hidden"
+            className="bg-gradient-to-r from-[#02B3E4] via-[#0050FF] to-[#0038B3] hover:from-[#0050FF] hover:via-[#0038B3] hover:to-[#0D9A8C] text-white h-12 xs:h-13 sm:h-14 px-8 xs:px-10 sm:px-12 text-sm xs:text-base sm:text-lg font-bold rounded-xl xs:rounded-2xl shadow-2xl shadow-[#02B3E4]/50 transition-all duration-300 hover:shadow-[#02B3E4]/70 hover:-translate-y-2 hover:scale-105 group font-poppins relative overflow-hidden"
             onClick={onApplyClick}
           >
             <span className="relative z-10 flex items-center gap-2">
@@ -263,9 +263,9 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
             { icon: Lock, label: "End-to-End Encrypted", color: "teal" },
             { icon: Smartphone, label: "Mobile Ready", color: "green" }
           ].map((item, idx) => (
-            <div key={idx} className="flex items-center gap-3 xs:gap-3.5 sm:gap-4 p-3.5 xs:p-4 sm:p-5 bg-white/90 backdrop-blur-md rounded-xl xs:rounded-2xl border-2 border-gray-100 hover:border-[#2EC4B6]/40 hover:shadow-xl hover:shadow-[#2EC4B6]/10 transition-all duration-300 hover:bg-white hover:-translate-y-1 group cursor-pointer" style={{ animationDelay: `${0.8 + idx * 0.1}s` }}>
-              <div className="h-10 w-10 xs:h-11 xs:w-11 sm:h-12 sm:w-12 rounded-xl bg-[#2EC4B6]/10 flex items-center justify-center flex-shrink-0 group-hover:bg-[#2EC4B6] transition-all duration-300 group-hover:scale-110 transform shadow-sm">
-                <item.icon className="w-5 h-5 xs:w-5.5 xs:h-5.5 sm:w-6 sm:h-6 text-[#2EC4B6] group-hover:text-white transition-colors duration-300" />
+            <div key={idx} className="flex items-center gap-3 xs:gap-3.5 sm:gap-4 p-3.5 xs:p-4 sm:p-5 bg-white/90 backdrop-blur-md rounded-xl xs:rounded-2xl border-2 border-gray-100 hover:border-[#02B3E4]/40 hover:shadow-xl hover:shadow-[#02B3E4]/10 transition-all duration-300 hover:bg-white hover:-translate-y-1 group cursor-pointer" style={{ animationDelay: `${0.8 + idx * 0.1}s` }}>
+              <div className="h-10 w-10 xs:h-11 xs:w-11 sm:h-12 sm:w-12 rounded-xl bg-[#02B3E4]/10 flex items-center justify-center flex-shrink-0 group-hover:bg-[#02B3E4] transition-all duration-300 group-hover:scale-110 transform shadow-sm">
+                <item.icon className="w-5 h-5 xs:w-5.5 xs:h-5.5 sm:w-6 sm:h-6 text-[#02B3E4] group-hover:text-white transition-colors duration-300" />
               </div>
               <span className="text-xs xs:text-sm sm:text-base font-bold text-gray-800 font-poppins group-hover:text-gray-900">{item.label}</span>
             </div>
@@ -280,7 +280,7 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
             { value:'', label: "Countries" }
           ].map((stat, idx) => (
             <div key={idx} className="text-center group cursor-pointer hover:scale-110 transform transition-transform duration-300" style={{ animationDelay: `${0.9 + idx * 0.1}s` }}>
-              <div className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-bold text-[#2EC4B6] mb-1 xs:mb-1.5 sm:mb-2 font-poppins group-hover:text-[#1ABC9C] transition-colors">{stat.value}</div>
+              <div className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-bold text-[#02B3E4] mb-1 xs:mb-1.5 sm:mb-2 font-poppins group-hover:text-[#0050FF] transition-colors">{stat.value}</div>
               <div className="text-[10px] xs:text-xs sm:text-sm text-gray-600 font-roboto group-hover:text-gray-900 transition-colors">{stat.label}</div>
             </div>
           ))}

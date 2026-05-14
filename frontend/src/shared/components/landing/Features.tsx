@@ -65,18 +65,18 @@ export function Features() {
   return (
     <section id="features" className="relative py-16 xs:py-20 sm:py-24 md:py-28 lg:py-32 bg-gradient-to-b from-white via-gray-50/50 to-white overflow-hidden">
       {/* Modern gradient mesh background */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#2EC4B6]/5 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#02B3E4]/5 via-transparent to-transparent pointer-events-none" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-blue-500/5 via-transparent to-transparent pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 lg:px-8 z-10">
         {/* Header - Mobile-first responsive */}
         <div className="text-center max-w-3xl mx-auto mb-12 xs:mb-14 sm:mb-16 md:mb-20">
-          <span className="text-xs xs:text-sm sm:text-base font-extrabold text-[#2EC4B6] uppercase tracking-widest inline-block font-poppins mb-4">
+          <span className="text-xs xs:text-sm sm:text-base font-extrabold text-[#02B3E4] uppercase tracking-widest inline-block font-poppins mb-4">
             Why Choose Us
           </span>
           <h2 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-extrabold text-gray-900 mb-5 xs:mb-6 leading-tight font-poppins tracking-tight">
             Secure, accessible, and{" "}
-            <span className="bg-gradient-to-r from-[#2EC4B6] via-[#1ABC9C] to-[#0FA89A] bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#02B3E4] via-[#0050FF] to-[#0038B3] bg-clip-text text-transparent">
               future-ready
             </span>
           </h2>
@@ -91,18 +91,18 @@ export function Features() {
           {features.map((feature, idx) => (
             <div
               key={idx}
-              className="group bg-white/80 backdrop-blur-sm rounded-2xl xs:rounded-3xl p-5 xs:p-6 sm:p-7 md:p-8 border-2 border-gray-100 hover:border-[#2EC4B6]/40 hover:shadow-2xl hover:shadow-[#2EC4B6]/10 transition-all duration-500 cursor-default hover:-translate-y-2 relative overflow-hidden"
+              className="group bg-white/80 backdrop-blur-sm rounded-2xl xs:rounded-3xl p-5 xs:p-6 sm:p-7 md:p-8 border-2 border-gray-100 hover:border-[#02B3E4]/40 hover:shadow-2xl hover:shadow-[#02B3E4]/10 transition-all duration-500 cursor-default hover:-translate-y-2 relative overflow-hidden"
             >
               {/* Gradient overlay on hover */}
-              <div className="absolute inset-0 bg-gradient-to-br from-[#2EC4B6]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
+              <div className="absolute inset-0 bg-gradient-to-br from-[#02B3E4]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
               
               <div className="relative z-10">
-                <div className="h-12 w-12 xs:h-14 xs:w-14 sm:h-16 sm:w-16 rounded-xl xs:rounded-2xl bg-gradient-to-br from-[#2EC4B6]/10 to-[#1ABC9C]/5 flex items-center justify-center mb-5 xs:mb-6 group-hover:from-[#2EC4B6] group-hover:to-[#1ABC9C] transition-all duration-500 shadow-sm group-hover:shadow-lg group-hover:shadow-[#2EC4B6]/30 group-hover:scale-110 transform">
+                <div className="h-12 w-12 xs:h-14 xs:w-14 sm:h-16 sm:w-16 rounded-xl xs:rounded-2xl bg-gradient-to-br from-[#02B3E4]/10 to-[#0050FF]/5 flex items-center justify-center mb-5 xs:mb-6 group-hover:from-[#02B3E4] group-hover:to-[#0050FF] transition-all duration-500 shadow-sm group-hover:shadow-lg group-hover:shadow-[#02B3E4]/30 group-hover:scale-110 transform">
                   <feature.icon
-                    className="w-6 h-6 xs:w-7 xs:h-7 sm:w-8 sm:h-8 text-[#2EC4B6] group-hover:text-white transition-colors duration-500"
+                    className="w-6 h-6 xs:w-7 xs:h-7 sm:w-8 sm:h-8 text-[#02B3E4] group-hover:text-white transition-colors duration-500"
                   />
                 </div>
-                <h3 className="text-sm xs:text-base sm:text-lg font-extrabold text-gray-900 mb-3 xs:mb-4 leading-tight font-poppins group-hover:text-[#2EC4B6] transition-colors duration-300">{feature.title}</h3>
+                <h3 className="text-sm xs:text-base sm:text-lg font-extrabold text-gray-900 mb-3 xs:mb-4 leading-tight font-poppins group-hover:text-[#02B3E4] transition-colors duration-300">{feature.title}</h3>
                 <p className="text-xs xs:text-sm sm:text-base text-gray-600 leading-relaxed font-roboto group-hover:text-gray-700 transition-colors">{feature.description}</p>
               </div>
             </div>

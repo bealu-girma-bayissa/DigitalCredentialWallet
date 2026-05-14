@@ -50,44 +50,53 @@ export const VerifierLayout: React.FC = () => {
 
       {/* Sidebar */}
       <aside className={cn(
-        "fixed lg:sticky lg:top-0 z-50 bg-[#0A1628] text-white transition-all duration-300 flex flex-col",
+        "fixed lg:sticky lg:top-0 z-50 bg-white transition-all duration-300 flex flex-col border-r border-[#E2E6EA]",
         "w-64 h-screen overflow-y-auto",
         sidebarExpanded ? 'lg:w-64' : 'lg:w-20',
         sidebarOpen ? 'translate-x-0' : "-translate-x-full lg:translate-x-0"
       )}>
         {/* Header */}
-        <div className="p-6 border-b border-gray-800/50 flex items-center justify-between flex-shrink-0">
+        <div className="p-6 border-b border-[#F0F2F5] flex items-center justify-between flex-shrink-0">
           {sidebarExpanded ? (
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3">
-                <div className="h-14 w-14 bg-[#1E2A5E] rounded-xl flex items-center justify-center">
-                  <ShieldCheck size={28} className="text-white" />
+                <div className="h-10 w-10 bg-[#02B3E4] rounded-lg flex items-center justify-center shadow-lg shadow-[#02B3E4]/20">
+                  <ShieldCheck size={22} className="text-white" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold truncate">Verifier Portal</h1>
-                  <p className="text-sm text-gray-400 truncate">{user?.email}</p>
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-base font-extrabold text-[#121A21]">Verifier</h1>
+                    <span className="px-1.5 py-0.5 bg-[#E6F6EC] text-[#389E0D] text-[9px] font-bold rounded border border-[#B7EB8F]">
+                      PORTAL
+                    </span>
+                  </div>
+                  <p className="text-[10px] font-medium text-[#5C6F84] truncate">{user?.email}</p>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="lg:hidden" />
+            <div className="flex items-center justify-center w-full">
+              <div className="h-10 w-10 bg-[#02B3E4] rounded-lg flex items-center justify-center shadow-lg shadow-[#02B3E4]/20">
+                <ShieldCheck size={20} className="text-white" />
+              </div>
+            </div>
           )}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setSidebarExpanded(!sidebarExpanded)}
-              className="text-white hover:bg-gray-800/50 hidden lg:flex"
+              className="text-[#5C6F84] hover:text-[#121A21] hover:bg-[#F7F9FA] hidden lg:flex h-8 w-8"
             >
-              <ChevronLeft size={20} className={cn("transition-transform", !sidebarExpanded && "rotate-180")} />
+              <ChevronLeft size={18} className={cn("transition-transform", !sidebarExpanded && "rotate-180")} />
             </Button>
             <Button
               variant="ghost"
               size="icon"
               onClick={closeSidebar}
-              className="text-white hover:bg-gray-800/50 lg:hidden"
+              className="text-[#5C6F84] hover:text-[#121A21] hover:bg-[#F7F9FA] lg:hidden h-8 w-8"
             >
-              <X size={20} />
+              <X size={18} />
             </Button>
           </div>
         </div>
@@ -104,63 +113,39 @@ export const VerifierLayout: React.FC = () => {
                 to={item.path}
                 onClick={closeSidebar}
                 className={cn(
-                  "flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-200",
+                  "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 relative group",
                   isActive
-                    ? 'bg-[#1E2A5E] text-white'
-                    : 'text-gray-300 hover:bg-gray-800/50 hover:text-white',
+                    ? 'bg-[#02B3E4] text-white shadow-md shadow-[#02B3E4]/20'
+                    : 'text-[#5C6F84] hover:bg-[#F7F9FA] hover:text-[#121A21]',
                   !sidebarExpanded && "lg:justify-center lg:px-2"
                 )}
                 title={!sidebarExpanded ? item.label : undefined}
               >
-                <Icon size={22} className="flex-shrink-0" />
-                {sidebarExpanded && <span className="text-base font-medium truncate">{item.label}</span>}
+                <Icon size={18} className="flex-shrink-0" />
+                {sidebarExpanded && <span className="text-sm font-bold tracking-tight truncate">{item.label}</span>}
               </Link>
             );
           })}
         </nav>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gray-800/50 space-y-2 flex-shrink-0">
-          {footerItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = location.pathname === item.path;
-            
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={closeSidebar}
-                className={cn(
-                  "flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-200",
-                  isActive
-                    ? 'bg-[#1E2A5E] text-white'
-                    : 'text-gray-300 hover:bg-gray-800/50 hover:text-white',
-                  !sidebarExpanded && "lg:justify-center lg:px-2"
-                )}
-                title={!sidebarExpanded ? item.label : undefined}
-              >
-                <Icon size={22} className="flex-shrink-0" />
-                {sidebarExpanded && <span className="text-base font-medium truncate">{item.label}</span>}
-              </Link>
-            );
-          })}
-          
+        <div className="p-4 border-t border-[#F0F2F5] space-y-1.5 flex-shrink-0">
           <button
             onClick={handleLogout}
             className={cn(
-              "w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-red-400 hover:bg-gray-800/50 hover:text-red-300 transition-all duration-200",
+              "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#F5222D] hover:bg-[#FFF1F0] hover:text-[#CF1322] transition-all duration-200",
               !sidebarExpanded && "lg:justify-center lg:px-2"
             )}
             title={!sidebarExpanded ? "Logout" : undefined}
           >
-            <LogOut size={22} className="flex-shrink-0" />
-            {sidebarExpanded && <span className="text-base font-medium">Logout</span>}
+            <LogOut size={18} className="flex-shrink-0" />
+            {sidebarExpanded && <span className="text-sm font-bold tracking-tight">Logout</span>}
           </button>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto">
+      <main className="flex-1 overflow-auto bg-[#F7F9FA]">
         {/* Mobile Header */}
         <div className="lg:hidden bg-white border-b px-4 py-3 flex items-center justify-between sticky top-0 z-30">
           <Button
