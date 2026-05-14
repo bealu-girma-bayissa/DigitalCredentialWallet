@@ -11,10 +11,9 @@ import { Alert } from 'react-native';
 import {
   toUserFriendlyError,
   getContextualMessage,
-  shouldShowErrorToUser,
   sanitizeErrorForLogging,
-  ErrorCategory,
 } from '../services/errorHandling/userFriendlyErrors';
+import { sendSanitizedLog } from '../services/errorHandling/externalLogger';
 
 export interface ErrorContextType {
   /**
@@ -118,8 +117,11 @@ export function ErrorProvider({ children }: { children: React.ReactNode }) {
       }
     }
     
-    // TODO: Send to external logging service (Sentry, LogRocket, etc.)
-    // This should NEVER include the original error details, only sanitized info
+    void sendSanitizedLog({
+      source: 'error-context',
+      context,
+      payload: sanitized,
+    });
   }, []);
 
   const showMessage = useCallback((message: string, title: string = 'Notice') => {

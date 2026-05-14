@@ -11,12 +11,15 @@
  */
 
 import type { DecentralizedCredential } from '@/src/types/credential';
+import { credentialApi } from './credentialApi';
 import { storageService } from '../storage';
 
 interface RevocationStatus {
   isRevoked: boolean;
   checkedAt: string;
   reason?: string;
+  source?: 'local' | 'cache' | 'issuer' | 'offline-blocked';
+  verificationUnavailable?: boolean;
 }
 
 const REVOCATION_CACHE_KEY = 'credential_revocation_cache';
@@ -41,18 +44,19 @@ export async function checkRevocationStatus(
 ): Promise<RevocationStatus> {
   // First check local status
   if (credential.status === 'REVOKED') {
-    return {
-      isRevoked: true,
-      checkedAt: new Date().toISOString(),
-      reason: 'Credential marked as revoked locally',
-    };
+      return {
+        isRevoked: true,
+        checkedAt: new Date().toISOString(),
+        reason: 'Credential marked as revoked locally',
+        source: 'local',
+      };
   }
 
   // Check cache unless force refresh
   if (!forceRefresh) {
     const cached = await getCachedRevocationStatus(credential.id);
     if (cached) {
-      return cached;
+      return { ...cached, source: cached.source ?? 'cache' };
     }
   }
 
@@ -64,11 +68,12 @@ export async function checkRevocationStatus(
   } catch (error) {
     console.warn('[RevocationChecker] Failed to check with issuer:', error);
     
-    // Fallback to local status
     return {
       isRevoked: false,
       checkedAt: new Date().toISOString(),
-      reason: 'Unable to verify with issuer (offline)',
+      reason: 'Unable to verify credential status while offline. Reconnect before sharing.',
+      source: 'offline-blocked',
+      verificationUnavailable: true,
     };
   }
 }
@@ -80,17 +85,17 @@ export async function checkRevocationStatus(
  * @returns Promise<RevocationStatus>
  */
 async function checkWithIssuer(credential: DecentralizedCredential): Promise<RevocationStatus> {
-  // TODO: Implement actual issuer API call
-  // This would typically:
-  // 1. Extract issuer DID from credential
-  // 2. Resolve issuer's DID document
-  // 3. Find revocation endpoint
-  // 4. Query revocation status
-  
-  // For now, return not revoked (fail-open for compatibility)
+  const remoteCredential = await credentialApi.getCredential(credential.id);
+  if (!remoteCredential) {
+    throw new Error('Credential status unavailable');
+  }
+
+  const remoteStatus = String(remoteCredential.status || '').toUpperCase();
   return {
-    isRevoked: false,
+    isRevoked: remoteStatus === 'REVOKED',
     checkedAt: new Date().toISOString(),
+    reason: remoteStatus === 'REVOKED' ? 'Credential revoked by issuer' : undefined,
+    source: 'issuer',
   };
 }
 
@@ -180,6 +185,13 @@ export async function validateCredentialForSharing(
     return {
       valid: false,
       reason: revocationStatus.reason || 'Credential has been revoked',
+    };
+  }
+
+  if (revocationStatus.verificationUnavailable) {
+    return {
+      valid: false,
+      reason: revocationStatus.reason || 'Unable to verify credential status right now',
     };
   }
 

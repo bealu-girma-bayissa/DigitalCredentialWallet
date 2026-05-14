@@ -2,8 +2,8 @@
 verification/views/analytics_views.py
 
 Endpoints:
-    GET /api/verifications/analytics/summary/  — aggregated stats for the verifier's orgs
-    GET /api/verifications/analytics/trends/   — daily verification counts (last 30 days)
+    GET /api/verification/analytics/summary/  — aggregated stats for the verifier's orgs
+    GET /api/verification/analytics/trends/   — daily verification counts (last 30 days)
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from verification.models import VerificationResult
 
 class VerificationAnalyticsSummaryView(APIView):
     """
-    GET /api/verifications/analytics/summary/
+    GET /api/verification/analytics/summary/
     Returns aggregated verification stats for the authenticated verifier's organisations.
     """
     permission_classes = [IsAuthenticated, IsVerifier]
@@ -53,7 +53,7 @@ class VerificationAnalyticsSummaryView(APIView):
 
 class VerificationAnalyticsTrendsView(APIView):
     """
-    GET /api/verifications/analytics/trends/
+    GET /api/verification/analytics/trends/
     Returns daily verification counts for the last 30 days, split by status.
     """
     permission_classes = [IsAuthenticated, IsVerifier]

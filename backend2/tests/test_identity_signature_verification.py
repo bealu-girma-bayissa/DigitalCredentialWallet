@@ -1,5 +1,6 @@
 import base64
 
+from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -18,7 +19,10 @@ class IdentitySignatureVerificationTests(TestCase):
         self.wallet = Wallet.objects.create(user=self.user, wallet_name='Primary Wallet')
 
         self.private_key = ed25519.Ed25519PrivateKey.generate()
-        self.public_key_bytes = self.private_key.public_key().public_bytes_raw()
+        self.public_key_bytes = self.private_key.public_key().public_bytes(
+            encoding=serialization.Encoding.Raw,
+            format=serialization.PublicFormat.Raw,
+        )
         self.public_key_base64 = base64.b64encode(self.public_key_bytes).decode('utf-8')
 
         DeviceRegistration.objects.create(

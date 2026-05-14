@@ -29,6 +29,7 @@ import {
 } from 'react-native';
 
 import { appTheme, normalize } from '@/src/constants/design';
+import { extractVerificationRequestId } from './extractVerificationRequestId';
 
 interface ScanError {
     type: 'permission' | 'invalid_qr' | 'network' | 'unknown';
@@ -72,26 +73,6 @@ export default function ScanScreen() {
                 })
             ])
         ).start();
-    };
-
-    const extractVerificationRequestId = (value: string): string | null => {
-        const uuidRegex = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
-
-        try {
-            const url = new URL(value);
-            const fromQuery = url.searchParams.get('verificationRequestId') || url.searchParams.get('requestId') || url.searchParams.get('id');
-            if (fromQuery && new RegExp(`^${uuidRegex}`).test(fromQuery)) {
-                return fromQuery;
-            }
-
-            const pathMatch = url.pathname.match(new RegExp(`/verifications/requests/(${uuidRegex})/?`));
-            if (pathMatch?.[1]) return pathMatch[1];
-        } catch {
-            const rawMatch = value.match(new RegExp(`(${uuidRegex})`));
-            if (rawMatch?.[1]) return rawMatch[1];
-        }
-
-        return null;
     };
 
     const handleBarcodeScanned = async ({ data }: { type: string; data: string }) => {

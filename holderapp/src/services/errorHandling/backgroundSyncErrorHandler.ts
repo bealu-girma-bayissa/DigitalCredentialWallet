@@ -7,6 +7,7 @@
  */
 
 import { sanitizeErrorForLogging } from './userFriendlyErrors';
+import { sendSanitizedLog } from './externalLogger';
 
 export interface BackgroundSyncError {
   operation: string;
@@ -116,8 +117,16 @@ export class BackgroundSyncErrorHandler {
       });
     }
 
-    // TODO: Send to external logging service
-    // This should NEVER include sensitive data
+    void sendSanitizedLog({
+      source: 'background-sync',
+      context: error.operation,
+      payload: {
+        category: error.error.category,
+        status: error.error.status,
+        retryCount: error.retryCount,
+        shouldRetry: error.shouldRetry,
+      },
+    });
   }
 
   /**

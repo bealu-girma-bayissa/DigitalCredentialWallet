@@ -40,7 +40,7 @@ npx expo run:ios
 
 Create `.env` file:
 ```env
-API_BASE_URL=http://your-backend-url:8000
+EXPO_PUBLIC_API_BASE_URL=https://your-backend-url:8000/api
 ```
 
 ## Documentation

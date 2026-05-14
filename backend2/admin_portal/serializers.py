@@ -136,10 +136,9 @@ class CredentialOverviewSerializer(serializers.ModelSerializer):
         model = Credential
         fields = [
             'id', 'credential_uuid', 'issuer_name', 'holder_name',
-            'credential_type_id', 'status', 'issued_at', 'expires_at',
-            'created_at'
+            'credential_type_id', 'status', 'issued_at', 'expires_at'
         ]
-        read_only_fields = ['id', 'created_at']
+        read_only_fields = ['id']
     
     def get_holder_name(self, obj):
         try:
@@ -232,4 +231,3 @@ class OrganizationTypeSerializer(serializers.ModelSerializer):
     def get_org_count(self, obj):
         """Get count of organizations using this type"""
         return obj.organizations.filter(is_active=True).count()
-
