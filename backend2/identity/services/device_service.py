@@ -7,6 +7,7 @@ import secrets
 import hashlib
 from django.utils import timezone
 
+from common.crypto_utils import SignatureError, SignatureService
 from ..models import DeviceRegistration
 
 
@@ -49,11 +50,12 @@ class DeviceService:
     
     def _verify_device_signature(self, public_key, message, signature):
         """
-        Verify device signature
-        TODO: Implement actual Ed25519 verification
+        Verify device signature using Ed25519 detached signatures.
         """
-        # Placeholder - implement with cryptography library
-        return True
+        try:
+            return SignatureService.verify_detached_message(message, signature, public_key)
+        except SignatureError:
+            return False
     
     def _generate_sync_token(self, user):
         """Generate long-lived sync token"""

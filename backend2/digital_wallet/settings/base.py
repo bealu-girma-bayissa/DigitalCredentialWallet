@@ -1,14 +1,45 @@
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
 
 load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+DEFAULT_SECRET_KEY = 'django-insecure-default-key-change-in-production'
+ENVIRONMENT = os.getenv('DJANGO_ENV', 'development').lower()
 
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-default-key-change-in-production')
-DEBUG = os.getenv('DEBUG', 'True') == 'True'
-ALLOWED_HOSTS = ['*']
+
+def _get_bool(name: str, default: bool) -> bool:
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {'1', 'true', 'yes', 'on'}
+
+
+def _get_list(name: str, default: list[str]) -> list[str]:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return [item.strip() for item in raw.split(',') if item.strip()]
+
+
+def _validate_runtime_settings() -> None:
+    if ENVIRONMENT != 'production':
+        return
+
+    if SECRET_KEY == DEFAULT_SECRET_KEY:
+        raise ImproperlyConfigured('Production requires SECRET_KEY to be set explicitly.')
+
+    if DEBUG:
+        raise ImproperlyConfigured('Production requires DEBUG=False.')
+
+    if not ALLOWED_HOSTS or '*' in ALLOWED_HOSTS:
+        raise ImproperlyConfigured('Production requires explicit ALLOWED_HOSTS.')
+
+SECRET_KEY = os.getenv('SECRET_KEY', DEFAULT_SECRET_KEY)
+DEBUG = _get_bool('DEBUG', ENVIRONMENT != 'production')
+ALLOWED_HOSTS = _get_list('ALLOWED_HOSTS', ['localhost', '127.0.0.1', '[::1]'])
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -49,3 +80,5 @@ ROOT_URLCONF = 'digital_wallet.urls'
 WSGI_APPLICATION = 'digital_wallet.wsgi.application'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'identity.User'
+
+_validate_runtime_settings()

@@ -36,6 +36,7 @@ class DIDGenerationService:
     ALGORITHM_ED25519 = "Ed25519"
     ALGORITHM_SECP256K1 = "secp256k1"
     ALGORITHM_RSA = "RSA"
+    SUPPORTED_KEY_ALGORITHMS = (ALGORITHM_ED25519,)
     
     @staticmethod
     @transaction.atomic
@@ -74,6 +75,7 @@ class DIDGenerationService:
             # Validate method
             if method not in [DIDGenerationService.METHOD_WEB, DIDGenerationService.METHOD_ION]:
                 raise ValueError(f"Unsupported DID method for issuer: {method}")
+            DIDGenerationService.validate_key_algorithm(key_algorithm)
             
             # Generate DID string
             if method == DIDGenerationService.METHOD_WEB:
@@ -153,6 +155,7 @@ class DIDGenerationService:
             # Validate method
             if method not in [DIDGenerationService.METHOD_KEY, DIDGenerationService.METHOD_WEB]:
                 raise ValueError(f"Unsupported DID method for holder: {method}")
+            DIDGenerationService.validate_key_algorithm(key_algorithm)
             
             # Generate keypair
             keypair = DIDGenerationService.generate_keypair(key_algorithm)
@@ -216,17 +219,20 @@ class DIDGenerationService:
         Postconditions:
             - Returns valid keypair in PEM format
         """
+        DIDGenerationService.validate_key_algorithm(algorithm)
         if algorithm == DIDGenerationService.ALGORITHM_ED25519:
             keypair = KeyGenerationService.generate_ed25519_keypair()
             return keypair.public_key_pem, keypair.private_key_pem
-        elif algorithm == DIDGenerationService.ALGORITHM_SECP256K1:
-            # TODO: Implement secp256k1 support
-            raise NotImplementedError("secp256k1 support not yet implemented")
-        elif algorithm == DIDGenerationService.ALGORITHM_RSA:
-            # TODO: Implement RSA support
-            raise NotImplementedError("RSA support not yet implemented")
-        else:
-            raise ValueError(f"Unsupported key algorithm: {algorithm}")
+        raise ValueError(f"Unsupported key algorithm: {algorithm}")
+
+    @staticmethod
+    def validate_key_algorithm(algorithm: str) -> None:
+        """Fail fast for algorithms that the service does not currently support."""
+        if algorithm not in DIDGenerationService.SUPPORTED_KEY_ALGORITHMS:
+            supported = ', '.join(DIDGenerationService.SUPPORTED_KEY_ALGORITHMS)
+            raise ValueError(
+                f"Unsupported key algorithm: {algorithm}. Supported algorithms: {supported}"
+            )
     
     @staticmethod
     def create_key_id(did_string: str, key_index: int = 1, custom_id: str = None) -> str:

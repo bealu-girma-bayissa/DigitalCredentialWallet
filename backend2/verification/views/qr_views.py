@@ -1,8 +1,8 @@
 """
 verification/views/qr_views.py
 
-    GET /api/verifications/requests/{id}/qr/         — returns base64 QR data URL (JSON)
-    GET /api/verifications/requests/{id}/qr/download/ — returns raw PNG file download
+    GET /api/verification/requests/{id}/qr/          — returns base64 QR data URL (JSON)
+    GET /api/verification/requests/{id}/qr/download/ — returns raw PNG file download
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from verification.services.qr_service import QRGeneratorService
 
 
 class VerificationRequestQRView(APIView):
-    """GET /api/verifications/requests/{id}/qr/ — JSON with base64 data URL."""
+    """GET /api/verification/requests/{id}/qr/ — JSON with base64 data URL."""
     permission_classes = [IsAuthenticated, IsVerifier]
 
     def get(self, request, pk):
@@ -39,7 +39,7 @@ class VerificationRequestQRView(APIView):
 
 
 class VerificationRequestQRDownloadView(APIView):
-    """GET /api/verifications/requests/{id}/qr/download/ — raw PNG download."""
+    """GET /api/verification/requests/{id}/qr/download/ — raw PNG download."""
     permission_classes = [IsAuthenticated, IsVerifier]
 
     def get(self, request, pk):

@@ -13,8 +13,10 @@ Security Considerations:
 
 import os
 import json
+import base64
+import binascii
 import logging
-from typing import Tuple, Optional, Dict, Any
+from typing import Tuple, Optional, Dict, Any, Union
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -362,6 +364,33 @@ class SignatureService:
     """
     
     @staticmethod
+    def _decode_signature(signature: str) -> bytes:
+        """Decode a signature provided as hex or base64."""
+        try:
+            return bytes.fromhex(signature)
+        except ValueError:
+            try:
+                return base64.b64decode(signature)
+            except (ValueError, binascii.Error) as exc:
+                raise SignatureError("Signature must be valid hex or base64") from exc
+
+    @staticmethod
+    def _load_public_key(public_key_value: str):
+        """Load an Ed25519 public key from PEM or raw base64 bytes."""
+        try:
+            if "BEGIN PUBLIC KEY" in public_key_value:
+                return serialization.load_pem_public_key(
+                    public_key_value.encode('utf-8'),
+                    backend=default_backend()
+                )
+
+            public_key_bytes = base64.b64decode(public_key_value)
+            return ed25519.Ed25519PublicKey.from_public_bytes(public_key_bytes)
+        except (ValueError, binascii.Error) as exc:
+            logger.error(f"Failed to load public key: {str(exc)}")
+            raise SignatureError("Invalid Ed25519 public key") from exc
+
+    @staticmethod
     def sign_data(data: Dict[str, Any], private_key_pem: str) -> str:
         """
         Sign data using Ed25519 private key.
@@ -441,13 +470,8 @@ class SignatureService:
             data_bytes = data_json.encode('utf-8')
             
             # Convert signature from hex to bytes
-            signature_bytes = bytes.fromhex(signature_hex)
-            
-            # Load public key from PEM
-            public_key = serialization.load_pem_public_key(
-                public_key_pem.encode('utf-8'),
-                backend=default_backend()
-            )
+            signature_bytes = SignatureService._decode_signature(signature_hex)
+            public_key = SignatureService._load_public_key(public_key_pem)
             
             # Verify the signature
             try:
@@ -516,13 +540,8 @@ class SignatureService:
         """
         try:
             # Convert signature from hex to bytes
-            signature_bytes = bytes.fromhex(signature_hex)
-            
-            # Load public key from PEM
-            public_key = serialization.load_pem_public_key(
-                public_key_pem.encode('utf-8'),
-                backend=default_backend()
-            )
+            signature_bytes = SignatureService._decode_signature(signature_hex)
+            public_key = SignatureService._load_public_key(public_key_pem)
             
             # Verify the signature
             try:
@@ -536,6 +555,16 @@ class SignatureService:
         except Exception as e:
             logger.error(f"Failed to verify bytes signature: {str(e)}")
             raise SignatureError(f"Failed to verify bytes signature: {str(e)}")
+
+    @staticmethod
+    def verify_detached_message(
+        message: Union[str, bytes],
+        signature: str,
+        public_key: str
+    ) -> bool:
+        """Verify a detached Ed25519 signature over a UTF-8 message or bytes."""
+        data_bytes = message if isinstance(message, bytes) else message.encode('utf-8')
+        return SignatureService.verify_bytes(data_bytes, signature, public_key)
 
 
 # ============================================================================

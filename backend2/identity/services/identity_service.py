@@ -8,7 +8,13 @@ from django.db import IntegrityError, transaction
 from django.core.cache import cache
 import uuid as _uuid
 
-from common.crypto_utils import generate_did, generate_key_pair, encrypt_private_key
+from common.crypto_utils import (
+    SignatureError,
+    SignatureService,
+    generate_did,
+    generate_key_pair,
+    encrypt_private_key,
+)
 from ..models import User, HolderIdentity, Wallet, DID, DIDKey
 from .nid_integration import NationalIDService
 from .holder_service import HolderService
@@ -438,6 +444,8 @@ class IdentityService:
     def _verify_signature(self, public_key, message, signature):
         """
         Verify cryptographic signature.
-        TODO: Implement actual signature verification using cryptography library
         """
-        return True  # Placeholder
+        try:
+            return SignatureService.verify_detached_message(message, signature, public_key)
+        except SignatureError:
+            return False
