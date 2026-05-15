@@ -7,22 +7,37 @@ import { toast } from 'sonner';
 
 /**
  * useAuth Hook - Manages authentication state
+ * Listens for session expiry events from baseClient to auto-logout
  */
 export function useAuth() {
   const queryClient = useQueryClient();
-  const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(() => authStore.getUser());
+  const [token, setToken] = useState<string | null>(() => authStore.getToken());
   const [isLoading, setIsLoading] = useState(true);
 
-  // Initialize from storage on mount
+  // Listen for session expiry events from axios interceptor
   useEffect(() => {
+    const handleLogout = () => {
+      authStore.clearSession();
+      queryClient.clear();
+      setUser(null);
+      setToken(null);
+    };
+
+    window.addEventListener('auth:logout', handleLogout);
+
+    // Initialize from storage on mount
     const session = authStore.getSession();
     if (session) {
       setToken(session.token);
       setUser(session.user);
     }
     setIsLoading(false);
-  }, []);
+
+    return () => {
+      window.removeEventListener('auth:logout', handleLogout);
+    };
+  }, [queryClient]);
 
   const login = async (email: string, password: string) => {
     setIsLoading(true);
@@ -43,10 +58,16 @@ export function useAuth() {
   };
 
   const logout = useCallback(async () => {
-    await authService.logout();
+    try {
+      await authService.logout();
+    } catch {
+      // Even if logout API fails, clear local session
+    }
+    authStore.clearSession();
     queryClient.clear();
     setUser(null);
     setToken(null);
+    window.location.href = '/';
   }, [queryClient]);
 
   const hasRole = useCallback(
@@ -63,7 +84,7 @@ export function useAuth() {
   const checkPermission = useCallback(
     (permission: string): boolean => {
       if (!user) return false;
-      if (user.role === 'admin') return true; // Admins have all permissions
+      if (user.role === 'admin') return true;
       return false;
     },
     [user]

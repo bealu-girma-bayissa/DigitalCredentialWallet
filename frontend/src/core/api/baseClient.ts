@@ -8,14 +8,12 @@ export const baseClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  withCredentials: true, // Enable sending cookies with requests
+  withCredentials: true,
 });
 
-// Request Interceptor: Inject Auth Token (from localStorage as fallback)
+// Request Interceptor: Inject Auth Token
 baseClient.interceptors.request.use(
   (config) => {
-    // With httpOnly cookies, the browser automatically sends them
-    // This is just a fallback for localStorage tokens if cookies aren't set
     const token = localStorage.getItem('authToken') || localStorage.getItem('auth_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -25,28 +23,48 @@ baseClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response Interceptor: Handle Common Errors
+// Response Interceptor: Handle Errors & Auto-Logout on Session Expiry
 baseClient.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error.response?.status;
 
     if (status === 401) {
-      // Unauthorized: Clear session and redirect to login
-      localStorage.clear();
-      if (!window.location.pathname.includes('/login')) {
-        window.location.href = '/login';
-        toast.error('Session expired. Please login again.');
+      // Clear session data
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('user');
+      localStorage.removeItem('userEmail');
+      localStorage.removeItem('userName');
+      localStorage.removeItem('userRole');
+      localStorage.removeItem('userRoles');
+
+      // Fire a custom event so the auth hook can update its React state
+      window.dispatchEvent(new CustomEvent('auth:logout'));
+
+      // Only redirect if not already on login/register pages (avoid redirect loops)
+      const publicPaths = ['/login', '/register', '/auth/', '/'];
+      const currentPath = window.location.pathname;
+      const isPublic = publicPaths.some(p => currentPath.startsWith(p));
+
+      if (!isPublic && !currentPath.startsWith('/login')) {
+        toast.error('Session expired. Please log in again.');
+        window.location.href = '/?openLogin=true';
       }
-    } else if (status === 403) {
-      // Check for specific error codes that might be handled by the caller
+
+      return Promise.reject(error);
+    }
+
+    if (status === 403) {
       const errorCode = error.response?.data?.error;
       const suppressedCodes = ['PENDING_APPROVAL', 'REJECTED'];
-      
       if (!errorCode || !suppressedCodes.includes(errorCode)) {
         toast.error("You don't have permission to perform this action.");
       }
-    } else if (status >= 500) {
+    } else if (status === 404) {
+      // Silently handle 404 - let the calling code handle it
+    } else if (status && status >= 500) {
       toast.error('Server error. Please try again later.');
     }
 
