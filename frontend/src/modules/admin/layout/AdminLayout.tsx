@@ -7,12 +7,13 @@ import {
   FileText, 
   BarChart3, 
   Settings,
+  Bell,
+  LifeBuoy,
   LogOut,
   Menu,
   X,
   ChevronLeft,
-  ShieldCheck,
-  Tags
+  ShieldCheck
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/app/providers/AuthProvider';
@@ -37,10 +38,9 @@ export const AdminLayout: React.FC = () => {
     { path: '/admin/users', icon: Users, label: 'Users' },
     { path: '/admin/audit', icon: FileText, label: 'Audit Logs' },
     { path: '/admin/reports', icon: BarChart3, label: 'Reports' },
-  ];
-
-  const footerItems: any[] = [
-    // { path: '/admin/configuration', icon: Settings, label: 'Configuration' },
+    { path: '/admin/settings', icon: Settings, label: 'Settings' },
+    { path: '/admin/send-notification', icon: Bell, label: 'Notifications' },
+    { path: '/admin/support', icon: LifeBuoy, label: 'Support' },
   ];
 
   const closeSidebar = () => setSidebarOpen(false);

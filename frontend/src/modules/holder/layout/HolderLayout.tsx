@@ -10,7 +10,9 @@ import {
   LayoutDashboard,
   Wallet,
   History,
+  Bell,
   Settings,
+  LifeBuoy,
   LogOut,
   Menu,
   X,
@@ -41,7 +43,9 @@ export const HolderLayout: React.FC = () => {
     { path: '/holder/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     { path: '/holder/credentials', icon: Wallet, label: 'Credentials' },
     { path: '/holder/verification-history', icon: History, label: 'Verification History' },
+    { path: '/holder/notifications', icon: Bell, label: 'Notifications' },
     { path: '/holder/settings', icon: Settings, label: 'Settings' },
+    { path: '/holder/support', icon: LifeBuoy, label: 'Support' },
   ];
 
   const closeSidebar = () => setSidebarOpen(false);

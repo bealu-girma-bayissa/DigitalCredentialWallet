@@ -12,6 +12,7 @@ const HomePage = lazy(() => import('@/pages/HomePage'));
 const VerifyPage = lazy(() => import('@/pages/VerifyPage'));
 const UnauthorizedPage = lazy(() => import('@/pages/UnauthorizedPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
+const SupportPage = lazy(() => import('@/pages/SupportPage').then(m => ({ default: m.SupportPage })));
 
 /**
  * RoleBasedHome — If the user is already authenticated, redirect them
@@ -54,6 +55,7 @@ const IssuerTemplates = lazy(() => import('@/pages/issuer/TemplatesPage').then(m
 const IssuerIssuance = lazy(() => import('@/pages/issuer/IssuancePage').then(m => ({ default: m.IssuerIssuancePage })));
 const IssuerRequests = lazy(() => import('@/pages/issuer/RequestsPage').then(m => ({ default: m.IssuerRequestsPage })));
 const IssuerSettings = lazy(() => import('@/pages/issuer/IssuerSettingsPage').then(m => ({ default: m.IssuerSettingsPage })));
+const IssuerNotifications = lazy(() => import('@/pages/issuer/NotificationsPage').then(m => ({ default: m.IssuerNotificationsPage })));
 
 // Verifier Pages - Portal
 const VerifierDashboard = lazy(() => import('@/pages/verifier/DashboardPage').then(m => ({ default: m.VerifierDashboardPage })));
@@ -62,6 +64,7 @@ const VerifierHistory = lazy(() => import('@/pages/verifier/HistoryPage').then(m
 const VerifierHistoryDetail = lazy(() => import('@/pages/verifier/HistoryDetailPage').then(m => ({ default: m.VerifierHistoryDetailPage })));
 const VerifierSettings = lazy(() => import('@/pages/verifier/SettingsPage').then(m => ({ default: m.VerifierSettingsPage })));
 const VerifierAnalytics = lazy(() => import('@/pages/verifier/AnalyticsPage').then(m => ({ default: m.VerifierAnalyticsPage })));
+const VerifierNotifications = lazy(() => import('@/pages/verifier/NotificationsPage').then(m => ({ default: m.VerifierNotificationsPage })));
 
 // Holder Pages
 const HolderDashboard = lazy(() => import('@/pages/holder/DashboardPage').then(m => ({ default: m.DashboardPage })));
@@ -69,6 +72,7 @@ const HolderCredentials = lazy(() => import('@/pages/holder/CredentialsPage').th
 const HolderCredentialDetail = lazy(() => import('@/pages/holder/CredentialDetailPage').then(m => ({ default: m.CredentialDetailPage })));
 const HolderVerificationHistory = lazy(() => import('@/pages/holder/VerificationHistoryPage').then(m => ({ default: m.VerificationHistoryPage })));
 const HolderSettings = lazy(() => import('@/pages/holder/SettingsPage').then(m => ({ default: m.SettingsPage })));
+const HolderNotifications = lazy(() => import('@/pages/holder/NotificationsPage').then(m => ({ default: m.NotificationsPage })));
 const HolderShareLink = lazy(() => import('@/pages/holder/ShareLinkPage').then(m => ({ default: m.ShareLinkPage })));
 
 // Public Pages
@@ -93,6 +97,7 @@ const App: React.FC = () => {
           <Route path="/login" element={<Navigate to="/?openLogin=true" replace />} />
           <Route path="/register" element={<Navigate to="/" replace />} />
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
+          <Route path="/support" element={<SupportPage />} />
           <Route path="/holder/share/:requestId" element={<HolderShareLink />} />
           <Route path="/verify/p/:presentationId" element={<PublicVerify />} />
           
@@ -123,6 +128,7 @@ const App: React.FC = () => {
             <Route path="reports" element={<AdminReports />} />
             <Route path="settings" element={<AdminSettings />} />
             <Route path="send-notification" element={<AdminSendNotification />} />
+            <Route path="support" element={<SupportPage />} />
             <Route path="trust-registry" element={<AdminTrustRegistry />} />
             <Route path="dids" element={<AdminDIDs />} />
           </Route>
@@ -143,7 +149,9 @@ const App: React.FC = () => {
             <Route path="templates" element={<IssuerTemplates />} />
             <Route path="issue" element={<IssuerIssuance />} />
             <Route path="requests" element={<IssuerRequests />} />
+            <Route path="notifications" element={<IssuerNotifications />} />
             <Route path="settings" element={<IssuerSettings />} />
+            <Route path="support" element={<SupportPage />} />
           </Route>
 
           {/* Verifier Portal */}
@@ -161,7 +169,9 @@ const App: React.FC = () => {
             <Route path="history" element={<VerifierHistory />} />
             <Route path="history/:resultId" element={<VerifierHistoryDetail />} />
             <Route path="analytics" element={<VerifierAnalytics />} />
+            <Route path="notifications" element={<VerifierNotifications />} />
             <Route path="settings" element={<VerifierSettings />} />
+            <Route path="support" element={<SupportPage />} />
           </Route>
 
           {/* Holder Portal */}
@@ -178,7 +188,9 @@ const App: React.FC = () => {
             <Route path="credentials" element={<HolderCredentials />} />
             <Route path="credentials/:credentialId" element={<HolderCredentialDetail />} />
             <Route path="verification-history" element={<HolderVerificationHistory />} />
+            <Route path="notifications" element={<HolderNotifications />} />
             <Route path="settings" element={<HolderSettings />} />
+            <Route path="support" element={<SupportPage />} />
           </Route>
 
           {/* Catch All */}
