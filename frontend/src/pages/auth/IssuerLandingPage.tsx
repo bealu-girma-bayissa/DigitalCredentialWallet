@@ -129,7 +129,7 @@ export const IssuerLandingPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 lg:px-8 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 bg-[#009A44] rounded-lg flex items-center justify-center">
-              <Building2 className="w-6 h-6 text-white" />
+              <Building2 className="w-6 h-6 text-gray-900" />
             </div>
             <h1 className="text-2xl font-bold text-gray-900">Digital Credential Wallet</h1>
           </div>
@@ -168,7 +168,7 @@ export const IssuerLandingPage: React.FC = () => {
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button 
                   onClick={() => navigate('/auth/issuer-register')}
-                  className="bg-[#009A44] hover:bg-[#007A35] text-white font-semibold py-6 px-8 text-lg gap-2"
+                  className="bg-[#009A44] hover:bg-[#007A35] text-gray-900 font-semibold py-6 px-8 text-lg gap-2"
                 >
                   Register as Issuer <ArrowRight className="w-5 h-5" />
                 </Button>
@@ -292,7 +292,7 @@ export const IssuerLandingPage: React.FC = () => {
               <Card className="border-t-4 border-t-[#009A44] h-full">
                 <CardContent className="pt-6">
                   <div className="space-y-3">
-                    <div className="w-10 h-10 rounded-full bg-[#009A44] text-white flex items-center justify-center font-bold text-sm">
+                    <div className="w-10 h-10 rounded-full bg-[#009A44] text-gray-900 flex items-center justify-center font-bold text-sm">
                       {step.number}
                     </div>
                     <div>
@@ -375,7 +375,7 @@ export const IssuerLandingPage: React.FC = () => {
             <Card className="border-0 shadow-md">
               <CardHeader className="bg-gradient-to-r from-[#009A44]/10 to-transparent">
                 <CardTitle className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-[#009A44] text-white flex items-center justify-center text-sm font-bold">1</div>
+                  <div className="w-8 h-8 rounded-full bg-[#009A44] text-gray-900 flex items-center justify-center text-sm font-bold">1</div>
                   From Home Page
                 </CardTitle>
               </CardHeader>
@@ -392,7 +392,7 @@ export const IssuerLandingPage: React.FC = () => {
             <Card className="border-0 shadow-md">
               <CardHeader className="bg-gradient-to-r from-[#009A44]/10 to-transparent">
                 <CardTitle className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-[#009A44] text-white flex items-center justify-center text-sm font-bold">2</div>
+                  <div className="w-8 h-8 rounded-full bg-[#009A44] text-gray-900 flex items-center justify-center text-sm font-bold">2</div>
                   Direct URL
                 </CardTitle>
               </CardHeader>
@@ -409,7 +409,7 @@ export const IssuerLandingPage: React.FC = () => {
             <Card className="border-0 shadow-md">
               <CardHeader className="bg-gradient-to-r from-[#009A44]/10 to-transparent">
                 <CardTitle className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-[#009A44] text-white flex items-center justify-center text-sm font-bold">3</div>
+                  <div className="w-8 h-8 rounded-full bg-[#009A44] text-gray-900 flex items-center justify-center text-sm font-bold">3</div>
                   From This Page
                 </CardTitle>
               </CardHeader>
@@ -429,8 +429,8 @@ export const IssuerLandingPage: React.FC = () => {
       <div className="bg-gradient-to-r from-[#009A44] to-[#007A35] py-20">
         <div className="max-w-4xl mx-auto px-4 lg:px-8 text-center space-y-8">
           <div className="space-y-4">
-            <h3 className="text-4xl font-bold text-white">Ready to Get Started?</h3>
-            <p className="text-lg text-white/90">
+            <h3 className="text-4xl font-bold text-gray-900">Ready to Get Started?</h3>
+            <p className="text-lg text-gray-900/90">
               Join organizations issuing verified digital credentials to citizens
             </p>
           </div>
@@ -448,35 +448,35 @@ export const IssuerLandingPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8 mb-8">
             <div>
-              <h4 className="font-semibold text-white mb-4">Product</h4>
+              <h4 className="font-semibold text-gray-900 mb-4">Product</h4>
               <ul className="space-y-2 text-sm">
-                <li><a href="#" className="hover:text-white transition">Features</a></li>
-                <li><a href="#" className="hover:text-white transition">Pricing</a></li>
-                <li><a href="#" className="hover:text-white transition">Security</a></li>
+                <li><a href="#" className="hover:text-gray-900 transition">Features</a></li>
+                <li><a href="#" className="hover:text-gray-900 transition">Pricing</a></li>
+                <li><a href="#" className="hover:text-gray-900 transition">Security</a></li>
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold text-white mb-4">Company</h4>
+              <h4 className="font-semibold text-gray-900 mb-4">Company</h4>
               <ul className="space-y-2 text-sm">
-                <li><a href="#" className="hover:text-white transition">About</a></li>
-                <li><a href="#" className="hover:text-white transition">Blog</a></li>
-                <li><a href="#" className="hover:text-white transition">Contact</a></li>
+                <li><a href="#" className="hover:text-gray-900 transition">About</a></li>
+                <li><a href="#" className="hover:text-gray-900 transition">Blog</a></li>
+                <li><a href="#" className="hover:text-gray-900 transition">Contact</a></li>
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold text-white mb-4">Legal</h4>
+              <h4 className="font-semibold text-gray-900 mb-4">Legal</h4>
               <ul className="space-y-2 text-sm">
-                <li><a href="#" className="hover:text-white transition">Privacy</a></li>
-                <li><a href="#" className="hover:text-white transition">Terms</a></li>
-                <li><a href="#" className="hover:text-white transition">Compliance</a></li>
+                <li><a href="#" className="hover:text-gray-900 transition">Privacy</a></li>
+                <li><a href="#" className="hover:text-gray-900 transition">Terms</a></li>
+                <li><a href="#" className="hover:text-gray-900 transition">Compliance</a></li>
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold text-white mb-4">Support</h4>
+              <h4 className="font-semibold text-gray-900 mb-4">Support</h4>
               <ul className="space-y-2 text-sm">
-                <li><a href="#" className="hover:text-white transition">Documentation</a></li>
-                <li><a href="#" className="hover:text-white transition">API Docs</a></li>
-                <li><a href="#" className="hover:text-white transition">Help Center</a></li>
+                <li><a href="#" className="hover:text-gray-900 transition">Documentation</a></li>
+                <li><a href="#" className="hover:text-gray-900 transition">API Docs</a></li>
+                <li><a href="#" className="hover:text-gray-900 transition">Help Center</a></li>
               </ul>
             </div>
           </div>

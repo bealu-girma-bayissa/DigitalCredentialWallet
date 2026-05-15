@@ -242,7 +242,7 @@ export function VerifierDashboardPage() {
               <ProfileCard profile={profile} onEdit={() => navigate('/verifier/settings')} />
             </div>
             <div>
-              <Card className="border-0 shadow-lg bg-gradient-to-br from-violet-600 to-purple-700 text-white">
+              <Card className="border-0 shadow-lg bg-gradient-to-br from-violet-600 to-purple-700 text-gray-900">
                 <CardContent className="p-6">
                   <div className="space-y-4">
                     <div>

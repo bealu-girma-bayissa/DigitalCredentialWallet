@@ -88,7 +88,7 @@ export function AddSignatoryDialog({ open, onOpenChange }: AddSignatoryDialogPro
           <Button
             onClick={handleSubmit}
             disabled={addSignatory.isPending}
-            className="bg-violet-600 hover:bg-violet-700 text-white rounded-lg"
+            className="bg-violet-600 hover:bg-violet-700 text-gray-900 rounded-lg"
           >
             {addSignatory.isPending ? 'Adding...' : 'Add Signatory'}
           </Button>

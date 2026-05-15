@@ -189,7 +189,7 @@ export const IssuerRegistrationPage: React.FC = () => {
               className="flex items-center gap-3 group cursor-pointer"
             >
               <div className="h-10 w-10 bg-[#0056D2] rounded-xl flex items-center justify-center shadow-md">
-                <ShieldCheck className="w-5 h-5 text-white" />
+                <ShieldCheck className="w-5 h-5 text-gray-900" />
               </div>
               <div className="text-left">
                 <h1 className="text-lg font-bold text-[#333333] leading-none">National Digital Wallet</h1>
@@ -275,9 +275,9 @@ export const IssuerRegistrationPage: React.FC = () => {
                           w-10 h-10 lg:w-12 lg:h-12 rounded-full flex items-center justify-center 
                           font-bold text-sm lg:text-base transition-all duration-300
                           ${isCompleted 
-                            ? 'bg-[#009A44] text-white shadow-lg shadow-[#009A44]/30' 
+                            ? 'bg-[#009A44] text-gray-900 shadow-lg shadow-[#009A44]/30' 
                             : isCurrent 
-                              ? 'bg-[#009A44] text-white shadow-xl shadow-[#009A44]/40 scale-110' 
+                              ? 'bg-[#009A44] text-gray-900 shadow-xl shadow-[#009A44]/40 scale-110' 
                               : 'bg-gray-200 text-gray-500'
                           }
                         `}
@@ -327,10 +327,10 @@ export const IssuerRegistrationPage: React.FC = () => {
                   </span>
                 </div>
                 <div>
-                  <CardTitle className="text-2xl font-bold text-white font-poppins">
+                  <CardTitle className="text-2xl font-bold text-gray-900 font-poppins">
                     {steps[Math.min(state.step - 1, steps.length - 1)].title}
                   </CardTitle>
-                  <p className="text-white/80 text-sm mt-1 font-roboto">
+                  <p className="text-gray-900/80 text-sm mt-1 font-roboto">
                     {steps[Math.min(state.step - 1, steps.length - 1)].description}
                   </p>
                 </div>
@@ -433,7 +433,7 @@ export const IssuerRegistrationPage: React.FC = () => {
               <Button
                 onClick={handleContinue}
                 disabled={state.isLoading}
-                className="bg-gradient-to-r from-[#009A44] to-[#007A35] hover:from-[#007A35] hover:to-[#006A25] text-white font-semibold px-8 py-6 text-lg shadow-lg shadow-[#009A44]/30 hover:shadow-xl hover:shadow-[#009A44]/40 transition-all duration-300"
+                className="bg-gradient-to-r from-[#009A44] to-[#007A35] hover:from-[#007A35] hover:to-[#006A25] text-gray-900 font-semibold px-8 py-6 text-lg shadow-lg shadow-[#009A44]/30 hover:shadow-xl hover:shadow-[#009A44]/40 transition-all duration-300"
               >
                 {state.isLoading ? (
                   <span className="flex items-center gap-2">
@@ -453,7 +453,7 @@ export const IssuerRegistrationPage: React.FC = () => {
               <Button
                 onClick={handleContinue}
                 disabled={state.isLoading}
-                className="bg-gradient-to-r from-[#009A44] to-[#007A35] hover:from-[#007A35] hover:to-[#006A25] text-white font-semibold px-8 py-6 text-lg shadow-lg shadow-[#009A44]/30 hover:shadow-xl hover:shadow-[#009A44]/40 transition-all duration-300"
+                className="bg-gradient-to-r from-[#009A44] to-[#007A35] hover:from-[#007A35] hover:to-[#006A25] text-gray-900 font-semibold px-8 py-6 text-lg shadow-lg shadow-[#009A44]/30 hover:shadow-xl hover:shadow-[#009A44]/40 transition-all duration-300"
               >
                 {state.isLoading ? (
                   <span className="flex items-center gap-2">

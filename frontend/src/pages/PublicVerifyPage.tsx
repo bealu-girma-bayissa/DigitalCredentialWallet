@@ -174,7 +174,7 @@ export const PublicVerifyPage: React.FC = () => {
         <div className="max-w-[1400px] mx-auto px-6 h-20 flex items-center justify-between">
           <div className="flex items-center gap-3 cursor-pointer group" onClick={() => navigate('/')}>
             <div className="h-10 w-10 rounded-xl bg-[#0056D2] flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
-              <ShieldCheck className="w-6 h-6 text-white" />
+              <ShieldCheck className="w-6 h-6 text-gray-900" />
             </div>
             <div>
               <span className="text-lg font-bold text-[#333333] block leading-none">National Digital Wallet</span>
@@ -290,7 +290,7 @@ export const PublicVerifyPage: React.FC = () => {
                         "z-10 h-5 w-5 rounded-full flex items-center justify-center border-2",
                         step.status === 'validated' ? "bg-[#0056D2] border-[#0056D2]" : "bg-white border-[#0056D2]"
                       )}>
-                        {step.status === 'validated' ? <CheckCircle2 className="w-3 h-3 text-white" /> : <div className="w-1.5 h-1.5 bg-[#0056D2] rounded-full animate-pulse" />}
+                        {step.status === 'validated' ? <CheckCircle2 className="w-3 h-3 text-gray-900" /> : <div className="w-1.5 h-1.5 bg-[#0056D2] rounded-full animate-pulse" />}
                       </div>
                       <div className="space-y-1">
                         <p className="text-sm font-bold text-[#333333] leading-none">{step.title}</p>
@@ -309,7 +309,7 @@ export const PublicVerifyPage: React.FC = () => {
                 <div className="grid grid-cols-1 gap-3">
                   <Button 
                     onClick={handleCopyLink}
-                    className="h-16 rounded-2xl bg-[#0056D2] hover:bg-[#0044A8] text-white font-bold text-lg shadow-md hover:shadow-lg"
+                    className="h-16 rounded-2xl bg-[#0056D2] hover:bg-[#0044A8] text-gray-900 font-bold text-lg shadow-md hover:shadow-lg"
                   >
                     <Copy className="w-5 h-5 mr-3" />
                     {copied ? 'Link Copied' : 'Copy Verification Link'}
@@ -352,9 +352,9 @@ export const PublicVerifyPage: React.FC = () => {
         <div className="max-w-[1400px] mx-auto px-6 text-center space-y-10">
           <div className="flex flex-col items-center space-y-4">
             <div className="h-12 w-12 rounded-xl bg-[#0056D2] flex items-center justify-center shadow-md">
-              <ShieldCheck className="w-6 h-6 text-white" />
+              <ShieldCheck className="w-6 h-6 text-gray-900" />
             </div>
-            <h2 className="text-2xl font-bold text-white max-w-lg leading-tight">
+            <h2 className="text-2xl font-bold text-gray-900 max-w-lg leading-tight">
               Powered by National Trust Infrastructure
             </h2>
             <p className="text-[#AAAAAA] max-w-md mx-auto text-sm font-medium">

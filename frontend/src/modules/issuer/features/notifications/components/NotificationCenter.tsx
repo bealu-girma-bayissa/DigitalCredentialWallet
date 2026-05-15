@@ -110,7 +110,7 @@ export function NotificationCenter() {
       </CardHeader>
       <CardContent className="p-6">
         {!notifications || notifications.results.length === 0 ? (
-          <p className="text-center text-slate-500 py-8">No notifications</p>
+          <p className="text-center text-gray-400 py-8">No notifications</p>
         ) : (
           <div className="space-y-3">
             {notifications.results.map((notif) => (
@@ -124,7 +124,7 @@ export function NotificationCenter() {
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-slate-800">{notif.title}</p>
                   <p className="text-sm text-slate-600 mt-1">{notif.message}</p>
-                  <p className="text-xs text-slate-500 mt-2">
+                  <p className="text-xs text-gray-400 mt-2">
                     {new Date(notif.created_at).toLocaleString()}
                   </p>
                 </div>

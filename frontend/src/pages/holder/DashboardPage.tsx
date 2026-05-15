@@ -84,7 +84,7 @@ export const DashboardPage: React.FC = () => {
               <Shield className="w-8 h-8 text-indigo-400 animate-pulse" />
             </div>
           </div>
-          <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+          <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
             Authenticating Secure Session...
           </p>
         </div>
@@ -130,7 +130,7 @@ export const DashboardPage: React.FC = () => {
 
               <div className="flex flex-wrap gap-4 pt-4">
                 <Button 
-                  className="h-14 px-8 rounded-xl bg-[#02B3E4] hover:bg-[#0298C2] text-white font-bold text-base shadow-lg shadow-[#02B3E4]/20 transition-all flex items-center gap-2"
+                  className="h-14 px-8 rounded-xl bg-[#02B3E4] hover:bg-[#0298C2] text-gray-900 font-bold text-base shadow-lg shadow-[#02B3E4]/20 transition-all flex items-center gap-2"
                   onClick={() => navigate('/holder/request-credential')}
                 >
                   <Plus className="w-5 h-5" />
@@ -261,7 +261,7 @@ export const DashboardPage: React.FC = () => {
                          <Calendar className="w-3.5 h-3.5" />
                          <span>{cred.issued_at ? new Date(cred.issued_at).toLocaleDateString() : 'N/A'}</span>
                       </div>
-                      <div className="h-8 w-8 rounded-full bg-[#F7F9FA] flex items-center justify-center text-[#121A21] group-hover:bg-[#02B3E4] group-hover:text-white transition-all">
+                      <div className="h-8 w-8 rounded-full bg-[#F7F9FA] flex items-center justify-center text-[#121A21] group-hover:bg-[#02B3E4] group-hover:text-gray-900 transition-all">
                         <ArrowRight size={14} />
                       </div>
                     </div>
@@ -279,7 +279,7 @@ export const DashboardPage: React.FC = () => {
                 </div>
                 <Button 
                   onClick={() => navigate('/holder/request-credential')}
-                  className="mt-2 bg-[#02B3E4] hover:bg-[#0298C2] text-white font-bold rounded-lg px-6"
+                  className="mt-2 bg-[#02B3E4] hover:bg-[#0298C2] text-gray-900 font-bold rounded-lg px-6"
                 >
                   Request First
                 </Button>

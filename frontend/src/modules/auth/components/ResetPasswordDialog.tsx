@@ -94,7 +94,7 @@ export function ResetPasswordDialog({
                 </div>
                 <div className="space-y-1">
                   <h2 className="text-2xl font-bold text-slate-900">Create New Password</h2>
-                  <p className="text-sm text-slate-500">Enter the reset code from your email</p>
+                  <p className="text-sm text-gray-400">Enter the reset code from your email</p>
                 </div>
               </div>
 
@@ -139,18 +139,18 @@ export function ResetPasswordDialog({
                         <FormLabel className="text-sm font-semibold text-slate-700">New Password</FormLabel>
                         <FormControl>
                           <div className="relative group">
-                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-teal-600 transition-colors" />
+                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500 group-focus-within:text-teal-600 transition-colors" />
                             <Input
                               placeholder="At least 8 characters"
                               type={showPassword ? "text" : "password"}
                               disabled={isLoading}
                               {...field}
-                              className="h-12 pl-12 pr-12 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-slate-400 text-slate-900"
+                              className="h-12 pl-12 pr-12 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-gray-500 text-slate-900"
                             />
                             <button
                               type="button"
                               onClick={() => setShowPassword(!showPassword)}
-                              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors disabled:opacity-50"
+                              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-slate-600 transition-colors disabled:opacity-50"
                               disabled={isLoading}
                             >
                               {showPassword ? (
@@ -175,18 +175,18 @@ export function ResetPasswordDialog({
                         <FormLabel className="text-sm font-semibold text-slate-700">Confirm Password</FormLabel>
                         <FormControl>
                           <div className="relative group">
-                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-teal-600 transition-colors" />
+                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500 group-focus-within:text-teal-600 transition-colors" />
                             <Input
                               placeholder="Confirm your password"
                               type={showConfirmPassword ? "text" : "password"}
                               disabled={isLoading}
                               {...field}
-                              className="h-12 pl-12 pr-12 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-slate-400 text-slate-900"
+                              className="h-12 pl-12 pr-12 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-gray-500 text-slate-900"
                             />
                             <button
                               type="button"
                               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors disabled:opacity-50"
+                              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-slate-600 transition-colors disabled:opacity-50"
                               disabled={isLoading}
                             >
                               {showConfirmPassword ? (
@@ -214,7 +214,7 @@ export function ResetPasswordDialog({
                   <Button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full h-12 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-lg active:scale-95"
+                    className="w-full h-12 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-gray-900 font-semibold rounded-xl transition-all shadow-md hover:shadow-lg active:scale-95"
                   >
                     {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {isLoading ? "Resetting..." : "Reset Password"}
@@ -243,7 +243,7 @@ export function ResetPasswordDialog({
                 </div>
                 <div className="space-y-2">
                   <h2 className="text-2xl font-bold text-slate-900">Password Reset Complete!</h2>
-                  <p className="text-sm text-slate-500">You can now login with your new password.</p>
+                  <p className="text-sm text-gray-400">You can now login with your new password.</p>
                 </div>
               </div>
 

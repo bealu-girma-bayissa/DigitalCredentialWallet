@@ -179,7 +179,7 @@ export const VerifyPage: React.FC = () => {
         <div className="max-w-[1400px] mx-auto px-6 h-20 flex items-center justify-between">
           <div className="flex items-center gap-4 cursor-pointer group" onClick={() => navigate('/')}>
             <div className="h-10 w-10 rounded-xl bg-[#0056D2] flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
-              <ShieldCheck className="w-6 h-6 text-white" />
+              <ShieldCheck className="w-6 h-6 text-gray-900" />
             </div>
             <div>
               <span className="text-lg font-bold text-[#333333] block leading-none">National Digital Wallet</span>
@@ -270,7 +270,7 @@ export const VerifyPage: React.FC = () => {
                                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#666666]">Warming Hardware...</span>
                               </div>
                             )}
-                            <div className="absolute inset-0 pointer-events-none border-[30px] border-white/50">
+                            <div className="absolute inset-0 pointer-events-none border-[30px] border-gray-1000">
                                <div className="w-full h-full border border-[#0056D2]/30 relative">
                                   <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-[#0056D2]" />
                                   <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-[#0056D2]" />
@@ -287,7 +287,7 @@ export const VerifyPage: React.FC = () => {
                     ) : (
                       <div className="space-y-6">
                         <div className="flex gap-4">
-                           <Button onClick={handleStartScanner} className="flex-1 h-20 rounded-2xl bg-[#0056D2] hover:bg-[#0044A8] text-white font-bold flex-col gap-1 shadow-md">
+                           <Button onClick={handleStartScanner} className="flex-1 h-20 rounded-2xl bg-[#0056D2] hover:bg-[#0044A8] text-gray-900 font-bold flex-col gap-1 shadow-md">
                               <Camera size={20} />
                               <span className="text-[10px] uppercase tracking-widest">Live Scan</span>
                            </Button>
@@ -312,7 +312,7 @@ export const VerifyPage: React.FC = () => {
                               <Button 
                                 onClick={handleVerify}
                                 disabled={!presentationId}
-                                className="absolute right-2 top-2 h-12 px-6 rounded-xl bg-[#0056D2] text-white font-bold hover:bg-[#0044A8]"
+                                className="absolute right-2 top-2 h-12 px-6 rounded-xl bg-[#0056D2] text-gray-900 font-bold hover:bg-[#0044A8]"
                               >
                                 <ArrowRight size={18} />
                               </Button>
@@ -388,9 +388,9 @@ export const VerifyPage: React.FC = () => {
         <div className="max-w-[1400px] mx-auto px-6 text-center space-y-8">
           <div className="flex flex-col items-center space-y-4">
             <div className="h-12 w-12 rounded-xl bg-[#0056D2] flex items-center justify-center shadow-md">
-              <ShieldCheck className="w-6 h-6 text-white" />
+              <ShieldCheck className="w-6 h-6 text-gray-900" />
             </div>
-            <h2 className="text-xl font-bold text-white max-w-lg leading-tight">
+            <h2 className="text-xl font-bold text-gray-900 max-w-lg leading-tight">
               National Digital Wallet - Ethiopia
             </h2>
             <p className="text-[#AAAAAA] max-w-md mx-auto text-sm font-medium">

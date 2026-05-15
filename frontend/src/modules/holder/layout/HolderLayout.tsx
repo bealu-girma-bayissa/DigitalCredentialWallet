@@ -63,7 +63,7 @@ export const HolderLayout: React.FC = () => {
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed lg:sticky lg:top-0 z-50 bg-slate-900 text-white transition-all duration-300 flex flex-col shadow-2xl border-r border-slate-800',
+          'fixed lg:sticky lg:top-0 z-50 bg-white text-gray-900 transition-all duration-300 flex flex-col shadow-2xl border-r border-slate-800',
           'w-64 h-screen overflow-y-auto',
           sidebarExpanded ? 'lg:w-64' : 'lg:w-20',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
@@ -74,11 +74,11 @@ export const HolderLayout: React.FC = () => {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3">
                 <div className="h-12 w-12 bg-gradient-to-br from-violet-500 to-violet-600 rounded-lg flex items-center justify-center shadow-lg">
-                  <Wallet size={24} className="text-white" />
+                  <Wallet size={24} className="text-gray-900" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <h1 className="text-lg font-bold text-white">My Wallet</h1>
+                    <h1 className="text-lg font-bold text-gray-900">My Wallet</h1>
                     <span className="px-2 py-0.5 bg-violet-500/20 text-violet-300 text-xs font-semibold rounded border border-violet-500/30">
                       HOLDER
                     </span>
@@ -90,7 +90,7 @@ export const HolderLayout: React.FC = () => {
           ) : (
             <div className="flex items-center justify-center w-full">
               <div className="h-10 w-10 bg-gradient-to-br from-violet-500 to-violet-600 rounded-lg flex items-center justify-center shadow-lg">
-                <Wallet size={20} className="text-white" />
+                <Wallet size={20} className="text-gray-900" />
               </div>
             </div>
           )}
@@ -99,7 +99,7 @@ export const HolderLayout: React.FC = () => {
               variant="ghost"
               size="icon"
               onClick={() => setSidebarExpanded(!sidebarExpanded)}
-              className="text-slate-300 hover:text-white hover:bg-slate-800/50 hidden lg:flex"
+              className="text-gray-600 hover:text-gray-900 hover:bg-gray-50 hidden lg:flex"
             >
               <ChevronLeft
                 size={20}
@@ -110,7 +110,7 @@ export const HolderLayout: React.FC = () => {
               variant="ghost"
               size="icon"
               onClick={closeSidebar}
-              className="text-slate-300 hover:text-white hover:bg-slate-800/50 lg:hidden"
+              className="text-gray-600 hover:text-gray-900 hover:bg-gray-50 lg:hidden"
             >
               <X size={20} />
             </Button>
@@ -129,8 +129,8 @@ export const HolderLayout: React.FC = () => {
                 className={cn(
                   'flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200',
                   isActive
-                    ? 'bg-violet-600 text-white shadow-md'
-                    : 'text-slate-300 hover:bg-slate-800/50 hover:text-white',
+                    ? 'bg-violet-600 text-gray-900 shadow-md'
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
                   !sidebarExpanded && 'lg:justify-center lg:px-2'
                 )}
                 title={!sidebarExpanded ? item.label : undefined}

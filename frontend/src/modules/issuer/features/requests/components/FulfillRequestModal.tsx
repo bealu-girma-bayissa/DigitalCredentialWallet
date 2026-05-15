@@ -127,11 +127,11 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
   const renderStepIndicator = () => (
     <div className="flex items-center justify-center p-4 border-b bg-gray-50/50">
       <div className="flex items-center gap-2">
-        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${currentStep === 'template' ? 'bg-[#009A44] text-white' : 'bg-gray-200 text-gray-500'}`}>1</div>
+        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${currentStep === 'template' ? 'bg-[#009A44] text-gray-900' : 'bg-gray-200 text-gray-500'}`}>1</div>
         <div className="h-px w-8 bg-gray-200" />
-        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${currentStep === 'claims' ? 'bg-[#009A44] text-white' : 'bg-gray-200 text-gray-500'}`}>2</div>
+        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${currentStep === 'claims' ? 'bg-[#009A44] text-gray-900' : 'bg-gray-200 text-gray-500'}`}>2</div>
         <div className="h-px w-8 bg-gray-200" />
-        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${currentStep === 'review' ? 'bg-[#009A44] text-white' : 'bg-gray-200 text-gray-500'}`}>3</div>
+        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${currentStep === 'review' ? 'bg-[#009A44] text-gray-900' : 'bg-gray-200 text-gray-500'}`}>3</div>
       </div>
     </div>
   );

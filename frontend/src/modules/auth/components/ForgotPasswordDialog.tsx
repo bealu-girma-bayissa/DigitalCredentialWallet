@@ -81,7 +81,7 @@ export function ForgotPasswordDialog({
                 </div>
                 <div className="space-y-1">
                   <h2 className="text-2xl font-bold text-slate-900">Reset Password</h2>
-                  <p className="text-sm text-slate-500">Enter your email address and we'll send you a reset code</p>
+                  <p className="text-sm text-gray-400">Enter your email address and we'll send you a reset code</p>
                 </div>
               </div>
 
@@ -96,13 +96,13 @@ export function ForgotPasswordDialog({
                         <FormLabel className="text-sm font-semibold text-slate-700">Email Address</FormLabel>
                         <FormControl>
                           <div className="relative group">
-                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-teal-600 transition-colors" />
+                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500 group-focus-within:text-teal-600 transition-colors" />
                             <Input
                               placeholder="you@institution.edu.et"
                               type="email"
                               disabled={isLoading}
                               {...field}
-                              className="h-12 pl-12 pr-4 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-slate-400 text-slate-900"
+                              className="h-12 pl-12 pr-4 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-gray-500 text-slate-900"
                             />
                           </div>
                         </FormControl>
@@ -115,7 +115,7 @@ export function ForgotPasswordDialog({
                   <Button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full h-12 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-lg active:scale-95"
+                    className="w-full h-12 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-gray-900 font-semibold rounded-xl transition-all shadow-md hover:shadow-lg active:scale-95"
                   >
                     {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {isLoading ? "Sending..." : "Send Reset Code"}
@@ -144,7 +144,7 @@ export function ForgotPasswordDialog({
                 </div>
                 <div className="space-y-2">
                   <h2 className="text-2xl font-bold text-slate-900">Check Your Email</h2>
-                  <p className="text-sm text-slate-500 max-w-xs mx-auto">
+                  <p className="text-sm text-gray-400 max-w-xs mx-auto">
                     We've sent a reset code to <span className="font-medium text-slate-700">{sentEmail}</span>
                   </p>
                 </div>
@@ -163,7 +163,7 @@ export function ForgotPasswordDialog({
               <div className="space-y-3">
                 <Button
                   type="button"
-                  className="w-full h-12 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-lg"
+                  className="w-full h-12 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-gray-900 font-semibold rounded-xl transition-all shadow-md hover:shadow-lg"
                   onClick={handleClose}
                 >
                   Proceed to Reset Password

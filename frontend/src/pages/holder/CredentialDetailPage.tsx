@@ -231,7 +231,7 @@ export const CredentialDetailPage: React.FC = () => {
     return (
       <div className="flex flex-col items-center justify-center py-32 space-y-4">
         <div className="w-16 h-16 border-t-2 border-indigo-500 rounded-full animate-spin" />
-        <p className="text-slate-400 font-bold text-xs uppercase tracking-widest animate-pulse">Accessing Secure Object...</p>
+        <p className="text-gray-500 font-bold text-xs uppercase tracking-widest animate-pulse">Accessing Secure Object...</p>
       </div>
     );
   }
@@ -256,11 +256,11 @@ export const CredentialDetailPage: React.FC = () => {
             <h1 className="text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight">
               {credential.type}
             </h1>
-            <div className="flex items-center gap-2 text-slate-500 font-medium">
+            <div className="flex items-center gap-2 text-gray-400 font-medium">
               <Building2 size={16} />
               <span>{credential.organization?.name || 'Verified Issuer'}</span>
               <span className="h-1 w-1 rounded-full bg-slate-300 mx-1" />
-              <Badge className="bg-emerald-500 text-white font-black text-[10px] tracking-widest px-2">
+              <Badge className="bg-emerald-500 text-gray-900 font-black text-[10px] tracking-widest px-2">
                 {credential.status.toUpperCase()}
               </Badge>
             </div>
@@ -268,7 +268,7 @@ export const CredentialDetailPage: React.FC = () => {
         </div>
         <div className="flex gap-4">
           <Button 
-            className="h-14 px-8 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base shadow-xl shadow-indigo-600/20 transition-all active:scale-95"
+            className="h-14 px-8 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold text-base shadow-xl shadow-indigo-600/20 transition-all active:scale-95"
             onClick={handleShareCredential}
           >
             <Share2 className="w-5 h-5 mr-3" />
@@ -298,15 +298,15 @@ export const CredentialDetailPage: React.FC = () => {
             <div className="flex items-center gap-4">
               <div className={cn(
                 "h-10 w-10 rounded-full flex items-center justify-center",
-                isVerifying ? "bg-slate-200 animate-pulse" : "bg-emerald-500 text-white"
+                isVerifying ? "bg-slate-200 animate-pulse" : "bg-emerald-500 text-gray-900"
               )}>
                 {isVerifying ? <Activity size={20} /> : <ShieldCheck size={20} />}
               </div>
               <div>
-                <p className="text-xs font-black text-slate-500 uppercase tracking-widest">Trust Status</p>
+                <p className="text-xs font-black text-gray-400 uppercase tracking-widest">Trust Status</p>
                 <p className={cn(
                   "font-bold",
-                  isVerifying ? "text-slate-500" : "text-emerald-700"
+                  isVerifying ? "text-gray-400" : "text-emerald-700"
                 )}>
                   {isVerifying ? "Verifying with Registry..." : "Verified via Cryptographic Proof"}
                 </p>
@@ -325,20 +325,20 @@ export const CredentialDetailPage: React.FC = () => {
             <div className="relative bg-white border border-slate-200 rounded-[40px] shadow-2xl overflow-hidden">
                
                {/* Card Top Banner */}
-               <div className="h-32 bg-slate-900 p-10 flex items-center justify-between relative overflow-hidden">
+               <div className="h-32 bg-white p-10 flex items-center justify-between relative overflow-hidden">
                   <div className="absolute top-0 right-0 p-4 opacity-5">
-                    <Fingerprint size={120} className="text-white" />
+                    <Fingerprint size={120} className="text-gray-900" />
                   </div>
                   <div className="relative z-10 flex items-center gap-6">
-                     <div className="h-16 w-16 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/10">
+                     <div className="h-16 w-16 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-gray-200">
                         <Verified className="text-indigo-400" size={32} />
                      </div>
                      <div>
-                        <h2 className="text-2xl font-bold text-white tracking-tight leading-none">{credential.type}</h2>
-                        <p className="text-slate-400 font-bold text-xs uppercase tracking-widest mt-2">National Trust Network</p>
+                        <h2 className="text-2xl font-bold text-gray-900 tracking-tight leading-none">{credential.type}</h2>
+                        <p className="text-gray-500 font-bold text-xs uppercase tracking-widest mt-2">National Trust Network</p>
                      </div>
                   </div>
-                  <Badge className="bg-white/10 text-white border-white/20 font-black text-[10px] tracking-widest">
+                  <Badge className="bg-white/10 text-gray-900 border-white/20 font-black text-[10px] tracking-widest">
                     SECURE OBJECT
                   </Badge>
                </div>
@@ -349,29 +349,29 @@ export const CredentialDetailPage: React.FC = () => {
                   {/* Holder Spotlight */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                     <div className="space-y-6">
-                      <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-2">Holder Claims</h3>
+                      <h3 className="text-xs font-black text-gray-500 uppercase tracking-widest border-b border-slate-100 pb-2">Holder Claims</h3>
                       <div className="space-y-6">
                         {Object.entries(credential.claims || {}).map(([key, value]) => (
                           <div key={key} className="space-y-1">
-                            <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{formatFieldLabel(key)}</p>
+                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{formatFieldLabel(key)}</p>
                             <p className="text-lg font-bold text-slate-900">{formatFieldValue(value)}</p>
                           </div>
                         ))}
                       </div>
                     </div>
                     <div className="space-y-6">
-                      <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-2">Issuance Context</h3>
+                      <h3 className="text-xs font-black text-gray-500 uppercase tracking-widest border-b border-slate-100 pb-2">Issuance Context</h3>
                       <div className="space-y-6">
                         <div className="space-y-1">
-                          <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Issued On</p>
+                          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Issued On</p>
                           <p className="text-lg font-bold text-slate-900">{formatDate(credential.issued_at)}</p>
                         </div>
                         <div className="space-y-1">
-                          <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Expiry</p>
+                          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Expiry</p>
                           <p className="text-lg font-bold text-slate-900">{credential.expires_at ? formatDate(credential.expires_at) : 'Perpetual'}</p>
                         </div>
                         <div className="space-y-1">
-                          <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Security Level</p>
+                          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Security Level</p>
                           <div className="flex items-center gap-2 text-indigo-600">
                              <Lock size={16} />
                              <span className="font-bold">Hardware-Bound Signature</span>
@@ -383,30 +383,30 @@ export const CredentialDetailPage: React.FC = () => {
 
                   {/* Chain of Trust Graphic */}
                   <div className="p-8 bg-slate-50 rounded-[32px] border border-slate-100">
-                    <h4 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-6 flex items-center gap-2">
+                    <h4 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-6 flex items-center gap-2">
                       <Cpu size={14} className="text-indigo-400" />
                       Chain of Trust Verification
                     </h4>
                     <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative">
                        <div className="flex flex-col items-center gap-2 z-10">
-                          <div className="h-12 w-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400 shadow-sm">
+                          <div className="h-12 w-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-gray-500 shadow-sm">
                             <Building2 size={20} />
                           </div>
-                          <span className="text-[10px] font-bold text-slate-500 uppercase">Issuer</span>
+                          <span className="text-[10px] font-bold text-gray-400 uppercase">Issuer</span>
                        </div>
                        <div className="hidden md:block flex-1 h-0.5 bg-gradient-to-r from-slate-200 via-indigo-500 to-slate-200" />
                        <div className="flex flex-col items-center gap-2 z-10">
-                          <div className="h-16 w-16 rounded-full bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/30">
+                          <div className="h-16 w-16 rounded-full bg-indigo-600 flex items-center justify-center text-gray-900 shadow-lg shadow-indigo-600/30">
                             <ShieldCheck size={28} />
                           </div>
                           <span className="text-[10px] font-bold text-indigo-600 uppercase">Registry Verified</span>
                        </div>
                        <div className="hidden md:block flex-1 h-0.5 bg-gradient-to-r from-slate-200 via-indigo-500 to-slate-200" />
                        <div className="flex flex-col items-center gap-2 z-10">
-                          <div className="h-12 w-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400 shadow-sm">
+                          <div className="h-12 w-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-gray-500 shadow-sm">
                             <Smartphone size={20} />
                           </div>
-                          <span className="text-[10px] font-bold text-slate-500 uppercase">You (Holder)</span>
+                          <span className="text-[10px] font-bold text-gray-400 uppercase">You (Holder)</span>
                        </div>
                     </div>
                   </div>
@@ -415,8 +415,8 @@ export const CredentialDetailPage: React.FC = () => {
                {/* Card Footer Info */}
                <div className="bg-slate-50 p-6 flex items-center justify-between border-t border-slate-100">
                   <div className="flex items-center gap-3">
-                    <Key className="text-slate-400" size={16} />
-                    <code className="text-[10px] font-bold text-slate-500 font-mono tracking-tighter">DID:IDN:{credential.id?.substring(0, 32) || 'N/A'}...</code>
+                    <Key className="text-gray-500" size={16} />
+                    <code className="text-[10px] font-bold text-gray-400 font-mono tracking-tighter">DID:IDN:{credential.id?.substring(0, 32) || 'N/A'}...</code>
                   </div>
                   <Button variant="ghost" size="sm" onClick={handleCopyCredentialId} className="h-8 px-4 rounded-full text-indigo-600 font-bold text-[10px] uppercase tracking-widest">
                     Copy Metadata
@@ -430,11 +430,11 @@ export const CredentialDetailPage: React.FC = () => {
         <div className="lg:col-span-4 space-y-12">
           
           {/* QR Code Presentation */}
-          <Card className="bg-slate-900 text-white rounded-[40px] border-0 overflow-hidden relative group">
+          <Card className="bg-white text-gray-900 rounded-[40px] border-0 overflow-hidden relative group">
              <div className="absolute top-0 right-0 p-4 opacity-5">
                <QrCode size={160} />
              </div>
-             <CardHeader className="p-10 pb-6 border-b border-white/5">
+             <CardHeader className="p-10 pb-6 border-b border-gray-100">
                 <CardTitle className="text-xl font-bold flex items-center gap-3">
                   <QrCode className="text-indigo-400" />
                   Instant Verification
@@ -445,20 +445,20 @@ export const CredentialDetailPage: React.FC = () => {
                   {qrCode && !isGeneratingQR ? (
                     <img src={qrCode} alt="Verification QR" className="w-full h-full grayscale hover:grayscale-0 transition-all" />
                   ) : (
-                    <div className="h-48 flex flex-col items-center justify-center gap-2 text-slate-400">
+                    <div className="h-48 flex flex-col items-center justify-center gap-2 text-gray-500">
                        <Cpu className="animate-spin" />
                        <span className="text-[10px] font-bold">Generating Secure Pattern</span>
                     </div>
                   )}
                 </div>
                 <div className="space-y-4">
-                  <p className="text-xs text-slate-400 font-medium leading-relaxed">
+                  <p className="text-xs text-gray-500 font-medium leading-relaxed">
                     Verifiers can scan this code to perform an instant cryptographic handshake with the registry.
                   </p>
                   <Button 
                     variant="outline" 
                     onClick={handleDownloadQR}
-                    className="w-full h-14 rounded-2xl border-white/10 bg-white/5 text-white hover:bg-white/10 font-bold"
+                    className="w-full h-14 rounded-2xl border-gray-200 bg-gray-50 text-gray-900 hover:bg-gray-100 font-bold"
                   >
                     <Download className="mr-3" /> Save to Device
                   </Button>
@@ -482,7 +482,7 @@ export const CredentialDetailPage: React.FC = () => {
                      )} />
                      <div className="space-y-1">
                        <p className="text-sm font-bold text-slate-900 leading-none">{record.verifierName}</p>
-                       <p className="text-xs text-slate-500 font-medium line-clamp-1">{record.purpose}</p>
+                       <p className="text-xs text-gray-400 font-medium line-clamp-1">{record.purpose}</p>
                        <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest pt-1">
                          {new Date(record.sharedAt).toLocaleDateString()} • {record.status.toUpperCase()}
                        </p>
@@ -490,7 +490,7 @@ export const CredentialDetailPage: React.FC = () => {
                    </div>
                  ))
                ) : (
-                 <div className="text-center py-12 text-slate-300">
+                 <div className="text-center py-12 text-gray-600">
                     <Users size={32} className="mx-auto mb-2 opacity-20" />
                     <p className="text-[10px] font-black uppercase tracking-widest">No disclosure events</p>
                  </div>
@@ -519,14 +519,14 @@ export const CredentialDetailPage: React.FC = () => {
 
       {/* Share Dialog - Premium Selective Disclosure */}
       <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
-        <DialogContent className="max-w-4xl rounded-[40px] border-white/5 bg-slate-950 p-0 overflow-hidden text-white">
+        <DialogContent className="max-w-4xl rounded-[40px] border-gray-100 bg-gray-50 p-0 overflow-hidden text-gray-900">
           <div className="grid grid-cols-1 lg:grid-cols-2">
             
             {/* Control Console */}
-            <div className="p-10 space-y-10 border-r border-white/5">
+            <div className="p-10 space-y-10 border-r border-gray-100">
               <div className="space-y-2">
                 <h2 className="text-3xl font-bold tracking-tight">Selective Disclosure</h2>
-                <p className="text-slate-400 text-sm font-medium">Choose only the attributes you wish to share with the verifier.</p>
+                <p className="text-gray-500 text-sm font-medium">Choose only the attributes you wish to share with the verifier.</p>
               </div>
 
               <div className="space-y-6">
@@ -536,13 +536,13 @@ export const CredentialDetailPage: React.FC = () => {
                        {Object.keys(credential.claims || {}).map(field => (
                          <div key={field} className={cn(
                            "p-5 rounded-3xl border transition-all cursor-pointer group flex items-center justify-between",
-                           selectedFields.includes(field) ? "bg-indigo-600 border-indigo-400 shadow-lg shadow-indigo-600/20" : "bg-white/5 border-white/10 hover:border-white/20"
+                           selectedFields.includes(field) ? "bg-indigo-600 border-indigo-400 shadow-lg shadow-indigo-600/20" : "bg-gray-50 border-gray-200 hover:border-white/20"
                          )} onClick={() => toggleField(field)}>
                            <div className="space-y-1">
-                             <p className={cn("text-[10px] font-black uppercase tracking-widest", selectedFields.includes(field) ? "text-indigo-200" : "text-slate-500")}>
+                             <p className={cn("text-[10px] font-black uppercase tracking-widest", selectedFields.includes(field) ? "text-indigo-200" : "text-gray-400")}>
                                {formatFieldLabel(field)}
                              </p>
-                             <p className="font-bold text-white">{formatFieldValue((credential.claims || {})[field])}</p>
+                             <p className="font-bold text-gray-900">{formatFieldValue((credential.claims || {})[field])}</p>
                            </div>
                            <Checkbox 
                              checked={selectedFields.includes(field)} 
@@ -552,7 +552,7 @@ export const CredentialDetailPage: React.FC = () => {
                        ))}
                      </div>
                      <div className="space-y-4 pt-4">
-                        <Label className="text-xs font-black uppercase tracking-widest text-slate-500">Disclosure Expiry</Label>
+                        <Label className="text-xs font-black uppercase tracking-widest text-gray-400">Disclosure Expiry</Label>
                         <div className="grid grid-cols-3 gap-2">
                           {['1', '7', '30'].map(d => (
                             <button 
@@ -560,7 +560,7 @@ export const CredentialDetailPage: React.FC = () => {
                               onClick={() => setExpiresIn(d)}
                               className={cn(
                                 "h-12 rounded-xl border font-bold text-xs transition-all",
-                                expiresIn === d ? "bg-indigo-600 border-indigo-400 text-white" : "bg-white/5 border-white/10 text-slate-400"
+                                expiresIn === d ? "bg-indigo-600 border-indigo-400 text-gray-900" : "bg-gray-50 border-gray-200 text-gray-500"
                               )}
                             >
                               {d} Days
@@ -576,11 +576,11 @@ export const CredentialDetailPage: React.FC = () => {
                       </div>
                       <div className="text-center space-y-2">
                         <p className="text-xl font-bold">Secure Payload Generated</p>
-                        <p className="text-slate-400 text-sm font-medium">Your ephemeral disclosure link is active.</p>
+                        <p className="text-gray-500 text-sm font-medium">Your ephemeral disclosure link is active.</p>
                       </div>
                       <div className="w-full space-y-4">
-                         <div className="p-4 bg-white/5 rounded-2xl border border-white/10 flex items-center justify-between">
-                            <span className="text-xs font-mono text-slate-400">{generatedShare?.shortCode}</span>
+                         <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200 flex items-center justify-between">
+                            <span className="text-xs font-mono text-gray-500">{generatedShare?.shortCode}</span>
                             <Button variant="ghost" size="sm" onClick={handleCopyCode} className="text-indigo-400 font-bold text-[10px]">COPY CODE</Button>
                          </div>
                          <Button onClick={handleCopyLink} className="w-full h-14 rounded-2xl bg-white text-slate-900 font-bold">Copy Full Access Link</Button>
@@ -591,11 +591,11 @@ export const CredentialDetailPage: React.FC = () => {
 
               {shareStep === 'fields' && (
                 <div className="flex gap-4">
-                  <Button variant="ghost" onClick={handleCloseShareDialog} className="flex-1 h-14 rounded-2xl text-slate-400 hover:text-white hover:bg-white/5 font-bold">Cancel</Button>
+                  <Button variant="ghost" onClick={handleCloseShareDialog} className="flex-1 h-14 rounded-2xl text-gray-500 hover:text-gray-900 hover:bg-gray-50 font-bold">Cancel</Button>
                   <Button 
                     onClick={handleGenerateShare} 
                     disabled={selectedFields.length === 0 || isGenerating}
-                    className="flex-[2] h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold"
+                    className="flex-[2] h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold"
                   >
                     {isGenerating ? "Locking Payload..." : "Generate Disclosure"}
                   </Button>
@@ -612,19 +612,19 @@ export const CredentialDetailPage: React.FC = () => {
                       <img src={generatedShare.qr_data_url} alt="Share QR" className="w-48 h-48 grayscale invert" />
                     ) : (
                       <div className="h-48 w-48 flex items-center justify-center">
-                        <ShieldCheck size={80} className="text-white/20" />
+                        <ShieldCheck size={80} className="text-gray-900/20" />
                       </div>
                     )}
                   </div>
                </div>
                <div className="text-center space-y-4 max-w-[280px]">
                   <h3 className="text-xl font-bold">Privacy Guaranteed</h3>
-                  <p className="text-white/70 text-sm leading-relaxed">
+                  <p className="text-gray-900/70 text-sm leading-relaxed">
                     This presentation uses Zero-Knowledge proofs where possible. Only the selected data is decrypted by the verifier.
                   </p>
                </div>
                {shareStep === 'generated' && (
-                 <Button variant="outline" onClick={handleDownloadShareQR} className="border-white/20 bg-white/10 hover:bg-white/20 text-white font-bold h-12 px-6 rounded-xl">
+                 <Button variant="outline" onClick={handleDownloadShareQR} className="border-white/20 bg-white/10 hover:bg-white/20 text-gray-900 font-bold h-12 px-6 rounded-xl">
                    Download Disclosure QR
                  </Button>
                )}

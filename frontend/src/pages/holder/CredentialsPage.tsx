@@ -89,7 +89,7 @@ export const CredentialsPage: React.FC = () => {
       <div className="flex items-center justify-center py-24 min-h-[60vh]">
         <div className="text-center space-y-4">
           <div className="w-16 h-16 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
-          <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+          <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
             Fetching Secure Assets...
           </p>
         </div>
@@ -110,12 +110,12 @@ export const CredentialsPage: React.FC = () => {
           <h1 className="text-4xl lg:text-5xl font-bold text-slate-900 font-poppins tracking-tight">
             Verified Credentials
           </h1>
-          <p className="text-slate-500 text-lg font-medium max-w-xl">
+          <p className="text-gray-400 text-lg font-medium max-w-xl">
             Access and manage your high-trust digital documents. Your portfolio is secured by device-level encryption.
           </p>
         </div>
         <Button 
-          className="h-16 px-8 rounded-[24px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg shadow-xl shadow-indigo-600/20 transition-all active:scale-95"
+          className="h-16 px-8 rounded-[24px] bg-indigo-600 hover:bg-indigo-700 text-gray-900 font-bold text-lg shadow-xl shadow-indigo-600/20 transition-all active:scale-95"
           onClick={() => navigate('/holder/request-credential')}
         >
           <Plus className="w-6 h-6 mr-3" />
@@ -126,7 +126,7 @@ export const CredentialsPage: React.FC = () => {
       {/* Advanced Filter Bar */}
       <div className="bg-white border border-slate-200 rounded-[32px] p-4 shadow-sm flex flex-col lg:flex-row gap-4 items-center">
         <div className="relative flex-1 w-full">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5" />
           <Input
             placeholder="Search by type or issuer..."
             value={searchTerm}
@@ -190,14 +190,14 @@ export const CredentialsPage: React.FC = () => {
                 {/* Visual Header */}
                 <div className="h-24 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 p-6 flex items-center justify-between relative">
                    <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
-                     <ShieldCheck size={80} className="text-white" />
+                     <ShieldCheck size={80} className="text-gray-900" />
                    </div>
-                   <div className="h-12 w-12 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/10">
+                   <div className="h-12 w-12 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-gray-200">
                      <FileText className="text-indigo-400" size={24} />
                    </div>
                    <Badge className={cn(
                      "font-black text-[10px] tracking-widest px-3 py-1 rounded-full border-0",
-                     credential.status === 'active' ? "bg-emerald-500 text-white" : "bg-rose-500 text-white"
+                     credential.status === 'active' ? "bg-emerald-500 text-gray-900" : "bg-rose-500 text-gray-900"
                    )}>
                      {(credential.status || 'UNKNOWN').toUpperCase()}
                    </Badge>
@@ -208,7 +208,7 @@ export const CredentialsPage: React.FC = () => {
                     <h3 className="text-2xl font-bold text-slate-900 font-poppins leading-tight line-clamp-2">
                       {credential.type}
                     </h3>
-                    <div className="flex items-center gap-2 text-slate-500 font-bold text-sm">
+                    <div className="flex items-center gap-2 text-gray-400 font-bold text-sm">
                       <Building2 className="w-4 h-4" />
                       <span className="truncate">{credential.organization?.name || 'Verified Issuer'}</span>
                     </div>
@@ -216,11 +216,11 @@ export const CredentialsPage: React.FC = () => {
 
                   <div className="grid grid-cols-2 gap-6 pt-6 border-t border-slate-100 mt-auto">
                     <div className="space-y-1">
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Issued On</p>
+                      <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Issued On</p>
                       <p className="text-sm font-bold text-slate-700">{credential.issued_at ? new Date(credential.issued_at).toLocaleDateString() : 'N/A'}</p>
                     </div>
                     <div className="space-y-1">
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Document ID</p>
+                      <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Document ID</p>
                       <p className="text-sm font-mono font-bold text-slate-700">#{credential.credential_id?.substring(0, 8) || 'VAL-000'}</p>
                     </div>
                   </div>
@@ -228,7 +228,7 @@ export const CredentialsPage: React.FC = () => {
                   {/* Actions Area */}
                   <div className="pt-8 space-y-3">
                     <Button 
-                      className="w-full h-14 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 font-bold"
+                      className="w-full h-14 rounded-2xl bg-white text-gray-900 hover:bg-slate-800 font-bold"
                       onClick={() => navigate(`/holder/credentials/${credential.credential_id || credential.id}`)}
                     >
                       <Eye className="w-5 h-5 mr-3" />
@@ -259,15 +259,15 @@ export const CredentialsPage: React.FC = () => {
         </div>
       ) : (
         <div className="py-32 text-center space-y-6 bg-slate-50 rounded-[40px] border-2 border-dashed border-slate-200">
-          <div className="h-20 w-20 rounded-full bg-slate-200 flex items-center justify-center mx-auto text-slate-400">
+          <div className="h-20 w-20 rounded-full bg-slate-200 flex items-center justify-center mx-auto text-gray-500">
             <Verified size={40} />
           </div>
           <div className="space-y-2">
             <h3 className="text-2xl font-bold text-slate-900 font-poppins">No Verified Assets</h3>
-            <p className="text-slate-500 max-w-sm mx-auto font-medium">Your digital portfolio is currently empty. Start by requesting a credential from an accredited institution.</p>
+            <p className="text-gray-400 max-w-sm mx-auto font-medium">Your digital portfolio is currently empty. Start by requesting a credential from an accredited institution.</p>
           </div>
           <Button 
-            className="h-14 px-8 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold"
+            className="h-14 px-8 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-gray-900 font-bold"
             onClick={() => navigate('/holder/request-credential')}
           >
             Request Your First Credential

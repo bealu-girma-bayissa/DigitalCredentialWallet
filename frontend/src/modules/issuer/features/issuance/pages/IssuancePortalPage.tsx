@@ -188,7 +188,7 @@ const IssuanceForm: React.FC<IssuanceFormProps> = ({ onSuccess, onError, isLoadi
             <button
                 type="submit"
                 disabled={isLoading || createIssuance.isPending}
-                className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                className="w-full px-4 py-2 bg-blue-600 text-gray-900 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium"
             >
                 {isLoading || createIssuance.isPending ? 'Issuing...' : 'Issue Credential'}
             </button>

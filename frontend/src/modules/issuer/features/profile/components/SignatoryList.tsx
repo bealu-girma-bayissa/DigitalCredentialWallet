@@ -64,7 +64,7 @@ export function SignatoryList({ signatories, onAdd }: SignatoryListProps) {
           <Button
             size="sm"
             onClick={onAdd}
-            className="bg-violet-600 hover:bg-violet-700 text-white rounded-lg gap-1"
+            className="bg-violet-600 hover:bg-violet-700 text-gray-900 rounded-lg gap-1"
           >
             <Plus className="w-4 h-4" />
             Add
@@ -72,7 +72,7 @@ export function SignatoryList({ signatories, onAdd }: SignatoryListProps) {
         </CardHeader>
         <CardContent className="p-6">
           {signatories.length === 0 ? (
-            <p className="text-center text-slate-500 py-8">No signatories added yet</p>
+            <p className="text-center text-gray-400 py-8">No signatories added yet</p>
           ) : (
             <div className="space-y-3">
               {signatories.map((sig) => (
@@ -176,7 +176,7 @@ export function SignatoryList({ signatories, onAdd }: SignatoryListProps) {
             <Button
               onClick={handleUpdate}
               disabled={updateSignatory.isPending}
-              className="bg-violet-600 hover:bg-violet-700 text-white rounded-lg"
+              className="bg-violet-600 hover:bg-violet-700 text-gray-900 rounded-lg"
             >
               {updateSignatory.isPending ? 'Saving...' : 'Save'}
             </Button>

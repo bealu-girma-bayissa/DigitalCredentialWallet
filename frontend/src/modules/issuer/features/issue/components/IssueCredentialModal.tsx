@@ -181,7 +181,7 @@ export function IssueCredentialModal({ open, onOpenChange }: IssueCredentialModa
                   const past = currentStepIndex > i;
                   return (
                     <div key={s.id} className="flex items-center">
-                      <div className={`h-8 w-8 rounded-lg flex items-center justify-center transition-all ${active ? 'bg-violet-600 text-white shadow-lg' : past ? 'bg-violet-200 text-violet-700' : 'bg-slate-100 text-slate-400'}`}>
+                      <div className={`h-8 w-8 rounded-lg flex items-center justify-center transition-all ${active ? 'bg-violet-600 text-gray-900 shadow-lg' : past ? 'bg-violet-200 text-violet-700' : 'bg-slate-100 text-gray-500'}`}>
                         <Icon size={16} />
                       </div>
                       {i < visibleSteps.length - 1 && <div className={`w-6 h-0.5 ${past ? 'bg-violet-200' : 'bg-slate-200'}`} />}
@@ -240,7 +240,7 @@ export function IssueCredentialModal({ open, onOpenChange }: IssueCredentialModa
                 <h3 className="text-lg font-bold text-slate-800 mb-2">Select Template</h3>
                 <p className="text-sm text-slate-600 mb-3">Choose a credential type</p>
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
                   <Input 
                     placeholder="Search templates..." 
                     value={search} 
@@ -270,7 +270,7 @@ export function IssueCredentialModal({ open, onOpenChange }: IssueCredentialModa
                       <div className="flex justify-between items-start">
                         <div className="flex items-start gap-3 flex-1">
                           <div className={`p-2 rounded-lg ${template?.id === t.id ? 'bg-violet-600' : 'bg-slate-100'}`}>
-                            <FileText size={20} className={template?.id === t.id ? 'text-white' : 'text-slate-600'} />
+                            <FileText size={20} className={template?.id === t.id ? 'text-gray-900' : 'text-slate-600'} />
                           </div>
                           <div className="flex-1">
                             <p className="font-bold text-slate-800">{t.name}</p>
@@ -306,7 +306,7 @@ export function IssueCredentialModal({ open, onOpenChange }: IssueCredentialModa
                 <h3 className="text-lg font-bold text-slate-800 mb-2">Select Request</h3>
                 <p className="text-sm text-slate-600 mb-3">Choose a pending credential request</p>
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
                   <Input 
                     placeholder="Search by holder name or ID..." 
                     value={search} 
@@ -344,7 +344,7 @@ export function IssueCredentialModal({ open, onOpenChange }: IssueCredentialModa
                       <div className="flex justify-between items-start">
                         <div className="flex items-start gap-3 flex-1">
                           <div className={`p-2 rounded-lg ${selectedRequest?.id === r.id ? 'bg-emerald-600' : 'bg-slate-100'}`}>
-                            <User size={20} className={selectedRequest?.id === r.id ? 'text-white' : 'text-slate-600'} />
+                            <User size={20} className={selectedRequest?.id === r.id ? 'text-gray-900' : 'text-slate-600'} />
                           </div>
                           <div className="flex-1">
                             <p className="font-bold text-slate-800">{r.holder_name || 'Unknown Holder'}</p>

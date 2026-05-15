@@ -95,7 +95,7 @@ export function QRCameraTab({ onScanSuccess, onError, isProcessing }: QRCameraTa
       {!isCameraActive ? (
         <div className="border-2 border-dashed border-slate-200 rounded-xl p-10 text-center hover:border-[#009A44] hover:bg-green-50/30 transition-all group">
           <div className="mx-auto w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mb-6 group-hover:bg-green-100 transition-colors">
-            <Camera className="h-10 w-10 text-slate-400 group-hover:text-[#009A44]" />
+            <Camera className="h-10 w-10 text-gray-500 group-hover:text-[#009A44]" />
           </div>
           
           <h3 className="text-xl font-bold text-gray-900 mb-2">Scan with Camera</h3>
@@ -106,7 +106,7 @@ export function QRCameraTab({ onScanSuccess, onError, isProcessing }: QRCameraTa
           <Button
             onClick={handleStart}
             disabled={isProcessing || isInitializing}
-            className="w-full max-w-xs bg-[#009A44] hover:bg-[#007a36] text-white h-12 text-lg shadow-md"
+            className="w-full max-w-xs bg-[#009A44] hover:bg-[#007a36] text-gray-900 h-12 text-lg shadow-md"
           >
             {isInitializing ? 'Starting...' : 'Open Scanner'}
           </Button>
@@ -124,7 +124,7 @@ export function QRCameraTab({ onScanSuccess, onError, isProcessing }: QRCameraTa
             <div id="qr-reader" className="w-full h-full" />
             
             {isInitializing && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-white gap-4 z-10">
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-gray-900 gap-4 z-10">
                 <Loader2 className="h-8 w-8 animate-spin text-[#009A44]" />
                 <p className="text-sm font-medium">Initializing camera...</p>
               </div>

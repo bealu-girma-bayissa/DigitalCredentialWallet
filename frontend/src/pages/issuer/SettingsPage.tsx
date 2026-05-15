@@ -127,7 +127,7 @@ export function IssuerSettingsPage() {
   };
 
   if (settingsLoading) return (
-    <div className="flex items-center justify-center py-32 min-h-[70vh] bg-slate-950">
+    <div className="flex items-center justify-center py-32 min-h-[70vh] bg-gray-50">
       <div className="text-center space-y-6">
         <div className="relative">
           <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
@@ -135,7 +135,7 @@ export function IssuerSettingsPage() {
             <Settings className="w-8 h-8 text-indigo-400 animate-pulse" />
           </div>
         </div>
-        <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+        <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
           Accessing Root Command Center...
         </p>
       </div>
@@ -143,13 +143,13 @@ export function IssuerSettingsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
       
       {/* Command Center Header HUD */}
       <div className="relative group">
         <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
         
-        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+        <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-gray-200 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
           <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
              <Settings size={400} className="text-indigo-400" />
           </div>
@@ -168,10 +168,10 @@ export function IssuerSettingsPage() {
               </div>
 
               <div className="space-y-6">
-                <h1 className="text-5xl lg:text-8xl font-bold text-white tracking-tight leading-[1.1]">
+                <h1 className="text-5xl lg:text-8xl font-bold text-gray-900 tracking-tight leading-[1.1]">
                   Command <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-200 to-purple-400">Center.</span>
                 </h1>
-                <p className="text-slate-400 text-xl lg:text-2xl font-medium leading-relaxed max-w-3xl">
+                <p className="text-gray-500 text-xl lg:text-2xl font-medium leading-relaxed max-w-3xl">
                   Configure your organization's digital authority infrastructure. 
                   Manage branding, security protocols, and API orchestration at the root level.
                 </p>
@@ -179,12 +179,12 @@ export function IssuerSettingsPage() {
 
               <div className="flex items-center gap-10 pt-4">
                  <div className="flex flex-col">
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Authority Node</span>
-                    <span className="text-2xl font-bold text-white tracking-tight">{settings?.profile.name || 'Global Issuer Node'}</span>
+                    <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Authority Node</span>
+                    <span className="text-2xl font-bold text-gray-900 tracking-tight">{settings?.profile.name || 'Global Issuer Node'}</span>
                  </div>
                  <div className="h-12 w-px bg-white/10" />
                  <div className="flex flex-col">
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">System Health</span>
+                    <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">System Health</span>
                     <div className="flex items-center gap-2">
                        <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                        <span className="text-xl font-bold text-emerald-400 tracking-tight uppercase">{settings?.status.issuer_status || 'Operational'}</span>
@@ -199,12 +199,12 @@ export function IssuerSettingsPage() {
                  { label: 'Authorized Since', val: settings?.status.approval_date ? new Date(settings.status.approval_date).toLocaleDateString() : 'N/A', icon: Clock, color: 'indigo' },
                  { label: 'Cloud Synchronized', val: 'PROD-US-1', icon: Cloud, color: 'cyan' },
                ].map((stat, i) => (
-                 <div key={i} className="bg-slate-950/40 p-10 rounded-[48px] border border-white/10 backdrop-blur-3xl shadow-inner min-w-[240px] text-center space-y-4 group/stat relative overflow-hidden">
+                 <div key={i} className="bg-gray-50/40 p-10 rounded-[48px] border border-gray-200 backdrop-blur-3xl shadow-inner min-w-[240px] text-center space-y-4 group/stat relative overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent opacity-0 group-hover/stat:opacity-100 transition-opacity" />
                     <stat.icon className={cn("w-10 h-10 mx-auto mb-2 transition-transform group-hover/stat:scale-110", stat.color === 'indigo' ? 'text-indigo-400' : 'text-cyan-400')} />
                     <div>
-                       <p className="text-2xl font-black text-white tracking-tighter">{stat.val}</p>
-                       <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-1">{stat.label}</p>
+                       <p className="text-2xl font-black text-gray-900 tracking-tighter">{stat.val}</p>
+                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1">{stat.label}</p>
                     </div>
                  </div>
                ))}
@@ -218,7 +218,7 @@ export function IssuerSettingsPage() {
             
             {/* Navigation HUD Sidebar */}
             <div className="xl:col-span-3 space-y-10">
-               <div className="bg-slate-900 border border-white/5 rounded-[56px] p-4 backdrop-blur-3xl shadow-3xl relative overflow-hidden group/nav">
+               <div className="bg-white border border-gray-100 rounded-[56px] p-4 backdrop-blur-3xl shadow-3xl relative overflow-hidden group/nav">
                   <div className="absolute inset-0 bg-gradient-to-b from-indigo-500/5 to-transparent opacity-50" />
                   <div className="relative z-10 space-y-3">
                      {[
@@ -234,12 +234,12 @@ export function IssuerSettingsPage() {
                          className={cn(
                            "w-full flex items-center justify-between p-6 rounded-[32px] transition-all duration-500 group/btn font-bold text-sm border",
                            activeTab === item.id 
-                             ? "bg-indigo-600 border-indigo-500 text-white shadow-3xl shadow-indigo-600/30 scale-[1.02]" 
-                             : "bg-transparent border-transparent text-slate-500 hover:text-white hover:bg-white/5"
+                             ? "bg-indigo-600 border-indigo-500 text-gray-900 shadow-3xl shadow-indigo-600/30 scale-[1.02]" 
+                             : "bg-transparent border-transparent text-gray-400 hover:text-gray-900 hover:bg-gray-50"
                          )}
                        >
                          <div className="flex items-center gap-5">
-                           <item.icon className={cn("w-6 h-6 transition-transform group-hover/btn:scale-110", activeTab === item.id ? "text-white" : cn(
+                           <item.icon className={cn("w-6 h-6 transition-transform group-hover/btn:scale-110", activeTab === item.id ? "text-gray-900" : cn(
                               item.color === 'indigo' && "text-indigo-400",
                               item.color === 'purple' && "text-purple-400",
                               item.color === 'amber' && "text-amber-400",
@@ -255,20 +255,20 @@ export function IssuerSettingsPage() {
                </div>
 
                {/* System Vitality Signal */}
-               <div className="p-10 bg-slate-900 border border-white/5 rounded-[56px] space-y-6 relative overflow-hidden shadow-2xl">
+               <div className="p-10 bg-white border border-gray-100 rounded-[56px] space-y-6 relative overflow-hidden shadow-2xl">
                   <div className="absolute top-0 right-0 p-8 opacity-5">
                      <Monitor size={100} />
                   </div>
                   <div className="flex items-center gap-4">
                      <div className="h-3 w-3 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_12px_rgba(16,185,129,0.5)]" />
-                     <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Ecosystem Link Stable</p>
+                     <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Ecosystem Link Stable</p>
                   </div>
                   <div className="space-y-2">
                      <div className="flex items-center justify-between">
                         <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Trust Pulse</span>
-                        <span className="text-[10px] font-black text-white uppercase tracking-widest">99.9%</span>
+                        <span className="text-[10px] font-black text-gray-900 uppercase tracking-widest">99.9%</span>
                      </div>
-                     <div className="h-1 w-full bg-slate-950 rounded-full overflow-hidden">
+                     <div className="h-1 w-full bg-gray-50 rounded-full overflow-hidden">
                         <div className="h-full w-[99.9%] bg-indigo-500 shadow-[0_0_8px_rgba(79,70,229,0.5)]" />
                      </div>
                   </div>
@@ -277,7 +277,7 @@ export function IssuerSettingsPage() {
 
             {/* Config Workspace HUD */}
             <div className="xl:col-span-9 space-y-16">
-               <Card className="bg-slate-900 border border-white/5 rounded-[64px] overflow-hidden shadow-3xl backdrop-blur-3xl min-h-[750px] relative group/workspace">
+               <Card className="bg-white border border-gray-100 rounded-[64px] overflow-hidden shadow-3xl backdrop-blur-3xl min-h-[750px] relative group/workspace">
                   <div className="absolute top-0 right-0 p-24 opacity-5 pointer-events-none transition-transform group-hover/workspace:scale-110 duration-1000">
                      <Grid size={400} />
                   </div>
@@ -288,13 +288,13 @@ export function IssuerSettingsPage() {
                         {/* Identity Branding Tab */}
                         <TabsContent value="branding" className="mt-0 space-y-16 animate-in fade-in slide-in-from-bottom-12 duration-1000">
                            <div className="space-y-4">
-                              <h2 className="text-4xl font-bold text-white tracking-tight">Identity Branding</h2>
-                              <p className="text-slate-500 font-medium text-xl max-w-2xl">Configure the visual signature and authority seals for your organization's digital issuance output.</p>
+                              <h2 className="text-4xl font-bold text-gray-900 tracking-tight">Identity Branding</h2>
+                              <p className="text-gray-400 font-medium text-xl max-w-2xl">Configure the visual signature and authority seals for your organization's digital issuance output.</p>
                            </div>
 
                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
                               <div className="space-y-4">
-                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Official Institutional Logo (URL)</Label>
+                                 <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Official Institutional Logo (URL)</Label>
                                  <div className="relative group">
                                     <Monitor className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
                                     <Input
@@ -302,13 +302,13 @@ export function IssuerSettingsPage() {
                                       placeholder="https://vault.institution.org/logo.png"
                                       value={brandingForm.logo_url}
                                       onChange={(e) => setBrandingForm({ ...brandingForm, logo_url: e.target.value })}
-                                      className="h-20 pl-16 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
+                                      className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
                                     />
                                  </div>
                               </div>
 
                               <div className="space-y-4">
-                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Seal of Authenticity (URL)</Label>
+                                 <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Seal of Authenticity (URL)</Label>
                                  <div className="relative group">
                                     <ShieldCheck className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
                                     <Input
@@ -316,22 +316,22 @@ export function IssuerSettingsPage() {
                                       placeholder="https://vault.institution.org/seal.png"
                                       value={brandingForm.seal_url}
                                       onChange={(e) => setBrandingForm({ ...brandingForm, seal_url: e.target.value })}
-                                      className="h-20 pl-16 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
+                                      className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
                                     />
                                  </div>
                               </div>
 
                               <div className="lg:col-span-2 space-y-6">
-                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Authority Signature Color</Label>
+                                 <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Authority Signature Color</Label>
                                  <div className="flex flex-col sm:flex-row gap-6">
                                     <div className="relative group">
                                        <input
                                          type="color"
                                          value={brandingForm.brand_color}
                                          onChange={(e) => setBrandingForm({ ...brandingForm, brand_color: e.target.value })}
-                                         className="w-40 h-20 rounded-[28px] cursor-pointer bg-slate-950 border border-white/5 appearance-none overflow-hidden shadow-inner"
+                                         className="w-40 h-20 rounded-[28px] cursor-pointer bg-gray-50 border border-gray-100 appearance-none overflow-hidden shadow-inner"
                                        />
-                                       <div className="absolute inset-0 rounded-[28px] border-4 border-white/5 pointer-events-none group-hover:border-indigo-500/30 transition-all" />
+                                       <div className="absolute inset-0 rounded-[28px] border-4 border-gray-100 pointer-events-none group-hover:border-indigo-500/30 transition-all" />
                                     </div>
                                     <div className="flex-1 relative group">
                                        <Palette className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
@@ -340,18 +340,18 @@ export function IssuerSettingsPage() {
                                          placeholder="#4F46E5"
                                          value={brandingForm.brand_color}
                                          onChange={(e) => setBrandingForm({ ...brandingForm, brand_color: e.target.value })}
-                                         className="h-20 pl-16 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white px-8 font-mono text-xl font-bold shadow-inner uppercase tracking-widest placeholder:text-slate-800"
+                                         className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-mono text-xl font-bold shadow-inner uppercase tracking-widest placeholder:text-slate-800"
                                        />
                                     </div>
                                  </div>
                               </div>
                            </div>
 
-                           <div className="pt-10 border-t border-white/5">
+                           <div className="pt-10 border-t border-gray-100">
                               <Button
                                 onClick={handleUpdateBranding}
                                 disabled={updateBrandingMutation.isPending}
-                                className="h-20 px-16 rounded-[32px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xl shadow-3xl shadow-indigo-600/40 transition-all hover:scale-[1.02] active:scale-95 group/save"
+                                className="h-20 px-16 rounded-[32px] bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold text-xl shadow-3xl shadow-indigo-600/40 transition-all hover:scale-[1.02] active:scale-95 group/save"
                               >
                                 {updateBrandingMutation.isPending ? <RefreshCw className="animate-spin mr-4 w-7 h-7" /> : <Save className="mr-4 w-7 h-7 group-hover/save:scale-110 transition-transform" />}
                                 Apply Branding Architecture
@@ -362,13 +362,13 @@ export function IssuerSettingsPage() {
                         {/* Official Records Tab */}
                         <TabsContent value="contact" className="mt-0 space-y-16 animate-in fade-in slide-in-from-bottom-12 duration-1000">
                            <div className="space-y-4">
-                              <h2 className="text-4xl font-bold text-white tracking-tight">Official Records</h2>
-                              <p className="text-slate-500 font-medium text-xl max-w-2xl">Synchronize the institutional contact and directory records for this authority node.</p>
+                              <h2 className="text-4xl font-bold text-gray-900 tracking-tight">Official Records</h2>
+                              <p className="text-gray-400 font-medium text-xl max-w-2xl">Synchronize the institutional contact and directory records for this authority node.</p>
                            </div>
 
                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
                               <div className="space-y-4">
-                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Administrative Email Endpoint</Label>
+                                 <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Administrative Email Endpoint</Label>
                                  <div className="relative group">
                                     <Mail className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
                                     <Input
@@ -376,24 +376,24 @@ export function IssuerSettingsPage() {
                                       placeholder="authority@institution.org"
                                       value={contactForm.official_email}
                                       onChange={(e) => setContactForm({ ...contactForm, official_email: e.target.value })}
-                                      className="h-20 pl-16 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
+                                      className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
                                     />
                                  </div>
                               </div>
 
                               <div className="space-y-4">
-                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Secure Operations Line</Label>
+                                 <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Secure Operations Line</Label>
                                  <Input
                                    type="tel"
                                    placeholder="+1 (555) 000-0000"
                                    value={contactForm.official_phone}
                                    onChange={(e) => setContactForm({ ...contactForm, official_phone: e.target.value })}
-                                   className="h-20 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
+                                   className="h-20 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
                                  />
                               </div>
 
                               <div className="lg:col-span-2 space-y-4">
-                                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Authority Domain Repository (URL)</Label>
+                                 <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Authority Domain Repository (URL)</Label>
                                  <div className="relative group">
                                     <Globe className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
                                     <Input
@@ -401,17 +401,17 @@ export function IssuerSettingsPage() {
                                       placeholder="https://institution.org"
                                       value={contactForm.website_url}
                                       onChange={(e) => setContactForm({ ...contactForm, website_url: e.target.value })}
-                                      className="h-20 pl-16 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
+                                      className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
                                     />
                                  </div>
                               </div>
                            </div>
 
-                           <div className="pt-10 border-t border-white/5">
+                           <div className="pt-10 border-t border-gray-100">
                               <Button
                                 onClick={handleUpdateContact}
                                 disabled={updateContactMutation.isPending}
-                                className="h-20 px-16 rounded-[32px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xl shadow-3xl shadow-indigo-600/40 transition-all hover:scale-[1.02] active:scale-95 group/save"
+                                className="h-20 px-16 rounded-[32px] bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold text-xl shadow-3xl shadow-indigo-600/40 transition-all hover:scale-[1.02] active:scale-95 group/save"
                               >
                                 {updateContactMutation.isPending ? <RefreshCw className="animate-spin mr-4 w-7 h-7" /> : <Save className="mr-4 w-7 h-7" />}
                                 Authorize Record Synchronization
@@ -422,8 +422,8 @@ export function IssuerSettingsPage() {
                         {/* Alert Protocols Tab */}
                         <TabsContent value="notifications" className="mt-0 space-y-16 animate-in fade-in slide-in-from-bottom-12 duration-1000">
                            <div className="space-y-4">
-                              <h2 className="text-4xl font-bold text-white tracking-tight">Alert Protocols</h2>
-                              <p className="text-slate-500 font-medium text-xl max-w-2xl">Configure high-priority notification hooks for systemic and issuance-level events.</p>
+                              <h2 className="text-4xl font-bold text-gray-900 tracking-tight">Alert Protocols</h2>
+                              <p className="text-gray-400 font-medium text-xl max-w-2xl">Configure high-priority notification hooks for systemic and issuance-level events.</p>
                            </div>
 
                            {notifications && (
@@ -439,13 +439,13 @@ export function IssuerSettingsPage() {
                                ].map((pref) => (
                                  <label 
                                    key={pref.key} 
-                                   className="flex items-center justify-between p-10 rounded-[40px] bg-slate-950/50 border border-white/5 hover:border-indigo-500/30 cursor-pointer group transition-all relative overflow-hidden shadow-inner"
+                                   className="flex items-center justify-between p-10 rounded-[40px] bg-gray-50/50 border border-gray-100 hover:border-indigo-500/30 cursor-pointer group transition-all relative overflow-hidden shadow-inner"
                                  >
                                    <div className="absolute top-0 right-0 p-8 opacity-0 group-hover:opacity-5 transition-opacity">
                                       <pref.icon size={60} />
                                    </div>
                                    <div className="flex items-center gap-6 relative z-10">
-                                      <div className={cn("p-4 bg-white/5 rounded-3xl transition-all group-hover:scale-110 shadow-lg border border-white/5", 
+                                      <div className={cn("p-4 bg-gray-50 rounded-3xl transition-all group-hover:scale-110 shadow-lg border border-gray-100", 
                                          pref.color === 'indigo' && "text-indigo-400 group-hover:bg-indigo-500/10",
                                          pref.color === 'rose' && "text-rose-400 group-hover:bg-rose-500/10",
                                          pref.color === 'cyan' && "text-cyan-400 group-hover:bg-cyan-500/10",
@@ -455,7 +455,7 @@ export function IssuerSettingsPage() {
                                       )}>
                                          <pref.icon className="w-7 h-7" />
                                       </div>
-                                      <span className="text-lg font-bold text-slate-300 group-hover:text-white transition-colors">{pref.label}</span>
+                                      <span className="text-lg font-bold text-gray-600 group-hover:text-gray-900 transition-colors">{pref.label}</span>
                                    </div>
                                    <div className="relative z-10 scale-125">
                                       <input
@@ -479,8 +479,8 @@ export function IssuerSettingsPage() {
                         {/* Root Security Tab */}
                         <TabsContent value="security" className="mt-0 space-y-16 animate-in fade-in slide-in-from-bottom-12 duration-1000">
                            <div className="space-y-4">
-                              <h2 className="text-4xl font-bold text-white tracking-tight">Root Security</h2>
-                              <p className="text-slate-500 font-medium text-xl max-w-2xl">Infrastructure security parameters and forensic audit retention policies for authority nodes.</p>
+                              <h2 className="text-4xl font-bold text-gray-900 tracking-tight">Root Security</h2>
+                              <p className="text-gray-400 font-medium text-xl max-w-2xl">Infrastructure security parameters and forensic audit retention policies for authority nodes.</p>
                            </div>
 
                            {security && (
@@ -490,11 +490,11 @@ export function IssuerSettingsPage() {
                                     <ShieldAlert size={140} />
                                  </div>
                                  <div className="flex gap-10 relative z-10">
-                                   <div className="h-20 w-20 bg-white/10 rounded-[32px] flex items-center justify-center backdrop-blur-xl border border-white/10 shadow-2xl transition-transform hover:rotate-12">
+                                   <div className="h-20 w-20 bg-white/10 rounded-[32px] flex items-center justify-center backdrop-blur-xl border border-gray-200 shadow-2xl transition-transform hover:rotate-12">
                                       <ShieldCheck className="w-10 h-10 text-indigo-400" />
                                    </div>
                                    <div className="flex-1 space-y-4">
-                                     <p className="text-3xl font-bold text-white tracking-tight">Infrastructure Policy Hub</p>
+                                     <p className="text-3xl font-bold text-gray-900 tracking-tight">Infrastructure Policy Hub</p>
                                      <p className="text-lg text-indigo-100/60 leading-relaxed max-w-3xl font-medium">
                                        These parameters govern the systemic traffic thresholds and forensic data longevity. 
                                        Modifications impact real-time issuance capacity and historical audit depth.
@@ -505,7 +505,7 @@ export function IssuerSettingsPage() {
 
                                <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                                   <div className="space-y-4">
-                                     <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Authority Traffic Quota (Req/Hr)</Label>
+                                     <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Authority Traffic Quota (Req/Hr)</Label>
                                      <div className="relative group">
                                         <Cpu className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-6 h-6" />
                                         <Input
@@ -516,13 +516,13 @@ export function IssuerSettingsPage() {
                                               api_rate_limit: parseInt(e.target.value),
                                             })
                                           }
-                                          className="h-20 pl-16 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white text-xl font-bold shadow-inner transition-all"
+                                          className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 text-xl font-bold shadow-inner transition-all"
                                         />
                                      </div>
                                   </div>
 
                                   <div className="space-y-4">
-                                     <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Forensic Data Life (Retention Days)</Label>
+                                     <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Forensic Data Life (Retention Days)</Label>
                                      <div className="relative group">
                                         <Clock className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-6 h-6" />
                                         <Input
@@ -533,7 +533,7 @@ export function IssuerSettingsPage() {
                                               audit_log_retention_days: parseInt(e.target.value),
                                             })
                                           }
-                                          className="h-20 pl-16 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[28px] text-white text-xl font-bold shadow-inner transition-all"
+                                          className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 text-xl font-bold shadow-inner transition-all"
                                         />
                                      </div>
                                   </div>
@@ -545,8 +545,8 @@ export function IssuerSettingsPage() {
                         {/* Access Orchestration Tab */}
                         <TabsContent value="api" className="mt-0 space-y-16 animate-in fade-in slide-in-from-bottom-12 duration-1000">
                            <div className="space-y-4">
-                              <h2 className="text-4xl font-bold text-white tracking-tight">Access Orchestration</h2>
-                              <p className="text-slate-500 font-medium text-xl max-w-2xl">High-trust cryptographic keys for automated issuance and external authority integration.</p>
+                              <h2 className="text-4xl font-bold text-gray-900 tracking-tight">Access Orchestration</h2>
+                              <p className="text-gray-400 font-medium text-xl max-w-2xl">High-trust cryptographic keys for automated issuance and external authority integration.</p>
                            </div>
 
                            {apiCredentials && (
@@ -557,7 +557,7 @@ export function IssuerSettingsPage() {
                                       <Lock className="w-10 h-10 text-rose-400" />
                                    </div>
                                    <div className="flex-1 space-y-3">
-                                     <p className="text-3xl font-bold text-white tracking-tight">Sensitive Access Control</p>
+                                     <p className="text-3xl font-bold text-gray-900 tracking-tight">Sensitive Access Control</p>
                                      <p className="text-lg text-rose-200/60 leading-relaxed max-w-3xl font-medium">
                                        Authority secrets are cryptographically sensitive assets. Rotation will 
                                        permanently invalidate active handshake tokens across all nodes.
@@ -568,7 +568,7 @@ export function IssuerSettingsPage() {
 
                                <div className="space-y-10">
                                  <div className="space-y-4">
-                                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Authority Client Infrastructure ID</Label>
+                                   <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Authority Client Infrastructure ID</Label>
                                    <div className="flex gap-4">
                                      <div className="relative flex-1 group">
                                         <Database className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-indigo-400 transition-colors w-6 h-6" />
@@ -576,22 +576,22 @@ export function IssuerSettingsPage() {
                                           type="text"
                                           value={apiCredentials.client_id}
                                           readOnly
-                                          className="h-20 pl-16 bg-slate-950 border-white/5 rounded-[28px] text-slate-400 px-8 font-mono text-lg font-bold shadow-inner"
+                                          className="h-20 pl-16 bg-gray-50 border-gray-100 rounded-[28px] text-gray-500 px-8 font-mono text-lg font-bold shadow-inner"
                                         />
                                      </div>
                                      <Button
                                        size="icon"
                                        variant="ghost"
                                        onClick={() => copyToClipboard(apiCredentials.client_id)}
-                                       className="h-20 w-20 bg-white/5 border border-white/10 rounded-[28px] hover:bg-white/10 transition-all shadow-3xl"
+                                       className="h-20 w-20 bg-gray-50 border border-gray-200 rounded-[28px] hover:bg-gray-100 transition-all shadow-3xl"
                                      >
-                                       <Copy className="w-7 h-7 text-slate-400" />
+                                       <Copy className="w-7 h-7 text-gray-500" />
                                      </Button>
                                    </div>
                                  </div>
 
                                  <div className="space-y-4">
-                                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Encrypted Client Authority Secret</Label>
+                                   <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Encrypted Client Authority Secret</Label>
                                    <div className="flex gap-4">
                                      <div className="relative flex-1 group">
                                         <Key className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-rose-400 transition-colors w-6 h-6" />
@@ -599,34 +599,34 @@ export function IssuerSettingsPage() {
                                           type={showSecret ? 'text' : 'password'}
                                           value={apiCredentials.client_secret}
                                           readOnly
-                                          className="h-20 pl-16 bg-slate-950 border-white/5 rounded-[28px] text-slate-400 px-8 font-mono text-lg font-bold shadow-inner"
+                                          className="h-20 pl-16 bg-gray-50 border-gray-100 rounded-[28px] text-gray-500 px-8 font-mono text-lg font-bold shadow-inner"
                                         />
                                      </div>
                                      <Button
                                        size="icon"
                                        variant="ghost"
                                        onClick={() => setShowSecret(!showSecret)}
-                                       className="h-20 w-20 bg-white/5 border border-white/10 rounded-[28px] hover:bg-white/10 transition-all shadow-3xl"
+                                       className="h-20 w-20 bg-gray-50 border border-gray-200 rounded-[28px] hover:bg-gray-100 transition-all shadow-3xl"
                                      >
-                                       {showSecret ? <EyeOff className="w-7 h-7 text-slate-400" /> : <Eye className="w-7 h-7 text-slate-400" />}
+                                       {showSecret ? <EyeOff className="w-7 h-7 text-gray-500" /> : <Eye className="w-7 h-7 text-gray-500" />}
                                      </Button>
                                      <Button
                                        size="icon"
                                        variant="ghost"
                                        onClick={() => copyToClipboard(apiCredentials.client_secret)}
-                                       className="h-20 w-20 bg-white/5 border border-white/10 rounded-[28px] hover:bg-white/10 transition-all shadow-3xl"
+                                       className="h-20 w-20 bg-gray-50 border border-gray-200 rounded-[28px] hover:bg-gray-100 transition-all shadow-3xl"
                                      >
-                                       <Copy className="w-7 h-7 text-slate-400" />
+                                       <Copy className="w-7 h-7 text-gray-500" />
                                      </Button>
                                    </div>
                                  </div>
                                </div>
 
-                               <div className="pt-10 border-t border-white/5">
+                               <div className="pt-10 border-t border-gray-100">
                                   <Button
                                     onClick={handleRegenerateCredentials}
                                     disabled={regenerateCredentialsMutation.isPending}
-                                    className="h-20 px-16 rounded-[32px] bg-rose-600 hover:bg-rose-500 text-white font-bold text-xl shadow-3xl shadow-rose-600/40 transition-all hover:scale-[1.02] active:scale-95 group/rotate"
+                                    className="h-20 px-16 rounded-[32px] bg-rose-600 hover:bg-rose-500 text-gray-900 font-bold text-xl shadow-3xl shadow-rose-600/40 transition-all hover:scale-[1.02] active:scale-95 group/rotate"
                                   >
                                     <RefreshCw className={cn("mr-4 w-7 h-7 transition-transform", regenerateCredentialsMutation.isPending && "animate-spin", !regenerateCredentialsMutation.isPending && "group-hover/rotate:rotate-180 duration-500")} />
                                     Rotate Authority Access Credentials
@@ -644,8 +644,8 @@ export function IssuerSettingsPage() {
                  <div className="space-y-10">
                     <div className="flex items-center justify-between px-2">
                        <div className="space-y-1">
-                          <h3 className="text-3xl font-bold text-white tracking-tight">Forensic Activity Ledger</h3>
-                          <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Historical trace of authority node modifications</p>
+                          <h3 className="text-3xl font-bold text-gray-900 tracking-tight">Forensic Activity Ledger</h3>
+                          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Historical trace of authority node modifications</p>
                        </div>
                        <Badge className="bg-indigo-600/10 text-indigo-400 border-indigo-500/20 font-black text-[10px] px-4 py-1 rounded-full uppercase tracking-widest">LIVE TRACE</Badge>
                     </div>
@@ -653,24 +653,24 @@ export function IssuerSettingsPage() {
                        {auditLog.logs.slice(0, 5).map((log) => (
                          <div key={log.id} className="group relative">
                             <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 rounded-[40px] opacity-0 group-hover:opacity-100 blur transition-all duration-500" />
-                            <div className="relative bg-slate-900 border border-white/5 rounded-[40px] p-8 backdrop-blur-3xl transition-all group-hover:translate-x-2 shadow-2xl">
+                            <div className="relative bg-white border border-gray-100 rounded-[40px] p-8 backdrop-blur-3xl transition-all group-hover:translate-x-2 shadow-2xl">
                                <div className="flex flex-col sm:flex-row items-start justify-between gap-8">
                                   <div className="flex items-center gap-6">
-                                     <div className="h-16 w-16 rounded-[24px] bg-white/5 border border-white/5 flex items-center justify-center text-slate-600 group-hover:text-indigo-400 group-hover:bg-indigo-500/10 transition-all shadow-inner">
+                                     <div className="h-16 w-16 rounded-[24px] bg-gray-50 border border-gray-100 flex items-center justify-center text-slate-600 group-hover:text-indigo-400 group-hover:bg-indigo-500/10 transition-all shadow-inner">
                                         <Activity size={28} />
                                      </div>
                                      <div className="space-y-2">
                                         <div className="flex items-center gap-3">
-                                           <p className="text-xl font-bold text-slate-200 group-hover:text-white transition-colors">{log.action}</p>
+                                           <p className="text-xl font-bold text-slate-200 group-hover:text-gray-900 transition-colors">{log.action}</p>
                                            <div className="h-1.5 w-1.5 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(79,70,229,0.5)]" />
                                         </div>
-                                        <p className="text-sm text-slate-500 font-medium leading-relaxed max-w-xl">{log.description}</p>
+                                        <p className="text-sm text-gray-400 font-medium leading-relaxed max-w-xl">{log.description}</p>
                                      </div>
                                   </div>
                                   <div className="flex flex-col items-start sm:items-end gap-2 shrink-0">
-                                     <div className="flex items-center gap-2 px-4 py-1 rounded-full bg-slate-950 border border-white/5">
+                                     <div className="flex items-center gap-2 px-4 py-1 rounded-full bg-gray-50 border border-gray-100">
                                         <Clock className="w-3.5 h-3.5 text-slate-600" />
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</p>
+                                        <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</p>
                                      </div>
                                      <div className="flex items-center gap-2 px-4 py-1 rounded-full bg-indigo-600/10 border border-indigo-500/20">
                                         <Fingerprint className="w-3.5 h-3.5 text-indigo-400" />

@@ -168,18 +168,18 @@ export const UnifiedShareCredentialDialog: React.FC<ShareDialogProps> = ({
         {share.step === 'fields' && currentCredential && (
           <div className="space-y-4">
             <Card className="border-[#2EC4B6]/20">
-              <CardHeader className="bg-gradient-to-r from-[#2EC4B6] to-[#1ABC9C] text-white">
+              <CardHeader className="bg-gradient-to-r from-[#2EC4B6] to-[#1ABC9C] text-gray-900">
                 <div className="flex items-start justify-between">
                   <div>
-                    <CardTitle className="text-white">{currentCredential.type}</CardTitle>
+                    <CardTitle className="text-gray-900">{currentCredential.type}</CardTitle>
                     {currentCredential.organization?.name && (
-                      <p className="text-white/70 text-sm mt-1">{currentCredential.organization.name}</p>
+                      <p className="text-gray-900/70 text-sm mt-1">{currentCredential.organization.name}</p>
                     )}
                     {mode === 'multi' && share.selectedCredentials.length > 1 && (
-                      <p className="text-white/70 text-sm mt-1">+{share.selectedCredentials.length - 1} more</p>
+                      <p className="text-gray-900/70 text-sm mt-1">+{share.selectedCredentials.length - 1} more</p>
                     )}
                   </div>
-                  <CheckCircle2 className="w-6 h-6 text-white" />
+                  <CheckCircle2 className="w-6 h-6 text-gray-900" />
                 </div>
               </CardHeader>
             </Card>

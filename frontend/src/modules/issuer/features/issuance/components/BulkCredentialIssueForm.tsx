@@ -180,7 +180,7 @@ export const BulkCredentialIssueForm: React.FC<BulkCredentialIssueFormProps> = (
             type="button"
             onClick={handleValidate}
             disabled={!csvFile || isLoading || isValidating}
-            className="inline-flex items-center justify-center rounded-md bg-gray-600 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:bg-gray-400"
+            className="inline-flex items-center justify-center rounded-md bg-gray-600 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-700 disabled:bg-gray-400"
           >
             {isValidating ? 'Validating...' : 'Validate CSV'}
           </button>
@@ -224,7 +224,7 @@ export const BulkCredentialIssueForm: React.FC<BulkCredentialIssueFormProps> = (
           <button
             type="submit"
             disabled={isLoading}
-            className="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-gray-400"
+            className="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-blue-700 disabled:bg-gray-400"
           >
             {isLoading ? 'Issuing...' : `Issue ${validationResult.row_count} Credentials`}
           </button>

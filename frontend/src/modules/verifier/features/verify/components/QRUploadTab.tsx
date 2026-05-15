@@ -47,7 +47,7 @@ export function QRUploadTab({ uploadedImage, onImageUpload, onClear, isProcessin
               size="sm"
               onClick={onClear}
               disabled={isProcessing}
-              className="gap-2 border-[#009A44] text-[#009A44] hover:bg-[#009A44] hover:text-white"
+              className="gap-2 border-[#009A44] text-[#009A44] hover:bg-[#009A44] hover:text-gray-900"
             >
               <X className="h-4 w-4" />
               Clear Image
@@ -55,7 +55,7 @@ export function QRUploadTab({ uploadedImage, onImageUpload, onClear, isProcessin
           </div>
         ) : (
           <div className="space-y-4">
-            <Upload className="h-12 w-12 mx-auto text-slate-400" />
+            <Upload className="h-12 w-12 mx-auto text-gray-500" />
             <div>
               <p className="font-semibold text-gray-900">Upload QR Code Image</p>
               <p className="text-sm text-gray-500 mt-1">PNG, JPG, or GIF (max 5MB)</p>
@@ -63,7 +63,7 @@ export function QRUploadTab({ uploadedImage, onImageUpload, onClear, isProcessin
             <Button
               onClick={() => fileInputRef.current?.click()}
               disabled={isProcessing}
-              className="bg-[#009A44] hover:bg-[#007a36] text-white"
+              className="bg-[#009A44] hover:bg-[#007a36] text-gray-900"
             >
               Choose File
             </Button>

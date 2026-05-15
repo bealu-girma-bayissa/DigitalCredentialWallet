@@ -119,7 +119,7 @@ export const SettingsPage: React.FC = () => {
           <h1 className="text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight">
             Vault Settings
           </h1>
-          <p className="text-slate-500 text-lg font-medium max-w-xl">
+          <p className="text-gray-400 text-lg font-medium max-w-xl">
             Configure your digital identity presence and manage your high-security cryptographic assets.
           </p>
         </div>
@@ -129,7 +129,7 @@ export const SettingsPage: React.FC = () => {
         
         {/* Left Sidebar: Identity Spotlight */}
         <div className="lg:col-span-4 space-y-8">
-          <Card className="bg-slate-900 border-0 rounded-[40px] overflow-hidden text-white shadow-2xl relative group">
+          <Card className="bg-white border-0 rounded-[40px] overflow-hidden text-gray-900 shadow-2xl relative group">
              <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
                <Fingerprint size={120} />
              </div>
@@ -139,30 +139,30 @@ export const SettingsPage: React.FC = () => {
                       <div className="h-24 w-24 rounded-3xl bg-indigo-500/20 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
                         <User size={40} />
                       </div>
-                      <div className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-emerald-500 border-4 border-slate-900 flex items-center justify-center text-white">
+                      <div className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-emerald-500 border-4 border-slate-900 flex items-center justify-center text-gray-900">
                         <ShieldCheck size={14} />
                       </div>
                    </div>
                    <div>
                       <h3 className="text-xl font-bold">{profile?.name || 'Identity Holder'}</h3>
-                      <p className="text-slate-400 text-sm font-medium">{profile?.email}</p>
+                      <p className="text-gray-500 text-sm font-medium">{profile?.email}</p>
                    </div>
                 </div>
 
                 <div className="space-y-4 pt-4">
-                   <div className="p-5 bg-white/5 rounded-3xl border border-white/5 flex items-center justify-between">
+                   <div className="p-5 bg-gray-50 rounded-3xl border border-gray-100 flex items-center justify-between">
                       <div className="flex items-center gap-3">
                          <Activity className="text-emerald-400" size={18} />
-                         <span className="text-xs font-bold uppercase tracking-widest text-slate-300">Security Score</span>
+                         <span className="text-xs font-bold uppercase tracking-widest text-gray-600">Security Score</span>
                       </div>
                       <span className="text-lg font-black text-emerald-400">98%</span>
                    </div>
-                   <div className="p-5 bg-white/5 rounded-3xl border border-white/5 flex items-center justify-between">
+                   <div className="p-5 bg-gray-50 rounded-3xl border border-gray-100 flex items-center justify-between">
                       <div className="flex items-center gap-3">
                          <History className="text-indigo-400" size={18} />
-                         <span className="text-xs font-bold uppercase tracking-widest text-slate-300">Last Sync</span>
+                         <span className="text-xs font-bold uppercase tracking-widest text-gray-600">Last Sync</span>
                       </div>
-                      <span className="text-[10px] font-black text-slate-400">2M AGO</span>
+                      <span className="text-[10px] font-black text-gray-500">2M AGO</span>
                    </div>
                 </div>
 
@@ -174,7 +174,7 @@ export const SettingsPage: React.FC = () => {
 
           {/* Security Checklist */}
           <div className="bg-slate-50 border border-slate-100 rounded-[40px] p-8 space-y-6">
-             <h4 className="text-sm font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+             <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">
                 <ShieldCheck className="text-indigo-600" size={16} />
                 Vault Compliance
              </h4>
@@ -212,7 +212,7 @@ export const SettingsPage: React.FC = () => {
                 <TabsTrigger 
                   key={t.val}
                   value={t.val} 
-                  className="rounded-[24px] px-8 h-full data-[state=active]:bg-slate-900 data-[state=active]:text-white font-bold transition-all gap-2"
+                  className="rounded-[24px] px-8 h-full data-[state=active]:bg-white data-[state=active]:text-gray-900 font-bold transition-all gap-2"
                 >
                   <t.icon size={16} />
                   <span className="hidden sm:inline">{t.label}</span>
@@ -227,12 +227,12 @@ export const SettingsPage: React.FC = () => {
               {profile?.national_id_verified && (
                 <div className="p-8 rounded-[40px] bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent border border-emerald-500/20 flex flex-col md:flex-row items-center justify-between gap-8">
                   <div className="flex items-center gap-6">
-                    <div className="h-16 w-16 rounded-3xl bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
+                    <div className="h-16 w-16 rounded-3xl bg-emerald-500 flex items-center justify-center text-gray-900 shadow-lg shadow-emerald-500/20">
                       <ShieldCheck size={32} />
                     </div>
                     <div>
                       <h3 className="text-xl font-bold text-slate-900">National ID Verified</h3>
-                      <p className="text-slate-500 font-medium">Your identity is linked to the eKYC national registry.</p>
+                      <p className="text-gray-400 font-medium">Your identity is linked to the eKYC national registry.</p>
                     </div>
                   </div>
                   <Button variant="outline" className="h-12 px-6 rounded-xl border-emerald-500/30 text-emerald-700 font-bold hover:bg-emerald-500/10">View Certificate</Button>
@@ -242,21 +242,21 @@ export const SettingsPage: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <Card className="bg-white border border-slate-200 rounded-[40px] shadow-sm p-10 space-y-6">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">National ID Number</p>
+                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">National ID Number</p>
                     <p className="text-lg font-bold text-slate-900 font-mono tracking-widest">{profile?.national_id || 'NOT_LINKED'}</p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Phone Registration</p>
+                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Phone Registration</p>
                     <p className="text-lg font-bold text-slate-900">{profile?.phone_number || 'N/A'}</p>
                   </div>
                 </Card>
                 <Card className="bg-white border border-slate-200 rounded-[40px] shadow-sm p-10 space-y-6">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Wallet Architecture</p>
+                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Wallet Architecture</p>
                     <p className="text-lg font-bold text-slate-900">Decentralized E2E</p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Device Binding</p>
+                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Device Binding</p>
                     <div className="flex items-center gap-2 text-indigo-600 font-bold">
                       <Smartphone size={16} />
                       <span>{profile?.wallet?.device_id?.substring(0, 8) || 'BOUND'}</span>
@@ -279,19 +279,19 @@ export const SettingsPage: React.FC = () => {
                 <CardContent className="p-10 space-y-8">
                   <div className="space-y-4">
                     <div className="relative group">
-                       <div className="p-6 bg-slate-900 rounded-3xl text-white font-mono text-sm break-all leading-relaxed">
+                       <div className="p-6 bg-white rounded-3xl text-gray-900 font-mono text-sm break-all leading-relaxed">
                           {showFullDID ? profile?.did : `${profile?.did?.substring(0, 64)}...`}
                        </div>
                        <div className="absolute top-4 right-4 flex gap-2">
-                          <Button size="icon" variant="ghost" onClick={() => setShowFullDID(!showFullDID)} className="h-10 w-10 text-slate-400 hover:text-white">
+                          <Button size="icon" variant="ghost" onClick={() => setShowFullDID(!showFullDID)} className="h-10 w-10 text-gray-500 hover:text-gray-900">
                              {showFullDID ? <EyeOff size={18} /> : <Eye size={18} />}
                           </Button>
-                          <Button size="icon" variant="ghost" onClick={() => handleCopyToClipboard(profile?.did || '', 'DID')} className="h-10 w-10 text-slate-400 hover:text-white">
+                          <Button size="icon" variant="ghost" onClick={() => handleCopyToClipboard(profile?.did || '', 'DID')} className="h-10 w-10 text-gray-500 hover:text-gray-900">
                              <Copy size={18} />
                           </Button>
                        </div>
                     </div>
-                    <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                    <p className="text-xs text-gray-400 font-medium leading-relaxed">
                       This is your cryptographically unique identity string. It is the root of all your verified credentials and cannot be modified.
                     </p>
                   </div>
@@ -310,7 +310,7 @@ export const SettingsPage: React.FC = () => {
                    <div key={opt.id} className="p-8 bg-white border border-slate-200 rounded-[40px] flex items-center justify-between gap-8 group hover:border-indigo-200 transition-all">
                       <div className="space-y-1">
                         <h4 className="text-xl font-bold text-slate-900">{opt.label}</h4>
-                        <p className="text-slate-500 font-medium">{opt.desc}</p>
+                        <p className="text-gray-400 font-medium">{opt.desc}</p>
                       </div>
                       <Switch 
                         checked={(notificationForm as any)[opt.id]} 
@@ -318,7 +318,7 @@ export const SettingsPage: React.FC = () => {
                       />
                    </div>
                  ))}
-                 <Button onClick={handleNotificationsSave} className="w-full h-16 rounded-[24px] bg-slate-900 text-white font-bold text-lg shadow-xl hover:bg-slate-800 transition-all">
+                 <Button onClick={handleNotificationsSave} className="w-full h-16 rounded-[24px] bg-white text-gray-900 font-bold text-lg shadow-xl hover:bg-slate-800 transition-all">
                     Update Alerts System
                  </Button>
               </div>
@@ -336,7 +336,7 @@ export const SettingsPage: React.FC = () => {
                            onClick={() => setPrivacyForm(p => ({ ...p, privacyLevel: lvl as any }))}
                            className={cn(
                              "p-6 rounded-[28px] border-2 cursor-pointer transition-all space-y-2",
-                             privacyForm.privacyLevel === lvl ? "bg-indigo-600 border-indigo-400 text-white" : "bg-slate-50 border-transparent text-slate-500 hover:border-slate-200"
+                             privacyForm.privacyLevel === lvl ? "bg-indigo-600 border-indigo-400 text-gray-900" : "bg-slate-50 border-transparent text-gray-400 hover:border-slate-200"
                            )}
                          >
                             <p className="font-black text-[10px] uppercase tracking-widest">{lvl}</p>
@@ -346,10 +346,10 @@ export const SettingsPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="p-8 bg-slate-900 rounded-[32px] text-white flex items-center justify-between gap-8">
+                  <div className="p-8 bg-white rounded-[32px] text-gray-900 flex items-center justify-between gap-8">
                      <div className="space-y-1">
                         <h4 className="text-lg font-bold">Auto-Handshake Protocol</h4>
-                        <p className="text-slate-400 text-sm">Automatically respond to verification requests from high-trust institutions.</p>
+                        <p className="text-gray-500 text-sm">Automatically respond to verification requests from high-trust institutions.</p>
                      </div>
                      <Switch 
                        checked={privacyForm.autoShareEnabled} 
@@ -357,7 +357,7 @@ export const SettingsPage: React.FC = () => {
                      />
                   </div>
 
-                  <Button onClick={handlePrivacySave} className="w-full h-16 rounded-[24px] bg-slate-900 text-white font-bold text-lg shadow-xl hover:bg-slate-800 transition-all">
+                  <Button onClick={handlePrivacySave} className="w-full h-16 rounded-[24px] bg-white text-gray-900 font-bold text-lg shadow-xl hover:bg-slate-800 transition-all">
                     Save Privacy Configuration
                  </Button>
                </Card>
@@ -371,7 +371,7 @@ export const SettingsPage: React.FC = () => {
                        <Download className="text-indigo-600" />
                        Vault Export
                      </h4>
-                     <p className="text-slate-500 text-sm leading-relaxed">Download a cryptographically sealed package containing all your credentials and identity metadata.</p>
+                     <p className="text-gray-400 text-sm leading-relaxed">Download a cryptographically sealed package containing all your credentials and identity metadata.</p>
                      <Button variant="outline" className="h-14 w-full rounded-2xl font-bold border-slate-200">Seal & Download</Button>
                   </Card>
                   <Card className="bg-rose-500/5 border border-rose-500/10 rounded-[40px] p-10 space-y-6">
@@ -380,7 +380,7 @@ export const SettingsPage: React.FC = () => {
                        Purge Identity
                      </h4>
                      <p className="text-rose-900/60 text-sm leading-relaxed">Irreversibly delete all cryptographic keys and credentials from this device. Cannot be undone.</p>
-                     <Button className="h-14 w-full rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold">Initiate Purge</Button>
+                     <Button className="h-14 w-full rounded-2xl bg-rose-600 hover:bg-rose-700 text-gray-900 font-bold">Initiate Purge</Button>
                   </Card>
                </div>
             </TabsContent>

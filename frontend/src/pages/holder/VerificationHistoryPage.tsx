@@ -188,9 +188,9 @@ export const VerificationHistoryPage: React.FC = () => {
           ) : (
             <Card className="border-2 border-dashed border-slate-300 bg-white">
               <CardContent className="py-16 text-center">
-                <Clock className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                <p className="text-slate-500 font-medium">No pending requests</p>
-                <p className="text-sm text-slate-400 mt-1">All credential requests have been processed</p>
+                <Clock className="w-12 h-12 text-gray-600 mx-auto mb-3" />
+                <p className="text-gray-400 font-medium">No pending requests</p>
+                <p className="text-sm text-gray-500 mt-1">All credential requests have been processed</p>
               </CardContent>
             </Card>
           )}
@@ -223,12 +223,12 @@ export const VerificationHistoryPage: React.FC = () => {
                               Purpose: <span className="font-medium">{request.purpose}</span>
                             </p>
                           )}
-                          <p className="text-xs text-slate-500 mt-2">
+                          <p className="text-xs text-gray-400 mt-2">
                             Approved on {new Date(request.updated_at || request.created_at).toLocaleDateString()}
                           </p>
                         </div>
                       </div>
-                      <Lock className="w-5 h-5 text-slate-400 flex-shrink-0" />
+                      <Lock className="w-5 h-5 text-gray-500 flex-shrink-0" />
                     </div>
                   </CardContent>
                 </Card>
@@ -237,9 +237,9 @@ export const VerificationHistoryPage: React.FC = () => {
           ) : (
             <Card className="border-2 border-dashed border-slate-300">
               <CardContent className="py-16 text-center">
-                <CheckCircle className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                <p className="text-slate-500 font-medium">No approved requests</p>
-                <p className="text-sm text-slate-400 mt-1">Approved credential requests will appear here</p>
+                <CheckCircle className="w-12 h-12 text-gray-600 mx-auto mb-3" />
+                <p className="text-gray-400 font-medium">No approved requests</p>
+                <p className="text-sm text-gray-500 mt-1">Approved credential requests will appear here</p>
               </CardContent>
             </Card>
           )}
@@ -293,12 +293,12 @@ export const VerificationHistoryPage: React.FC = () => {
                                 Purpose: <span className="font-medium">{entry.purpose}</span>
                               </p>
                             )}
-                            <p className="text-xs text-slate-500 mt-2">
+                            <p className="text-xs text-gray-400 mt-2">
                               {entry.verifiedAt ? `${new Date(entry.verifiedAt).toLocaleDateString()} at ${new Date(entry.verifiedAt).toLocaleTimeString()}` : 'N/A'}
                             </p>
                           </div>
                         </div>
-                        <Lock className="w-5 h-5 text-slate-400 flex-shrink-0" />
+                        <Lock className="w-5 h-5 text-gray-500 flex-shrink-0" />
                       </div>
                     </CardContent>
                   </Card>
@@ -308,9 +308,9 @@ export const VerificationHistoryPage: React.FC = () => {
           ) : (
             <Card className="border-2 border-dashed border-slate-300">
               <CardContent className="py-16 text-center">
-                <Eye className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                <p className="text-slate-500 font-medium">No verification history</p>
-                <p className="text-sm text-slate-400 mt-1">Your verification history will appear here</p>
+                <Eye className="w-12 h-12 text-gray-600 mx-auto mb-3" />
+                <p className="text-gray-400 font-medium">No verification history</p>
+                <p className="text-sm text-gray-500 mt-1">Your verification history will appear here</p>
               </CardContent>
             </Card>
           )}

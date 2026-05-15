@@ -31,7 +31,7 @@ export function ProfileCard({ profile, onEdit }: ProfileCardProps) {
       </CardHeader>
       <CardContent className="p-6 space-y-4">
         <div>
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
             Organization
           </p>
           <p className="text-sm font-semibold text-slate-800">
@@ -40,7 +40,7 @@ export function ProfileCard({ profile, onEdit }: ProfileCardProps) {
         </div>
 
         <div className="pt-3 border-t border-slate-200">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
             Verifier Type
           </p>
           <Badge className="bg-violet-100 text-violet-700 border-0 capitalize">
@@ -49,24 +49,24 @@ export function ProfileCard({ profile, onEdit }: ProfileCardProps) {
         </div>
 
         <div className="pt-3 border-t border-slate-200">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
             Purpose
           </p>
           <p className="text-sm text-slate-700">{profile.purpose}</p>
         </div>
 
         <div className="pt-3 border-t border-slate-200">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
             Contact Information
           </p>
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm text-slate-700">
-              <Mail className="w-4 h-4 text-slate-400" />
+              <Mail className="w-4 h-4 text-gray-500" />
               {profile.contact_email}
             </div>
             {profile.contact_phone && (
               <div className="flex items-center gap-2 text-sm text-slate-700">
-                <Phone className="w-4 h-4 text-slate-400" />
+                <Phone className="w-4 h-4 text-gray-500" />
                 {profile.contact_phone}
               </div>
             )}
@@ -74,7 +74,7 @@ export function ProfileCard({ profile, onEdit }: ProfileCardProps) {
         </div>
 
         <div className="pt-3 border-t border-slate-200">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
             Status
           </p>
           <div className="flex items-center gap-2">
@@ -86,7 +86,7 @@ export function ProfileCard({ profile, onEdit }: ProfileCardProps) {
         </div>
 
         <div className="pt-3 border-t border-slate-200">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
             Total Verifications
           </p>
           <p className="text-2xl font-bold text-slate-800">

@@ -112,7 +112,7 @@ export function VerifierAnalyticsPage() {
                   </div>
                   <p className="text-sm text-slate-600 mb-1">Success Rate</p>
                   <p className="text-3xl font-bold text-slate-800">{summary.totalVerifications}</p>
-                  <p className="text-xs text-slate-500 mt-1">total verifications</p>
+                  <p className="text-xs text-gray-400 mt-1">total verifications</p>
                 </CardContent>
               </Card>
 
@@ -172,7 +172,7 @@ export function VerifierAnalyticsPage() {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-center text-slate-500 py-4">No data available</p>
+                    <p className="text-center text-gray-400 py-4">No data available</p>
                   )}
                 </CardContent>
               </Card>
@@ -192,14 +192,14 @@ export function VerifierAnalyticsPage() {
                         <div key={verifier.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
                           <div>
                             <p className="font-medium text-slate-800">{verifier.name}</p>
-                            <p className="text-sm text-slate-500">{verifier.verifications} verifications</p>
+                            <p className="text-sm text-gray-400">{verifier.verifications} verifications</p>
                           </div>
                           <Badge className="bg-emerald-100 text-emerald-700">{verifier.successRate}%</Badge>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-center text-slate-500 py-4">No data available</p>
+                    <p className="text-center text-gray-400 py-4">No data available</p>
                   )}
                 </CardContent>
               </Card>
@@ -240,7 +240,7 @@ export function VerifierAnalyticsPage() {
                     </table>
                   </div>
                 ) : (
-                  <p className="text-center text-slate-500 py-4">No trend data available for the selected period</p>
+                  <p className="text-center text-gray-400 py-4">No trend data available for the selected period</p>
                 )}
               </CardContent>
             </Card>

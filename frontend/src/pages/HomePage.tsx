@@ -119,7 +119,7 @@ export default function HomePage() {
               
               <div className="relative z-10">
                 <div className="h-14 xs:h-16 sm:h-18 w-14 xs:w-16 sm:w-18 rounded-xl xs:rounded-2xl bg-gradient-to-br from-[#02B3E4]/10 to-[#0050FF]/5 flex items-center justify-center mb-5 xs:mb-6 sm:mb-7 group-hover:from-[#02B3E4] group-hover:to-[#0050FF] transition-all duration-500 shadow-lg group-hover:shadow-xl group-hover:shadow-[#02B3E4]/30 group-hover:scale-110 transform">
-                  <User className="h-7 xs:h-8 sm:h-9 w-7 xs:w-8 sm:w-9 text-[#02B3E4] group-hover:text-white transition-colors duration-500" />
+                  <User className="h-7 xs:h-8 sm:h-9 w-7 xs:w-8 sm:w-9 text-[#02B3E4] group-hover:text-gray-900 transition-colors duration-500" />
                 </div>
                 <h3 className="text-xl xs:text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3 xs:mb-4 font-poppins">For Citizens</h3>
                 <p className="text-gray-600 mb-6 xs:mb-7 sm:mb-9 flex-grow text-sm xs:text-base sm:text-lg leading-relaxed font-roboto">
@@ -128,7 +128,7 @@ export default function HomePage() {
                 </p>
                 <Button 
                   onClick={openHolderRegistration} 
-                  className="w-full bg-gradient-to-r from-[#02B3E4] to-[#0050FF] hover:from-[#0050FF] hover:to-[#0038B3] text-white font-bold py-4 xs:py-4.5 sm:py-5 rounded-xl xs:rounded-2xl flex items-center justify-center gap-2.5 text-sm xs:text-base sm:text-lg transition-all font-poppins shadow-lg shadow-[#02B3E4]/30 hover:shadow-xl hover:shadow-[#02B3E4]/40 hover:scale-105 transform"
+                  className="w-full bg-gradient-to-r from-[#02B3E4] to-[#0050FF] hover:from-[#0050FF] hover:to-[#0038B3] text-gray-900 font-bold py-4 xs:py-4.5 sm:py-5 rounded-xl xs:rounded-2xl flex items-center justify-center gap-2.5 text-sm xs:text-base sm:text-lg transition-all font-poppins shadow-lg shadow-[#02B3E4]/30 hover:shadow-xl hover:shadow-[#02B3E4]/40 hover:scale-105 transform"
                 >
                   Create Digital Wallet <ArrowRight className="w-4.5 h-4.5 xs:w-5 xs:h-5 sm:w-6 sm:h-6" />
                 </Button>
@@ -142,7 +142,7 @@ export default function HomePage() {
               
               <div className="relative z-10">
                 <div className="h-14 xs:h-16 sm:h-18 w-14 xs:w-16 sm:w-18 rounded-xl xs:rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center mb-5 xs:mb-6 sm:mb-7 group-hover:from-blue-500 group-hover:to-blue-600 transition-all duration-500 shadow-lg group-hover:shadow-xl group-hover:shadow-blue-500/30 group-hover:scale-110 transform">
-                  <Building2 className="h-7 xs:h-8 sm:h-9 w-7 xs:w-8 sm:w-9 text-blue-600 group-hover:text-white transition-colors duration-500" />
+                  <Building2 className="h-7 xs:h-8 sm:h-9 w-7 xs:w-8 sm:w-9 text-blue-600 group-hover:text-gray-900 transition-colors duration-500" />
                 </div>
                 <h3 className="text-xl xs:text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3 xs:mb-4 font-poppins">For Institutions</h3>
                 <p className="text-gray-600 mb-6 xs:mb-7 sm:mb-9 flex-grow text-sm xs:text-base sm:text-lg leading-relaxed font-roboto">
@@ -166,7 +166,7 @@ export default function HomePage() {
               
               <div className="relative z-10">
                 <div className="h-14 xs:h-16 sm:h-18 w-14 xs:w-16 sm:w-18 rounded-xl xs:rounded-2xl bg-gradient-to-br from-purple-100 to-purple-50 flex items-center justify-center mb-5 xs:mb-6 sm:mb-7 group-hover:from-purple-500 group-hover:to-purple-600 transition-all duration-500 shadow-lg group-hover:shadow-xl group-hover:shadow-purple-500/30 group-hover:scale-110 transform">
-                  <Landmark className="h-7 xs:h-8 sm:h-9 w-7 xs:w-8 sm:w-9 text-purple-600 group-hover:text-white transition-colors duration-500" />
+                  <Landmark className="h-7 xs:h-8 sm:h-9 w-7 xs:w-8 sm:w-9 text-purple-600 group-hover:text-gray-900 transition-colors duration-500" />
                 </div>
                 <h3 className="text-xl xs:text-2xl sm:text-3xl font-extrabold text-gray-900 mb-3 xs:mb-4 font-poppins">For Verifiers</h3>
                 <p className="text-gray-600 mb-6 xs:mb-7 sm:mb-9 flex-grow text-sm xs:text-base sm:text-lg leading-relaxed font-roboto">
@@ -215,7 +215,7 @@ export default function HomePage() {
             </div>
             <Button
               onClick={() => navigate('/verify')}
-              className="w-full sm:w-auto bg-gradient-to-r from-[#02B3E4] to-[#0050FF] hover:from-[#0050FF] hover:to-[#0038B3] active:from-[#0038B3] active:to-[#002B90] text-white font-semibold px-4 xs:px-5 sm:px-8 py-3 xs:py-3.5 sm:py-6 rounded-xl flex items-center justify-center sm:justify-start gap-1.5 xs:gap-2 text-xs xs:text-sm sm:text-base flex-shrink-0 order-1 sm:order-2 transition-all duration-200 font-poppins"
+              className="w-full sm:w-auto bg-gradient-to-r from-[#02B3E4] to-[#0050FF] hover:from-[#0050FF] hover:to-[#0038B3] active:from-[#0038B3] active:to-[#002B90] text-gray-900 font-semibold px-4 xs:px-5 sm:px-8 py-3 xs:py-3.5 sm:py-6 rounded-xl flex items-center justify-center sm:justify-start gap-1.5 xs:gap-2 text-xs xs:text-sm sm:text-base flex-shrink-0 order-1 sm:order-2 transition-all duration-200 font-poppins"
             >
               <span>Verify</span>
               <ArrowRight className="w-3.5 h-3.5 xs:w-4 xs:h-4 sm:w-5 sm:h-5" />

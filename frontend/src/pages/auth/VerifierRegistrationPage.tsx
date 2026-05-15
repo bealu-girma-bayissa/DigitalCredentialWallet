@@ -183,7 +183,7 @@ export const VerifierRegistrationPage: React.FC = () => {
               className="flex items-center gap-3 group cursor-pointer"
             >
               <div className="h-10 w-10 bg-[#0056D2] rounded-xl flex items-center justify-center shadow-md">
-                <ShieldCheck className="w-5 h-5 text-white" />
+                <ShieldCheck className="w-5 h-5 text-gray-900" />
               </div>
               <div className="text-left">
                 <h1 className="text-lg font-bold text-[#333333] leading-none">National Digital Wallet</h1>
@@ -268,9 +268,9 @@ export const VerifierRegistrationPage: React.FC = () => {
                           w-10 h-10 lg:w-12 lg:h-12 rounded-full flex items-center justify-center 
                           font-bold text-sm lg:text-base transition-all duration-300
                           ${isCompleted 
-                            ? 'bg-[#0056D2] text-white shadow-md' 
+                            ? 'bg-[#0056D2] text-gray-900 shadow-md' 
                             : isCurrent 
-                              ? 'bg-[#0056D2] text-white shadow-lg scale-110' 
+                              ? 'bg-[#0056D2] text-gray-900 shadow-lg scale-110' 
                               : 'bg-gray-200 text-[#999999]'
                           }
                         `}
@@ -320,10 +320,10 @@ export const VerifierRegistrationPage: React.FC = () => {
                   </span>
                 </div>
                 <div>
-                  <CardTitle className="text-2xl font-bold text-white font-poppins">
+                  <CardTitle className="text-2xl font-bold text-gray-900 font-poppins">
                     {steps[Math.min(state.step - 1, steps.length - 1)].title}
                   </CardTitle>
-                  <p className="text-white/80 text-sm mt-1 font-roboto">
+                  <p className="text-gray-900/80 text-sm mt-1 font-roboto">
                     {steps[Math.min(state.step - 1, steps.length - 1)].description}
                   </p>
                 </div>
@@ -413,7 +413,7 @@ export const VerifierRegistrationPage: React.FC = () => {
               <Button
                 onClick={handleContinue}
                 disabled={state.isLoading}
-                className="bg-[#0056D2] hover:bg-[#0044A8] text-white font-semibold px-8 py-6 text-lg shadow-md hover:shadow-lg transition-all duration-300"
+                className="bg-[#0056D2] hover:bg-[#0044A8] text-gray-900 font-semibold px-8 py-6 text-lg shadow-md hover:shadow-lg transition-all duration-300"
               >
                 {state.isLoading ? (
                   <span className="flex items-center gap-2">
@@ -433,7 +433,7 @@ export const VerifierRegistrationPage: React.FC = () => {
               <Button
                 onClick={handleContinue}
                 disabled={state.isLoading}
-                className="bg-[#0056D2] hover:bg-[#0044A8] text-white font-semibold px-8 py-6 text-lg shadow-md hover:shadow-lg transition-all duration-300"
+                className="bg-[#0056D2] hover:bg-[#0044A8] text-gray-900 font-semibold px-8 py-6 text-lg shadow-md hover:shadow-lg transition-all duration-300"
               >
                 {state.isLoading ? (
                   <span className="flex items-center gap-2">

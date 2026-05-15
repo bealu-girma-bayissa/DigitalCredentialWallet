@@ -92,13 +92,13 @@ export function IssuerCredentialsPage() {
     const configs: Record<string, { icon: any; color: string; bg: string; border: string }> = {
       active: { icon: CheckCircle, color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
       revoked: { icon: XCircle, color: 'text-rose-400', bg: 'bg-rose-500/10', border: 'border-rose-500/20' },
-      expired: { icon: Clock, color: 'text-slate-400', bg: 'bg-slate-500/10', border: 'border-slate-500/20' },
+      expired: { icon: Clock, color: 'text-gray-500', bg: 'bg-slate-500/10', border: 'border-slate-500/20' },
     };
     return configs[status] || configs.expired;
   };
 
   if (isLoading) return (
-    <div className="flex items-center justify-center py-32 min-h-[70vh] bg-slate-950">
+    <div className="flex items-center justify-center py-32 min-h-[70vh] bg-gray-50">
       <div className="text-center space-y-6">
         <div className="relative">
           <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
@@ -106,7 +106,7 @@ export function IssuerCredentialsPage() {
             <Globe className="w-8 h-8 text-indigo-400 animate-pulse" />
           </div>
         </div>
-        <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+        <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
           Synchronizing Global Asset Ledger...
         </p>
       </div>
@@ -114,13 +114,13 @@ export function IssuerCredentialsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
       
       {/* Asset Registry Header HUD */}
       <div className="relative group">
         <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
         
-        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+        <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-gray-200 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
           <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
              <Box size={400} className="text-indigo-400" />
           </div>
@@ -140,10 +140,10 @@ export function IssuerCredentialsPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <h1 className="text-5xl lg:text-8xl font-bold text-white tracking-tight leading-[1.1]">
+                  <h1 className="text-5xl lg:text-8xl font-bold text-gray-900 tracking-tight leading-[1.1]">
                     Asset <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-200 to-purple-400">Registry.</span>
                   </h1>
-                  <p className="text-slate-400 text-xl lg:text-2xl font-medium leading-relaxed max-w-2xl">
+                  <p className="text-gray-500 text-xl lg:text-2xl font-medium leading-relaxed max-w-2xl">
                     Unified authority ledger for all issued digital credentials. 
                     Monitor asset lifecycle, perform forensic revocation, and orchestrate ecosystem trust.
                   </p>
@@ -167,15 +167,15 @@ export function IssuerCredentialsPage() {
                   { label: 'Trust Velocity', val: '+14%', icon: TrendingUp, color: 'indigo' },
                   { label: 'Total Volume', val: stats.total, icon: Layers, color: 'cyan' },
                 ].map((stat, i) => (
-                  <div key={i} className="bg-slate-950/40 p-10 rounded-[48px] border border-white/5 backdrop-blur-3xl shadow-inner min-w-[240px] space-y-4 group/stat">
+                  <div key={i} className="bg-gray-50/40 p-10 rounded-[48px] border border-gray-100 backdrop-blur-3xl shadow-inner min-w-[240px] space-y-4 group/stat">
                     <stat.icon className={cn("w-10 h-10 mb-2 transition-transform group-hover/stat:scale-110", 
                       stat.color === 'emerald' ? 'text-emerald-400' : 
                       stat.color === 'rose' ? 'text-rose-400' : 
                       stat.color === 'indigo' ? 'text-indigo-400' : 'text-cyan-400'
                     )} />
                     <div>
-                       <p className="text-4xl font-black text-white tracking-tighter">{stat.val}</p>
-                       <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-1">{stat.label}</p>
+                       <p className="text-4xl font-black text-gray-900 tracking-tighter">{stat.val}</p>
+                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1">{stat.label}</p>
                     </div>
                   </div>
                 ))}
@@ -188,14 +188,14 @@ export function IssuerCredentialsPage() {
       <div className="max-w-[1500px] mx-auto px-10 lg:px-16 space-y-12">
         
         {/* Registry Search HUD */}
-        <div className="flex flex-col xl:flex-row items-center justify-between gap-8 bg-slate-900 border border-white/5 p-8 rounded-[48px] shadow-3xl backdrop-blur-3xl">
+        <div className="flex flex-col xl:flex-row items-center justify-between gap-8 bg-white border border-gray-100 p-8 rounded-[48px] shadow-3xl backdrop-blur-3xl">
            <div className="relative flex-1 w-full max-w-2xl group">
-              <Search className="absolute left-8 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-6 h-6" />
+              <Search className="absolute left-8 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-6 h-6" />
               <Input 
                 placeholder="Search ledger by holder DID, asset ID, or type..." 
                 value={search} 
                 onChange={(e) => setSearch(e.target.value)} 
-                className="pl-20 h-20 bg-slate-950 border-white/5 focus:border-indigo-500/40 rounded-[32px] text-lg font-bold text-white transition-all shadow-inner placeholder:text-slate-700" 
+                className="pl-20 h-20 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[32px] text-lg font-bold text-gray-900 transition-all shadow-inner placeholder:text-slate-700" 
               />
            </div>
            <div className="flex flex-wrap items-center gap-3">
@@ -206,8 +206,8 @@ export function IssuerCredentialsPage() {
                   className={cn(
                     "h-16 px-10 rounded-[24px] font-bold text-sm transition-all capitalize border",
                     filter === s 
-                      ? "bg-indigo-600 border-indigo-500 text-white shadow-xl shadow-indigo-600/20" 
-                      : "bg-slate-950 border-white/5 text-slate-500 hover:text-white hover:bg-white/5"
+                      ? "bg-indigo-600 border-indigo-500 text-gray-900 shadow-xl shadow-indigo-600/20" 
+                      : "bg-gray-50 border-gray-100 text-gray-400 hover:text-gray-900 hover:bg-gray-50"
                   )}
                 >
                   {s} Signals
@@ -217,34 +217,34 @@ export function IssuerCredentialsPage() {
         </div>
 
         {/* Immersive Ledger Table */}
-        <Card className="bg-slate-900 border border-white/5 rounded-[56px] overflow-hidden shadow-3xl backdrop-blur-3xl relative">
+        <Card className="bg-white border border-gray-100 rounded-[56px] overflow-hidden shadow-3xl backdrop-blur-3xl relative">
           <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
-             <Terminal size={300} className="text-slate-500" />
+             <Terminal size={300} className="text-gray-400" />
           </div>
           <div className="overflow-x-auto relative z-10">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-white/5 border-b border-white/10">
-                  <th className="px-12 py-8 text-[11px] font-black text-slate-500 uppercase tracking-widest">Asset Parameters</th>
-                  <th className="px-12 py-8 text-[11px] font-black text-slate-500 uppercase tracking-widest text-center">Holder Vector</th>
-                  <th className="px-12 py-8 text-[11px] font-black text-slate-500 uppercase tracking-widest">Genesis Timeline</th>
-                  <th className="px-12 py-8 text-[11px] font-black text-slate-500 uppercase tracking-widest text-center">Trust State</th>
-                  <th className="px-12 py-8 text-[11px] font-black text-slate-500 uppercase tracking-widest text-right">HUD Controls</th>
+                <tr className="bg-gray-50 border-b border-gray-200">
+                  <th className="px-12 py-8 text-[11px] font-black text-gray-400 uppercase tracking-widest">Asset Parameters</th>
+                  <th className="px-12 py-8 text-[11px] font-black text-gray-400 uppercase tracking-widest text-center">Holder Vector</th>
+                  <th className="px-12 py-8 text-[11px] font-black text-gray-400 uppercase tracking-widest">Genesis Timeline</th>
+                  <th className="px-12 py-8 text-[11px] font-black text-gray-400 uppercase tracking-widest text-center">Trust State</th>
+                  <th className="px-12 py-8 text-[11px] font-black text-gray-400 uppercase tracking-widest text-right">HUD Controls</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
                 {!filtered.length ? (
                   <tr>
                     <td colSpan={5} className="py-48 text-center">
-                       <div className="h-32 w-32 rounded-[48px] bg-slate-950 border border-white/5 flex items-center justify-center text-slate-800 mx-auto mb-8 shadow-inner group overflow-hidden relative">
+                       <div className="h-32 w-32 rounded-[48px] bg-gray-50 border border-gray-100 flex items-center justify-center text-slate-800 mx-auto mb-8 shadow-inner group overflow-hidden relative">
                           <div className="absolute inset-0 bg-indigo-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                           <FileText size={56} className="relative z-10 transition-transform group-hover:scale-110" />
                        </div>
-                       <p className="text-3xl font-bold text-white tracking-tight">Ledger Silent</p>
-                       <p className="text-slate-500 text-lg font-medium max-w-sm mx-auto leading-relaxed mt-2">The registry contains no active records matching the current resolution criteria.</p>
+                       <p className="text-3xl font-bold text-gray-900 tracking-tight">Ledger Silent</p>
+                       <p className="text-gray-400 text-lg font-medium max-w-sm mx-auto leading-relaxed mt-2">The registry contains no active records matching the current resolution criteria.</p>
                        <Button 
                         variant="outline" 
-                        className="mt-8 h-14 px-10 rounded-2xl border-white/10 bg-white/5 hover:bg-white/10 text-white font-bold"
+                        className="mt-8 h-14 px-10 rounded-2xl border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold"
                         onClick={() => { setSearch(''); setFilter('all'); }}
                        >
                          Reset HUD Filter
@@ -264,7 +264,7 @@ export function IssuerCredentialsPage() {
                                  <FileText className={cn("w-8 h-8 relative z-10", config.color)} />
                               </div>
                               <div className="space-y-1">
-                                 <p className="text-xl font-bold text-white group-hover:text-indigo-300 transition-colors tracking-tight leading-tight">{cred.credential_type_name || 'Standard Protocol Unit'}</p>
+                                 <p className="text-xl font-bold text-gray-900 group-hover:text-indigo-300 transition-colors tracking-tight leading-tight">{cred.credential_type_name || 'Standard Protocol Unit'}</p>
                                  <p className="text-[11px] font-black text-indigo-400/50 mt-1 uppercase tracking-widest flex items-center gap-2">
                                     <Lock size={10} />
                                     {cred.id?.slice(0, 16).toUpperCase() || 'N/A'}
@@ -273,9 +273,9 @@ export function IssuerCredentialsPage() {
                            </div>
                         </td>
                         <td className="px-12 py-10 text-center">
-                           <div className="inline-flex items-center gap-3 px-5 py-2 rounded-2xl bg-slate-950 border border-white/5 group/did">
+                           <div className="inline-flex items-center gap-3 px-5 py-2 rounded-2xl bg-gray-50 border border-gray-100 group/did">
                               <Fingerprint className="w-4 h-4 text-slate-600 group-hover/did:text-indigo-400 transition-colors" />
-                              <p className="text-xs font-mono font-bold text-slate-500 group-hover/did:text-slate-300 transition-colors max-w-[200px] truncate">{cred.holder_did || 'UNLINKED'}</p>
+                              <p className="text-xs font-mono font-bold text-gray-400 group-hover/did:text-gray-600 transition-colors max-w-[200px] truncate">{cred.holder_did || 'UNLINKED'}</p>
                            </div>
                         </td>
                         <td className="px-12 py-10">
@@ -307,7 +307,7 @@ export function IssuerCredentialsPage() {
                                 variant="ghost" 
                                 size="sm" 
                                 onClick={() => openDetails(cred)} 
-                                className="h-14 w-14 p-0 rounded-[20px] hover:bg-indigo-600 hover:text-white transition-all shadow-lg hover:rotate-3"
+                                className="h-14 w-14 p-0 rounded-[20px] hover:bg-indigo-600 hover:text-gray-900 transition-all shadow-lg hover:rotate-3"
                                 title="Forensic Inspection"
                               >
                                 <Eye size={24} />
@@ -317,13 +317,13 @@ export function IssuerCredentialsPage() {
                                   variant="ghost" 
                                   size="sm" 
                                   onClick={() => openRevoke(cred)} 
-                                  className="h-14 w-14 p-0 rounded-[20px] hover:bg-rose-600 hover:text-white transition-all shadow-lg hover:-rotate-3"
+                                  className="h-14 w-14 p-0 rounded-[20px] hover:bg-rose-600 hover:text-gray-900 transition-all shadow-lg hover:-rotate-3"
                                   title="Authorized Revocation"
                                 >
                                   <Ban size={24} />
                                 </Button>
                               )}
-                              <Button variant="ghost" size="sm" className="h-14 w-14 p-0 rounded-[20px] hover:bg-white/10 text-slate-500 hover:text-white">
+                              <Button variant="ghost" size="sm" className="h-14 w-14 p-0 rounded-[20px] hover:bg-gray-100 text-gray-400 hover:text-gray-900">
                                  <MoreVertical size={24} />
                               </Button>
                            </div>
@@ -340,13 +340,13 @@ export function IssuerCredentialsPage() {
 
       {/* Forensic Inspection HUD Dialog */}
       <Dialog open={viewOpen} onOpenChange={setViewOpen}>
-        <DialogContent className="max-w-5xl bg-slate-900 border border-white/10 rounded-[56px] p-0 overflow-hidden shadow-3xl backdrop-blur-3xl text-white font-poppins">
+        <DialogContent className="max-w-5xl bg-white border border-gray-200 rounded-[56px] p-0 overflow-hidden shadow-3xl backdrop-blur-3xl text-gray-900 font-poppins">
           <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[600px]">
-             <div className="lg:col-span-4 bg-gradient-to-br from-indigo-900/80 to-slate-950 p-12 space-y-10 border-r border-white/10 relative overflow-hidden">
+             <div className="lg:col-span-4 bg-gradient-to-br from-indigo-900/80 to-slate-950 p-12 space-y-10 border-r border-gray-200 relative overflow-hidden">
                 <div className="absolute top-0 right-0 p-12 opacity-10 pointer-events-none translate-x-12 translate-y-[-24px]">
                    <ShieldCheck size={280} />
                 </div>
-                <div className="p-5 bg-white/10 w-fit rounded-3xl backdrop-blur-xl border border-white/10 shadow-2xl relative z-10 transition-transform hover:rotate-6">
+                <div className="p-5 bg-white/10 w-fit rounded-3xl backdrop-blur-xl border border-gray-200 shadow-2xl relative z-10 transition-transform hover:rotate-6">
                    <Award className="w-12 h-12 text-indigo-200" />
                 </div>
                 <div className="space-y-6 relative z-10">
@@ -357,9 +357,9 @@ export function IssuerCredentialsPage() {
                 </div>
                 {selected && (
                    <div className="space-y-6 pt-12 relative z-10">
-                      <div className={cn("p-8 rounded-[32px] border border-white/10 backdrop-blur-md shadow-inner space-y-4", getStatusConfig(selected.status).bg)}>
+                      <div className={cn("p-8 rounded-[32px] border border-gray-200 backdrop-blur-md shadow-inner space-y-4", getStatusConfig(selected.status).bg)}>
                          <div className="flex items-center justify-between">
-                            <p className="text-[10px] font-black text-white/60 uppercase tracking-widest">Asset Integrity</p>
+                            <p className="text-[10px] font-black text-gray-900/60 uppercase tracking-widest">Asset Integrity</p>
                             <div className={cn("h-2 w-2 rounded-full animate-pulse", getStatusConfig(selected?.status)?.color?.replace('text-', 'bg-'))} />
                          </div>
                          <p className="text-2xl font-bold flex items-center gap-3">
@@ -374,7 +374,7 @@ export function IssuerCredentialsPage() {
                 )}
              </div>
 
-             <div className="lg:col-span-8 p-12 overflow-y-auto custom-scrollbar space-y-12 bg-slate-950/50 backdrop-blur-xl">
+             <div className="lg:col-span-8 p-12 overflow-y-auto custom-scrollbar space-y-12 bg-gray-50/50 backdrop-blur-xl">
                 {selected && (
                    <div className="space-y-12">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -384,7 +384,7 @@ export function IssuerCredentialsPage() {
                            { label: 'Genesis Block Event', val: selected.issued_at ? new Date(selected.issued_at).toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'medium' }) : 'N/A', icon: Calendar, color: 'emerald' },
                            { label: 'Protocol Expiry', val: selected.expires_at ? new Date(selected.expires_at).toLocaleString() : 'Permanent Infrastructure', icon: Clock, color: 'amber' }
                          ].map((item, i) => (
-                           <div key={i} className="p-8 bg-slate-900 border border-white/5 rounded-[32px] shadow-inner group hover:border-white/10 transition-all relative overflow-hidden">
+                           <div key={i} className="p-8 bg-white border border-gray-100 rounded-[32px] shadow-inner group hover:border-gray-200 transition-all relative overflow-hidden">
                               <div className="absolute top-0 right-0 p-6 opacity-0 group-hover:opacity-10 transition-opacity">
                                  <item.icon size={48} className={cn(
                                    item.color === 'indigo' && "text-indigo-400",
@@ -393,7 +393,7 @@ export function IssuerCredentialsPage() {
                                    item.color === 'amber' && "text-amber-400"
                                  )} />
                               </div>
-                              <div className="flex items-center gap-3 text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3">
+                              <div className="flex items-center gap-3 text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">
                                  <item.icon size={14} />
                                  {item.label}
                               </div>
@@ -404,28 +404,28 @@ export function IssuerCredentialsPage() {
 
                       <div className="space-y-8">
                          <div className="flex items-center justify-between px-2">
-                            <h3 className="text-xs font-black text-slate-500 uppercase tracking-[0.3em]">Cryptographic Payload Matrix</h3>
+                            <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em]">Cryptographic Payload Matrix</h3>
                             <div className="flex items-center gap-2 text-indigo-400 text-[10px] font-black uppercase tracking-widest">
                                <ShieldCheck size={16} />
                                Signed & Verified
                             </div>
                          </div>
-                         <div className="p-10 bg-slate-900 border border-white/5 rounded-[48px] shadow-3xl space-y-6 relative overflow-hidden group/payload">
+                         <div className="p-10 bg-white border border-gray-100 rounded-[48px] shadow-3xl space-y-6 relative overflow-hidden group/payload">
                             <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-transparent opacity-0 group-hover/payload:opacity-100 transition-opacity" />
                             {selected.credential_data && Object.entries(selected.credential_data).map(([k, v]) => (
-                               <div key={k} className="flex justify-between items-end py-6 border-b border-white/5 last:border-0 group/item relative z-10">
+                               <div key={k} className="flex justify-between items-end py-6 border-b border-gray-100 last:border-0 group/item relative z-10">
                                   <div className="space-y-1">
                                      <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest block">{k?.replace('_', ' ') || 'N/A'}</span>
                                      <span className="text-xl font-bold text-slate-200 group-hover/item:text-indigo-300 transition-colors tracking-tight">{String(v)}</span>
                                   </div>
-                                  <div className="h-8 w-8 rounded-lg bg-white/5 flex items-center justify-center text-slate-700 opacity-0 group-hover/item:opacity-100 transition-all">
+                                  <div className="h-8 w-8 rounded-lg bg-gray-50 flex items-center justify-center text-slate-700 opacity-0 group-hover/item:opacity-100 transition-all">
                                      <ExternalLink size={16} />
                                   </div>
                                </div>
                             ))}
                             {!selected.credential_data && (
                                <div className="py-20 text-center space-y-6">
-                                  <div className="h-20 w-20 rounded-3xl bg-slate-950 border border-white/5 flex items-center justify-center mx-auto text-slate-800 shadow-inner">
+                                  <div className="h-20 w-20 rounded-3xl bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto text-slate-800 shadow-inner">
                                      <Box size={40} />
                                   </div>
                                   <p className="text-slate-600 font-bold italic text-lg">No embedded data payload resolved for this node.</p>
@@ -436,10 +436,10 @@ export function IssuerCredentialsPage() {
                    </div>
                 )}
 
-                <div className="flex items-center justify-end pt-12 border-t border-white/5">
+                <div className="flex items-center justify-end pt-12 border-t border-gray-100">
                    <Button 
                     onClick={() => setViewOpen(false)} 
-                    className="h-20 px-16 rounded-[32px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xl shadow-2xl shadow-indigo-600/40 transition-all hover:scale-[1.02] active:scale-95 group"
+                    className="h-20 px-16 rounded-[32px] bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold text-xl shadow-2xl shadow-indigo-600/40 transition-all hover:scale-[1.02] active:scale-95 group"
                    >
                       <Terminal className="w-6 h-6 mr-4 group-hover:rotate-12 transition-transform" />
                       Close Inspection Session
@@ -452,8 +452,8 @@ export function IssuerCredentialsPage() {
 
       {/* Authorized Revocation Terminal */}
       <Dialog open={revokeOpen} onOpenChange={setRevokeOpen}>
-        <DialogContent className="max-w-xl bg-slate-900 border border-rose-500/30 rounded-[56px] p-0 overflow-hidden shadow-3xl backdrop-blur-3xl text-white font-poppins">
-          <div className="bg-rose-600 p-10 text-white relative">
+        <DialogContent className="max-w-xl bg-white border border-rose-500/30 rounded-[56px] p-0 overflow-hidden shadow-3xl backdrop-blur-3xl text-gray-900 font-poppins">
+          <div className="bg-rose-600 p-10 text-gray-900 relative">
              <div className="absolute top-0 right-0 p-10 opacity-20 rotate-12">
                 <ShieldAlert size={120} />
              </div>
@@ -467,7 +467,7 @@ export function IssuerCredentialsPage() {
                 </div>
              </div>
           </div>
-          <div className="p-12 space-y-10 bg-slate-950/80 backdrop-blur-xl">
+          <div className="p-12 space-y-10 bg-gray-50/80 backdrop-blur-xl">
              <div className="p-8 bg-rose-500/5 border border-rose-500/20 rounded-[32px] space-y-3">
                 <p className="text-sm font-bold text-rose-200 leading-relaxed">
                    Warning: Authorizing revocation will permanently invalidate this asset's cryptographic chain of trust across the global network. This action is irreversible.
@@ -476,21 +476,21 @@ export function IssuerCredentialsPage() {
 
              <div className="space-y-8">
                <div className="space-y-3">
-                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Authority Override Code</Label>
+                 <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Authority Override Code</Label>
                  <Input 
                    value={code} 
                    onChange={(e) => setCode(e.target.value)} 
                    placeholder="e.g. AUTH-ROOT-SIGN-992" 
-                   className="h-16 bg-slate-900 border-white/10 focus:border-rose-500/50 rounded-2xl text-white px-8 font-mono text-lg tracking-widest shadow-inner placeholder:text-slate-800"
+                   className="h-16 bg-white border-gray-200 focus:border-rose-500/50 rounded-2xl text-gray-900 px-8 font-mono text-lg tracking-widest shadow-inner placeholder:text-slate-800"
                  />
                </div>
                <div className="space-y-3">
-                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Official Revocation Rationale</Label>
+                 <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Official Revocation Rationale</Label>
                  <Input 
                    value={reason} 
                    onChange={(e) => setReason(e.target.value)} 
                    placeholder="Specify legal or operational grounds..." 
-                   className="h-16 bg-slate-900 border-white/10 focus:border-rose-500/50 rounded-2xl text-white px-8 text-lg font-medium shadow-inner placeholder:text-slate-800"
+                   className="h-16 bg-white border-gray-200 focus:border-rose-500/50 rounded-2xl text-gray-900 px-8 text-lg font-medium shadow-inner placeholder:text-slate-800"
                  />
                </div>
              </div>
@@ -500,7 +500,7 @@ export function IssuerCredentialsPage() {
                  variant="destructive" 
                  onClick={handleRevoke} 
                  disabled={revoking}
-                 className="h-20 rounded-[32px] bg-rose-600 hover:bg-rose-500 text-white font-bold text-xl shadow-2xl shadow-rose-600/40 transition-all hover:scale-[1.02] active:scale-95 group/auth"
+                 className="h-20 rounded-[32px] bg-rose-600 hover:bg-rose-500 text-gray-900 font-bold text-xl shadow-2xl shadow-rose-600/40 transition-all hover:scale-[1.02] active:scale-95 group/auth"
                >
                  {revoking ? <RefreshCw className="w-7 h-7 animate-spin mr-3" /> : (
                    <>
@@ -509,7 +509,7 @@ export function IssuerCredentialsPage() {
                    </>
                  )}
                </Button>
-               <Button variant="ghost" onClick={() => setRevokeOpen(false)} className="h-14 rounded-2xl font-bold text-slate-500 hover:text-white transition-colors">
+               <Button variant="ghost" onClick={() => setRevokeOpen(false)} className="h-14 rounded-2xl font-bold text-gray-400 hover:text-gray-900 transition-colors">
                  Abort Command Cycle
                </Button>
              </div>

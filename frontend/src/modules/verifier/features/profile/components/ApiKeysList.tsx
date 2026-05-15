@@ -106,9 +106,9 @@ export function ApiKeysList({ keys, isLoading }: ApiKeysListProps) {
       </CardHeader>
       <CardContent className="p-6">
         {isLoading ? (
-          <p className="text-center text-slate-500 py-8">Loading API keys...</p>
+          <p className="text-center text-gray-400 py-8">Loading API keys...</p>
         ) : keys.length === 0 ? (
-          <p className="text-center text-slate-500 py-8">No API keys yet</p>
+          <p className="text-center text-gray-400 py-8">No API keys yet</p>
         ) : (
           <div className="space-y-3">
             {keys.map((key) => (
@@ -135,7 +135,7 @@ export function ApiKeysList({ keys, isLoading }: ApiKeysListProps) {
                       )}
                     </Button>
                   </div>
-                  <p className="text-xs text-slate-500 mt-2">
+                  <p className="text-xs text-gray-400 mt-2">
                     Created: {new Date(key.created_at).toLocaleDateString()}
                     {key.last_used_at && (
                       <>

@@ -203,7 +203,7 @@ export const IssuedCredentialsList: React.FC<IssuedCredentialsListProps> = ({
                       <button
                         onClick={() => handleRevoke(credential.id)}
                         disabled={isLoading}
-                        className="rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:bg-gray-400"
+                        className="rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-gray-900 hover:bg-red-700 disabled:bg-gray-400"
                       >
                         Revoke
                       </button>
@@ -229,7 +229,7 @@ export const IssuedCredentialsList: React.FC<IssuedCredentialsListProps> = ({
                       <button
                         onClick={() => handleExpire(credential.id)}
                         disabled={isLoading}
-                        className="rounded-md bg-yellow-600 px-3 py-2 text-sm font-medium text-white hover:bg-yellow-700 disabled:bg-gray-400"
+                        className="rounded-md bg-yellow-600 px-3 py-2 text-sm font-medium text-gray-900 hover:bg-yellow-700 disabled:bg-gray-400"
                       >
                         Expire
                       </button>
@@ -256,7 +256,7 @@ export const IssuedCredentialsList: React.FC<IssuedCredentialsListProps> = ({
                       <button
                         onClick={() => handleSetExpiry(credential.id)}
                         disabled={isLoading || !expiryDays[credential.id]}
-                        className="rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-gray-400"
+                        className="rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-gray-900 hover:bg-blue-700 disabled:bg-gray-400"
                       >
                         Set
                       </button>

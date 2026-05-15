@@ -126,7 +126,7 @@ export function LoginDialog({
               {/* Sign In Button */}
               <Button 
                 type="submit" 
-                className="w-full h-12 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white font-semibold shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0 mt-6" 
+                className="w-full h-12 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-gray-900 font-semibold shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0 mt-6" 
                 disabled={isLoading}
               >
                 {isLoading ? (
