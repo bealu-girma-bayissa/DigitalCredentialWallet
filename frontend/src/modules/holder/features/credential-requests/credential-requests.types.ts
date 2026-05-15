@@ -5,6 +5,7 @@
  */
 
 export interface CredentialRequestPayload {
+    organization_type?: string;
     organization_id: string;
     credential_type_id: string;
     credential_option_id?: string | null;

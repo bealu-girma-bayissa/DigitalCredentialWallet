@@ -35,7 +35,8 @@ import {
   Smartphone,
   Shield,
   ZapOff,
-  MoreVertical
+  MoreVertical,
+  ChevronRight
 } from 'lucide-react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { cn } from '@/shared/utils/cn';

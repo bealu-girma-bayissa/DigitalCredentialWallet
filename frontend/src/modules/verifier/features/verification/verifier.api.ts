@@ -5,7 +5,7 @@
  * verification history, and verification operations.
  */
 
-import { apiClient } from '@/src/services/api';
+import { apiClient } from '@/services/api';
 
 export interface VerifierProfile {
   id: string;

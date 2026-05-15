@@ -2,7 +2,7 @@
  * Credentials Feature Exports
  */
 
-export { credentialsApi } from './credentials.api';
+export { holderCredentialsApi as credentialsApi } from './credentials.api';
 export {
   useCredentials,
   useCredentialById,
@@ -16,4 +16,9 @@ export {
   useListHolderCredentials,
   useHolderCredential,
 } from './credentials.hook';
-export type { Credential, CredentialStatus, CredentialFilter, CredentialDetail } from './credentials.types';
+export type {
+  HolderCredentialSummary as Credential,
+  CredentialStatus,
+  CredentialFilter,
+  HolderCredentialDetail as CredentialDetail
+} from './credentials.types';

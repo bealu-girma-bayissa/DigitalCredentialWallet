@@ -27,15 +27,18 @@ class TemplatesApi {
    * Create a new template
    */
   async createTemplate(data: {
+    credential_type_id?: string;
+    schema_json?: Record<string, any>;
+    version?: number;
     name: string;
     description?: string;
-    template_type: string;
+    template_type?: string;
     orientation?: string;
     font_style?: string;
     border_style?: string;
     accent_color?: string;
-    title: string;
-    body_text: string;
+    title?: string;
+    body_text?: string;
     background_image_url?: string;
     background_preset?: string;
     logo_position?: Record<string, any>;

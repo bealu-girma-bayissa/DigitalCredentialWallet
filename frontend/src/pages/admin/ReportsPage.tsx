@@ -32,7 +32,8 @@ import {
   Eye,
   RefreshCw,
   Search,
-  Settings
+  Settings,
+  User
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {

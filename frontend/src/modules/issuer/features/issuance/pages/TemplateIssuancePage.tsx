@@ -59,7 +59,10 @@ export const TemplateIssuancePage: React.FC<TemplateIssuancePageProps> = ({
   const handleBulkIssue = useCallback(
     async (data: BulkIssuanceFormData) => {
       try {
-        const result = await actions.issueBulkCredentials(template.id, data);
+        const result = await actions.issueBulkCredentials(template.id, {
+          csv_file: data.csvFile,
+          expiry_days: data.expiryDays,
+        });
         setSuccessMessage(
           `Bulk issuance completed: ${result.success} successful, ${result.failed} failed`
         );
@@ -163,13 +166,13 @@ export const TemplateIssuancePage: React.FC<TemplateIssuancePageProps> = ({
                 credentials={state.issuedCredentials}
                 isLoading={state.isLoading}
                 onRevoke={(credentialId, reason) =>
-                  actions.revokeCredential(credentialId, reason)
+                  actions.revokeCredential(credentialId, reason).then(() => undefined)
                 }
                 onExpire={(credentialId, reason) =>
-                  actions.expireCredential(credentialId, reason)
+                  actions.expireCredential(credentialId, reason).then(() => undefined)
                 }
                 onSetExpiry={(credentialId, expiryDays) =>
-                  actions.setCredentialExpiry(credentialId, expiryDays)
+                  actions.setCredentialExpiry(credentialId, expiryDays).then(() => undefined)
                 }
               />
             </div>

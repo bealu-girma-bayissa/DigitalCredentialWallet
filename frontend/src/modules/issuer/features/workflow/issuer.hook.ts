@@ -47,8 +47,8 @@ export function useCreateIssuance() {
 export function useSingleCredentialIssue() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: SingleCredentialIssuePayload) =>
-      templateIssuanceApi.issueSingleCredential(payload),
+    mutationFn: (payload: SingleCredentialIssuePayload & { template_id: string }) =>
+      templateIssuanceApi.issueSingleCredential(payload.template_id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ISSUANCE_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: CREDENTIALS_QUERY_KEY });
@@ -59,8 +59,8 @@ export function useSingleCredentialIssue() {
 export function useBulkCredentialIssue() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: BulkCredentialIssuePayload) =>
-      templateIssuanceApi.issueBulkCredentials(payload),
+    mutationFn: (payload: BulkCredentialIssuePayload & { template_id: string }) =>
+      templateIssuanceApi.issueBulkCredentials(payload.template_id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ISSUANCE_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: CREDENTIALS_QUERY_KEY });
@@ -71,7 +71,10 @@ export function useBulkCredentialIssue() {
 export function useValidateBulkCSV() {
   return useMutation({
     mutationFn: (payload: { template_id: string; csv_content: string }) =>
-      templateIssuanceApi.validateBulkCSV(payload),
+      templateIssuanceApi.validateBulkCsv(
+        payload.template_id,
+        new File([payload.csv_content], 'bulk.csv', { type: 'text/csv' })
+      ),
   });
 }
 
@@ -108,7 +111,7 @@ export function useStatusLists(page = 1, pageSize = 50) {
 export function useIssuanceStats() {
   return useQuery({
     queryKey: [...ISSUANCE_QUERY_KEY, 'stats'],
-    queryFn: () => templateIssuanceApi.getIssuanceStats(),
+    queryFn: () => templateIssuanceApi.getOrganizationStats(),
     staleTime: 10 * 60 * 1000,
   });
 }
@@ -116,7 +119,7 @@ export function useIssuanceStats() {
 export function useTemplateStats(templateId?: string) {
   return useQuery({
     queryKey: [...ISSUANCE_QUERY_KEY, 'template-stats', templateId],
-    queryFn: () => templateIssuanceApi.getTemplateStats(templateId),
+    queryFn: () => templateIssuanceApi.getTemplateStats(templateId!),
     staleTime: 10 * 60 * 1000,
     enabled: !!templateId,
   });
@@ -125,7 +128,7 @@ export function useTemplateStats(templateId?: string) {
 export function useHolderStats(templateId?: string) {
   return useQuery({
     queryKey: [...ISSUANCE_QUERY_KEY, 'holder-stats', templateId],
-    queryFn: () => templateIssuanceApi.getHolderStats(templateId),
+    queryFn: () => templateIssuanceApi.getHolderStats(),
     staleTime: 10 * 60 * 1000,
     enabled: !!templateId,
   });

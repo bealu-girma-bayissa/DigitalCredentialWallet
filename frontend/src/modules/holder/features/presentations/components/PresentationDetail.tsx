@@ -36,7 +36,7 @@ export const PresentationDetail: React.FC<PresentationDetailProps> = ({ presenta
             <div className="flex items-start justify-between">
                 <div>
                     <h2 className="text-2xl font-bold text-gray-900">
-                        {presentation.credential_type || 'Credential Presentation'}
+                        {presentation.credential_id || 'Credential Presentation'}
                     </h2>
                     <p className="text-gray-600 mt-1">ID: {presentationId}</p>
                 </div>

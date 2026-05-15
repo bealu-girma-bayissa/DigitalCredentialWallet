@@ -9,6 +9,12 @@ export interface ShareCredentialRequest {
   callbackUrl?: string;
 }
 
+export interface SharePresentationPayload {
+  credential_ids: string[];
+  disclosed_claims?: string[];
+  expires_in_minutes?: number;
+}
+
 export interface CredentialShare {
   shareId: string;
   credentialId: string;

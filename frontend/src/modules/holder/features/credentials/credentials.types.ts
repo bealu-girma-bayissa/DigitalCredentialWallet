@@ -7,7 +7,7 @@ export interface HolderCredentialSummary {
 }
 
 export interface HolderCredentialDetail {
-    [x: string]: string | undefined;
+    [x: string]: any;
     credential_id: string;
     claims: Record<string, unknown>;
     rendered_svg?: string;
