@@ -23,7 +23,8 @@ import {
   Smartphone,
   TrendingUp,
   Award,
-  QrCode
+  QrCode,
+  Building2
 } from 'lucide-react';
 
 export const VerifierLandingPage: React.FC = () => {

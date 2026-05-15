@@ -34,7 +34,8 @@ import {
   ShieldAlert,
   Terminal,
   Activity,
-  Globe
+  Globe,
+  Database
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { toast } from 'sonner';

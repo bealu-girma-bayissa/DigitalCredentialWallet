@@ -22,8 +22,8 @@ class AnalyticsApi {
     if (filters?.dateTo) params.date_to = filters.dateTo;
     if (filters?.credentialTypeId) params.credential_type_id = filters.credentialTypeId;
 
-    const response = await baseClient.get<{ trends: VerificationTrend[] }>('/verification/analytics/trends/', { params });
-    return response.data.trends || response.data;
+    const response = await baseClient.get<{ trends: VerificationTrend[] } | VerificationTrend[]>('/verification/analytics/trends/', { params });
+    return Array.isArray(response.data) ? response.data : (response.data.trends || []);
   }
 
   async exportAnalytics(filters?: AnalyticsFilters, format: 'pdf' | 'csv' = 'pdf'): Promise<Blob> {

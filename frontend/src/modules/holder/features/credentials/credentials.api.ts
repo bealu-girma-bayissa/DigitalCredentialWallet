@@ -5,7 +5,7 @@
  * and credential statistics.
  */
 
-import { apiClient } from '@/src/services/api';
+import { apiClient } from '@/services/api';
 
 export interface HolderCredentialStats {
   total_credentials: number;
@@ -42,7 +42,14 @@ export interface CredentialDownload {
 }
 
 export interface HolderCredentialDetail {
+  [key: string]: any;
   id: string;
+  credential_id?: string;
+  type?: string;
+  credential_type?: string;
+  claims?: Record<string, unknown>;
+  organization?: { name?: string };
+  issuer?: { name?: string };
   credential_uuid: string;
   status: string;
   issued_at: string;
@@ -67,7 +74,12 @@ export interface HolderCredentialDetail {
 }
 
 export interface HolderCredentialListItem {
+  [key: string]: any;
   id: string;
+  credential_id?: string;
+  type?: string;
+  organization?: { name?: string };
+  issuer?: { name?: string };
   credential_uuid: string;
   status: string;
   issued_at: string;

@@ -78,10 +78,10 @@ export const credentialTypesApi = {
    * GET /api/issuer/credential-types/{type_id}/options/
    */
   getCredentialOptions: async (typeId: string): Promise<CredentialOption[]> => {
-    const response = await baseClient.get<CredentialOption[]>(
+    const response = await baseClient.get<any>(
       `/issuer/credential-types/${typeId}/options/`
     );
-    return response.data.results || response.data || [];
+    return response.data?.results || response.data || [];
   },
 
   /**

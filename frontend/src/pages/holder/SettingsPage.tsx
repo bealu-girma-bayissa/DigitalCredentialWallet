@@ -228,7 +228,7 @@ export const SettingsPage: React.FC = () => {
                 <div className="p-8 rounded-[40px] bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent border border-emerald-500/20 flex flex-col md:flex-row items-center justify-between gap-8">
                   <div className="flex items-center gap-6">
                     <div className="h-16 w-16 rounded-3xl bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
-                      <Verified size={32} />
+                      <ShieldCheck size={32} />
                     </div>
                     <div>
                       <h3 className="text-xl font-bold text-slate-900">National ID Verified</h3>

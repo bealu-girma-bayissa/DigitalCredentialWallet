@@ -43,7 +43,8 @@ import {
   History,
   Database,
   Globe,
-  Fingerprint
+  Fingerprint,
+  Users
 } from 'lucide-react';
 import {
   useAccreditations,

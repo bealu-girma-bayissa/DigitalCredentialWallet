@@ -4,6 +4,9 @@ export interface DashboardStats {
   failure: number;
   processing: number;
   success_rate: number;
+  today_success?: number;
+  today_failure?: number;
+  today_processing?: number;
 }
 
 export interface VerificationTrend {

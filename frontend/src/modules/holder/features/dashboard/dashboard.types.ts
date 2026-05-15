@@ -9,6 +9,7 @@ export interface DashboardStats {
   revokedCredentials: number;
   pendingVerifications: number;
   recentVerifications: number;
+  totalShares?: number;
 }
 
 export interface RecentActivity {
@@ -17,6 +18,10 @@ export interface RecentActivity {
   description: string;
   timestamp: string;
   type: 'credential' | 'verification' | 'share';
+  metadata?: {
+    credentialType?: string;
+    [key: string]: unknown;
+  };
 }
 
 export interface CredentialSummary {

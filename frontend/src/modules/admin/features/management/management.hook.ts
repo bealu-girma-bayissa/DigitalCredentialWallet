@@ -95,3 +95,28 @@ export function useRejectAuthorization() {
     },
   });
 }
+
+export function useManagementStats(
+  organizations: Organization[] = [],
+  accreditations: IssuerAccreditation[] = [],
+  authorizations: CredentialTypeAuthorization[] = []
+) {
+  const activeOrganizations = organizations.filter((o: any) => o.status === 'active' || o.is_active).length;
+  const pendingAccreditations = accreditations.filter((a: any) => a.status === 'pending').length;
+  const approvedAccreditations = accreditations.filter((a: any) => a.status === 'approved').length;
+  const pendingAuthorizations = authorizations.filter((a: any) => a.status === 'pending').length;
+  const approvedAuthorizations = authorizations.filter((a: any) => a.status === 'approved' || a.status === 'active').length;
+  return {
+    totalOrganizations: organizations.length,
+    totalAccreditations: accreditations.length,
+    pendingAccreditations,
+    totalAuthorizations: authorizations.length,
+    activeAuthorizations: approvedAuthorizations,
+    total_organizations: organizations.length,
+    active_organizations: activeOrganizations,
+    pending_accreditations: pendingAccreditations,
+    approved_accreditations: approvedAccreditations,
+    pending_authorizations: pendingAuthorizations,
+    approved_authorizations: approvedAuthorizations,
+  };
+}

@@ -99,6 +99,8 @@ export function IssuerTemplatesPage() {
     setSaving(true);
     try {
       await createTemplateMutation.mutateAsync({
+        name: form.name,
+        description: form.description,
         credential_type_id: form.credential_type_id,
         schema_json: schema,
         version: parseInt(form.version) || 1
@@ -120,6 +122,8 @@ export function IssuerTemplatesPage() {
       await updateTemplateMutation.mutateAsync({ 
         templateId: selected.id, 
         data: {
+          name: form.name,
+          description: form.description,
           credential_type_id: form.credential_type_id,
           schema_json: schema,
           version: parseInt(form.version) || 1

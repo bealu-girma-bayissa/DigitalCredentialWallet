@@ -4,11 +4,17 @@
 
 export interface CredentialTemplate {
   id: string;
+  name?: string;
+  description?: string;
+  credential_type_id?: string;
+  type_id?: string;
   credential_type: string;
   credential_option: string | null;
   schema_json: Record<string, any>;
+  schema_data?: Record<string, any>;
   version: number;
   is_active: boolean;
+  organization_id?: string;
   created_at: string;
 }
 

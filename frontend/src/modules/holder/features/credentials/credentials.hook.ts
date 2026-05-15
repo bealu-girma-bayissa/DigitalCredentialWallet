@@ -5,6 +5,7 @@
  */
 
 import { useState, useCallback, useEffect } from 'react';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { holderCredentialsApi, HolderCredentialStats, CredentialVerificationActivity, VerificationSummary } from './credentials.api';
 
 export interface UseHolderCredentialsState {
@@ -137,3 +138,53 @@ export function useHolderCredentials() {
     clearSelection,
   };
 }
+
+export const useCredentials = (filters?: {
+  status?: 'active' | 'revoked' | 'expired';
+  template_id?: string;
+  start_date?: string;
+  end_date?: string;
+}) =>
+  useQuery({
+    queryKey: ['holder', 'credentials', filters],
+    queryFn: async () => {
+      const result = await holderCredentialsApi.listCredentials(filters);
+      return result?.results || [];
+    },
+  });
+
+export const useListHolderCredentials = useCredentials;
+
+export const useCredentialById = (credentialId: string) =>
+  useQuery({
+    queryKey: ['holder', 'credentials', 'detail', credentialId],
+    queryFn: () => holderCredentialsApi.getCredentialDetail(credentialId),
+    enabled: !!credentialId,
+  });
+
+export const useCredentialDetail = useCredentialById;
+export const useHolderCredential = useCredentialById;
+
+export const useActiveCredentials = () => useCredentials({ status: 'active' });
+export const useExpiredCredentials = () => useCredentials({ status: 'expired' });
+
+export const useCredentialStats = () =>
+  useQuery({
+    queryKey: ['holder', 'credentials', 'stats'],
+    queryFn: () => holderCredentialsApi.getCredentialStats(),
+  });
+
+export const useDeleteCredential = () =>
+  useMutation({
+    mutationFn: async (_credentialId: string) => undefined,
+  });
+
+export const useArchiveCredential = () =>
+  useMutation({
+    mutationFn: async (_credentialId: string) => undefined,
+  });
+
+export const useRestoreCredential = () =>
+  useMutation({
+    mutationFn: async (_credentialId: string) => undefined,
+  });

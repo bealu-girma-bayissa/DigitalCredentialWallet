@@ -10,7 +10,7 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  DialogActions,
+  DialogFooter,
 } from '@/components/ui/dialog';
 import { useIssuerSharing } from '../sharing.hook';
 
@@ -141,7 +141,7 @@ export const CredentialShareButton: React.FC<CredentialShareButtonProps> = ({
             <div className="text-center py-4">Loading share details...</div>
           )}
         </DialogContent>
-        <DialogActions>
+          <DialogFooter>
           <Button onClick={() => setOpen(false)} variant="outline">
             Close
           </Button>
@@ -152,7 +152,7 @@ export const CredentialShareButton: React.FC<CredentialShareButtonProps> = ({
           >
             Stop Sharing
           </Button>
-        </DialogActions>
+          </DialogFooter>
       </Dialog>
     </>
   );

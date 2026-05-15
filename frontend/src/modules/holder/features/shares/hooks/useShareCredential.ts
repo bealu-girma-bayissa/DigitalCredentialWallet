@@ -12,7 +12,13 @@ interface GeneratedShare {
 
 interface ShareState {
   step: 'select' | 'fields' | 'generated';
-  selectedCredentials: Array<{ id: string; type: string; claims?: Record<string, unknown>; data?: Record<string, unknown> }>;
+  selectedCredentials: Array<{
+    id: string;
+    type: string;
+    claims?: Record<string, unknown>;
+    data?: Record<string, unknown>;
+    organization?: { name?: string };
+  }>;
   selectedFields: string[];
   expiresIn: number;
   isGenerating: boolean;

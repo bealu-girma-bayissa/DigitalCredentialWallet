@@ -14,7 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Copy, Check, AlertCircle, QrCode, Download, Clock, Share2 } from 'lucide-react';
+import { Copy, Check, AlertCircle, QrCode, Download, Clock, Share2, CheckCircle2 } from 'lucide-react';
 import type { SharePresentationPayload } from '../shares.types';
 
 interface ShareCredentialDialogProps {

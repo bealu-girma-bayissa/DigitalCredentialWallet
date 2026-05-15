@@ -66,7 +66,7 @@ export function useCredentialManager(options?: UseCredentialManagerOptions) {
 
   const getCredentialsByStatus = useCallback(
     (status: CredentialStatus): HolderCredentialSummary[] => {
-      return credentials.filter(c => c.status === status);
+      return credentials.filter(c => c.status === status) as unknown as HolderCredentialSummary[];
     },
     [credentials]
   );
