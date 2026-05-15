@@ -8,6 +8,8 @@ export const verifierRoutes = {
   verify: '/verifier/verify',
   bulk: '/verifier/bulk',
   history: '/verifier/history',
+  notifications: '/verifier/notifications',
   apiAccess: '/verifier/api',
   settings: '/verifier/settings',
+  support: '/verifier/support',
 } as const;

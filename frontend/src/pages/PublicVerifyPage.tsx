@@ -42,8 +42,8 @@ import {
   History,
   ExternalLink,
   ChevronRight,
-  RefreshCw
-} from 'lucide-react';
+   RefreshCw
+ } from 'lucide-react';
 import { cn } from '@/shared/utils/cn';
 
 interface CredentialDisclosure {
@@ -194,6 +194,9 @@ export const PublicVerifyPage: React.FC = () => {
             </div>
             <Button variant="ghost" onClick={() => navigate('/')} className="text-[#5C6F84] hover:text-[#121A21] hover:bg-[#F7F9FA] h-10 w-10 rounded-lg">
               <Home className="w-5 h-5" />
+            </Button>
+            <Button variant="outline" onClick={() => navigate('/support')} className="text-[#5C6F84] border-[#E2E6EA] hover:text-[#121A21] hover:bg-[#F7F9FA] rounded-lg">
+              Support
             </Button>
           </div>
         </div>

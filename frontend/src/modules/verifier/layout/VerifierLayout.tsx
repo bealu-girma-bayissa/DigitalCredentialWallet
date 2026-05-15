@@ -4,7 +4,9 @@ import {
   LayoutDashboard, 
   ShieldCheck, 
   History,
+  Bell,
   Settings,
+  LifeBuoy,
   LogOut,
   Menu,
   X,
@@ -18,10 +20,9 @@ const navItems = [
   { path: '/verifier/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { path: '/verifier/verify', icon: ShieldCheck, label: 'Verify Credential' },
   { path: '/verifier/history', icon: History, label: 'History' },
-];
-
-const footerItems = [
+  { path: '/verifier/notifications', icon: Bell, label: 'Notifications' },
   { path: '/verifier/settings', icon: Settings, label: 'Settings' },
+  { path: '/verifier/support', icon: LifeBuoy, label: 'Support' },
 ];
 
 export const VerifierLayout: React.FC = () => {

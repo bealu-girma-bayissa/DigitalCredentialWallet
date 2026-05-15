@@ -7,7 +7,9 @@ import {
   FileType, 
   Layout,
   Activity,
+  Bell,
   Settings,
+  LifeBuoy,
   LogOut,
   Menu,
   X,
@@ -23,10 +25,9 @@ const navItems = [
   { path: '/issuer/credential-types', icon: FileType, label: 'Credential Types' },
   { path: '/issuer/templates', icon: Layout, label: 'Templates' },
   { path: '/issuer/requests', icon: Activity, label: 'Request Queue' },
-];
-
-const footerItems = [
+  { path: '/issuer/notifications', icon: Bell, label: 'Notifications' },
   { path: '/issuer/settings', icon: Settings, label: 'Settings' },
+  { path: '/issuer/support', icon: LifeBuoy, label: 'Support' },
 ];
 
 export const IssuerLayout: React.FC = () => {

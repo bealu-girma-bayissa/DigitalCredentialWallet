@@ -12,5 +12,7 @@ export const issuerRoutes = {
   requests: '/issuer/requests',
   activity: '/issuer/activity',
   reports: '/issuer/reports',
+  notifications: '/issuer/notifications',
   settings: '/issuer/settings',
+  support: '/issuer/support',
 } as const;
