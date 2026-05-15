@@ -1,4 +1,3 @@
-.
 from django.utils import timezone
 from ..models import Organization, OrganizationMember, OrganizationDocument, RegistrationAuditLog
 from identity.services.registration_service import activate_user_after_org_approval
