@@ -34,6 +34,21 @@ export function useAuthorizations(page = 1, statusFilter?: string) {
   });
 }
 
+export function useToggleAuthorizationStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: 'active' | 'inactive' }) =>
+      trustRegistryApi.toggleAuthorizationStatus(id, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.authorizations });
+      toast.success('Authorization status updated');
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.error || 'Failed to update authorization status');
+    },
+  });
+}
+
 export function useCreateAccreditation() {
   const queryClient = useQueryClient();
   return useMutation({
