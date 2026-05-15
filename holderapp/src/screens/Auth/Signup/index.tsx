@@ -37,6 +37,7 @@ export default function SignupScreen() {
     handlePhoneVerification,
     isLoading,
     errors,
+    setErrors,
     goBackToNationalId,
     goBackToOtp,
     handleNationalIdChange,

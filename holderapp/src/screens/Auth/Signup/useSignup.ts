@@ -74,12 +74,13 @@ export function useSignup() {
 
    // Step 1: Request OTP
    const handleRequestOTP = async (): Promise<void> => {
-     const trimmedNationalId = nationalId.trim();
-     if (!trimmedNationalId || trimmedNationalId.length < 8) {
+     // Strip formatting dashes before validation (ID is stored as "000-000-000-000")
+     const digitsOnly = nationalId.replace(/-/g, '').trim();
+     if (!digitsOnly || digitsOnly.length < 8) {
        setErrors({ nationalId: 'National ID must be at least 8 digits' });
        return;
      }
-     if (!/^\d+$/.test(trimmedNationalId)) {
+     if (!/^\d+$/.test(digitsOnly)) {
        setErrors({ nationalId: 'National ID must contain only numbers' });
        return;
      }
@@ -88,7 +89,7 @@ export function useSignup() {
      setIsLoading(true);
 
      try {
-       const response = await requestOTP(trimmedNationalId);
+       const response = await requestOTP(digitsOnly);
        setMaskedPhone(response.maskedPhone);
 
        if (__DEV__ && response.otpForTesting) {
