@@ -35,6 +35,8 @@ class OrganizationMemberSerializer(serializers.ModelSerializer):
 
 
 class OrganizationDetailAdminSerializer(serializers.ModelSerializer):
+    organization_type_name = serializers.CharField(source='organization_type.name', read_only=True, default='N/A')
+    created_by_email = serializers.CharField(source='created_by.email', read_only=True, default='N/A')
     members = OrganizationMemberSerializer(many=True, read_only=True)
     documents = serializers.SerializerMethodField()
 
