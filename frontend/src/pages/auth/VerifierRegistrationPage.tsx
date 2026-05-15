@@ -172,7 +172,7 @@ export const VerifierRegistrationPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-purple-50/30">
+    <div className="min-h-screen bg-[#FFFFFF]">
       {/* ===== HEADER ===== */}
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -182,12 +182,12 @@ export const VerifierRegistrationPage: React.FC = () => {
               onClick={() => navigate('/')}
               className="flex items-center gap-3 group cursor-pointer"
             >
-              <div className="h-10 w-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-xl flex items-center justify-center shadow-lg shadow-purple-600/20 group-hover:shadow-xl group-hover:shadow-purple-600/30 transition-all duration-300">
+              <div className="h-10 w-10 bg-[#0056D2] rounded-xl flex items-center justify-center shadow-md">
                 <ShieldCheck className="w-5 h-5 text-white" />
               </div>
               <div className="text-left">
-                <h1 className="text-lg font-bold text-gray-900 leading-none">Digital Wallet</h1>
-                <p className="text-xs font-semibold text-purple-600 uppercase tracking-wider">Ethiopia</p>
+                <h1 className="text-lg font-bold text-[#333333] leading-none">National Digital Wallet</h1>
+                <p className="text-xs font-semibold text-[#0056D2] uppercase tracking-wider">Ethiopia</p>
               </div>
             </button>
 
@@ -195,19 +195,19 @@ export const VerifierRegistrationPage: React.FC = () => {
             <nav className="hidden md:flex items-center gap-6">
               <a
                 href="/"
-                className="text-sm font-medium text-gray-600 hover:text-purple-600 transition-colors"
+                className="text-sm font-medium text-[#666666] hover:text-[#0056D2] transition-colors"
               >
                 Home
               </a>
               <a
                 href="/auth/verifier-landing"
-                className="text-sm font-medium text-gray-600 hover:text-purple-600 transition-colors"
+                className="text-sm font-medium text-[#666666] hover:text-[#0056D2] transition-colors"
               >
                 Why Register?
               </a>
               <a
                 href="#contact"
-                className="text-sm font-medium text-gray-600 hover:text-purple-600 transition-colors"
+                className="text-sm font-medium text-[#666666] hover:text-[#0056D2] transition-colors"
               >
                 Support
               </a>
@@ -218,14 +218,14 @@ export const VerifierRegistrationPage: React.FC = () => {
               <Button
                 variant="ghost"
                 onClick={() => navigate('/?openLogin=true')}
-                className="text-gray-700 hover:text-purple-600 hover:bg-purple-50"
+                className="text-[#666666] hover:text-[#0056D2] hover:bg-[#F8F9FA]"
               >
                 Sign In
               </Button>
               <Button
                 variant="outline"
                 onClick={() => navigate('/')}
-                className="border-gray-300 hover:border-purple-600 hover:text-purple-600"
+                className="border-gray-300 text-[#666666] hover:border-[#0056D2] hover:text-[#0056D2]"
               >
                 <ArrowLeft className="w-4 h-4 mr-1" />
                 Home
@@ -239,14 +239,14 @@ export const VerifierRegistrationPage: React.FC = () => {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
         {/* Page Header */}
         <div className="text-center mb-10 lg:mb-14">
-          <div className="inline-flex items-center gap-2 bg-purple-100 px-4 py-2 rounded-full mb-4">
-            <Landmark className="w-4 h-4 text-purple-600" />
-            <span className="text-sm font-semibold text-purple-600">Verifier Registration</span>
+          <div className="inline-flex items-center gap-2 bg-[#F8F9FA] px-4 py-2 rounded-full mb-4 border border-gray-200">
+            <Landmark className="w-4 h-4 text-[#0056D2]" />
+            <span className="text-sm font-semibold text-[#0056D2]">Verifier Registration</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 font-poppins">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#333333] mb-4">
             Register as a Verifier
           </h1>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto font-roboto">
+          <p className="text-lg text-[#666666] max-w-2xl mx-auto">
             Enable your organization to instantly verify digital credentials with confidence
           </p>
         </div>
@@ -268,10 +268,10 @@ export const VerifierRegistrationPage: React.FC = () => {
                           w-10 h-10 lg:w-12 lg:h-12 rounded-full flex items-center justify-center 
                           font-bold text-sm lg:text-base transition-all duration-300
                           ${isCompleted 
-                            ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30' 
+                            ? 'bg-[#0056D2] text-white shadow-md' 
                             : isCurrent 
-                              ? 'bg-purple-600 text-white shadow-xl shadow-purple-600/40 scale-110' 
-                              : 'bg-gray-200 text-gray-500'
+                              ? 'bg-[#0056D2] text-white shadow-lg scale-110' 
+                              : 'bg-gray-200 text-[#999999]'
                           }
                         `}
                       >
@@ -283,7 +283,7 @@ export const VerifierRegistrationPage: React.FC = () => {
                       </div>
                       {/* Step Label - Desktop */}
                       <div className="hidden lg:block mt-3 text-center">
-                        <p className={`text-sm font-semibold ${isCurrent ? 'text-purple-600' : isCompleted ? 'text-gray-900' : 'text-gray-400'}`}>
+                        <p className={`text-sm font-semibold ${isCurrent ? 'text-[#0056D2]' : isCompleted ? 'text-[#333333]' : 'text-[#999999]'}`}>
                           {step.title}
                         </p>
                         <p className="text-xs text-gray-500 mt-0.5">{step.description}</p>
@@ -295,7 +295,7 @@ export const VerifierRegistrationPage: React.FC = () => {
                       <div className="flex-1 h-1 mx-2 lg:mx-4 rounded-full overflow-hidden">
                         <div
                           className={`h-full transition-all duration-500 ${
-                            idx + 1 < state.step ? 'bg-purple-600' : 'bg-gray-200'
+                            idx + 1 < state.step ? 'bg-[#0056D2]' : 'bg-gray-200'
                           }`}
                           style={{ width: idx + 1 < state.step ? '100%' : '0%' }}
                         />
@@ -311,7 +311,7 @@ export const VerifierRegistrationPage: React.FC = () => {
         {/* ===== FORM CARD ===== */}
         <Card className="border-0 shadow-xl rounded-2xl overflow-hidden mb-8">
           {/* Card Header with Gradient */}
-          <div className="bg-gradient-to-r from-purple-600 to-purple-700 p-6 lg:p-8">
+          <div className="bg-[#0056D2] p-6 lg:p-8">
             <CardHeader className="p-0">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
@@ -379,7 +379,7 @@ export const VerifierRegistrationPage: React.FC = () => {
                 variant="outline"
                 onClick={() => setStep(state.step - 1)}
                 disabled={state.isLoading}
-                className="border-gray-300 hover:border-purple-600 hover:text-purple-600 px-6"
+                className="border-gray-300 text-[#666666] hover:border-[#0056D2] hover:text-[#0056D2] px-6"
               >
                 <ChevronLeft size={18} className="mr-1" /> Back
               </Button>
@@ -389,7 +389,7 @@ export const VerifierRegistrationPage: React.FC = () => {
                 variant="ghost"
                 onClick={() => navigate('/auth/verifier-landing')}
                 disabled={state.isLoading}
-                className="text-gray-600 hover:text-purple-600"
+                className="text-[#666666] hover:text-[#0056D2]"
               >
                 <ArrowLeft size={18} className="mr-1" /> Back to Landing
               </Button>
@@ -413,7 +413,7 @@ export const VerifierRegistrationPage: React.FC = () => {
               <Button
                 onClick={handleContinue}
                 disabled={state.isLoading}
-                className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold px-8 py-6 text-lg shadow-lg shadow-purple-600/30 hover:shadow-xl hover:shadow-purple-600/40 transition-all duration-300"
+                className="bg-[#0056D2] hover:bg-[#0044A8] text-white font-semibold px-8 py-6 text-lg shadow-md hover:shadow-lg transition-all duration-300"
               >
                 {state.isLoading ? (
                   <span className="flex items-center gap-2">

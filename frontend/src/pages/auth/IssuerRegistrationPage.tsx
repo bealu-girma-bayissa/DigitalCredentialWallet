@@ -188,12 +188,12 @@ export const IssuerRegistrationPage: React.FC = () => {
               onClick={() => navigate('/')}
               className="flex items-center gap-3 group cursor-pointer"
             >
-              <div className="h-10 w-10 bg-gradient-to-br from-[#009A44] to-[#007A35] rounded-xl flex items-center justify-center shadow-lg shadow-[#009A44]/20 group-hover:shadow-xl group-hover:shadow-[#009A44]/30 transition-all duration-300">
+              <div className="h-10 w-10 bg-[#0056D2] rounded-xl flex items-center justify-center shadow-md">
                 <ShieldCheck className="w-5 h-5 text-white" />
               </div>
               <div className="text-left">
-                <h1 className="text-lg font-bold text-gray-900 leading-none">Digital Wallet</h1>
-                <p className="text-xs font-semibold text-[#009A44] uppercase tracking-wider">Ethiopia</p>
+                <h1 className="text-lg font-bold text-[#333333] leading-none">National Digital Wallet</h1>
+                <p className="text-xs font-semibold text-[#0056D2] uppercase tracking-wider">Ethiopia</p>
               </div>
             </button>
 
