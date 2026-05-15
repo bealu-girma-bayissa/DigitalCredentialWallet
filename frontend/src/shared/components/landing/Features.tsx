@@ -1,117 +1,103 @@
 import React from "react";
-import { ShieldCheck, Mail, Phone, MapPin } from "lucide-react";
+import {
+  ShieldCheck,
+  ScanBarcode,
+  FileStack,
+  Building2,
+  Globe,
+  Lock,
+  BarChart3,
+  Key,
+} from "lucide-react";
 
-const links = {
-  Platform: [
-    { label: "How It Works", href: "#process" },
-    { label: "Features", href: "#features" },
-    { label: "For You", href: "#role-selection" },
-    { label: "API Documentation", href: "#" },
-  ],
-  Support: [
-    { label: "Help Center", href: "#" },
-    { label: "Contact Support", href: "#contact" },
-    { label: "System Status", href: "#" },
-    { label: "Report Issue", href: "#" },
-  ],
-  Legal: [
-    { label: "Privacy Policy", href: "#" },
-    { label: "Terms of Use", href: "#" },
-    { label: "Data Protection", href: "#" },
-    { label: "Security Policy", href: "#" },
-  ],
-};
+const features = [
+  {
+    icon: ShieldCheck,
+    title: "Government-Backed Security",
+    description:
+      "End-to-end encryption with government-grade security standards. Your credentials are protected by advanced cryptographic methods.",
+  },
+  {
+    icon: ScanBarcode,
+    title: "QR Code Verification",
+    description:
+      "Verify credentials instantly with any smartphone camera. Fast and accessible verification for everyone.",
+  },
+  {
+    icon: FileStack,
+    title: "Unified Document Wallet",
+    description:
+      "Keep your degrees, licenses, certificates, and government IDs together in one secure digital wallet.",
+  },
+  {
+    icon: Building2,
+    title: "Nationwide Acceptance",
+    description:
+      "Accepted by government agencies, universities, employers, and immigration authorities across Ethiopia.",
+  },
+  {
+    icon: Globe,
+    title: "International Standards",
+    description:
+      "Built on W3C Verifiable Credentials standards, ensuring your digital documents are recognized globally.",
+  },
+  {
+    icon: Lock,
+    title: "Privacy First Design",
+    description:
+      "You control what you share. Selective disclosure lets you prove qualifications without revealing unnecessary information.",
+  },
+  {
+    icon: BarChart3,
+    title: "Real-Time Tracking",
+    description:
+      "Monitor your credential status, view verification history, and receive instant notifications.",
+  },
+  {
+    icon: Key,
+    title: "Digital Signature",
+    description:
+      "Every credential is digitally signed to verify authenticity. Tamper-evident protections keep documents secure.",
+  },
+];
 
-export function Footer() {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
+export function Features() {
   return (
-    <footer id="contact" className="bg-[#222222] text-[#AAAAAA]">
-      {/* CTA Banner */}
-      <div className="relative overflow-hidden border-b border-gray-700/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-          <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-10">
-            <div className="flex-1 text-center lg:text-left max-w-2xl">
-              <h3 className="text-2xl sm:text-3xl font-bold text-white mb-4 leading-tight">
-                Ready to secure your <span className="text-[#0056D2]">digital future</span>?
-              </h3>
-              <p className="text-[#AAAAAA] text-base sm:text-lg leading-relaxed">
-                Join millions of Ethiopians who trust our platform for their most important documents. 
-                Create your digital wallet today — it's free and takes just minutes.
-              </p>
-            </div>
-            
-            <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
-              <a
-                href="#role-selection"
-                className="inline-flex items-center justify-center gap-2 h-14 px-8 bg-[#0056D2] hover:bg-[#0044A8] text-white font-semibold rounded-xl transition-all duration-300 shadow-md hover:shadow-lg"
-              >
-                Create Digital Wallet
-              </a>
-              <a
-                href="#contact"
-                className="inline-flex items-center justify-center gap-2 h-14 px-8 bg-white/5 hover:bg-white/10 border border-gray-600 hover:border-gray-500 text-white font-semibold rounded-xl transition-all duration-300"
-              >
-                Get Help
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main footer section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 border-b border-gray-700/50">
-        {/* Brand Section */}
-        <div className="md:col-span-2 space-y-8">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 bg-[#0056D2] flex items-center justify-center rounded-xl shadow-md">
-              <ShieldCheck className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-white leading-none">National Digital Wallet</h3>
-              <p className="text-xs text-[#0056D2] font-semibold mt-1 uppercase tracking-wider">Ethiopia</p>
-            </div>
-          </div>
-          
-          <p className="text-sm leading-relaxed max-w-sm">
-            Ethiopia's national digital credential platform — secure, accessible, and trusted by millions. 
-            Built with the same standards as the Ethiopian National ID System.
+    <section id="features" className="relative py-16 sm:py-20 md:py-24 lg:py-28 bg-[#F8F9FA] overflow-hidden">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+        {/* Header */}
+        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+          <span className="text-xs sm:text-sm font-bold text-[#0056D2] uppercase tracking-widest inline-block mb-4">
+            Why Choose Us
+          </span>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#333333] mb-5 leading-tight tracking-tight">
+            Secure, accessible, and{" "}
+            <span className="text-[#0056D2]">
+              future-ready
+            </span>
+          </h2>
+          <p className="text-[#666666] text-sm sm:text-base leading-relaxed font-medium max-w-2xl mx-auto">
+            Experience the same level of trust and convenience as government digital platforms, 
+            with modern security standards that protect your digital identity.
           </p>
         </div>
 
-        {/* Links Sections */}
-        {Object.entries(links).map(([category, items]) => (
-          <div key={category} className="space-y-6">
-            <h4 className="text-xs font-bold text-white uppercase tracking-widest">
-              {category}
-            </h4>
-            <ul className="space-y-4">
-              {items.map((item) => (
-                <li key={item.label}>
-                  <a
-                    href={item.href}
-                    className="text-sm hover:text-[#0056D2] transition-all duration-200"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        {/* Feature grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 md:gap-6">
+          {features.map((feature, idx) => (
+            <div
+              key={idx}
+              className="group bg-white rounded-2xl p-5 sm:p-6 md:p-7 border border-gray-200 hover:border-[#0056D2]/30 hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
+            >
+              <div className="h-12 w-12 rounded-xl bg-[#F8F9FA] flex items-center justify-center mb-4 group-hover:bg-[#0056D2] transition-all duration-300">
+                <feature.icon className="w-6 h-6 text-[#0056D2] group-hover:text-white transition-colors duration-300" />
+              </div>
+              <h3 className="text-base sm:text-lg font-bold text-[#333333] mb-3 leading-tight">{feature.title}</h3>
+              <p className="text-xs sm:text-sm text-[#666666] leading-relaxed">{feature.description}</p>
+            </div>
+          ))}
+        </div>
       </div>
-
-      {/* Contact & Info Bar */}
-      <div className="bg-black/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row justify-between items-center gap-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full md:w-auto">
-            <div className="flex items-center gap-3 text-sm">
-              <MapPin className="w-4 h-4 text-[#0056D2]" />
-              <span>Addis Ababa, Ethiopia</span>
-            </div>
-            <div className="flex items-center gap-3 text-sm">
-              <Mail className="w-4 h-4 text-[#0056D2]" />
-              <span>support@wallet.gov.et</span>
-            </div>
+    </section>
+  );
+}

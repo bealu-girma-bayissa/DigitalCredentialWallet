@@ -10,14 +10,24 @@ interface HeroProps {
 export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
   return (
     <section className="relative min-h-screen bg-[#FFFFFF] text-[#333333] flex items-center overflow-hidden">
-      {/* Subtle geometric pattern overlay */}
-      <div className="absolute inset-0 bg-[#F8F9FA] opacity-40 pointer-events-none" />
+      {/* Background Image - Ethiopia theme */}
+      <div 
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none"
+        style={{
+          backgroundImage: 'url(/image1.png)',
+          opacity: 0.08
+        }}
+      />
+
+      {/* Gradient overlays for readability */}
+      <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/70 to-white/85 pointer-events-none" />
       <div className="absolute inset-0 bg-gradient-to-b from-[#0056D2]/5 via-transparent to-transparent pointer-events-none" />
 
       {/* Decorative accent elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 right-10 w-96 h-96 bg-[#0056D2]/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 left-10 w-[500px] h-[500px] bg-[#0056D2]/5 rounded-full blur-3xl" />
+        <div className="absolute top-20 right-10 w-96 h-96 bg-[#0056D2]/8 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 left-10 w-[500px] h-[500px] bg-[#0056D2]/8 rounded-full blur-3xl" />
+        <div className="absolute top-1/3 left-1/4 w-64 h-64 bg-[#0056D2]/5 rounded-full blur-3xl" />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 w-full">
@@ -45,7 +55,7 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
         {/* Ecosystem Flow Diagram - 3 Column Layout */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mb-8 sm:mb-12 items-center">
           {/* Left: Issuers */}
-          <div className="bg-white rounded-2xl p-6 sm:p-7 border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
+          <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-6 sm:p-7 border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
             <div className="flex items-center gap-3 mb-4">
               <div className="h-12 w-12 rounded-xl bg-[#0056D2] flex items-center justify-center flex-shrink-0">
                 <Building2 className="w-6 h-6 text-white" />
@@ -68,8 +78,8 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
             </div>
           </div>
 
-          {/* Center: Wallet */}
-          <div className="bg-white rounded-2xl p-6 sm:p-7 border-2 border-[#0056D2]/30 shadow-md relative z-10 hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
+          {/* Center: Wallet - highlighted card */}
+          <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-6 sm:p-7 border-2 border-[#0056D2]/30 shadow-md relative z-10 hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
             <div className="text-center mb-5">
               <div className="h-16 w-16 rounded-2xl bg-[#0056D2] flex items-center justify-center mx-auto shadow-lg">
                 <Smartphone className="w-8 h-8 text-white" />
@@ -79,7 +89,7 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
             </div>
             <div className="space-y-2.5">
               {["National ID Card", "Diplomas & Certificates", "Professional Licenses"].map((item) => (
-                <div key={item} className="flex items-center gap-3 text-sm text-[#666666] bg-[#F8F9FA] px-4 py-2.5 rounded-lg">
+                <div key={item} className="flex items-center gap-3 text-sm text-[#666666] bg-gray-50 px-4 py-2.5 rounded-lg">
                   <CheckCircle2 className="w-4 h-4 text-[#0056D2] flex-shrink-0" />
                   <span className="font-medium">{item}</span>
                 </div>
@@ -88,7 +98,7 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
           </div>
 
           {/* Right: Verifiers */}
-          <div className="bg-white rounded-2xl p-6 sm:p-7 border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
+          <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-6 sm:p-7 border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
             <div className="flex items-center gap-3 mb-4">
               <div className="h-12 w-12 rounded-xl bg-[#0056D2] flex items-center justify-center flex-shrink-0">
                 <CheckCircle2 className="w-6 h-6 text-white" />
@@ -141,8 +151,8 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
             { icon: Lock, label: "End-to-End Encrypted" },
             { icon: Smartphone, label: "Mobile Ready" }
           ].map((item, idx) => (
-            <div key={idx} className="flex items-center gap-3 p-4 bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-[#0056D2]/30 transition-all">
-              <div className="h-10 w-10 rounded-lg bg-[#F8F9FA] flex items-center justify-center flex-shrink-0">
+            <div key={idx} className="flex items-center gap-3 p-4 bg-white/90 backdrop-blur-sm rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-[#0056D2]/30 transition-all">
+              <div className="h-10 w-10 rounded-lg bg-gray-50 flex items-center justify-center flex-shrink-0">
                 <item.icon className="w-5 h-5 text-[#0056D2]" />
               </div>
               <span className="text-sm font-bold text-[#333333]">{item.label}</span>

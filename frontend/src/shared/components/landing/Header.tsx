@@ -48,7 +48,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled
           ? "bg-white shadow-md border-b border-gray-100"
-          : "bg-transparent"
+          : "bg-white shadow-sm border-b border-gray-100/80"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
@@ -58,12 +58,10 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
             <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-white" aria-hidden="true" />
           </div>
           <div>
-            <h1 className={`text-base sm:text-lg font-bold leading-none tracking-tight transition-colors font-sans ${
-              scrolled ? "text-[#333333]" : "text-white"
-            }`}>
+              <h1 className="text-base sm:text-lg font-bold leading-none tracking-tight text-[#333333] font-sans">
               National Digital Wallet
             </h1>
-            <p className="text-xs font-semibold text-white/80 mt-0.5">
+            <p className="text-xs font-semibold text-[#0056D2] mt-0.5">
               Ethiopia
             </p>
           </div>
@@ -75,11 +73,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
             <a
               key={link.label}
               href={link.href}
-              className={`text-sm font-medium transition-colors font-sans ${
-                scrolled 
-                  ? "text-[#666666] hover:text-[#0056D2]" 
-                  : "text-white/80 hover:text-white"
-              }`}
+              className="text-sm font-medium text-[#666666] hover:text-[#0056D2] transition-colors font-sans"
               aria-label={`Navigate to ${link.label}`}
             >
               {link.label}
@@ -92,11 +86,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
           <Button
             variant="ghost"
             size="sm"
-            className={`h-10 px-3 text-sm font-medium rounded-lg transition-all ${
-              scrolled
-                ? "text-[#666666] hover:bg-gray-100"
-                : "text-white/80 hover:bg-white/10"
-            }`}
+            className="h-10 px-3 text-sm font-medium rounded-lg text-[#666666] hover:bg-gray-100 transition-all"
             onClick={handleLanguageToggle}
             title={`Switch to ${language === "EN" ? "Amharic" : "English"}`}
             aria-label={`Switch language to ${language === "EN" ? "Amharic" : "English"}`}
@@ -107,11 +97,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
           <Button
             variant="ghost"
             size="sm"
-            className={`h-10 px-4 text-sm font-medium rounded-lg transition-all ${
-              scrolled
-                ? "text-[#666666] hover:bg-gray-100"
-                : "text-white/80 hover:bg-white/10"
-            }`}
+            className="h-10 px-4 text-sm font-medium rounded-lg text-[#666666] hover:bg-gray-100 transition-all"
             onClick={onLoginClick}
             aria-label="Sign in to your account"
           >
@@ -134,7 +120,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
         >
-          {mobileOpen ? <X className="w-6 h-6" aria-hidden="true" /> : <Menu className="w-6 h-6 text-white" aria-hidden="true" />}
+          {mobileOpen ? <X className="w-6 h-6" aria-hidden="true" /> : <Menu className="w-6 h-6" aria-hidden="true" />}
         </button>
       </div>
 
