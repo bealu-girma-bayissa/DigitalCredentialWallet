@@ -148,7 +148,6 @@ export function OrganizationsManagementPage() {
     try {
       await organizationsApi.updateOrganization(selectedOrg.id, {
         status: 'suspended',
-        suspension_reason: reason || 'Suspended by admin'
       });
       toast.success('Organization suspended successfully');
       setIsSuspendDialogOpen(false);

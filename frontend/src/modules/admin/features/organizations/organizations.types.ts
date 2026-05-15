@@ -40,7 +40,7 @@ export interface OrganizationType {
 }
 
 export interface OrganizationMember {
-  id: number;
+  id: number;  // AutoField integer ID from OrganizationMember model
   user: string;
   user_email: string;
   role_in_org: 'verifier_staff' | 'issuer_staff' | 'manager';

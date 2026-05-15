@@ -1,22 +1,31 @@
-# Task Progress - Fix Bad Request Errors
+# Task Progress - Fix Bad Request Errors ✅ COMPLETED
 
-## Issues Found:
+## Issues Fixed:
 
-### Issue 1: `issuer_accreditation__accredited_by` field does not exist on Organization model
-- **Files affected:** `backend2/credentials/views/issuer_template_views.py` (lines 36, 47, 143, 177, 201)
-- The Organization model has no `issuer_accreditation` relation, causing FieldError/500 errors in all issuer template views
+### Backend Fixes:
 
-### Issue 2: AdminOrgMemberView URL pattern uses `<uuid:user_id>` but functions use it as user ID
-- **Files affected:** `backend2/organizations/views/admin_org_views.py`, `backend2/organizations/urls.py`
-- The URL path expects UUID, but the frontend sends OrganizationMember.id (integer AutoField)
-- The backend `remove_member` filters by `user_id` (actual user UUID), not member ID
+1. **`issuer_template_views.py`** - Fixed `Organization.DoesNotExist` crash on ALL issuer template/credential/stat views
+   - Removed non-existent `issuer_accreditation__accredited_by` field lookup
+   - Replaced with `OrganizationMember`-based `get_issuer_organization()` helper
+   - Applied to: `IssuerTemplateListCreateView`, `IssuerTemplateDetailView`, `IssuerTemplatePreviewView`, `IssuerCredentialListView`, `IssuerCredentialStatsView`, `IssuerBulkUploadView`, `IssuerBulkValidateView`
 
-### Issue 3: OrganizationAdminSerializer uses `fields = '__all__'` potentially leaking sensitive data
-- **Files affected:** `backend2/organizations/serializers/admin_org_serializers.py`
-- Also OrganizationDocumentSerializer uses `__all__`
+2. **`admin_org_views.py`** - Fixed member management and pending list
+   - Fixed `AdminOrgPendingView` - was returning ALL organizations, now filters by `['pending', 'submitted', 'under_review', 'verified']`
+   - Fixed `AdminOrgMemberView.delete()` - URL sends `OrganizationMember.id` (AutoField integer), backend now looks up member record by id then uses `member.user_id`
+   - Fixed `AdminOrgMemberView.patch()` - same fix for role change
 
-### Issue 4: AdminOrgPendingView returns ALL organizations instead of pending only
-- **Files affected:** `backend2/organizations/views/admin_org_views.py`
+3. **`admin_org_serializers.py`** - Fixed data exposure and serializer fields
+   - Removed `__all__` from `OrganizationAdminSerializer` - explicit field list avoids leaking `private_key_encrypted`
+   - Removed `__all__` from `OrganizationDetailAdminSerializer`
+   - Added explicit `organization_type_name` and `created_by_email` fields to `OrganizationDetailAdminSerializer`
 
-### Issue 5: AdminOrgDetailView doesn't prefetch related data  
-- **Files affected:** `backend2/organizations/services/admin_org_service.py`
+4. **`issuer_org_serializers.py`** - Fixed `OrganizationDocumentSerializer.__all__`
+
+5. **`admin_org_service.py`** - Optimized `get_organization_details()` with select_related + prefetch_related
+
+6. **`organizations/urls.py`** - Changed member URL pattern from `<uuid:user_id>` to `re_path` to accept both UUID and integer member IDs
+
+### Frontend Fixes:
+
+7. **`organizations.api.ts`** - Updated member management operations to use `memberId` (OrganizationMember.id)
+8. **`OrganizationsManagementPage.tsx`** - Removed invalid `suspension_reason` field from update call
