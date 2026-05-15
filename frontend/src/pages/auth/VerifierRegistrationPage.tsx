@@ -433,7 +433,7 @@ export const VerifierRegistrationPage: React.FC = () => {
               <Button
                 onClick={handleContinue}
                 disabled={state.isLoading}
-                className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold px-8 py-6 text-lg shadow-lg shadow-purple-600/30 hover:shadow-xl hover:shadow-purple-600/40 transition-all duration-300"
+                className="bg-[#0056D2] hover:bg-[#0044A8] text-white font-semibold px-8 py-6 text-lg shadow-md hover:shadow-lg transition-all duration-300"
               >
                 {state.isLoading ? (
                   <span className="flex items-center gap-2">
