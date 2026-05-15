@@ -82,10 +82,9 @@ export const organizationsApi = {
 
   // Member management
   listOrganizationMembers: async (orgId: string) => {
-    // The backend does not have a GET /members/ endpoint for admin, 
-    // but the /detail/ endpoint includes the members list.
+    // The detail endpoint includes the members list
     const response = await baseClient.get(`/organizations/admin/organizations/${orgId}/detail/`);
-    return response.data.members || [];
+    return response.data;  // Returns the full detail object with .members
   },
 
   addOrganizationMember: async (orgId: string, userEmail: string, role: 'verifier_staff' | 'issuer_staff' | 'manager') => {
@@ -96,15 +95,17 @@ export const organizationsApi = {
     return response.data as OrganizationMember;
   },
 
-  changeMemberRole: async (orgId: string, userId: string, role: string) => {
-    const response = await baseClient.patch(`/organizations/admin/organizations/${orgId}/members/${userId}/`, {
+  changeMemberRole: async (orgId: string, memberId: string, role: string) => {
+    // memberId is the OrganizationMember.id (integer AutoField)
+    const response = await baseClient.patch(`/organizations/admin/organizations/${orgId}/members/${memberId}/`, {
       role: role,
     });
     return response.data;
   },
 
-  removeOrganizationMember: async (orgId: string, userId: string) => {
-    const response = await baseClient.delete(`/organizations/admin/organizations/${orgId}/members/${userId}/`);
+  removeOrganizationMember: async (orgId: string, memberId: string) => {
+    // memberId is the OrganizationMember.id (integer AutoField)
+    const response = await baseClient.delete(`/organizations/admin/organizations/${orgId}/members/${memberId}/`);
     return response.data;
   },
 

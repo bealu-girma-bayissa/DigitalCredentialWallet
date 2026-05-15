@@ -1,7 +1,7 @@
 """
 URL configuration for organizations app.
 """
-from django.urls import path
+from django.urls import path, re_path
 from . import views
 from .views import admin_org_views, registration_views, issuer_profile_views, issuer_settings_views, issuer_notification_views, verifier_views
 
@@ -32,7 +32,7 @@ urlpatterns = [
     path('admin/organizations/<uuid:pk>/approve/', admin_org_views.AdminOrgApproveView.as_view(), name='admin-org-approve'),
     path('admin/organizations/<uuid:pk>/reject/', admin_org_views.AdminOrgRejectView.as_view(), name='admin-org-reject'),
     path('admin/organizations/<uuid:pk>/members/', admin_org_views.AdminOrgMemberView.as_view(), name='admin-org-members'),
-    path('admin/organizations/<uuid:pk>/members/<uuid:user_id>/', admin_org_views.AdminOrgMemberView.as_view(), name='admin-org-member-detail'),
+    re_path(r'^admin/organizations/(?P<pk>[0-9a-f-]+)/members/(?P<user_id>[^/]+)/$', admin_org_views.AdminOrgMemberView.as_view(), name='admin-org-member-detail'),
     
     # Organization Type endpoints
     path('types/', views.OrganizationTypeListCreateView.as_view(), name='organization-type-list-create'),
