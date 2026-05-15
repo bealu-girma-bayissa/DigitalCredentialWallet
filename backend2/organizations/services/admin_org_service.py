@@ -1,3 +1,4 @@
+.
 from django.utils import timezone
 from ..models import Organization, OrganizationMember, OrganizationDocument, RegistrationAuditLog
 from identity.services.registration_service import activate_user_after_org_approval
@@ -15,7 +16,11 @@ def get_pending_applications(admin_user):
 
 def get_organization_details(admin_user, organization_id):
     """Get organization details with related documents and audit logs"""
-    return Organization.objects.get(id=organization_id)
+    return Organization.objects.select_related(
+        'organization_type', 'created_by', 'reviewed_by'
+    ).prefetch_related(
+        'members', 'documents', 'audit_logs'
+    ).get(id=organization_id)
 
 def approve_organization(admin_user, organization_id, trust_level='medium'):
     """Approve organization and provision API credentials"""

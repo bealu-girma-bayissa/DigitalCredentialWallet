@@ -4,7 +4,8 @@ from ..models import Organization, OrganizationMember, OrganizationDocument
 class OrganizationDocumentSerializer(serializers.ModelSerializer):
     class Meta:
         model = OrganizationDocument
-        fields = '__all__'
+        fields = ['id', 'organization', 'document_type', 'file_url', 'file_name', 'uploaded_by', 'uploaded_at', 'is_verified', 'verified_by', 'verified_at']
+        read_only_fields = ['id', 'uploaded_at', 'is_verified', 'verified_by', 'verified_at']
 
 class IssuerOrganizationCreateSerializer(serializers.ModelSerializer):
     class Meta:

@@ -1,5 +1,6 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from django.shortcuts import get_object_or_404
 from ..serializers.admin_org_serializers import (
     OrganizationAdminSerializer, 
     OrganizationDetailAdminSerializer, 
@@ -15,13 +16,15 @@ from ..services.admin_org_service import (
     change_member_role
 )
 from ..permissions.org_permissions import IsAdminUser
+from ..models import Organization, OrganizationMember
 
 class AdminOrgPendingView(APIView):
     permission_classes = [IsAdminUser]
     def get(self, request):
-        from ..models import Organization
-        # Get ALL organizations, ordered by most actionable first
-        orgs = Organization.objects.select_related(
+        # Get only pending/submitted/under_review organizations - not ALL
+        orgs = Organization.objects.filter(
+            status__in=['pending', 'submitted', 'under_review', 'verified']
+        ).select_related(
             'organization_type', 'created_by'
         ).order_by('-created_at')
         return Response(OrganizationAdminSerializer(orgs, many=True).data)
@@ -48,6 +51,7 @@ class AdminOrgRejectView(APIView):
 
 class AdminOrgMemberView(APIView):
     permission_classes = [IsAdminUser]
+    
     def post(self, request, pk):
         user_email = request.data.get('user_email')
         role = request.data.get('role', 'issuer_staff')
@@ -55,13 +59,18 @@ class AdminOrgMemberView(APIView):
         return Response(OrganizationMemberSerializer(member).data)
 
     def delete(self, request, pk, user_id):
-        remove_member(request.user, pk, user_id)
+        # user_id from URL is the OrganizationMember.id (AutoField), not User.id
+        # Fetch the membership record to get the actual user_id for removal
+        member = get_object_or_404(OrganizationMember, id=user_id, organization_id=pk)
+        remove_member(request.user, pk, member.user_id)
         return Response({"status": "Member removed"})
 
     def patch(self, request, pk, user_id):
         role = request.data.get('role')
-        member = change_member_role(request.user, pk, user_id, role)
-        return Response(OrganizationMemberSerializer(member).data)
+        # user_id from URL is the OrganizationMember.id (AutoField), not User.id
+        member = get_object_or_404(OrganizationMember, id=user_id, organization_id=pk)
+        updated_member = change_member_role(request.user, pk, member.user_id, role)
+        return Response(OrganizationMemberSerializer(updated_member).data)
 
 
 class AdminVerifierOrgListView(APIView):
@@ -69,10 +78,7 @@ class AdminVerifierOrgListView(APIView):
     permission_classes = [IsAdminUser]
     
     def get(self, request):
-        from ..models import Organization
-        
         # Get all verifier organizations with approved status
-        # Filter by registration_role='verifier' and status='approved'
         verifier_orgs = Organization.objects.filter(
             registration_role='verifier',
             status='approved'
@@ -86,10 +92,7 @@ class AdminIssuerOrgListView(APIView):
     permission_classes = [IsAdminUser]
     
     def get(self, request):
-        from ..models import Organization
-        
         # Get all issuer organizations with approved status
-        # Filter by registration_role='issuer' and status='approved'
         issuer_orgs = Organization.objects.filter(
             registration_role='issuer',
             status='approved'
