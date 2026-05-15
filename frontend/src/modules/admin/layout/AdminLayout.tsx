@@ -70,7 +70,7 @@ export const AdminLayout: React.FC = () => {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 bg-[#0056D2] rounded-lg flex items-center justify-center shadow-md">
-                  <ShieldCheck size={22} className="text-white" />
+                  <ShieldCheck size={22} className="text-gray-900" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
@@ -86,7 +86,7 @@ export const AdminLayout: React.FC = () => {
           ) : (
             <div className="flex items-center justify-center w-full">
               <div className="h-10 w-10 bg-[#0056D2] rounded-lg flex items-center justify-center shadow-md">
-                <ShieldCheck size={20} className="text-white" />
+                <ShieldCheck size={20} className="text-gray-900" />
               </div>
             </div>
           )}
@@ -124,7 +124,7 @@ export const AdminLayout: React.FC = () => {
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 relative group",
                   isActive
-                    ? 'bg-[#0056D2] text-white shadow-sm'
+                    ? 'bg-[#0056D2] text-gray-900 shadow-sm'
                     : 'text-[#666666] hover:bg-[#F8F9FA] hover:text-[#0056D2]',
                   !sidebarExpanded && "lg:justify-center lg:px-2"
                 )}

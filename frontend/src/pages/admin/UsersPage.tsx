@@ -151,7 +151,7 @@ export function AdminUsersPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-slate-950">
+      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-gray-50">
         <div className="text-center space-y-6">
           <div className="relative">
             <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
@@ -159,7 +159,7 @@ export function AdminUsersPage() {
               <UsersIcon className="w-8 h-8 text-indigo-400 animate-pulse" />
             </div>
           </div>
-          <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+          <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
             Synchronizing Global Identity Index...
           </p>
         </div>
@@ -168,13 +168,13 @@ export function AdminUsersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
       
       {/* Identity Control Header */}
       <div className="relative group">
         <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
         
-        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+        <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-gray-200 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
           <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
              <Fingerprint size={400} className="text-indigo-400" />
           </div>
@@ -185,10 +185,10 @@ export function AdminUsersPage() {
                 <ShieldCheck className="w-4 h-4 text-indigo-400" />
                 <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Global Access Control Terminal</span>
               </div>
-              <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
+              <h1 className="text-5xl lg:text-7xl font-bold text-gray-900 tracking-tight leading-[1.1]">
                 Identity <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-indigo-400">Vault.</span>
               </h1>
-              <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
+              <p className="text-gray-500 text-xl font-medium leading-relaxed max-w-2xl">
                 Comprehensive oversight of all platform participants. Manage lifecycle, 
                 verify national IDs, and enforce ecosystem-wide access protocols.
               </p>
@@ -197,7 +197,7 @@ export function AdminUsersPage() {
               <Button 
                 onClick={reload}
                 variant="outline"
-                className="h-16 px-8 rounded-[24px] border-white/10 bg-white/5 hover:bg-white/10 text-white font-bold backdrop-blur-xl transition-all"
+                className="h-16 px-8 rounded-[24px] border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold backdrop-blur-xl transition-all"
               >
                 <RefreshCw className={cn("w-5 h-5 mr-3", isSuspending && "animate-spin")} />
                 Refresh Index
@@ -217,7 +217,7 @@ export function AdminUsersPage() {
             { label: 'Restricted Nodes', val: users.filter(u => !u.is_active).length, icon: UserX, color: 'rose' },
             { label: 'System Admins', val: users.filter(u => u.role === 'admin').length, icon: Shield, color: 'amber' },
           ].map((stat, i) => (
-            <div key={i} className="relative group p-8 rounded-[40px] bg-slate-900 border border-white/5 hover:border-white/10 transition-all shadow-inner overflow-hidden">
+            <div key={i} className="relative group p-8 rounded-[40px] bg-white border border-gray-100 hover:border-gray-200 transition-all shadow-inner overflow-hidden">
                <div className={cn(
                  "absolute top-0 right-0 p-8 opacity-5 pointer-events-none translate-x-4 translate-y-[-4px]",
                  stat.color === 'indigo' && "text-indigo-400",
@@ -228,31 +228,31 @@ export function AdminUsersPage() {
                   <stat.icon size={80} />
                </div>
                <div className="relative z-10 space-y-2">
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{stat.label}</p>
-                  <p className="text-4xl font-bold text-white">{stat.val}</p>
+                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{stat.label}</p>
+                  <p className="text-4xl font-bold text-gray-900">{stat.val}</p>
                </div>
             </div>
           ))}
         </div>
 
         {/* Identity Search & Filter HUD */}
-        <Card className="bg-slate-900/50 border border-white/5 rounded-[48px] p-10 shadow-3xl backdrop-blur-3xl">
+        <Card className="bg-white/80 border border-gray-100 rounded-[48px] p-10 shadow-3xl backdrop-blur-3xl">
            <div className="space-y-8">
               <div className="flex flex-col lg:flex-row gap-6 items-center">
                  <div className="flex-1 w-full relative group">
-                    <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                    <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
                     <Input
                       placeholder="Trace by National ID, Email, Phone, or Cryptographic ID..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                      className="h-16 pl-16 rounded-[24px] bg-slate-950 border-white/5 focus:ring-indigo-500/20 text-white font-medium shadow-inner"
+                      className="h-16 pl-16 rounded-[24px] bg-gray-50 border-gray-100 focus:ring-indigo-500/20 text-gray-900 font-medium shadow-inner"
                     />
                  </div>
                  <Button 
                    onClick={handleSearch} 
                    disabled={isSearching}
-                   className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all shadow-xl shadow-indigo-600/20"
+                   className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold transition-all shadow-xl shadow-indigo-600/20"
                  >
                     {isSearching ? <RefreshCw className="h-5 w-5 animate-spin" /> : 'Execute Trace'}
                  </Button>
@@ -266,13 +266,13 @@ export function AdminUsersPage() {
                       className={cn(
                         "h-12 px-6 rounded-2xl font-bold transition-all",
                         selectedRole === filter.value 
-                          ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/20" 
-                          : "bg-slate-950 border border-white/5 text-slate-400 hover:text-white"
+                          ? "bg-indigo-600 text-gray-900 shadow-lg shadow-indigo-600/20" 
+                          : "bg-gray-50 border border-gray-100 text-gray-500 hover:text-gray-900"
                       )}
                     >
                       {filter.label}
                       {filter.count !== undefined && (
-                        <Badge className="ml-3 bg-white/10 text-white border-0 text-[10px]">
+                        <Badge className="ml-3 bg-white/10 text-gray-900 border-0 text-[10px]">
                           {filter.count}
                         </Badge>
                       )}
@@ -285,20 +285,20 @@ export function AdminUsersPage() {
         {/* Identity Grid */}
         <div className="grid grid-cols-1 gap-6">
           {filteredUsers.length === 0 ? (
-            <div className="py-32 text-center space-y-6 bg-slate-900/50 rounded-[48px] border-2 border-dashed border-white/5">
-              <div className="h-24 w-24 rounded-[32px] bg-slate-950 flex items-center justify-center mx-auto text-slate-700 shadow-inner">
+            <div className="py-32 text-center space-y-6 bg-white/80 rounded-[48px] border-2 border-dashed border-gray-100">
+              <div className="h-24 w-24 rounded-[32px] bg-gray-50 flex items-center justify-center mx-auto text-slate-700 shadow-inner">
                 <UsersIcon size={48} />
               </div>
               <div className="space-y-2">
-                <h3 className="text-2xl font-bold text-white">Registry Entry Not Found</h3>
-                <p className="text-slate-500 max-w-sm mx-auto font-medium">No identities match your current trace parameters in the global index.</p>
+                <h3 className="text-2xl font-bold text-gray-900">Registry Entry Not Found</h3>
+                <p className="text-gray-400 max-w-sm mx-auto font-medium">No identities match your current trace parameters in the global index.</p>
               </div>
             </div>
           ) : (
             filteredUsers.map((user) => (
               <div key={user.id} className="group relative">
                 <div className="absolute -inset-0.5 bg-gradient-to-r from-white/10 to-transparent rounded-[40px] opacity-0 group-hover:opacity-100 transition-opacity" />
-                <Card className="relative bg-slate-900/50 border border-white/5 rounded-[40px] overflow-hidden backdrop-blur-xl shadow-2xl transition-all group-hover:translate-y-[-2px]">
+                <Card className="relative bg-white/80 border border-gray-100 rounded-[40px] overflow-hidden backdrop-blur-xl shadow-2xl transition-all group-hover:translate-y-[-2px]">
                   <CardContent className="p-10">
                     <div className="flex flex-col xl:flex-row items-center justify-between gap-12">
                       
@@ -309,7 +309,7 @@ export function AdminUsersPage() {
                          </div>
                          <div className="space-y-4 flex-1 text-center md:text-left min-w-0">
                             <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
-                               <h3 className="text-2xl font-bold text-white truncate max-w-md">{user.identity?.full_name || user.username}</h3>
+                               <h3 className="text-2xl font-bold text-gray-900 truncate max-w-md">{user.identity?.full_name || user.username}</h3>
                                <Badge className={cn(
                                  "px-4 py-1 rounded-full border-0 font-black text-[9px] uppercase tracking-[0.2em] shadow-lg",
                                  user.is_active ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
@@ -317,22 +317,22 @@ export function AdminUsersPage() {
                                   {user.is_active ? 'Active Node' : 'Restricted'}
                                </Badge>
                                <Badge variant="outline" className={cn(
-                                 "border-white/10 text-[9px] font-black uppercase tracking-widest px-3 py-1",
-                                 user.role === 'admin' ? "text-rose-400" : "text-slate-500"
+                                 "border-gray-200 text-[9px] font-black uppercase tracking-widest px-3 py-1",
+                                 user.role === 'admin' ? "text-rose-400" : "text-gray-400"
                                )}>
                                  {user.role}
                                </Badge>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                               <div className="flex items-center justify-center md:justify-start gap-3 text-slate-400 font-medium">
+                               <div className="flex items-center justify-center md:justify-start gap-3 text-gray-500 font-medium">
                                   <Mail className="w-4 h-4 text-indigo-400" />
                                   <span className="truncate">{user.email}</span>
                                </div>
-                               <div className="flex items-center justify-center md:justify-start gap-3 text-slate-400 font-medium">
+                               <div className="flex items-center justify-center md:justify-start gap-3 text-gray-500 font-medium">
                                   <Smartphone className="w-4 h-4 text-indigo-400" />
                                   <span className="truncate">{user.phone_number || 'N/A'}</span>
                                </div>
-                               <div className="flex items-center justify-center md:justify-start gap-3 text-slate-400 font-medium">
+                               <div className="flex items-center justify-center md:justify-start gap-3 text-gray-500 font-medium">
                                   <Shield className="w-4 h-4 text-indigo-400" />
                                   <span className="truncate">ID: {user.national_id || 'N/A'}</span>
                                </div>
@@ -341,12 +341,12 @@ export function AdminUsersPage() {
                       </div>
 
                       {/* Access Control HUD */}
-                      <div className="flex items-center gap-4 flex-shrink-0 w-full xl:w-auto border-t xl:border-t-0 pt-8 xl:pt-0 border-white/5">
+                      <div className="flex items-center gap-4 flex-shrink-0 w-full xl:w-auto border-t xl:border-t-0 pt-8 xl:pt-0 border-gray-100">
                         {user.role === 'holder' && (
                           <Button
                             variant="outline"
                             className={cn(
-                              "flex-1 xl:flex-none h-14 px-8 rounded-2xl border-white/5 font-bold transition-all",
+                              "flex-1 xl:flex-none h-14 px-8 rounded-2xl border-gray-100 font-bold transition-all",
                               user.is_active 
                                 ? "bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 hover:border-rose-500/30" 
                                 : "bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/30"
@@ -361,7 +361,7 @@ export function AdminUsersPage() {
                            <Button
                              variant="outline"
                              className={cn(
-                               "flex-1 xl:flex-none h-14 px-8 rounded-2xl border-white/5 font-bold transition-all",
+                               "flex-1 xl:flex-none h-14 px-8 rounded-2xl border-gray-100 font-bold transition-all",
                                user.is_active 
                                  ? "bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 hover:border-rose-500/30" 
                                  : "bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/30"
@@ -374,7 +374,7 @@ export function AdminUsersPage() {
                         )}
                         <Button
                           variant="ghost"
-                          className="h-14 w-14 p-0 rounded-2xl border border-white/5 bg-white/5 text-slate-500 hover:text-white"
+                          className="h-14 w-14 p-0 rounded-2xl border border-gray-100 bg-gray-50 text-gray-400 hover:text-gray-900"
                         >
                            <MoreVertical size={20} />
                         </Button>
@@ -390,20 +390,20 @@ export function AdminUsersPage() {
 
       {/* Modern Holographic Alerts */}
       <AlertDialog open={suspendConfirmDialog.open} onOpenChange={(open) => setSuspendConfirmDialog({ ...suspendConfirmDialog, open })}>
-        <AlertDialogContent className="bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl text-white font-poppins p-0 overflow-hidden">
-          <div className="bg-rose-600 p-8 text-white relative">
+        <AlertDialogContent className="bg-white border border-gray-200 rounded-[40px] shadow-3xl text-gray-900 font-poppins p-0 overflow-hidden">
+          <div className="bg-rose-600 p-8 text-gray-900 relative">
              <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
                 <ShieldAlert size={80} />
              </div>
              <AlertDialogHeader className="relative z-10">
                 <AlertDialogTitle className="text-2xl font-bold tracking-tight">Identity Suspension</AlertDialogTitle>
                 <AlertDialogDescription className="text-rose-100/70 font-medium">
-                  Protocol: Revoking all active access tokens for <strong className="text-white">{suspendConfirmDialog.userName}</strong>.
+                  Protocol: Revoking all active access tokens for <strong className="text-gray-900">{suspendConfirmDialog.userName}</strong>.
                 </AlertDialogDescription>
              </AlertDialogHeader>
           </div>
           <div className="p-8 space-y-6">
-            <div className="bg-slate-950 p-6 rounded-3xl border border-white/5 shadow-inner space-y-3">
+            <div className="bg-gray-50 p-6 rounded-3xl border border-gray-100 shadow-inner space-y-3">
               {[
                 'Invalidate all active sessions immediately',
                 'Block all future authentication attempts',
@@ -416,11 +416,11 @@ export function AdminUsersPage() {
               ))}
             </div>
             <div className="flex gap-4">
-              <AlertDialogCancel disabled={isSuspending} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 text-white hover:bg-white/10 font-bold">Cancel</AlertDialogCancel>
+              <AlertDialogCancel disabled={isSuspending} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 text-gray-900 hover:bg-gray-100 font-bold">Cancel</AlertDialogCancel>
               <AlertDialogAction 
                 onClick={handleSuspendUser} 
                 disabled={isSuspending}
-                className="flex-1 h-14 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold border-0 shadow-lg shadow-rose-600/20"
+                className="flex-1 h-14 rounded-2xl bg-rose-600 hover:bg-rose-500 text-gray-900 font-bold border-0 shadow-lg shadow-rose-600/20"
               >
                 {isSuspending ? 'Executing...' : 'Suspend Node'}
               </AlertDialogAction>
@@ -430,20 +430,20 @@ export function AdminUsersPage() {
       </AlertDialog>
 
       <AlertDialog open={reactivateConfirmDialog.open} onOpenChange={(open) => setReactivateConfirmDialog({ ...reactivateConfirmDialog, open })}>
-        <AlertDialogContent className="bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl text-white font-poppins p-0 overflow-hidden">
-          <div className="bg-emerald-600 p-8 text-white relative">
+        <AlertDialogContent className="bg-white border border-gray-200 rounded-[40px] shadow-3xl text-gray-900 font-poppins p-0 overflow-hidden">
+          <div className="bg-emerald-600 p-8 text-gray-900 relative">
              <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
                 <ShieldCheck size={80} />
              </div>
              <AlertDialogHeader className="relative z-10">
                 <AlertDialogTitle className="text-2xl font-bold tracking-tight">Identity Restoration</AlertDialogTitle>
                 <AlertDialogDescription className="text-emerald-100/70 font-medium">
-                  Protocol: Restoring cryptographic access for <strong className="text-white">{reactivateConfirmDialog.userName}</strong>.
+                  Protocol: Restoring cryptographic access for <strong className="text-gray-900">{reactivateConfirmDialog.userName}</strong>.
                 </AlertDialogDescription>
              </AlertDialogHeader>
           </div>
           <div className="p-8 space-y-6">
-            <div className="bg-slate-950 p-6 rounded-3xl border border-white/5 shadow-inner space-y-3">
+            <div className="bg-gray-50 p-6 rounded-3xl border border-gray-100 shadow-inner space-y-3">
               {[
                 'Enable authentication protocols',
                 'Restore access to credential vaults',
@@ -456,11 +456,11 @@ export function AdminUsersPage() {
               ))}
             </div>
             <div className="flex gap-4">
-              <AlertDialogCancel disabled={isSuspending} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 text-white hover:bg-white/10 font-bold">Cancel</AlertDialogCancel>
+              <AlertDialogCancel disabled={isSuspending} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 text-gray-900 hover:bg-gray-100 font-bold">Cancel</AlertDialogCancel>
               <AlertDialogAction 
                 onClick={handleReactivateUser} 
                 disabled={isSuspending}
-                className="flex-1 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold border-0 shadow-lg shadow-emerald-600/20"
+                className="flex-1 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-gray-900 font-bold border-0 shadow-lg shadow-emerald-600/20"
               >
                 {isSuspending ? 'Executing...' : 'Restore Node'}
               </AlertDialogAction>

@@ -113,7 +113,7 @@ export function OrganizationReviewPage() {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center">
         <Loader />
-        <p className="mt-4 text-slate-500 font-medium animate-pulse">Initializing Review Workspace...</p>
+        <p className="mt-4 text-gray-400 font-medium animate-pulse">Initializing Review Workspace...</p>
       </div>
     );
   }
@@ -123,13 +123,13 @@ export function OrganizationReviewPage() {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-8">
         <div className="text-center max-w-md bg-white p-12 rounded-3xl shadow-2xl border border-slate-100">
           <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
-            <Building2 className="h-10 w-10 text-slate-300" />
+            <Building2 className="h-10 w-10 text-gray-600" />
           </div>
           <h2 className="text-2xl font-bold text-slate-800 mb-2 font-poppins">Identity Not Found</h2>
-          <p className="text-slate-500 mb-8 leading-relaxed">The organization profile you are trying to review could not be retrieved from the trust registry.</p>
+          <p className="text-gray-400 mb-8 leading-relaxed">The organization profile you are trying to review could not be retrieved from the trust registry.</p>
           <Button 
             onClick={() => navigate('/admin/organizations')}
-            className="w-full bg-slate-900 hover:bg-slate-800 h-12 rounded-xl"
+            className="w-full bg-white hover:bg-slate-800 h-12 rounded-xl"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Registry
@@ -157,14 +157,14 @@ export function OrganizationReviewPage() {
         themeClass
       )}>
         {/* Decorative Elements */}
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/5 rounded-full -mr-64 -mt-64 blur-3xl animate-pulse" />
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gray-50 rounded-full -mr-64 -mt-64 blur-3xl animate-pulse" />
         <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-indigo-500/10 rounded-full -ml-32 -mb-32 blur-3xl" />
         
         <div className="max-w-[1400px] mx-auto relative z-10">
           <Button 
             variant="ghost" 
             onClick={() => navigate('/admin/organizations')} 
-            className="mb-8 text-white/70 hover:text-white hover:bg-white/10 -ml-3 rounded-full"
+            className="mb-8 text-gray-900/70 hover:text-gray-900 hover:bg-gray-100 -ml-3 rounded-full"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             Registry Management
@@ -181,10 +181,10 @@ export function OrganizationReviewPage() {
                   PENDING ACCREDITATION
                 </Badge>
               </div>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white font-poppins tracking-tight">
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 font-poppins tracking-tight">
                 {organization.name}
               </h1>
-              <div className="flex flex-wrap items-center gap-6 text-white/60 text-sm md:text-base font-medium">
+              <div className="flex flex-wrap items-center gap-6 text-gray-900/60 text-sm md:text-base font-medium">
                 <span className="flex items-center gap-2">
                   <Building2 className="w-4 h-4" />
                   {organization.organization_type}
@@ -203,7 +203,7 @@ export function OrganizationReviewPage() {
             <div className="flex items-center gap-3">
               <Button 
                 variant="outline" 
-                className="bg-white/5 border-white/10 text-white hover:bg-white/10 hover:border-white/20 h-12 rounded-xl backdrop-blur-sm"
+                className="bg-gray-50 border-gray-200 text-gray-900 hover:bg-gray-100 hover:border-white/20 h-12 rounded-xl backdrop-blur-sm"
               >
                 <Download className="w-4 h-4 mr-2" />
                 Export Profile
@@ -223,28 +223,28 @@ export function OrganizationReviewPage() {
             <Card className="border-0 shadow-xl shadow-slate-200/50 rounded-3xl overflow-hidden bg-white">
               <CardHeader className="border-b border-slate-100 px-8 py-6 flex flex-row items-center justify-between bg-white">
                 <CardTitle className="text-xl font-bold text-slate-800 font-poppins">Entity Profile</CardTitle>
-                <div className="p-2 bg-slate-50 rounded-lg text-slate-400">
+                <div className="p-2 bg-slate-50 rounded-lg text-gray-500">
                   <Info className="w-5 h-5" />
                 </div>
               </CardHeader>
               <CardContent className="p-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
                   <div className="space-y-1">
-                    <Label className="text-slate-400 text-[10px] font-black uppercase tracking-widest">Official Email</Label>
+                    <Label className="text-gray-500 text-[10px] font-black uppercase tracking-widest">Official Email</Label>
                     <p className="text-slate-700 font-semibold flex items-center gap-2 hover:text-indigo-600 cursor-pointer transition-colors">
                       <Mail className="w-4 h-4 opacity-40" />
                       {organization.official_email || 'Not provided'}
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-slate-400 text-[10px] font-black uppercase tracking-widest">Official Phone</Label>
+                    <Label className="text-gray-500 text-[10px] font-black uppercase tracking-widest">Official Phone</Label>
                     <p className="text-slate-700 font-semibold flex items-center gap-2">
                       <Phone className="w-4 h-4 opacity-40" />
                       {organization.official_phone || 'Not provided'}
                     </p>
                   </div>
                   <div className="space-y-1 md:col-span-2">
-                    <Label className="text-slate-400 text-[10px] font-black uppercase tracking-widest">Registered Address</Label>
+                    <Label className="text-gray-500 text-[10px] font-black uppercase tracking-widest">Registered Address</Label>
                     <p className="text-slate-700 font-semibold leading-relaxed mt-1">
                       {organization.address || 'Address information not available in this application.'}
                     </p>
@@ -265,23 +265,23 @@ export function OrganizationReviewPage() {
                   <div key={doc.id} className="group relative bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-indigo-100 transition-all duration-300">
                     <div className="flex items-start gap-4">
                       <div className="p-4 bg-slate-50 group-hover:bg-indigo-50 rounded-2xl transition-colors">
-                        <FileText className="w-8 h-8 text-slate-400 group-hover:text-indigo-600 transition-colors" />
+                        <FileText className="w-8 h-8 text-gray-500 group-hover:text-indigo-600 transition-colors" />
                       </div>
                       <div className="flex-1 min-w-0 pr-8">
-                        <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-1">{doc.document_type}</p>
+                        <p className="text-xs font-black text-gray-500 uppercase tracking-widest mb-1">{doc.document_type}</p>
                         <p className="font-bold text-slate-800 truncate mb-1">{doc.file_name}</p>
-                        <p className="text-[10px] text-slate-500 font-medium uppercase">{new Date(doc.uploaded_at).toLocaleDateString()}</p>
+                        <p className="text-[10px] text-gray-400 font-medium uppercase">{new Date(doc.uploaded_at).toLocaleDateString()}</p>
                       </div>
                     </div>
                     <div className="absolute top-4 right-4 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button className="p-2 bg-slate-900 text-white rounded-lg shadow-lg hover:scale-110 transition-transform">
+                      <button className="p-2 bg-white text-gray-900 rounded-lg shadow-lg hover:scale-110 transition-transform">
                         <Eye className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
                 ))}
                 {!organization.documents?.length && (
-                  <div className="col-span-full py-12 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400">
+                  <div className="col-span-full py-12 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-gray-500">
                     <AlertCircle className="w-12 h-12 mb-2 opacity-20" />
                     <p className="font-medium">No legal documents submitted</p>
                   </div>
@@ -301,7 +301,7 @@ export function OrganizationReviewPage() {
                   onChange={(e) => setVerificationNotes(e.target.value)}
                   className="min-h-[150px] bg-slate-50 border-slate-200 rounded-2xl focus:ring-indigo-500 focus:border-indigo-500 p-4 leading-relaxed"
                 />
-                <p className="mt-3 text-[10px] text-slate-400 font-bold uppercase tracking-widest flex items-center gap-2">
+                <p className="mt-3 text-[10px] text-gray-500 font-bold uppercase tracking-widest flex items-center gap-2">
                   <ShieldCheck className="w-3 h-3" />
                   Notes will be archived in the permanent audit trail
                 </p>
@@ -314,15 +314,15 @@ export function OrganizationReviewPage() {
             
             {/* Primary Contact Card */}
             <Card className="border-0 shadow-xl shadow-slate-200/50 rounded-3xl overflow-hidden bg-white">
-              <CardHeader className="bg-indigo-600 py-6 text-white">
+              <CardHeader className="bg-indigo-600 py-6 text-gray-900">
                 <CardTitle className="text-sm font-bold uppercase tracking-widest text-center">Applicant Identity</CardTitle>
               </CardHeader>
               <CardContent className="p-8 text-center">
                 <div className="w-20 h-20 bg-slate-100 rounded-full mx-auto mb-4 flex items-center justify-center border-4 border-white shadow-lg overflow-hidden">
-                  <User className="w-10 h-10 text-slate-300" />
+                  <User className="w-10 h-10 text-gray-600" />
                 </div>
                 <h3 className="text-xl font-bold text-slate-800">{organization.members?.[0]?.user_email?.split('@')[0] || 'Applicant'}</h3>
-                <p className="text-sm text-slate-500 mb-6 font-medium">{organization.members?.[0]?.user_email}</p>
+                <p className="text-sm text-gray-400 mb-6 font-medium">{organization.members?.[0]?.user_email}</p>
                 
                 <div className="flex items-center justify-center gap-2 p-3 bg-slate-50 rounded-xl">
                   <ShieldCheck className="w-4 h-4 text-emerald-500" />
@@ -353,20 +353,20 @@ export function OrganizationReviewPage() {
                     <div className="flex items-center gap-4 relative z-10">
                       <div className={cn(
                         "p-3 rounded-xl transition-colors",
-                        trustLevel === level.id ? `bg-${level.color}-500 text-white` : "bg-slate-50 text-slate-400 group-hover:bg-slate-100"
+                        trustLevel === level.id ? `bg-${level.color}-500 text-gray-900` : "bg-slate-50 text-gray-500 group-hover:bg-slate-100"
                       )}>
                         <level.icon className="w-6 h-6" />
                       </div>
                       <div>
                         <p className={cn(
                           "text-xs font-black tracking-widest",
-                          trustLevel === level.id ? `text-${level.color}-700` : "text-slate-400"
+                          trustLevel === level.id ? `text-${level.color}-700` : "text-gray-500"
                         )}>{level.label}</p>
                         <p className="text-xs text-slate-600 font-medium">{level.sub}</p>
                       </div>
                     </div>
                     {trustLevel === level.id && (
-                      <div className={`absolute top-0 right-0 p-2 bg-${level.color}-500 text-white rounded-bl-xl`}>
+                      <div className={`absolute top-0 right-0 p-2 bg-${level.color}-500 text-gray-900 rounded-bl-xl`}>
                         <CheckCircle2 className="w-3 h-3" />
                       </div>
                     )}
@@ -379,7 +379,7 @@ export function OrganizationReviewPage() {
             <div className="p-2 space-y-4">
               <Button 
                 onClick={() => setIsApproveDialogOpen(true)}
-                className="w-full h-16 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-lg shadow-2xl shadow-slate-900/20 group"
+                className="w-full h-16 rounded-2xl bg-white hover:bg-slate-800 text-gray-900 font-bold text-lg shadow-2xl shadow-slate-900/20 group"
               >
                 ACCREDIT ISSUER
                 <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
@@ -410,13 +410,13 @@ export function OrganizationReviewPage() {
             </div>
             <div className="text-center">
               <DialogTitle className="text-2xl font-bold font-poppins">Confirm Accreditation</DialogTitle>
-              <DialogDescription className="mt-2 text-slate-500 leading-relaxed text-base">
+              <DialogDescription className="mt-2 text-gray-400 leading-relaxed text-base">
                 You are about to legally authorize <strong>{organization.name}</strong> as a trusted issuer in the national registry with <strong>{trustLevel.toUpperCase()}</strong> trust level.
               </DialogDescription>
             </div>
           </DialogHeader>
           <div className="bg-slate-50 rounded-2xl p-6 my-6 border border-slate-100">
-            <h4 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Post-Approval Workflow</h4>
+            <h4 className="text-xs font-black text-gray-500 uppercase tracking-widest mb-4">Post-Approval Workflow</h4>
             <ul className="space-y-3">
               {[
                 "Assign cryptographic DID and keys",
@@ -432,7 +432,7 @@ export function OrganizationReviewPage() {
             </ul>
           </div>
           <DialogFooter className="gap-3 sm:gap-0">
-            <Button variant="ghost" onClick={() => setIsApproveDialogOpen(false)} className="flex-1 rounded-xl h-12 font-bold text-slate-500">
+            <Button variant="ghost" onClick={() => setIsApproveDialogOpen(false)} className="flex-1 rounded-xl h-12 font-bold text-gray-400">
               Go Back
             </Button>
             <Button onClick={handleApprove} disabled={isProcessing} className="flex-1 bg-emerald-600 hover:bg-emerald-700 rounded-xl h-12 font-bold shadow-lg shadow-emerald-600/20">
@@ -450,13 +450,13 @@ export function OrganizationReviewPage() {
             </div>
             <div className="text-center">
               <DialogTitle className="text-2xl font-bold font-poppins">Decline Application</DialogTitle>
-              <DialogDescription className="mt-2 text-slate-500 text-base">
+              <DialogDescription className="mt-2 text-gray-400 text-base">
                 Please provide a clear justification for rejecting the application of <strong>{organization.name}</strong>.
               </DialogDescription>
             </div>
           </DialogHeader>
           <div className="py-6">
-            <Label htmlFor="reason" className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">Legally Defensible Reason</Label>
+            <Label htmlFor="reason" className="text-xs font-black text-gray-500 uppercase tracking-widest mb-2 block">Legally Defensible Reason</Label>
             <Textarea
               id="reason"
               placeholder="e.g., Provided University Charter is expired. Business license does not match the official name."
@@ -467,7 +467,7 @@ export function OrganizationReviewPage() {
             />
           </div>
           <DialogFooter className="gap-3 sm:gap-0">
-            <Button variant="ghost" onClick={() => setIsRejectDialogOpen(false)} className="flex-1 rounded-xl h-12 font-bold text-slate-500">
+            <Button variant="ghost" onClick={() => setIsRejectDialogOpen(false)} className="flex-1 rounded-xl h-12 font-bold text-gray-400">
               Cancel
             </Button>
             <Button variant="destructive" onClick={handleReject} disabled={isProcessing} className="flex-1 bg-rose-600 hover:bg-rose-700 rounded-xl h-12 font-bold shadow-lg shadow-rose-600/20">

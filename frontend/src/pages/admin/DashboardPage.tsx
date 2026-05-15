@@ -172,7 +172,7 @@ export function AdminDashboardPage() {
   };
 
   if (statsLoading) return (
-    <div className="flex items-center justify-center py-32 min-h-[70vh] bg-slate-950">
+    <div className="flex items-center justify-center py-32 min-h-[70vh] bg-gray-50">
       <div className="text-center space-y-6">
         <div className="relative">
           <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
@@ -180,7 +180,7 @@ export function AdminDashboardPage() {
             <Cpu className="w-8 h-8 text-indigo-400 animate-pulse" />
           </div>
         </div>
-        <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+        <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
           Synchronizing Registry Command Center...
         </p>
       </div>
@@ -188,13 +188,13 @@ export function AdminDashboardPage() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
       
       {/* Global Registry Header HUD */}
       <div className="relative group">
         <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 group-hover:opacity-70 transition-opacity duration-1000" />
         
-        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+        <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-gray-200 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
           <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
              <Globe size={400} className="text-indigo-400" />
           </div>
@@ -214,10 +214,10 @@ export function AdminDashboardPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
+                  <h1 className="text-5xl lg:text-7xl font-bold text-gray-900 tracking-tight leading-[1.1]">
                     Registry <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-300 to-purple-400">Command.</span>
                   </h1>
-                  <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
+                  <p className="text-gray-500 text-xl font-medium leading-relaxed max-w-2xl">
                     Global oversight and orchestration of the Digital Identity Ecosystem. 
                     Monitor authority nodes, verify institutional trust, and maintain registry integrity.
                   </p>
@@ -226,7 +226,7 @@ export function AdminDashboardPage() {
                 <div className="flex flex-wrap gap-5">
                   <Button 
                     onClick={() => navigate('/admin/organizations')}
-                    className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-lg shadow-2xl shadow-indigo-600/20 transition-all hover:scale-[1.02] active:scale-95 group"
+                    className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold text-lg shadow-2xl shadow-indigo-600/20 transition-all hover:scale-[1.02] active:scale-95 group"
                   >
                     <Building2 className="w-6 h-6 mr-3 group-hover:rotate-12 transition-transform duration-300" />
                     Manage Organizations
@@ -234,7 +234,7 @@ export function AdminDashboardPage() {
                   <Button 
                     variant="outline"
                     onClick={() => navigate('/admin/audit')}
-                    className="h-16 px-10 rounded-[24px] border-white/10 bg-white/5 hover:bg-white/10 text-white font-bold text-lg backdrop-blur-xl transition-all"
+                    className="h-16 px-10 rounded-[24px] border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold text-lg backdrop-blur-xl transition-all"
                   >
                     <History className="w-6 h-6 mr-3" />
                     Forensic Logs
@@ -245,7 +245,7 @@ export function AdminDashboardPage() {
               {/* System Health Pulse HUD */}
               <div className="flex-shrink-0 relative">
                  <div className="absolute -inset-8 bg-indigo-500/5 rounded-full blur-2xl" />
-                 <div className="relative flex flex-col items-center gap-6 bg-slate-800/30 p-10 rounded-[48px] border border-white/5 backdrop-blur-2xl shadow-inner min-w-[300px]">
+                 <div className="relative flex flex-col items-center gap-6 bg-slate-800/30 p-10 rounded-[48px] border border-gray-100 backdrop-blur-2xl shadow-inner min-w-[300px]">
                     <div className="relative h-44 w-44">
                       <svg className="h-full w-full transform -rotate-90">
                         <circle cx="88" cy="88" r="80" className="stroke-slate-800/50 fill-none" strokeWidth="12" />
@@ -260,12 +260,12 @@ export function AdminDashboardPage() {
                         />
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-4xl font-black text-white">99.9%</span>
-                        <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Core Integrity</span>
+                        <span className="text-4xl font-black text-gray-900">99.9%</span>
+                        <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Core Integrity</span>
                       </div>
                     </div>
                     <div className="text-center space-y-1">
-                      <p className="text-sm font-bold text-white flex items-center justify-center gap-2">
+                      <p className="text-sm font-bold text-gray-900 flex items-center justify-center gap-2">
                          <Network className="w-4 h-4 text-emerald-400" />
                          Distributed Sync OK
                       </p>
@@ -290,12 +290,12 @@ export function AdminDashboardPage() {
           ].map((item, idx) => (
             <div key={idx} className="group relative">
               <div className="absolute -inset-0.5 bg-gradient-to-b from-white/10 to-transparent rounded-[32px] opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="relative h-full bg-slate-900/50 border border-white/5 rounded-[32px] p-8 hover:bg-slate-800/50 transition-all shadow-lg backdrop-blur-md">
+              <div className="relative h-full bg-white/80 border border-gray-100 rounded-[32px] p-8 hover:bg-gray-50 transition-all shadow-lg backdrop-blur-md">
                 <div className="flex items-start justify-between">
                   <div className="space-y-3">
-                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">{item.label}</p>
-                    <p className="text-4xl font-bold text-white font-poppins">{item.val}</p>
-                    <p className="text-xs font-medium text-slate-400">{item.sub}</p>
+                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">{item.label}</p>
+                    <p className="text-4xl font-bold text-gray-900 font-poppins">{item.val}</p>
+                    <p className="text-xs font-medium text-gray-500">{item.sub}</p>
                   </div>
                   <div className={cn(
                     "h-14 w-14 rounded-2xl flex items-center justify-center transition-all group-hover:scale-110 group-hover:rotate-3 shadow-lg",
@@ -319,10 +319,10 @@ export function AdminDashboardPage() {
           <div className="lg:col-span-8 space-y-12">
             
             {/* Orchestration Tabs */}
-            <Card className="bg-slate-900/50 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
-              <CardHeader className="p-10 border-b border-white/5 bg-white/5">
+            <Card className="bg-white/80 border border-gray-100 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
+              <CardHeader className="p-10 border-b border-gray-100 bg-gray-50">
                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-2xl font-bold text-white flex items-center gap-4">
+                    <CardTitle className="text-2xl font-bold text-gray-900 flex items-center gap-4">
                        <Cpu className="w-7 h-7 text-indigo-400" />
                        Ecosystem Orchestration
                     </CardTitle>
@@ -331,7 +331,7 @@ export function AdminDashboardPage() {
               </CardHeader>
               <CardContent className="p-10">
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                  <TabsList className="grid w-full grid-cols-4 bg-slate-950 p-1.5 rounded-[24px] h-16 border border-white/5">
+                  <TabsList className="grid w-full grid-cols-4 bg-gray-50 p-1.5 rounded-[24px] h-16 border border-gray-100">
                     {[
                       { val: 'issuers', label: 'Authorities', icon: Building2 },
                       { val: 'credentials', label: 'Assets', icon: FileCheck },
@@ -341,7 +341,7 @@ export function AdminDashboardPage() {
                       <TabsTrigger 
                         key={tab.val} 
                         value={tab.val}
-                        className="rounded-[18px] data-[state=active]:bg-indigo-600 data-[state=active]:text-white font-bold text-sm transition-all"
+                        className="rounded-[18px] data-[state=active]:bg-indigo-600 data-[state=active]:text-gray-900 font-bold text-sm transition-all"
                       >
                         <tab.icon className="w-4 h-4 mr-2 hidden sm:inline" />
                         {tab.label}
@@ -363,7 +363,7 @@ export function AdminDashboardPage() {
                         </div>
                         <div className="space-y-4">
                           {pendingIssuersData.results.map((issuer: any) => (
-                            <div key={issuer.id} className="group relative p-8 rounded-[40px] bg-slate-950 border border-white/5 hover:border-amber-500/30 transition-all shadow-inner">
+                            <div key={issuer.id} className="group relative p-8 rounded-[40px] bg-gray-50 border border-gray-100 hover:border-amber-500/30 transition-all shadow-inner">
                               <div className="flex flex-col md:flex-row items-start justify-between gap-8">
                                 <div className="space-y-4 flex-1">
                                   <div className="flex items-center gap-3">
@@ -371,24 +371,24 @@ export function AdminDashboardPage() {
                                        <Building2 size={24} />
                                     </div>
                                     <div>
-                                       <p className="text-xl font-bold text-white group-hover:text-amber-400 transition-colors">{issuer.name}</p>
-                                       <p className="text-xs font-black text-slate-500 uppercase tracking-widest">{issuer.organization_type}</p>
+                                       <p className="text-xl font-bold text-gray-900 group-hover:text-amber-400 transition-colors">{issuer.name}</p>
+                                       <p className="text-xs font-black text-gray-400 uppercase tracking-widest">{issuer.organization_type}</p>
                                     </div>
                                   </div>
                                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                                    <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/5">
-                                       <Mail size={16} className="text-slate-500" />
-                                       <span className="text-slate-300 font-medium truncate">{issuer.email}</span>
+                                    <div className="flex items-center gap-3 p-3 rounded-2xl bg-gray-50 border border-gray-100">
+                                       <Mail size={16} className="text-gray-400" />
+                                       <span className="text-gray-600 font-medium truncate">{issuer.email}</span>
                                     </div>
-                                    <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/5">
-                                       <Phone size={16} className="text-slate-500" />
-                                       <span className="text-slate-300 font-medium">{issuer.phone || 'N/A'}</span>
+                                    <div className="flex items-center gap-3 p-3 rounded-2xl bg-gray-50 border border-gray-100">
+                                       <Phone size={16} className="text-gray-400" />
+                                       <span className="text-gray-600 font-medium">{issuer.phone || 'N/A'}</span>
                                     </div>
                                   </div>
                                 </div>
                                 <div className="flex gap-3 flex-shrink-0 w-full md:w-auto">
                                   <Button
-                                    className="flex-1 md:flex-none h-14 px-8 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-all shadow-lg shadow-emerald-600/20"
+                                    className="flex-1 md:flex-none h-14 px-8 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-gray-900 font-bold transition-all shadow-lg shadow-emerald-600/20"
                                     onClick={() => {
                                       setSelectedIssuer(issuer);
                                       setApprovalDialogOpen(true);
@@ -399,7 +399,7 @@ export function AdminDashboardPage() {
                                   </Button>
                                   <Button
                                     variant="outline"
-                                    className="flex-1 md:flex-none h-14 px-8 rounded-2xl border-white/5 bg-white/5 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30 text-white font-bold backdrop-blur-xl transition-all"
+                                    className="flex-1 md:flex-none h-14 px-8 rounded-2xl border-gray-100 bg-gray-50 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30 text-gray-900 font-bold backdrop-blur-xl transition-all"
                                     onClick={() => {
                                       setSelectedIssuer(issuer);
                                       setRevocationDialogOpen(true);
@@ -426,14 +426,14 @@ export function AdminDashboardPage() {
                        </div>
                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                          {approvedIssuersData?.results?.slice(0, 6).map((issuer: any) => (
-                           <div key={issuer.id} className="p-6 rounded-[32px] bg-slate-950 border border-white/5 hover:border-indigo-500/30 transition-all flex items-center justify-between group shadow-inner">
+                           <div key={issuer.id} className="p-6 rounded-[32px] bg-gray-50 border border-gray-100 hover:border-indigo-500/30 transition-all flex items-center justify-between group shadow-inner">
                              <div className="flex items-center gap-4">
                                 <div className="h-14 w-14 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 border border-indigo-500/20 group-hover:scale-110 transition-transform">
                                    <Building2 size={24} />
                                 </div>
                                 <div>
-                                   <p className="font-bold text-white leading-tight">{issuer.name}</p>
-                                   <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-1">Authorized</p>
+                                   <p className="font-bold text-gray-900 leading-tight">{issuer.name}</p>
+                                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1">Authorized</p>
                                 </div>
                              </div>
                              <Button
@@ -453,7 +453,7 @@ export function AdminDashboardPage() {
                        <Button 
                          variant="ghost" 
                          onClick={() => navigate('/admin/organizations')}
-                         className="w-full h-14 rounded-[24px] border border-dashed border-white/10 text-slate-500 hover:text-indigo-400 hover:border-indigo-500/30 hover:bg-indigo-500/5 font-bold"
+                         className="w-full h-14 rounded-[24px] border border-dashed border-gray-200 text-gray-400 hover:text-indigo-400 hover:border-indigo-500/30 hover:bg-indigo-500/5 font-bold"
                        >
                          View Full Authority Registry <ArrowRight className="w-4 h-4 ml-2" />
                        </Button>
@@ -463,24 +463,24 @@ export function AdminDashboardPage() {
                   {/* Assets Tab Content */}
                   <TabsContent value="credentials" className="space-y-8 mt-10">
                     <div className="relative group">
-                      <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                      <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
                       <Input
                         placeholder="Scan cryptographic registry for assets..."
                         value={credentialSearch}
                         onChange={(e) => setCredentialSearch(e.target.value)}
-                        className="h-16 pl-16 rounded-[24px] bg-slate-950 border-white/5 focus:ring-indigo-500/20 text-white font-medium"
+                        className="h-16 pl-16 rounded-[24px] bg-gray-50 border-gray-100 focus:ring-indigo-500/20 text-gray-900 font-medium"
                       />
                     </div>
                     <div className="space-y-4">
                       {credentialsData?.results?.slice(0, 8).map((cred: any) => (
-                        <div key={cred.id} className="p-6 rounded-[32px] bg-slate-950 border border-white/5 hover:border-violet-500/30 transition-all flex flex-col md:flex-row items-center justify-between gap-6 group shadow-inner">
+                        <div key={cred.id} className="p-6 rounded-[32px] bg-gray-50 border border-gray-100 hover:border-violet-500/30 transition-all flex flex-col md:flex-row items-center justify-between gap-6 group shadow-inner">
                           <div className="flex items-center gap-6 w-full">
                              <div className="h-14 w-14 rounded-2xl bg-violet-500/10 flex items-center justify-center text-violet-400 border border-violet-500/20">
                                 <FileText size={24} />
                              </div>
                              <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-3">
-                                   <p className="font-bold text-white truncate">{cred.credential_uuid?.substring(0, 16)}...</p>
+                                   <p className="font-bold text-gray-900 truncate">{cred.credential_uuid?.substring(0, 16)}...</p>
                                    <Badge variant="outline" className={cn(
                                      "text-[9px] font-black uppercase tracking-tighter px-2 py-0.5",
                                      cred.status === 'active' ? "border-emerald-500/30 text-emerald-400" : "border-rose-500/30 text-rose-400"
@@ -488,8 +488,8 @@ export function AdminDashboardPage() {
                                      {cred.status}
                                    </Badge>
                                 </div>
-                                <p className="text-xs text-slate-500 font-medium mt-1">
-                                   <span className="text-slate-400">Issuer:</span> {cred.issuer_name} | <span className="text-slate-400">Holder:</span> {cred.holder_name}
+                                <p className="text-xs text-gray-400 font-medium mt-1">
+                                   <span className="text-gray-500">Issuer:</span> {cred.issuer_name} | <span className="text-gray-500">Holder:</span> {cred.holder_name}
                                 </p>
                              </div>
                           </div>
@@ -505,17 +505,17 @@ export function AdminDashboardPage() {
                   {/* Verifications Tab Content */}
                   <TabsContent value="verifications" className="space-y-8 mt-10">
                     <div className="relative group">
-                      <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                      <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
                       <Input
                         placeholder="Trace forensic verification handshakes..."
                         value={verificationSearch}
                         onChange={(e) => setVerificationSearch(e.target.value)}
-                        className="h-16 pl-16 rounded-[24px] bg-slate-950 border-white/5 focus:ring-indigo-500/20 text-white font-medium"
+                        className="h-16 pl-16 rounded-[24px] bg-gray-50 border-gray-100 focus:ring-indigo-500/20 text-gray-900 font-medium"
                       />
                     </div>
                     <div className="space-y-4">
                       {verificationsData?.results?.slice(0, 8).map((log: any) => (
-                        <div key={log.id} className="p-6 rounded-[32px] bg-slate-950 border border-white/5 hover:border-emerald-500/30 transition-all flex flex-col md:flex-row items-center justify-between gap-6 group shadow-inner">
+                        <div key={log.id} className="p-6 rounded-[32px] bg-gray-50 border border-gray-100 hover:border-emerald-500/30 transition-all flex flex-col md:flex-row items-center justify-between gap-6 group shadow-inner">
                           <div className="flex items-center gap-6 w-full">
                              <div className={cn(
                                "h-14 w-14 rounded-2xl flex items-center justify-center border",
@@ -525,7 +525,7 @@ export function AdminDashboardPage() {
                              </div>
                              <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-3">
-                                   <p className="font-bold text-white">{log.verifier_name}</p>
+                                   <p className="font-bold text-gray-900">{log.verifier_name}</p>
                                    <Badge variant="outline" className={cn(
                                      "text-[9px] font-black uppercase tracking-tighter px-2 py-0.5",
                                      log.verification_result === 'valid' ? "border-emerald-500/30 text-emerald-400" : "border-rose-500/30 text-rose-400"
@@ -533,8 +533,8 @@ export function AdminDashboardPage() {
                                      {log.verification_result}
                                    </Badge>
                                 </div>
-                                <p className="text-xs text-slate-500 font-medium mt-1">
-                                   <span className="text-slate-400">Credential Trace:</span> {log.credential_id?.substring(0, 24)}...
+                                <p className="text-xs text-gray-400 font-medium mt-1">
+                                   <span className="text-gray-500">Credential Trace:</span> {log.credential_id?.substring(0, 24)}...
                                 </p>
                              </div>
                           </div>
@@ -550,24 +550,24 @@ export function AdminDashboardPage() {
                   {/* Users Tab Content */}
                   <TabsContent value="users" className="space-y-8 mt-10">
                     <div className="relative group">
-                      <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                      <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
                       <Input
                         placeholder="Search global identity index..."
                         value={userSearch}
                         onChange={(e) => setUserSearch(e.target.value)}
-                        className="h-16 pl-16 rounded-[24px] bg-slate-950 border-white/5 focus:ring-indigo-500/20 text-white font-medium"
+                        className="h-16 pl-16 rounded-[24px] bg-gray-50 border-gray-100 focus:ring-indigo-500/20 text-gray-900 font-medium"
                       />
                     </div>
                     <div className="space-y-4">
                       {usersData?.results?.slice(0, 8).map((user: any) => (
-                        <div key={user.id} className="p-6 rounded-[32px] bg-slate-950 border border-white/5 hover:border-indigo-500/30 transition-all flex flex-col md:flex-row items-center justify-between gap-6 group shadow-inner">
+                        <div key={user.id} className="p-6 rounded-[32px] bg-gray-50 border border-gray-100 hover:border-indigo-500/30 transition-all flex flex-col md:flex-row items-center justify-between gap-6 group shadow-inner">
                           <div className="flex items-center gap-6 w-full">
                              <div className="h-14 w-14 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 border border-indigo-500/20">
                                 <Users size={24} />
                              </div>
                              <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-3">
-                                   <p className="font-bold text-white">{user.username}</p>
+                                   <p className="font-bold text-gray-900">{user.username}</p>
                                    <Badge variant="outline" className={cn(
                                      "text-[9px] font-black uppercase tracking-tighter px-2 py-0.5",
                                      user.is_active ? "border-emerald-500/30 text-emerald-400" : "border-rose-500/30 text-rose-400"
@@ -575,8 +575,8 @@ export function AdminDashboardPage() {
                                      {user.is_active ? 'Active' : 'Suspended'}
                                    </Badge>
                                 </div>
-                                <p className="text-xs text-slate-500 font-medium mt-1">
-                                   <span className="text-slate-400">Email:</span> {user.email} | <span className="text-slate-400">Role:</span> {user.role}
+                                <p className="text-xs text-gray-400 font-medium mt-1">
+                                   <span className="text-gray-500">Email:</span> {user.email} | <span className="text-gray-500">Role:</span> {user.role}
                                 </p>
                              </div>
                           </div>
@@ -584,7 +584,7 @@ export function AdminDashboardPage() {
                             {user.is_active ? (
                               <Button
                                 variant="outline"
-                                className="h-12 w-12 p-0 rounded-2xl border-white/5 bg-white/5 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30 text-slate-500 transition-all"
+                                className="h-12 w-12 p-0 rounded-2xl border-gray-100 bg-gray-50 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30 text-gray-400 transition-all"
                                 onClick={() => {
                                   setSelectedUser(user);
                                   setSuspensionDialogOpen(true);
@@ -595,7 +595,7 @@ export function AdminDashboardPage() {
                             ) : (
                               <Button
                                 variant="outline"
-                                className="h-12 w-12 p-0 rounded-2xl border-white/5 bg-white/5 hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 text-slate-500 transition-all"
+                                className="h-12 w-12 p-0 rounded-2xl border-gray-100 bg-gray-50 hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 text-gray-400 transition-all"
                                 onClick={() => handleReactivateUser(user.id)}
                               >
                                 <Unlock size={18} />
@@ -613,11 +613,11 @@ export function AdminDashboardPage() {
             {/* Quick Action Hub */}
             <div className="space-y-6">
               <div className="flex items-center justify-between px-6">
-                <h2 className="text-2xl font-bold text-white flex items-center gap-3">
+                <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
                   <Zap className="w-6 h-6 text-indigo-400" />
                   Management HUD
                 </h2>
-                <p className="text-sm text-slate-500 font-medium uppercase tracking-widest">Core Command Hub</p>
+                <p className="text-sm text-gray-400 font-medium uppercase tracking-widest">Core Command Hub</p>
               </div>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -630,7 +630,7 @@ export function AdminDashboardPage() {
                   <button
                     key={i}
                     onClick={() => navigate(action.path)}
-                    className="group relative bg-slate-900/50 border border-white/5 rounded-[40px] p-8 text-left hover:bg-slate-800/50 transition-all hover:scale-[1.02] active:scale-95 shadow-xl backdrop-blur-md overflow-hidden"
+                    className="group relative bg-white/80 border border-gray-100 rounded-[40px] p-8 text-left hover:bg-gray-50 transition-all hover:scale-[1.02] active:scale-95 shadow-xl backdrop-blur-md overflow-hidden"
                   >
                     <div className={cn(
                       "absolute top-0 right-0 p-12 opacity-5 pointer-events-none translate-x-4 translate-y-[-4px]",
@@ -652,8 +652,8 @@ export function AdminDashboardPage() {
                         <action.icon size={32} />
                       </div>
                       <div>
-                        <p className="font-bold text-white text-lg leading-none mb-2">{action.label}</p>
-                        <p className="text-sm text-slate-500 font-medium">{action.desc}</p>
+                        <p className="font-bold text-gray-900 text-lg leading-none mb-2">{action.label}</p>
+                        <p className="text-sm text-gray-400 font-medium">{action.desc}</p>
                       </div>
                     </div>
                   </button>
@@ -666,13 +666,13 @@ export function AdminDashboardPage() {
           <div className="lg:col-span-4 space-y-12">
             
             {/* System Intelligence Badge */}
-            <div className="relative overflow-hidden rounded-[48px] bg-gradient-to-br from-indigo-600 to-indigo-800 p-10 text-white shadow-3xl group">
+            <div className="relative overflow-hidden rounded-[48px] bg-gradient-to-br from-indigo-600 to-indigo-800 p-10 text-gray-900 shadow-3xl group">
               <div className="absolute top-0 right-0 p-10 opacity-10 rotate-12 pointer-events-none group-hover:scale-110 transition-transform">
                 <ShieldCheck size={180} />
               </div>
               <div className="relative z-10 space-y-8">
                 <div className="h-16 w-16 rounded-[24px] bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-inner">
-                   <Shield className="text-white" size={32} />
+                   <Shield className="text-gray-900" size={32} />
                 </div>
                 <div className="space-y-4">
                   <h3 className="text-3xl font-bold tracking-tight">System Integrity</h3>
@@ -682,7 +682,7 @@ export function AdminDashboardPage() {
                 </div>
                 <div className="space-y-3 pt-4">
                   {['National Trust Anchor', 'End-to-End Encryption', 'Zero-Knowledge Proofs'].map((feature, i) => (
-                    <div key={i} className="flex items-center gap-4 text-xs font-black uppercase tracking-widest bg-white/10 p-4 rounded-2xl border border-white/10 backdrop-blur-lg">
+                    <div key={i} className="flex items-center gap-4 text-xs font-black uppercase tracking-widest bg-white/10 p-4 rounded-2xl border border-gray-200 backdrop-blur-lg">
                       <CheckCircle size={16} className="text-indigo-200" />
                       <span>{feature}</span>
                     </div>
@@ -692,9 +692,9 @@ export function AdminDashboardPage() {
             </div>
 
             {/* User Role Intelligence */}
-            <Card className="bg-slate-900 border border-white/5 rounded-[48px] overflow-hidden shadow-2xl backdrop-blur-3xl">
-              <CardHeader className="p-10 border-b border-white/5 bg-white/5">
-                <CardTitle className="text-xl font-bold text-white flex items-center gap-4">
+            <Card className="bg-white border border-gray-100 rounded-[48px] overflow-hidden shadow-2xl backdrop-blur-3xl">
+              <CardHeader className="p-10 border-b border-gray-100 bg-gray-50">
+                <CardTitle className="text-xl font-bold text-gray-900 flex items-center gap-4">
                   <Users className="w-6 h-6 text-indigo-400" />
                   Identity Distribution
                 </CardTitle>
@@ -712,14 +712,14 @@ export function AdminDashboardPage() {
                     <div key={i} className="space-y-3">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                           <div className={cn("p-2 rounded-lg", item.color.replace('bg-', 'text-').replace('500', '400') + ' bg-white/5')}>
+                           <div className={cn("p-2 rounded-lg", item.color.replace('bg-', 'text-').replace('500', '400') + ' bg-gray-50')}>
                               <item.icon size={16} />
                            </div>
-                           <span className="font-bold text-white text-sm">{item.role}</span>
+                           <span className="font-bold text-gray-900 text-sm">{item.role}</span>
                         </div>
-                        <span className="text-xs font-black text-slate-500 uppercase tracking-widest">{item.count} NODES</span>
+                        <span className="text-xs font-black text-gray-400 uppercase tracking-widest">{item.count} NODES</span>
                       </div>
-                      <div className="relative h-2 w-full bg-slate-950 rounded-full overflow-hidden border border-white/5 shadow-inner">
+                      <div className="relative h-2 w-full bg-gray-50 rounded-full overflow-hidden border border-gray-100 shadow-inner">
                         <div
                           className={cn(item.color, "h-full rounded-full transition-all duration-1000 ease-out shadow-[0_0_8px_rgba(255,255,255,0.1)]")}
                           style={{ width: `${percentage}%` }}
@@ -732,14 +732,14 @@ export function AdminDashboardPage() {
             </Card>
 
             {/* Infrastructure Node Summary */}
-            <Card className="bg-slate-900 border border-white/5 rounded-[48px] overflow-hidden shadow-2xl backdrop-blur-3xl relative group">
+            <Card className="bg-white border border-gray-100 rounded-[48px] overflow-hidden shadow-2xl backdrop-blur-3xl relative group">
                <div className="absolute top-0 right-0 p-10 opacity-5 rotate-12 pointer-events-none">
                   <Server size={140} className="text-indigo-400" />
                </div>
                <CardContent className="p-10 space-y-8">
                   <div className="space-y-2">
                      <p className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.3em]">Infrastructure Index</p>
-                     <h4 className="text-2xl font-bold text-white">Trust Framework</h4>
+                     <h4 className="text-2xl font-bold text-gray-900">Trust Framework</h4>
                   </div>
                   <div className="space-y-4">
                      {[
@@ -747,15 +747,15 @@ export function AdminDashboardPage() {
                        { label: 'Database Health', val: '99.9% Uptime', icon: Database, color: 'indigo' },
                        { label: 'API Latency', val: '24ms Avg', icon: Activity, color: 'cyan' },
                      ].map((node, i) => (
-                       <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/5">
+                       <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-gray-50 border border-gray-100">
                           <div className="flex items-center gap-3">
                              <node.icon size={16} className={cn(
                                node.color === 'emerald' ? 'text-emerald-400' : 
                                node.color === 'indigo' ? 'text-indigo-400' : 'text-cyan-400'
                              )} />
-                             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{node.label}</span>
+                             <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">{node.label}</span>
                           </div>
-                          <span className="text-[10px] font-black text-white">{node.val}</span>
+                          <span className="text-[10px] font-black text-gray-900">{node.val}</span>
                        </div>
                      ))}
                   </div>
@@ -768,8 +768,8 @@ export function AdminDashboardPage() {
 
       {/* Modern Holographic Dialogs */}
       <Dialog open={approvalDialogOpen} onOpenChange={setApprovalDialogOpen}>
-        <DialogContent className="max-w-md bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
-          <div className="bg-indigo-600 p-8 text-white relative">
+        <DialogContent className="max-w-md bg-white border border-gray-200 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
+          <div className="bg-indigo-600 p-8 text-gray-900 relative">
              <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
                 <CheckCircle size={80} />
              </div>
@@ -778,23 +778,23 @@ export function AdminDashboardPage() {
              </DialogHeader>
           </div>
           <div className="p-8 space-y-8">
-            <div className="p-6 bg-slate-950 border border-white/5 rounded-3xl space-y-1">
-              <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Organization Name</p>
-              <p className="text-xl font-bold text-white">{selectedIssuer?.name}</p>
+            <div className="p-6 bg-gray-50 border border-gray-100 rounded-3xl space-y-1">
+              <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Organization Name</p>
+              <p className="text-xl font-bold text-gray-900">{selectedIssuer?.name}</p>
             </div>
             <div className="space-y-3">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Compliance Notes</Label>
+              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Compliance Notes</Label>
               <textarea
                 value={approvalNotes}
                 onChange={(e) => setApprovalNotes(e.target.value)}
                 placeholder="Enter formal approval documentation..."
-                className="w-full h-32 px-5 py-4 bg-slate-950 border border-white/5 rounded-2xl text-white font-medium focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500/30 transition-all outline-none resize-none"
+                className="w-full h-32 px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-gray-900 font-medium focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500/30 transition-all outline-none resize-none"
               />
             </div>
             <div className="flex gap-4">
-              <Button variant="outline" onClick={() => setApprovalDialogOpen(false)} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 hover:bg-white/10 text-white font-bold">Cancel</Button>
+              <Button variant="outline" onClick={() => setApprovalDialogOpen(false)} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold">Cancel</Button>
               <Button
-                className="flex-1 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg shadow-emerald-600/20"
+                className="flex-1 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-gray-900 font-bold shadow-lg shadow-emerald-600/20"
                 onClick={handleApproveIssuer}
                 disabled={approveIssuerMutation.isPending}
               >
@@ -806,8 +806,8 @@ export function AdminDashboardPage() {
       </Dialog>
 
       <Dialog open={revocationDialogOpen} onOpenChange={setRevocationDialogOpen}>
-        <DialogContent className="max-w-md bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
-          <div className="bg-rose-600 p-8 text-white relative">
+        <DialogContent className="max-w-md bg-white border border-gray-200 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
+          <div className="bg-rose-600 p-8 text-gray-900 relative">
              <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
                 <XCircle size={80} />
              </div>
@@ -816,23 +816,23 @@ export function AdminDashboardPage() {
              </DialogHeader>
           </div>
           <div className="p-8 space-y-8">
-            <div className="p-6 bg-slate-950 border border-white/5 rounded-3xl space-y-1">
-              <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Organization Name</p>
-              <p className="text-xl font-bold text-white">{selectedIssuer?.name}</p>
+            <div className="p-6 bg-gray-50 border border-gray-100 rounded-3xl space-y-1">
+              <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Organization Name</p>
+              <p className="text-xl font-bold text-gray-900">{selectedIssuer?.name}</p>
             </div>
             <div className="space-y-3">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Revocation Protocol Reason</Label>
+              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Revocation Protocol Reason</Label>
               <textarea
                 value={revocationReason}
                 onChange={(e) => setRevocationReason(e.target.value)}
                 placeholder="Detail the compliance violation or reason..."
-                className="w-full h-32 px-5 py-4 bg-slate-950 border border-white/5 rounded-2xl text-white font-medium focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500/30 transition-all outline-none resize-none"
+                className="w-full h-32 px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-gray-900 font-medium focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500/30 transition-all outline-none resize-none"
               />
             </div>
             <div className="flex gap-4">
-              <Button variant="outline" onClick={() => setRevocationDialogOpen(false)} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 hover:bg-white/10 text-white font-bold">Cancel</Button>
+              <Button variant="outline" onClick={() => setRevocationDialogOpen(false)} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold">Cancel</Button>
               <Button
-                className="flex-1 h-14 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold shadow-lg shadow-rose-600/20"
+                className="flex-1 h-14 rounded-2xl bg-rose-600 hover:bg-rose-500 text-gray-900 font-bold shadow-lg shadow-rose-600/20"
                 onClick={handleRevokeIssuer}
                 disabled={revokeIssuerMutation.isPending}
               >
@@ -844,8 +844,8 @@ export function AdminDashboardPage() {
       </Dialog>
 
       <Dialog open={suspensionDialogOpen} onOpenChange={setSuspensionDialogOpen}>
-        <DialogContent className="max-w-md bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
-          <div className="bg-amber-600 p-8 text-white relative">
+        <DialogContent className="max-w-md bg-white border border-gray-200 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
+          <div className="bg-amber-600 p-8 text-gray-900 relative">
              <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
                 <Lock size={80} />
              </div>
@@ -854,23 +854,23 @@ export function AdminDashboardPage() {
              </DialogHeader>
           </div>
           <div className="p-8 space-y-8">
-            <div className="p-6 bg-slate-950 border border-white/5 rounded-3xl space-y-1">
-              <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Target User Identity</p>
-              <p className="text-xl font-bold text-white">{selectedUser?.username}</p>
+            <div className="p-6 bg-gray-50 border border-gray-100 rounded-3xl space-y-1">
+              <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Target User Identity</p>
+              <p className="text-xl font-bold text-gray-900">{selectedUser?.username}</p>
             </div>
             <div className="space-y-3">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Suspension Protocol Reason</Label>
+              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Suspension Protocol Reason</Label>
               <textarea
                 value={suspensionReason}
                 onChange={(e) => setSuspensionReason(e.target.value)}
                 placeholder="Describe the security concern or reason..."
-                className="w-full h-32 px-5 py-4 bg-slate-950 border border-white/5 rounded-2xl text-white font-medium focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500/30 transition-all outline-none resize-none"
+                className="w-full h-32 px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-gray-900 font-medium focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500/30 transition-all outline-none resize-none"
               />
             </div>
             <div className="flex gap-4">
-              <Button variant="outline" onClick={() => setSuspensionDialogOpen(false)} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 hover:bg-white/10 text-white font-bold">Cancel</Button>
+              <Button variant="outline" onClick={() => setSuspensionDialogOpen(false)} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold">Cancel</Button>
               <Button
-                className="flex-1 h-14 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white font-bold shadow-lg shadow-amber-600/20"
+                className="flex-1 h-14 rounded-2xl bg-amber-600 hover:bg-amber-500 text-gray-900 font-bold shadow-lg shadow-amber-600/20"
                 onClick={handleSuspendUser}
                 disabled={suspendUserMutation.isPending}
               >

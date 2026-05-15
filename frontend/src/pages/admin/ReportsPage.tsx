@@ -85,7 +85,7 @@ export function AdminReportsPage() {
   };
 
   const StatCard = ({ icon: Icon, label, value, growth, trend, color }: any) => (
-    <div className="relative group p-8 rounded-[40px] bg-slate-900 border border-white/5 hover:border-white/10 transition-all shadow-inner overflow-hidden">
+    <div className="relative group p-8 rounded-[40px] bg-white border border-gray-100 hover:border-gray-200 transition-all shadow-inner overflow-hidden">
        <div className={cn(
          "absolute top-0 right-0 p-8 opacity-5 pointer-events-none translate-x-4 translate-y-[-4px]",
          color === 'indigo' && "text-indigo-400",
@@ -97,7 +97,7 @@ export function AdminReportsPage() {
        </div>
        <div className="relative z-10 space-y-4">
           <div className="flex items-center justify-between">
-             <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{label}</p>
+             <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{label}</p>
              <div className={cn(
                "flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black tracking-widest",
                trend === 'up' ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
@@ -106,14 +106,14 @@ export function AdminReportsPage() {
                 {growth}%
              </div>
           </div>
-          <p className="text-4xl font-bold text-white tracking-tight">{value}</p>
+          <p className="text-4xl font-bold text-gray-900 tracking-tight">{value}</p>
        </div>
     </div>
   );
 
   if (overviewLoading || issuerLoading || credentialLoading || verificationLoading || userLoading) {
     return (
-      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-slate-950">
+      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-gray-50">
         <div className="text-center space-y-6">
           <div className="relative">
             <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
@@ -121,7 +121,7 @@ export function AdminReportsPage() {
               <BarChart3 className="w-8 h-8 text-indigo-400 animate-pulse" />
             </div>
           </div>
-          <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+          <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
             Synthesizing Strategic Intelligence...
           </p>
         </div>
@@ -130,13 +130,13 @@ export function AdminReportsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
       
       {/* Reports Header HUD */}
       <div className="relative group">
         <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
         
-        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+        <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-gray-200 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
           <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
              <BarChart3 size={400} className="text-indigo-400" />
           </div>
@@ -147,10 +147,10 @@ export function AdminReportsPage() {
                 <TrendingUp className="w-4 h-4 text-indigo-400" />
                 <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Strategic Intelligence Hub</span>
               </div>
-              <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
+              <h1 className="text-5xl lg:text-7xl font-bold text-gray-900 tracking-tight leading-[1.1]">
                 Platform <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-indigo-400">Analytics.</span>
               </h1>
-              <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
+              <p className="text-gray-500 text-xl font-medium leading-relaxed max-w-2xl">
                 Immersive performance metrics and ecosystem traceability. 
                 Monitor authority growth, credential velocity, and verification throughput across the national framework.
               </p>
@@ -158,7 +158,7 @@ export function AdminReportsPage() {
             <div className="flex gap-4">
               <Button 
                 onClick={() => setExportOpen(true)}
-                className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-lg shadow-2xl shadow-indigo-600/20 transition-all hover:scale-[1.02] active:scale-95 group"
+                className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold text-lg shadow-2xl shadow-indigo-600/20 transition-all hover:scale-[1.02] active:scale-95 group"
               >
                 <Download className="w-6 h-6 mr-3 group-hover:translate-y-1 transition-transform" />
                 Export Intelligence
@@ -171,28 +171,28 @@ export function AdminReportsPage() {
       <div className="max-w-[1500px] mx-auto px-10 lg:px-16 space-y-12">
         
         {/* Forensic Filters HUD */}
-        <Card className="bg-slate-900/50 border border-white/5 rounded-[48px] p-10 shadow-3xl backdrop-blur-3xl">
+        <Card className="bg-white/80 border border-gray-100 rounded-[48px] p-10 shadow-3xl backdrop-blur-3xl">
            <div className="flex flex-col xl:flex-row gap-8 items-end">
               <div className="flex-1 w-full space-y-3">
-                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">Temporal Window</Label>
+                 <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2">Temporal Window</Label>
                  <div className="flex items-center gap-4">
                     <div className="relative group flex-1">
-                       <Calendar className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                       <Calendar className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
                        <Input
                          type="date"
                          value={dateRange.start}
                          onChange={(e) => setDateRange({ ...dateRange, start: e.target.value })}
-                         className="h-16 pl-16 rounded-[24px] bg-slate-950 border-white/5 text-white font-bold shadow-inner"
+                         className="h-16 pl-16 rounded-[24px] bg-gray-50 border-gray-100 text-gray-900 font-bold shadow-inner"
                        />
                     </div>
                     <span className="text-slate-600 font-bold">TO</span>
                     <div className="relative group flex-1">
-                       <Calendar className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                       <Calendar className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
                        <Input
                          type="date"
                          value={dateRange.end}
                          onChange={(e) => setDateRange({ ...dateRange, end: e.target.value })}
-                         className="h-16 pl-16 rounded-[24px] bg-slate-950 border-white/5 text-white font-bold shadow-inner"
+                         className="h-16 pl-16 rounded-[24px] bg-gray-50 border-gray-100 text-gray-900 font-bold shadow-inner"
                        />
                     </div>
                  </div>
@@ -211,8 +211,8 @@ export function AdminReportsPage() {
                      className={cn(
                        "h-16 px-8 rounded-2xl font-bold transition-all flex items-center gap-3",
                        activeReport === report.id
-                         ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/20"
-                         : "bg-slate-950 border border-white/5 text-slate-400 hover:text-white"
+                         ? "bg-indigo-600 text-gray-900 shadow-lg shadow-indigo-600/20"
+                         : "bg-gray-50 border border-gray-100 text-gray-500 hover:text-gray-900"
                      )}
                    >
                       <report.icon size={18} />
@@ -270,7 +270,7 @@ export function AdminReportsPage() {
                    { label: 'Avg API Latency', val: overviewData?.platformHealth?.averageResponseTime || 245, unit: 'ms', icon: Zap, color: 'indigo', status: 'Nominal' },
                    { label: 'Signal Error Rate', val: overviewData?.platformHealth?.errorRate || 0.2, unit: '%', icon: AlertCircle, color: 'rose', status: 'Secure' },
                  ].map((metric, i) => (
-                   <Card key={i} className="bg-slate-900 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-xl group">
+                   <Card key={i} className="bg-white border border-gray-100 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-xl group">
                       <CardContent className="p-10 space-y-6">
                          <div className="flex items-center justify-between">
                             <div className={cn(
@@ -289,10 +289,10 @@ export function AdminReportsPage() {
                             )}>{metric.status}</Badge>
                          </div>
                          <div className="space-y-1">
-                            <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{metric.label}</p>
+                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{metric.label}</p>
                             <div className="flex items-baseline gap-1">
-                               <p className="text-4xl font-bold text-white">{metric.val}</p>
-                               <span className="text-xs font-bold text-slate-500">{metric.unit}</span>
+                               <p className="text-4xl font-bold text-gray-900">{metric.val}</p>
+                               <span className="text-xs font-bold text-gray-400">{metric.unit}</span>
                             </div>
                          </div>
                       </CardContent>
@@ -312,22 +312,22 @@ export function AdminReportsPage() {
                    { label: 'Revoked Access', val: issuerData?.revoked || 0, color: 'rose' },
                    { label: 'Suspended Nodes', val: issuerData?.suspended || 0, color: 'slate' },
                  ].map((stat, i) => (
-                   <Card key={i} className="bg-slate-900/50 border border-white/5 rounded-[40px] p-8 shadow-inner">
-                      <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">{stat.label}</p>
+                   <Card key={i} className="bg-white/80 border border-gray-100 rounded-[40px] p-8 shadow-inner">
+                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">{stat.label}</p>
                       <p className={cn(
                         "text-4xl font-bold",
                         stat.color === 'amber' && "text-amber-400",
                         stat.color === 'emerald' && "text-emerald-400",
                         stat.color === 'rose' && "text-rose-400",
-                        stat.color === 'slate' && "text-slate-400"
+                        stat.color === 'slate' && "text-gray-500"
                       )}>{stat.val}</p>
                    </Card>
                  ))}
                </div>
 
-               <Card className="bg-slate-900 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
-                  <CardHeader className="p-10 border-b border-white/5 bg-white/5">
-                     <CardTitle className="text-2xl font-bold text-white flex items-center gap-4">
+               <Card className="bg-white border border-gray-100 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
+                  <CardHeader className="p-10 border-b border-gray-100 bg-gray-50">
+                     <CardTitle className="text-2xl font-bold text-gray-900 flex items-center gap-4">
                         <Building2 className="w-7 h-7 text-indigo-400" />
                         Top Velocity Authorities
                      </CardTitle>
@@ -335,20 +335,20 @@ export function AdminReportsPage() {
                   <CardContent className="p-10">
                      <div className="space-y-6">
                         {issuerData?.topIssuers?.map((issuer: any, i: number) => (
-                          <div key={issuer.id} className="relative group p-8 rounded-[32px] bg-slate-950 border border-white/5 hover:border-white/10 transition-all flex flex-col md:flex-row items-center justify-between gap-8">
+                          <div key={issuer.id} className="relative group p-8 rounded-[32px] bg-gray-50 border border-gray-100 hover:border-gray-200 transition-all flex flex-col md:flex-row items-center justify-between gap-8">
                              <div className="flex items-center gap-6 flex-1 min-w-0">
                                 <div className="h-14 w-14 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 border border-indigo-500/20 font-black text-xl">
                                    {i + 1}
                                 </div>
                                 <div className="space-y-1">
-                                   <p className="font-bold text-white text-lg">{issuer.name}</p>
-                                   <div className="flex items-center gap-4 text-xs font-medium text-slate-500">
+                                   <p className="font-bold text-gray-900 text-lg">{issuer.name}</p>
+                                   <div className="flex items-center gap-4 text-xs font-medium text-gray-400">
                                       <span className="flex items-center gap-2"><FileCheck size={14} className="text-slate-600" /> {issuer.credentials} Credentials</span>
                                       <span className="flex items-center gap-2"><ShieldCheck size={14} className="text-slate-600" /> {issuer.verifications} Verifications</span>
                                    </div>
                                 </div>
                              </div>
-                             <div className="h-2 w-32 bg-slate-900 rounded-full overflow-hidden">
+                             <div className="h-2 w-32 bg-white rounded-full overflow-hidden">
                                 <div className="h-full bg-indigo-500 rounded-full" style={{ width: '85%' }} />
                              </div>
                           </div>
@@ -368,16 +368,16 @@ export function AdminReportsPage() {
                     { label: 'Revoked Protocol', val: credentialData?.revoked || 0, color: 'rose' },
                     { label: 'Expired Lifecycle', val: credentialData?.expired || 0, color: 'amber' },
                   ].map((stat, i) => (
-                    <Card key={i} className="bg-slate-900 border border-white/5 rounded-[40px] p-8 shadow-3xl text-center">
-                       <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4">{stat.label}</p>
+                    <Card key={i} className="bg-white border border-gray-100 rounded-[40px] p-8 shadow-3xl text-center">
+                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">{stat.label}</p>
                        <p className={cn("text-5xl font-bold", stat.color === 'emerald' ? "text-emerald-400" : stat.color === 'rose' ? "text-rose-400" : "text-amber-400")}>{stat.val}</p>
                     </Card>
                   ))}
                </div>
 
-               <Card className="bg-slate-900 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
-                  <CardHeader className="p-10 border-b border-white/5 bg-white/5">
-                     <CardTitle className="text-2xl font-bold text-white flex items-center gap-4">
+               <Card className="bg-white border border-gray-100 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
+                  <CardHeader className="p-10 border-b border-gray-100 bg-gray-50">
+                     <CardTitle className="text-2xl font-bold text-gray-900 flex items-center gap-4">
                         <Layers className="w-7 h-7 text-indigo-400" />
                         Credential Classification Matrix
                      </CardTitle>
@@ -386,10 +386,10 @@ export function AdminReportsPage() {
                      {credentialData?.byType?.map((type: any, i: number) => (
                        <div key={i} className="space-y-4">
                           <div className="flex items-center justify-between px-2">
-                             <span className="font-bold text-white text-lg">{type.type}</span>
+                             <span className="font-bold text-gray-900 text-lg">{type.type}</span>
                              <Badge className="bg-indigo-600/20 text-indigo-400 border-0 px-4 py-1 font-black text-[10px] tracking-widest">{type.count} ({type.percentage}%)</Badge>
                           </div>
-                          <div className="w-full bg-slate-950 rounded-full h-4 p-1 border border-white/5">
+                          <div className="w-full bg-gray-50 rounded-full h-4 p-1 border border-gray-100">
                              <div
                                className="bg-gradient-to-r from-indigo-600 to-purple-500 h-full rounded-full shadow-[0_0_12px_rgba(79,70,229,0.4)]"
                                style={{ width: `${type.percentage}%` }}
@@ -412,17 +412,17 @@ export function AdminReportsPage() {
                     { label: 'Efficiency Index', val: `${verificationData?.successRate || 0}%`, color: 'indigo', icon: Zap },
                     { label: 'Resolution Latency', val: verificationData?.averageTime || '0.8s', color: 'slate', icon: Activity },
                   ].map((stat, i) => (
-                    <Card key={i} className="bg-slate-900 border border-white/5 rounded-[40px] p-8 shadow-inner text-center">
+                    <Card key={i} className="bg-white border border-gray-100 rounded-[40px] p-8 shadow-inner text-center">
                        <stat.icon className={cn("w-6 h-6 mx-auto mb-4", stat.color === 'emerald' ? "text-emerald-400" : stat.color === 'rose' ? "text-rose-400" : "text-indigo-400")} />
-                       <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">{stat.label}</p>
-                       <p className={cn("text-3xl font-bold", stat.color === 'emerald' ? "text-emerald-400" : stat.color === 'rose' ? "text-rose-400" : "text-white")}>{stat.val}</p>
+                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{stat.label}</p>
+                       <p className={cn("text-3xl font-bold", stat.color === 'emerald' ? "text-emerald-400" : stat.color === 'rose' ? "text-rose-400" : "text-gray-900")}>{stat.val}</p>
                     </Card>
                   ))}
                </div>
 
-               <Card className="bg-slate-900 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
-                  <CardHeader className="p-10 border-b border-white/5 bg-white/5">
-                     <CardTitle className="text-2xl font-bold text-white flex items-center gap-4">
+               <Card className="bg-white border border-gray-100 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
+                  <CardHeader className="p-10 border-b border-gray-100 bg-gray-50">
+                     <CardTitle className="text-2xl font-bold text-gray-900 flex items-center gap-4">
                         <Fingerprint className="w-7 h-7 text-indigo-400" />
                         Verification Service Points
                      </CardTitle>
@@ -430,23 +430,23 @@ export function AdminReportsPage() {
                   <CardContent className="p-10">
                      <div className="space-y-4">
                         {verificationData?.byVerifier?.map((verifier: any) => (
-                          <div key={verifier.id} className="p-6 rounded-[32px] bg-slate-950 border border-white/5 flex flex-col md:flex-row items-center justify-between gap-6">
+                          <div key={verifier.id} className="p-6 rounded-[32px] bg-gray-50 border border-gray-100 flex flex-col md:flex-row items-center justify-between gap-6">
                              <div className="flex items-center gap-4 flex-1">
                                 <div className="h-12 w-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 border border-indigo-500/20">
                                    <Globe size={20} />
                                 </div>
                                 <div>
-                                   <p className="font-bold text-white">{verifier.name}</p>
-                                   <p className="text-xs text-slate-500">{verifier.verifications} Global Requests</p>
+                                   <p className="font-bold text-gray-900">{verifier.name}</p>
+                                   <p className="text-xs text-gray-400">{verifier.verifications} Global Requests</p>
                                 </div>
                              </div>
                              <div className="flex items-center gap-8">
                                 <div className="text-right">
-                                   <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Trust Score</p>
+                                   <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Trust Score</p>
                                    <p className="text-xl font-bold text-emerald-400">{verifier.successRate}%</p>
                                 </div>
-                                <div className="h-10 w-px bg-white/5" />
-                                <Button variant="ghost" className="h-10 w-10 p-0 rounded-lg text-slate-600 hover:text-white">
+                                <div className="h-10 w-px bg-gray-50" />
+                                <Button variant="ghost" className="h-10 w-10 p-0 rounded-lg text-slate-600 hover:text-gray-900">
                                    <MoreVertical size={18} />
                                 </Button>
                              </div>
@@ -467,12 +467,12 @@ export function AdminReportsPage() {
                    { label: 'Active Cycle (7D)', val: userData?.activeThisWeek || 0, color: 'emerald', icon: TrendingUp },
                    { label: 'Global Registry Size', val: (userData?.holders || 0) + (userData?.issuers || 0) + (userData?.verifiers || 0), color: 'slate', icon: Globe },
                  ].map((stat, i) => (
-                   <Card key={i} className="bg-slate-900 border border-white/5 rounded-[40px] p-10 shadow-3xl group overflow-hidden">
+                   <Card key={i} className="bg-white border border-gray-100 rounded-[40px] p-10 shadow-3xl group overflow-hidden">
                       <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none translate-x-4 translate-y-[-4px]">
                         <stat.icon size={80} className={cn(stat.color === 'indigo' ? "text-indigo-400" : "text-emerald-400")} />
                       </div>
-                      <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4">{stat.label}</p>
-                      <p className="text-5xl font-bold text-white tracking-tight">{stat.val}</p>
+                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">{stat.label}</p>
+                      <p className="text-5xl font-bold text-gray-900 tracking-tight">{stat.val}</p>
                    </Card>
                  ))}
                </div>
@@ -484,7 +484,7 @@ export function AdminReportsPage() {
                    { role: 'Verification Nodes', count: userData?.verifiers || 0, icon: ShieldCheck, color: 'amber' },
                    { role: 'Core Administrators', count: userData?.admins || 0, icon: Lock, color: 'rose' },
                  ].map((item, i) => (
-                   <div key={i} className="p-8 rounded-[40px] bg-slate-900 border border-white/5 flex items-center justify-between group hover:bg-slate-800/50 transition-all">
+                   <div key={i} className="p-8 rounded-[40px] bg-white border border-gray-100 flex items-center justify-between group hover:bg-gray-50 transition-all">
                       <div className="flex items-center gap-6">
                          <div className={cn(
                            "h-16 w-16 rounded-2xl flex items-center justify-center border",
@@ -495,9 +495,9 @@ export function AdminReportsPage() {
                          )}>
                             <item.icon size={32} />
                          </div>
-                         <h4 className="text-xl font-bold text-white">{item.role}</h4>
+                         <h4 className="text-xl font-bold text-gray-900">{item.role}</h4>
                       </div>
-                      <p className="text-3xl font-black text-white/20 group-hover:text-white transition-colors">{item.count}</p>
+                      <p className="text-3xl font-black text-gray-900/20 group-hover:text-gray-900 transition-colors">{item.count}</p>
                    </div>
                  ))}
                </div>
@@ -508,8 +508,8 @@ export function AdminReportsPage() {
 
       {/* Modern Holographic Export Dialog */}
       <Dialog open={exportOpen} onOpenChange={setExportOpen}>
-        <DialogContent className="max-w-md bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
-           <div className="bg-indigo-600 p-8 text-white relative">
+        <DialogContent className="max-w-md bg-white border border-gray-200 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
+           <div className="bg-indigo-600 p-8 text-gray-900 relative">
               <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
                  <Download size={80} />
               </div>
@@ -520,11 +520,11 @@ export function AdminReportsPage() {
            </div>
            <div className="p-8 space-y-8">
               <div className="space-y-4">
-                 <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Extraction Format</Label>
+                 <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Extraction Format</Label>
                  <select
                    value={exportFormat}
                    onChange={(e) => setExportFormat(e.target.value)}
-                   className="w-full h-16 px-6 bg-slate-950 border border-white/5 rounded-2xl text-white font-bold outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all appearance-none"
+                   className="w-full h-16 px-6 bg-gray-50 border border-gray-100 rounded-2xl text-gray-900 font-bold outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all appearance-none"
                  >
                    <option value="pdf">Forensic PDF Document</option>
                    <option value="csv">Standard CSV Spreadsheet</option>
@@ -532,18 +532,18 @@ export function AdminReportsPage() {
                    <option value="json">Raw JSON Data Stream</option>
                  </select>
               </div>
-              <div className="p-6 rounded-3xl bg-slate-950 border border-white/5 space-y-2 shadow-inner">
-                 <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Selected Window</p>
+              <div className="p-6 rounded-3xl bg-gray-50 border border-gray-100 space-y-2 shadow-inner">
+                 <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Selected Window</p>
                  <p className="text-sm font-bold text-indigo-300">
                     {new Date(dateRange.start).toLocaleDateString()} — {new Date(dateRange.end).toLocaleDateString()}
                  </p>
               </div>
               <div className="flex gap-4">
-                 <Button variant="outline" onClick={() => setExportOpen(false)} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 text-white font-bold">Abort</Button>
+                 <Button variant="outline" onClick={() => setExportOpen(false)} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 text-gray-900 font-bold">Abort</Button>
                  <Button
                    onClick={handleExport}
                    disabled={exportMutation.isPending}
-                   className="flex-1 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-600/20"
+                   className="flex-1 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold shadow-lg shadow-indigo-600/20"
                  >
                     {exportMutation.isPending ? 'Extracting...' : 'Initiate Extraction'}
                  </Button>

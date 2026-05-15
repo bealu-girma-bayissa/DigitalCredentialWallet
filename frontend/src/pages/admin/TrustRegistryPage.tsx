@@ -206,7 +206,7 @@ export function AdminTrustRegistryPage() {
       case 'revoked':
         return <Badge className="bg-rose-500/10 text-rose-400 border-rose-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><XCircle className="h-3 w-3 mr-1" />{status}</Badge>;
       case 'inactive':
-        return <Badge className="bg-slate-500/10 text-slate-400 border-slate-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><AlertTriangle className="h-3 w-3 mr-1" />Inactive</Badge>;
+        return <Badge className="bg-slate-500/10 text-gray-500 border-slate-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><AlertTriangle className="h-3 w-3 mr-1" />Inactive</Badge>;
       case 'expired':
         return <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><Clock className="h-3 w-3 mr-1" />Expired</Badge>;
       default:
@@ -221,7 +221,7 @@ export function AdminTrustRegistryPage() {
 
   if (accreditationsLoading || authorizationsLoading) {
     return (
-      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-slate-950">
+      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-gray-50">
         <div className="text-center space-y-6">
           <div className="relative">
             <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
@@ -229,7 +229,7 @@ export function AdminTrustRegistryPage() {
               <Shield className="w-8 h-8 text-indigo-400 animate-pulse" />
             </div>
           </div>
-          <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+          <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
             Authenticating Trust Protocol...
           </p>
         </div>
@@ -238,13 +238,13 @@ export function AdminTrustRegistryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
       
       {/* National Trust Hub Header */}
       <div className="relative group">
         <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
         
-        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+        <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-gray-200 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
           <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
              <Shield size={400} className="text-indigo-400" />
           </div>
@@ -255,17 +255,17 @@ export function AdminTrustRegistryPage() {
                 <ShieldCheck className="w-4 h-4 text-indigo-400" />
                 <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">National Trust Framework</span>
               </div>
-              <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
+              <h1 className="text-5xl lg:text-7xl font-bold text-gray-900 tracking-tight leading-[1.1]">
                 Trust <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-indigo-400">Registry.</span>
               </h1>
-              <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
+              <p className="text-gray-500 text-xl font-medium leading-relaxed max-w-2xl">
                 The authoritative source of truth for entity accreditation and cryptographic authorization. 
                 Manage the root of trust for all verifiable interactions in the ecosystem.
               </p>
             </div>
             <Button 
               onClick={() => activeTab === 'accreditations' ? setIsCreateAccreditationOpen(true) : setIsCreateAuthorizationOpen(true)}
-              className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-lg shadow-2xl shadow-indigo-600/20 transition-all hover:scale-[1.02] active:scale-95 group"
+              className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold text-lg shadow-2xl shadow-indigo-600/20 transition-all hover:scale-[1.02] active:scale-95 group"
             >
               <Plus className="w-6 h-6 mr-3 group-hover:rotate-90 transition-transform duration-300" />
               {activeTab === 'accreditations' ? 'Accredit Entity' : 'Issue Authorization'}
@@ -281,7 +281,7 @@ export function AdminTrustRegistryPage() {
            
            {/* Left Column: Navigation & Search */}
            <div className="lg:col-span-3 w-full lg:w-80 space-y-8 flex-shrink-0">
-              <div className="bg-slate-900 border border-white/5 rounded-[40px] p-4 shadow-xl backdrop-blur-xl">
+              <div className="bg-white border border-gray-100 rounded-[40px] p-4 shadow-xl backdrop-blur-xl">
                  <div className="space-y-2">
                     {tabs.map(tab => (
                       <button
@@ -290,22 +290,22 @@ export function AdminTrustRegistryPage() {
                         className={cn(
                           "w-full flex items-center justify-between p-5 rounded-[24px] font-bold transition-all group",
                           activeTab === tab.id
-                            ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20'
-                            : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                            ? 'bg-indigo-600 text-gray-900 shadow-lg shadow-indigo-600/20'
+                            : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'
                         )}
                       >
                         <div className="flex items-center gap-4">
-                           <tab.icon className={cn("w-5 h-5 transition-transform group-hover:scale-110", activeTab === tab.id ? "text-white" : "text-indigo-400")} />
+                           <tab.icon className={cn("w-5 h-5 transition-transform group-hover:scale-110", activeTab === tab.id ? "text-gray-900" : "text-indigo-400")} />
                            <span className="text-sm">{tab.label}</span>
                         </div>
-                        <Badge variant={activeTab === tab.id ? 'secondary' : 'outline'} className="border-0 bg-white/10 text-white text-[10px]">{tab.count}</Badge>
+                        <Badge variant={activeTab === tab.id ? 'secondary' : 'outline'} className="border-0 bg-white/10 text-gray-900 text-[10px]">{tab.count}</Badge>
                       </button>
                     ))}
                  </div>
               </div>
 
-              <div className="bg-slate-900 border border-white/5 rounded-[40px] p-8 space-y-6 shadow-xl backdrop-blur-xl">
-                 <h4 className="text-xs font-black text-slate-500 uppercase tracking-widest">Filter Protocol</h4>
+              <div className="bg-white border border-gray-100 rounded-[40px] p-8 space-y-6 shadow-xl backdrop-blur-xl">
+                 <h4 className="text-xs font-black text-gray-400 uppercase tracking-widest">Filter Protocol</h4>
                  <div className="space-y-3">
                     {['all', 'pending', 'approved', 'rejected'].filter(s => activeTab === 'accreditations' ? true : s !== 'rejected').map((status) => (
                       <button
@@ -315,7 +315,7 @@ export function AdminTrustRegistryPage() {
                           "w-full flex items-center justify-between p-4 rounded-2xl text-xs font-bold transition-all border",
                           (statusFilter === status || (status === 'all' && !statusFilter))
                             ? 'bg-indigo-500/10 border-indigo-500/30 text-indigo-400'
-                            : 'bg-transparent border-white/5 text-slate-500 hover:border-white/10'
+                            : 'bg-transparent border-gray-100 text-gray-400 hover:border-gray-200'
                         )}
                       >
                         {status.toUpperCase()}
@@ -329,12 +329,12 @@ export function AdminTrustRegistryPage() {
            {/* Right Column: Registry Feed */}
            <div className="flex-1 w-full space-y-8">
               <div className="relative group">
-                <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
                 <Input
                   placeholder={activeTab === 'accreditations' ? 'Scan accreditation records...' : 'Scan authorization keys...'}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-16 pl-16 rounded-[24px] bg-slate-900 border-white/5 focus:ring-indigo-500/20 text-white font-medium"
+                  className="h-16 pl-16 rounded-[24px] bg-white border-gray-100 focus:ring-indigo-500/20 text-gray-900 font-medium"
                 />
               </div>
 
@@ -378,8 +378,8 @@ export function AdminTrustRegistryPage() {
 
       {/* Modern Holographic Dialogs */}
       <Dialog open={isCreateAccreditationOpen} onOpenChange={setIsCreateAccreditationOpen}>
-        <DialogContent className="max-w-md bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
-          <div className="bg-indigo-600 p-8 text-white relative">
+        <DialogContent className="max-w-md bg-white border border-gray-200 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
+          <div className="bg-indigo-600 p-8 text-gray-900 relative">
              <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
                 <ShieldCheck size={80} />
              </div>
@@ -390,36 +390,36 @@ export function AdminTrustRegistryPage() {
           </div>
           <div className="p-8 space-y-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Accreditation Label</Label>
+              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Accreditation Label</Label>
               <Input 
                 value={newAccreditation.name} 
                 onChange={e => setNewAccreditation({ ...newAccreditation, name: e.target.value })} 
                 placeholder="e.g. National Health Authority"
-                className="h-14 rounded-2xl bg-slate-950 border-white/5 text-white" 
+                className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900" 
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Organization Node ID</Label>
+              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Organization Node ID</Label>
               <Input 
                 value={newAccreditation.organization_id} 
                 onChange={e => setNewAccreditation({ ...newAccreditation, organization_id: e.target.value })} 
                 placeholder="REG-ORG-000"
-                className="h-14 rounded-2xl bg-slate-950 border-white/5 text-white" 
+                className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900" 
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Activation Date</Label>
-                <Input type="date" value={newAccreditation.valid_from} onChange={e => setNewAccreditation({ ...newAccreditation, valid_from: e.target.value })} className="h-14 rounded-2xl bg-slate-950 border-white/5 text-white" />
+                <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Activation Date</Label>
+                <Input type="date" value={newAccreditation.valid_from} onChange={e => setNewAccreditation({ ...newAccreditation, valid_from: e.target.value })} className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900" />
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Expiry Protocol</Label>
-                <Input type="date" value={newAccreditation.valid_to} onChange={e => setNewAccreditation({ ...newAccreditation, valid_to: e.target.value })} className="h-14 rounded-2xl bg-slate-950 border-white/5 text-white" />
+                <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Expiry Protocol</Label>
+                <Input type="date" value={newAccreditation.valid_to} onChange={e => setNewAccreditation({ ...newAccreditation, valid_to: e.target.value })} className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900" />
               </div>
             </div>
             <div className="flex gap-4 pt-4">
-              <Button variant="outline" onClick={() => setIsCreateAccreditationOpen(false)} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 text-white font-bold">Cancel</Button>
-              <Button onClick={handleCreateAccreditation} disabled={createAccreditationMutation.isPending} className="flex-1 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold">
+              <Button variant="outline" onClick={() => setIsCreateAccreditationOpen(false)} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 text-gray-900 font-bold">Cancel</Button>
+              <Button onClick={handleCreateAccreditation} disabled={createAccreditationMutation.isPending} className="flex-1 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold">
                 {createAccreditationMutation.isPending ? 'Processing...' : 'Authorize record'}
               </Button>
             </div>
@@ -428,21 +428,21 @@ export function AdminTrustRegistryPage() {
       </Dialog>
 
       <Dialog open={isRejectAccreditationOpen} onOpenChange={setIsRejectAccreditationOpen}>
-        <DialogContent className="max-w-md bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0">
-          <div className="bg-rose-600 p-8 text-white">
+        <DialogContent className="max-w-md bg-white border border-gray-200 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0">
+          <div className="bg-rose-600 p-8 text-gray-900">
              <DialogTitle className="text-2xl font-bold tracking-tight">Revoke/Reject Trust</DialogTitle>
           </div>
-          <div className="p-8 space-y-6 text-white">
-            <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Formal Rejection Reason</Label>
+          <div className="p-8 space-y-6 text-gray-900">
+            <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Formal Rejection Reason</Label>
             <textarea
-              className="w-full h-32 px-5 py-4 bg-slate-950 border border-white/5 rounded-2xl text-white outline-none focus:ring-2 focus:ring-rose-500/20 transition-all resize-none"
+              className="w-full h-32 px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-gray-900 outline-none focus:ring-2 focus:ring-rose-500/20 transition-all resize-none"
               value={rejectReason}
               onChange={e => setRejectReason(e.target.value)}
               placeholder="Explain the trust violation..."
             />
             <div className="flex gap-4">
-              <Button variant="outline" onClick={() => { setIsRejectAccreditationOpen(false); setRejectReason(''); }} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 text-white font-bold">Cancel</Button>
-              <Button onClick={handleRejectAccreditation} disabled={rejectAccreditationMutation.isPending || !rejectReason.trim()} className="flex-1 h-14 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold">
+              <Button variant="outline" onClick={() => { setIsRejectAccreditationOpen(false); setRejectReason(''); }} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 text-gray-900 font-bold">Cancel</Button>
+              <Button onClick={handleRejectAccreditation} disabled={rejectAccreditationMutation.isPending || !rejectReason.trim()} className="flex-1 h-14 rounded-2xl bg-rose-600 hover:bg-rose-500 text-gray-900 font-bold">
                 Confirm Rejection
               </Button>
             </div>
@@ -451,16 +451,16 @@ export function AdminTrustRegistryPage() {
       </Dialog>
 
       <AlertDialog open={isDeleteAccreditationOpen} onOpenChange={setIsDeleteAccreditationOpen}>
-        <AlertDialogContent className="bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl text-white font-poppins">
+        <AlertDialogContent className="bg-white border border-gray-200 rounded-[40px] shadow-3xl text-gray-900 font-poppins">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-2xl font-bold">Registry Purge Confirmation</AlertDialogTitle>
-            <AlertDialogDescription className="text-slate-400 font-medium">
+            <AlertDialogDescription className="text-gray-500 font-medium">
               You are about to permanently delete this {activeTab === 'accreditations' ? 'accreditation' : 'authorization'} record from the national registry. This action is irreversible.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="flex gap-4 mt-8">
-            <AlertDialogCancel className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 text-white hover:bg-white/10 font-bold">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={activeTab === 'accreditations' ? handleDeleteAccreditation : handleDeleteAuthorization} className="flex-1 h-14 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold border-0">
+            <AlertDialogCancel className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 text-gray-900 hover:bg-gray-100 font-bold">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={activeTab === 'accreditations' ? handleDeleteAccreditation : handleDeleteAuthorization} className="flex-1 h-14 rounded-2xl bg-rose-600 hover:bg-rose-500 text-gray-900 font-bold border-0">
               Purge Record
             </AlertDialogAction>
           </div>
@@ -468,22 +468,22 @@ export function AdminTrustRegistryPage() {
       </AlertDialog>
 
       <Dialog open={isCreateAuthorizationOpen} onOpenChange={setIsCreateAuthorizationOpen}>
-        <DialogContent className="max-w-md bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
-          <div className="bg-indigo-600 p-8 text-white">
+        <DialogContent className="max-w-md bg-white border border-gray-200 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
+          <div className="bg-indigo-600 p-8 text-gray-900">
              <DialogTitle className="text-2xl font-bold tracking-tight">Issue Authorization</DialogTitle>
           </div>
           <div className="p-8 space-y-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Credential Template ID</Label>
-              <Input value={newAuthorization.credential_type_id} onChange={e => setNewAuthorization({ ...newAuthorization, credential_type_id: e.target.value })} placeholder="UUID" className="h-14 rounded-2xl bg-slate-950 border-white/5 text-white" />
+              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Credential Template ID</Label>
+              <Input value={newAuthorization.credential_type_id} onChange={e => setNewAuthorization({ ...newAuthorization, credential_type_id: e.target.value })} placeholder="UUID" className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900" />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Authorized Issuer ID</Label>
-              <Input value={newAuthorization.issuer_id} onChange={e => setNewAuthorization({ ...newAuthorization, issuer_id: e.target.value })} placeholder="UUID" className="h-14 rounded-2xl bg-slate-950 border-white/5 text-white" />
+              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Authorized Issuer ID</Label>
+              <Input value={newAuthorization.issuer_id} onChange={e => setNewAuthorization({ ...newAuthorization, issuer_id: e.target.value })} placeholder="UUID" className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900" />
             </div>
             <div className="flex gap-4 pt-4">
-              <Button variant="outline" onClick={() => setIsCreateAuthorizationOpen(false)} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 text-white font-bold">Cancel</Button>
-              <Button onClick={handleCreateAuthorization} disabled={createAuthorizationMutation.isPending} className="flex-1 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold">
+              <Button variant="outline" onClick={() => setIsCreateAuthorizationOpen(false)} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 text-gray-900 font-bold">Cancel</Button>
+              <Button onClick={handleCreateAuthorization} disabled={createAuthorizationMutation.isPending} className="flex-1 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold">
                 Generate Key
               </Button>
             </div>
@@ -498,13 +498,13 @@ export function AdminTrustRegistryPage() {
 
 function EmptyState({ icon: Icon, title }: { icon: any, title: string }) {
   return (
-    <div className="py-32 text-center space-y-6 bg-slate-900/50 rounded-[48px] border-2 border-dashed border-white/5">
-      <div className="h-24 w-24 rounded-[32px] bg-slate-950 flex items-center justify-center mx-auto text-slate-700 shadow-inner">
+    <div className="py-32 text-center space-y-6 bg-white/80 rounded-[48px] border-2 border-dashed border-gray-100">
+      <div className="h-24 w-24 rounded-[32px] bg-gray-50 flex items-center justify-center mx-auto text-slate-700 shadow-inner">
         <Icon size={48} />
       </div>
       <div className="space-y-2">
-        <h3 className="text-2xl font-bold text-white">{title}</h3>
-        <p className="text-slate-500 max-w-sm mx-auto font-medium">No trust records found matching your current cryptographic filter.</p>
+        <h3 className="text-2xl font-bold text-gray-900">{title}</h3>
+        <p className="text-gray-400 max-w-sm mx-auto font-medium">No trust records found matching your current cryptographic filter.</p>
       </div>
     </div>
   );
@@ -514,7 +514,7 @@ function AccreditationCard({ accreditation, onApprove, onReject, onDelete, getSt
   return (
     <div className="group relative">
       <div className="absolute -inset-0.5 bg-gradient-to-r from-white/10 to-transparent rounded-[40px] opacity-0 group-hover:opacity-100 transition-opacity" />
-      <Card className="relative bg-slate-900/50 border border-white/5 rounded-[40px] overflow-hidden backdrop-blur-xl shadow-2xl transition-all group-hover:translate-y-[-2px]">
+      <Card className="relative bg-white/80 border border-gray-100 rounded-[40px] overflow-hidden backdrop-blur-xl shadow-2xl transition-all group-hover:translate-y-[-2px]">
         <CardContent className="p-8">
            <div className="flex flex-col md:flex-row items-center justify-between gap-8">
               <div className="flex items-center gap-6 flex-1 min-w-0 w-full">
@@ -523,22 +523,22 @@ function AccreditationCard({ accreditation, onApprove, onReject, onDelete, getSt
                  </div>
                  <div className="space-y-2 flex-1 min-w-0 text-center md:text-left">
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
-                       <h3 className="text-xl font-bold text-white truncate">{accreditation.name}</h3>
+                       <h3 className="text-xl font-bold text-gray-900 truncate">{accreditation.name}</h3>
                        {getStatusBadge(accreditation.status)}
                     </div>
-                    <div className="flex items-center justify-center md:justify-start gap-4 text-xs font-medium text-slate-500">
+                    <div className="flex items-center justify-center md:justify-start gap-4 text-xs font-medium text-gray-400">
                        <span className="flex items-center gap-2"><Building2 size={14} className="text-slate-600" /> {accreditation.organization || 'Root Authority'}</span>
                        <span className="flex items-center gap-2"><Clock size={14} className="text-slate-600" /> {accreditation.valid_from ? new Date(accreditation.valid_from).toLocaleDateString() : 'INF'} → {accreditation.valid_to ? new Date(accreditation.valid_to).toLocaleDateString() : '∞'}</span>
                     </div>
                  </div>
               </div>
-              <div className="flex items-center gap-3 w-full md:w-auto border-t md:border-t-0 pt-6 md:pt-0 border-white/5">
+              <div className="flex items-center gap-3 w-full md:w-auto border-t md:border-t-0 pt-6 md:pt-0 border-gray-100">
                  {accreditation.status === 'pending' && (
                    <>
-                     <Button size="sm" className="flex-1 md:flex-none h-11 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold" onClick={() => onApprove(accreditation.id)}>
+                     <Button size="sm" className="flex-1 md:flex-none h-11 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-gray-900 font-bold" onClick={() => onApprove(accreditation.id)}>
                         <CheckCircle className="h-4 w-4 mr-2" />Approve
                      </Button>
-                     <Button size="sm" variant="outline" className="h-11 px-6 rounded-xl border-white/5 bg-white/5 text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/30 font-bold" onClick={() => onReject()}>
+                     <Button size="sm" variant="outline" className="h-11 px-6 rounded-xl border-gray-100 bg-gray-50 text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/30 font-bold" onClick={() => onReject()}>
                         <ShieldX className="h-4 w-4 mr-2" />Reject
                      </Button>
                    </>
@@ -558,7 +558,7 @@ function AuthorizationCard({ authorization, onToggle, onDelete, getStatusBadge }
   return (
     <div className="group relative">
       <div className="absolute -inset-0.5 bg-gradient-to-r from-white/10 to-transparent rounded-[40px] opacity-0 group-hover:opacity-100 transition-opacity" />
-      <Card className="relative bg-slate-900/50 border border-white/5 rounded-[40px] overflow-hidden backdrop-blur-xl shadow-2xl transition-all group-hover:translate-y-[-2px]">
+      <Card className="relative bg-white/80 border border-gray-100 rounded-[40px] overflow-hidden backdrop-blur-xl shadow-2xl transition-all group-hover:translate-y-[-2px]">
         <CardContent className="p-8">
            <div className="flex flex-col md:flex-row items-center justify-between gap-8">
               <div className="flex items-center gap-6 flex-1 min-w-0 w-full">
@@ -567,16 +567,16 @@ function AuthorizationCard({ authorization, onToggle, onDelete, getStatusBadge }
                  </div>
                  <div className="space-y-2 flex-1 min-w-0 text-center md:text-left">
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
-                       <h3 className="text-xl font-bold text-white truncate">{authorization.credential_type}</h3>
+                       <h3 className="text-xl font-bold text-gray-900 truncate">{authorization.credential_type}</h3>
                        {getStatusBadge(authorization.status)}
                     </div>
-                    <div className="flex items-center justify-center md:justify-start gap-4 text-xs font-medium text-slate-500">
+                    <div className="flex items-center justify-center md:justify-start gap-4 text-xs font-medium text-gray-400">
                        <span className="flex items-center gap-2"><Users size={14} className="text-slate-600" /> {authorization.issuer || 'System'}</span>
                        <span className="flex items-center gap-2"><Cpu size={14} className="text-slate-600" /> Key: {authorization.id.substring(0, 12)}...</span>
                     </div>
                  </div>
               </div>
-              <div className="flex items-center gap-3 w-full md:w-auto border-t md:border-t-0 pt-6 md:pt-0 border-white/5">
+              <div className="flex items-center gap-3 w-full md:w-auto border-t md:border-t-0 pt-6 md:pt-0 border-gray-100">
                  <Button
                     size="sm"
                     variant="outline"

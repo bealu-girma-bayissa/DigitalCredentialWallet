@@ -126,7 +126,7 @@ export function AuditLogModal({ open, onOpenChange, title = 'Audit Logs', filter
         <div className="flex items-center gap-4 py-2 border-b">
           <div className="flex-1 flex gap-2">
             <div className="space-y-1 flex-1">
-              <Label className="text-xs text-slate-500">Action Type</Label>
+              <Label className="text-xs text-gray-400">Action Type</Label>
               <select
                 value={actionFilter}
                 onChange={(e) => { setActionFilter(e.target.value); setPage(1); }}
@@ -144,7 +144,7 @@ export function AuditLogModal({ open, onOpenChange, title = 'Audit Logs', filter
               </select>
             </div>
             <div className="space-y-1 flex-1">
-              <Label className="text-xs text-slate-500">Target Table</Label>
+              <Label className="text-xs text-gray-400">Target Table</Label>
               <select
                 value={tableFilter}
                 onChange={(e) => { setTableFilter(e.target.value); setPage(1); }}
@@ -170,9 +170,9 @@ export function AuditLogModal({ open, onOpenChange, title = 'Audit Logs', filter
             <Loader />
           ) : logs.length === 0 ? (
             <div className="text-center py-12">
-              <History className="h-12 w-12 mx-auto mb-4 text-slate-300" />
-              <p className="text-slate-500 font-medium">No audit logs found</p>
-              <p className="text-sm text-slate-400 mt-1">Try adjusting your filters</p>
+              <History className="h-12 w-12 mx-auto mb-4 text-gray-600" />
+              <p className="text-gray-400 font-medium">No audit logs found</p>
+              <p className="text-sm text-gray-500 mt-1">Try adjusting your filters</p>
             </div>
           ) : (
             logs.map((log) => (
@@ -187,7 +187,7 @@ export function AuditLogModal({ open, onOpenChange, title = 'Audit Logs', filter
                         <Badge className={getActionColor(log.action_type)}>
                           {log.action_type.replace(/_/g, ' ')}
                         </Badge>
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-gray-400">
                           on {log.target_table || 'system'}
                         </span>
                       </div>
@@ -195,13 +195,13 @@ export function AuditLogModal({ open, onOpenChange, title = 'Audit Logs', filter
                         <span className="font-medium">Actor:</span> {log.actor || log.actor_id || 'System'}
                       </p>
                       {log.details && Object.keys(log.details).length > 0 && (
-                        <div className="mt-2 text-xs text-slate-500 bg-white rounded p-2 border border-slate-100">
+                        <div className="mt-2 text-xs text-gray-400 bg-white rounded p-2 border border-slate-100">
                           <pre className="whitespace-pre-wrap">{JSON.stringify(log.details, null, 2)}</pre>
                         </div>
                       )}
                     </div>
                   </div>
-                  <div className="text-right text-xs text-slate-500 whitespace-nowrap shrink-0">
+                  <div className="text-right text-xs text-gray-400 whitespace-nowrap shrink-0">
                     <div className="flex items-center gap-1 justify-end">
                       <Clock className="h-3 w-3" />
                       {log.timestamp ? new Date(log.timestamp).toLocaleString() : '-'}

@@ -213,7 +213,7 @@ export function AdminSettingsPage() {
 
   if (profileLoading) {
     return (
-      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-slate-950">
+      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-gray-50">
         <div className="text-center space-y-6">
           <div className="relative">
             <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
@@ -221,7 +221,7 @@ export function AdminSettingsPage() {
               <Settings className="w-8 h-8 text-indigo-400 animate-pulse" />
             </div>
           </div>
-          <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+          <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
             Loading System Configuration...
           </p>
         </div>
@@ -230,13 +230,13 @@ export function AdminSettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
       
       {/* Root Config Header HUD */}
       <div className="relative group">
         <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
         
-        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+        <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-gray-200 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
           <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
              <Settings size={400} className="text-indigo-400" />
           </div>
@@ -247,10 +247,10 @@ export function AdminSettingsPage() {
                 <Lock className="w-4 h-4 text-indigo-400" />
                 <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Root Configuration Hub</span>
               </div>
-              <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
+              <h1 className="text-5xl lg:text-7xl font-bold text-gray-900 tracking-tight leading-[1.1]">
                 System <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-indigo-400">Control.</span>
               </h1>
-              <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
+              <p className="text-gray-500 text-xl font-medium leading-relaxed max-w-2xl">
                 Configure administrative profile, manage security protocols, and orchestrate global notification parameters.
               </p>
             </div>
@@ -263,7 +263,7 @@ export function AdminSettingsPage() {
           
           {/* Navigation Matrix */}
           <div className="lg:col-span-3 space-y-8">
-             <div className="bg-slate-900 border border-white/5 rounded-[40px] p-4 shadow-xl backdrop-blur-xl">
+             <div className="bg-white border border-gray-100 rounded-[40px] p-4 shadow-xl backdrop-blur-xl">
                 <div className="space-y-2">
                    {[
                      { id: 'profile', label: 'Root Profile', icon: User },
@@ -276,11 +276,11 @@ export function AdminSettingsPage() {
                        className={cn(
                          "w-full flex items-center gap-4 p-5 rounded-[24px] font-bold transition-all group",
                          activeTab === tab.id
-                           ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20'
-                           : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                           ? 'bg-indigo-600 text-gray-900 shadow-lg shadow-indigo-600/20'
+                           : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'
                        )}
                      >
-                        <tab.icon className={cn("w-5 h-5 transition-transform group-hover:scale-110", activeTab === tab.id ? "text-white" : "text-indigo-400")} />
+                        <tab.icon className={cn("w-5 h-5 transition-transform group-hover:scale-110", activeTab === tab.id ? "text-gray-900" : "text-indigo-400")} />
                         <span className="text-sm">{tab.label}</span>
                      </button>
                    ))}
@@ -288,21 +288,21 @@ export function AdminSettingsPage() {
              </div>
 
              {/* Quick Health Stats */}
-             <div className="bg-slate-900 border border-white/5 rounded-[40px] p-8 space-y-6 shadow-xl backdrop-blur-xl">
+             <div className="bg-white border border-gray-100 rounded-[40px] p-8 space-y-6 shadow-xl backdrop-blur-xl">
                 <div className="flex items-center justify-between">
-                   <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Account Health</p>
+                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Account Health</p>
                    <CheckCircle size={14} className="text-emerald-400" />
                 </div>
                 <div className="space-y-4">
                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-400">2FA Status</span>
+                      <span className="text-xs font-bold text-gray-500">2FA Status</span>
                       <Badge className={cn("text-[9px] font-black border-0 px-2 py-0.5", security.twoFactorEnabled ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400")}>
                          {security.twoFactorEnabled ? 'PROTECTED' : 'AT RISK'}
                       </Badge>
                    </div>
                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-400">Sessions</span>
-                      <span className="text-xs font-black text-white">{sessionsData?.length || 1} ACTIVE</span>
+                      <span className="text-xs font-bold text-gray-500">Sessions</span>
+                      <span className="text-xs font-black text-gray-900">{sessionsData?.length || 1} ACTIVE</span>
                    </div>
                 </div>
              </div>
@@ -313,9 +313,9 @@ export function AdminSettingsPage() {
             
             {/* Profile Workspace */}
             {activeTab === 'profile' && (
-              <Card className="bg-slate-900/50 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
-                <CardHeader className="p-10 border-b border-white/5 bg-white/5">
-                   <CardTitle className="text-2xl font-bold text-white flex items-center gap-4">
+              <Card className="bg-white/80 border border-gray-100 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
+                <CardHeader className="p-10 border-b border-gray-100 bg-gray-50">
+                   <CardTitle className="text-2xl font-bold text-gray-900 flex items-center gap-4">
                       <User className="w-7 h-7 text-indigo-400" />
                       Administrative Profile
                    </CardTitle>
@@ -323,62 +323,62 @@ export function AdminSettingsPage() {
                 <CardContent className="p-10 space-y-12">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">First Name</Label>
+                      <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2">First Name</Label>
                       <Input
                         value={profile.firstName}
                         onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}
-                        className="h-16 px-6 rounded-[24px] bg-slate-950 border-white/5 text-white font-bold"
+                        className="h-16 px-6 rounded-[24px] bg-gray-50 border-gray-100 text-gray-900 font-bold"
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">Last Name</Label>
+                      <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2">Last Name</Label>
                       <Input
                         value={profile.lastName}
                         onChange={(e) => setProfile({ ...profile, lastName: e.target.value })}
-                        className="h-16 px-6 rounded-[24px] bg-slate-950 border-white/5 text-white font-bold"
+                        className="h-16 px-6 rounded-[24px] bg-gray-50 border-gray-100 text-gray-900 font-bold"
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">Ecosystem Email</Label>
+                      <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2">Ecosystem Email</Label>
                       <div className="relative group">
-                         <Mail className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                         <Mail className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
                          <Input
                            type="email"
                            value={profile.email}
                            onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                           className="h-16 pl-16 rounded-[24px] bg-slate-950 border-white/5 text-white font-bold"
+                           className="h-16 pl-16 rounded-[24px] bg-gray-50 border-gray-100 text-gray-900 font-bold"
                          />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">Secure Line (Phone)</Label>
+                      <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2">Secure Line (Phone)</Label>
                       <div className="relative group">
-                         <Phone className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                         <Phone className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
                          <Input
                            value={profile.phone}
                            onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-                           className="h-16 pl-16 rounded-[24px] bg-slate-950 border-white/5 text-white font-bold"
+                           className="h-16 pl-16 rounded-[24px] bg-gray-50 border-gray-100 text-gray-900 font-bold"
                          />
                       </div>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-white/5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-gray-100">
                      {[
                        { label: 'Authority Organization', val: profile.organization, icon: Building2 },
                        { label: 'System Role', val: profile.role, icon: Shield, badge: true },
                        { label: 'Anchor Date', val: new Date(profile.joinDate).toLocaleDateString(), icon: Calendar },
                        { label: 'Integrity State', val: 'Verified', icon: Verified, green: true },
                      ].map((item, i) => (
-                       <div key={i} className="flex items-center justify-between p-6 rounded-[32px] bg-slate-950 border border-white/5 shadow-inner">
+                       <div key={i} className="flex items-center justify-between p-6 rounded-[32px] bg-gray-50 border border-gray-100 shadow-inner">
                           <div className="flex items-center gap-4">
                              <item.icon size={20} className="text-indigo-400" />
-                             <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{item.label}</span>
+                             <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{item.label}</span>
                           </div>
                           {item.badge ? (
                             <Badge className="bg-indigo-600/20 text-indigo-400 border-indigo-600/30 px-3 py-1 text-[10px] font-black uppercase tracking-widest">{item.val}</Badge>
                           ) : (
-                            <span className={cn("text-sm font-bold", item.green ? "text-emerald-400" : "text-white")}>{item.val}</span>
+                            <span className={cn("text-sm font-bold", item.green ? "text-emerald-400" : "text-gray-900")}>{item.val}</span>
                           )}
                        </div>
                      ))}
@@ -388,12 +388,12 @@ export function AdminSettingsPage() {
                     <Button
                       onClick={handleProfileUpdate}
                       disabled={updateProfileMutation.isPending}
-                      className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-600/20 transition-all group"
+                      className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold shadow-lg shadow-indigo-600/20 transition-all group"
                     >
                       <Save className="w-5 h-5 mr-3 group-hover:rotate-12 transition-transform" />
                       Synchronize Root Profile
                     </Button>
-                    <Button variant="outline" className="h-16 px-10 rounded-[24px] border-white/10 bg-white/5 hover:bg-white/10 text-white font-bold">Discard Changes</Button>
+                    <Button variant="outline" className="h-16 px-10 rounded-[24px] border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold">Discard Changes</Button>
                   </div>
                 </CardContent>
               </Card>
@@ -402,33 +402,33 @@ export function AdminSettingsPage() {
             {/* Security Matrix Workspace */}
             {activeTab === 'security' && (
               <div className="space-y-12">
-                <Card className="bg-slate-900/50 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
-                  <CardHeader className="p-10 border-b border-white/5 bg-white/5">
-                     <CardTitle className="text-2xl font-bold text-white flex items-center gap-4">
+                <Card className="bg-white/80 border border-gray-100 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
+                  <CardHeader className="p-10 border-b border-gray-100 bg-gray-50">
+                     <CardTitle className="text-2xl font-bold text-gray-900 flex items-center gap-4">
                         <Lock className="w-7 h-7 text-indigo-400" />
                         Access Protocols
                      </CardTitle>
                   </CardHeader>
                   <CardContent className="p-10 space-y-8">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                       <div className="p-10 rounded-[40px] bg-slate-950 border border-white/5 space-y-6 flex flex-col justify-between group hover:border-indigo-500/30 transition-all shadow-inner">
+                       <div className="p-10 rounded-[40px] bg-gray-50 border border-gray-100 space-y-6 flex flex-col justify-between group hover:border-indigo-500/30 transition-all shadow-inner">
                           <div className="space-y-2">
                              <div className="h-14 w-14 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 border border-indigo-500/20 mb-4">
                                 <Key size={28} />
                              </div>
-                             <h4 className="text-xl font-bold text-white">Root Access Key</h4>
-                             <p className="text-xs text-slate-500 font-medium leading-relaxed">Last rotated: {security.lastPasswordChange || 'Never'}</p>
+                             <h4 className="text-xl font-bold text-gray-900">Root Access Key</h4>
+                             <p className="text-xs text-gray-400 font-medium leading-relaxed">Last rotated: {security.lastPasswordChange || 'Never'}</p>
                           </div>
                           <Button
                             variant="outline"
                             onClick={() => setChangePasswordOpen(true)}
-                            className="h-14 rounded-2xl border-white/5 bg-white/5 hover:bg-white/10 text-white font-bold"
+                            className="h-14 rounded-2xl border-gray-100 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold"
                           >
                             Rotate Protocol Key
                           </Button>
                        </div>
 
-                       <div className="p-10 rounded-[40px] bg-slate-950 border border-white/5 space-y-6 flex flex-col justify-between group hover:border-emerald-500/30 transition-all shadow-inner">
+                       <div className="p-10 rounded-[40px] bg-gray-50 border border-gray-100 space-y-6 flex flex-col justify-between group hover:border-emerald-500/30 transition-all shadow-inner">
                           <div className="space-y-2">
                              <div className={cn(
                                "h-14 w-14 rounded-2xl flex items-center justify-center border mb-4",
@@ -436,8 +436,8 @@ export function AdminSettingsPage() {
                              )}>
                                 <Smartphone size={28} />
                              </div>
-                             <h4 className="text-xl font-bold text-white">Multi-Factor Protocol</h4>
-                             <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                             <h4 className="text-xl font-bold text-gray-900">Multi-Factor Protocol</h4>
+                             <p className="text-xs text-gray-400 font-medium leading-relaxed">
                                State: {security.twoFactorEnabled ? 'ENFORCED' : 'UNPROTECTED'}
                              </p>
                           </div>
@@ -447,7 +447,7 @@ export function AdminSettingsPage() {
                               "h-14 rounded-2xl font-bold transition-all",
                               security.twoFactorEnabled 
                                 ? "bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20" 
-                                : "bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20"
+                                : "bg-emerald-600 hover:bg-emerald-500 text-gray-900 shadow-lg shadow-emerald-600/20"
                             )}
                           >
                             {security.twoFactorEnabled ? 'Deactivate MFA' : 'Activate MFA'}
@@ -458,9 +458,9 @@ export function AdminSettingsPage() {
                 </Card>
 
                 {/* Session Forensics */}
-                <Card className="bg-slate-900/50 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
-                  <CardHeader className="p-10 border-b border-white/5 bg-white/5 flex flex-row items-center justify-between">
-                     <CardTitle className="text-2xl font-bold text-white flex items-center gap-4">
+                <Card className="bg-white/80 border border-gray-100 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
+                  <CardHeader className="p-10 border-b border-gray-100 bg-gray-50 flex flex-row items-center justify-between">
+                     <CardTitle className="text-2xl font-bold text-gray-900 flex items-center gap-4">
                         <Monitor className="w-7 h-7 text-indigo-400" />
                         Active Forensics (Sessions)
                      </CardTitle>
@@ -473,27 +473,27 @@ export function AdminSettingsPage() {
                           "relative group p-8 rounded-[32px] border transition-all flex flex-col md:flex-row items-center justify-between gap-8",
                           session.isCurrent 
                             ? 'bg-emerald-500/5 border-emerald-500/20' 
-                            : 'bg-slate-950 border-white/5 hover:border-white/10'
+                            : 'bg-gray-50 border-gray-100 hover:border-gray-200'
                         )}>
                           <div className="flex items-center gap-6 flex-1 min-w-0 w-full">
                              <div className={cn(
                                "h-14 w-14 rounded-2xl flex items-center justify-center border",
-                               session.isCurrent ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-white/5 text-slate-500 border-white/5"
+                               session.isCurrent ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-gray-50 text-gray-400 border-gray-100"
                              )}>
                                 {session.device.toLowerCase().includes('phone') ? <Smartphone size={24} /> : <Monitor size={24} />}
                              </div>
                              <div className="space-y-1 flex-1 min-w-0">
-                                <p className="font-bold text-white text-lg">{session.device} • {session.browser}</p>
-                                <p className="text-xs text-slate-500 font-medium flex items-center gap-2">
+                                <p className="font-bold text-gray-900 text-lg">{session.device} • {session.browser}</p>
+                                <p className="text-xs text-gray-400 font-medium flex items-center gap-2">
                                    <Globe size={12} /> {session.ipAddress}
                                 </p>
                              </div>
                           </div>
-                          <div className="flex items-center gap-4 w-full md:w-auto border-t md:border-t-0 pt-6 md:pt-0 border-white/5">
+                          <div className="flex items-center gap-4 w-full md:w-auto border-t md:border-t-0 pt-6 md:pt-0 border-gray-100">
                              {session.isCurrent ? (
-                               <Badge className="bg-emerald-500 text-white border-0 px-4 py-1.5 rounded-full font-black text-[9px] uppercase tracking-widest shadow-lg shadow-emerald-500/20">Active Node</Badge>
+                               <Badge className="bg-emerald-500 text-gray-900 border-0 px-4 py-1.5 rounded-full font-black text-[9px] uppercase tracking-widest shadow-lg shadow-emerald-500/20">Active Node</Badge>
                              ) : (
-                               <Button variant="outline" className="h-12 px-6 rounded-xl border-white/5 bg-white/5 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30 text-slate-500 transition-all font-bold text-xs">
+                               <Button variant="outline" className="h-12 px-6 rounded-xl border-gray-100 bg-gray-50 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30 text-gray-400 transition-all font-bold text-xs">
                                   Terminate
                                </Button>
                              )}
@@ -502,10 +502,10 @@ export function AdminSettingsPage() {
                       ))
                     ) : (
                       <div className="py-20 text-center space-y-4">
-                         <div className="h-20 w-20 rounded-3xl bg-slate-950 border border-white/5 flex items-center justify-center mx-auto text-slate-700 shadow-inner">
+                         <div className="h-20 w-20 rounded-3xl bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto text-slate-700 shadow-inner">
                             <Activity size={32} />
                          </div>
-                         <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">Awaiting session telemetry...</p>
+                         <p className="text-gray-400 font-bold uppercase tracking-widest text-xs">Awaiting session telemetry...</p>
                       </div>
                     )}
                   </CardContent>
@@ -515,16 +515,16 @@ export function AdminSettingsPage() {
 
             {/* Broadcast Logic Workspace */}
             {activeTab === 'notifications' && (
-              <Card className="bg-slate-900/50 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
-                <CardHeader className="p-10 border-b border-white/5 bg-white/5">
-                   <CardTitle className="text-2xl font-bold text-white flex items-center gap-4">
+              <Card className="bg-white/80 border border-gray-100 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
+                <CardHeader className="p-10 border-b border-gray-100 bg-gray-50">
+                   <CardTitle className="text-2xl font-bold text-gray-900 flex items-center gap-4">
                       <Bell className="w-7 h-7 text-indigo-400" />
                       Global Broadcast Logic
                    </CardTitle>
                 </CardHeader>
                 <CardContent className="p-10 space-y-12">
                   <div className="space-y-6">
-                    <h3 className="text-xs font-black text-slate-500 uppercase tracking-[0.3em] px-2 mb-8">Email Distribution Vectors</h3>
+                    <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] px-2 mb-8">Email Distribution Vectors</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {[
                         { key: 'emailOnNewIssuer', label: 'Issuer Applications', desc: 'Alert upon new authority node requests' },
@@ -540,12 +540,12 @@ export function AdminSettingsPage() {
                             "group p-6 rounded-[32px] border-2 text-left transition-all flex items-center justify-between",
                             notifications[item.key as keyof typeof notifications] 
                               ? "bg-indigo-500/5 border-indigo-500/30" 
-                              : "bg-slate-950 border-white/5 hover:border-white/10"
+                              : "bg-gray-50 border-gray-100 hover:border-gray-200"
                           )}
                         >
                           <div className="space-y-1 flex-1 pr-4">
-                            <p className={cn("font-bold text-sm transition-colors", notifications[item.key as keyof typeof notifications] ? "text-white" : "text-slate-400")}>{item.label}</p>
-                            <p className="text-[10px] text-slate-500 font-medium leading-relaxed">{item.desc}</p>
+                            <p className={cn("font-bold text-sm transition-colors", notifications[item.key as keyof typeof notifications] ? "text-gray-900" : "text-gray-500")}>{item.label}</p>
+                            <p className="text-[10px] text-gray-400 font-medium leading-relaxed">{item.desc}</p>
                           </div>
                           <div className={cn(
                             "h-6 w-11 rounded-full p-1 transition-colors relative flex-shrink-0",
@@ -561,8 +561,8 @@ export function AdminSettingsPage() {
                     </div>
                   </div>
 
-                  <div className="space-y-6 pt-12 border-t border-white/5">
-                    <h3 className="text-xs font-black text-slate-500 uppercase tracking-[0.3em] px-2 mb-8">Secondary Signal Vectors</h3>
+                  <div className="space-y-6 pt-12 border-t border-gray-100">
+                    <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] px-2 mb-8">Secondary Signal Vectors</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                        {[
                          { key: 'smsOnSecurityAlert', label: 'SMS Security Gate', desc: 'Critical signal via cellular protocol' },
@@ -575,12 +575,12 @@ export function AdminSettingsPage() {
                              "group p-6 rounded-[32px] border-2 text-left transition-all flex items-center justify-between",
                              notifications[item.key as keyof typeof notifications] 
                                ? "bg-purple-500/5 border-purple-500/30" 
-                               : "bg-slate-950 border-white/5 hover:border-white/10"
+                               : "bg-gray-50 border-gray-100 hover:border-gray-200"
                            )}
                          >
                            <div className="space-y-1 flex-1 pr-4">
-                             <p className={cn("font-bold text-sm transition-colors", notifications[item.key as keyof typeof notifications] ? "text-white" : "text-slate-400")}>{item.label}</p>
-                             <p className="text-[10px] text-slate-500 font-medium leading-relaxed">{item.desc}</p>
+                             <p className={cn("font-bold text-sm transition-colors", notifications[item.key as keyof typeof notifications] ? "text-gray-900" : "text-gray-500")}>{item.label}</p>
+                             <p className="text-[10px] text-gray-400 font-medium leading-relaxed">{item.desc}</p>
                            </div>
                            <div className={cn(
                              "h-6 w-11 rounded-full p-1 transition-colors relative flex-shrink-0",
@@ -600,12 +600,12 @@ export function AdminSettingsPage() {
                     <Button
                       onClick={handleNotificationUpdate}
                       disabled={updateNotificationsMutation.isPending}
-                      className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-600/20 transition-all group"
+                      className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold shadow-lg shadow-indigo-600/20 transition-all group"
                     >
                       <Save className="w-5 h-5 mr-3 group-hover:rotate-12 transition-transform" />
                       Save Preferences
                     </Button>
-                    <Button variant="outline" className="h-16 px-10 rounded-[24px] border-white/10 bg-white/5 hover:bg-white/10 text-white font-bold">Discard</Button>
+                    <Button variant="outline" className="h-16 px-10 rounded-[24px] border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold">Discard</Button>
                   </div>
                 </CardContent>
               </Card>
@@ -616,8 +616,8 @@ export function AdminSettingsPage() {
 
       {/* Modern Holographic Dialogs */}
       <Dialog open={changePasswordOpen} onOpenChange={setChangePasswordOpen}>
-        <DialogContent className="max-w-md bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
-           <div className="bg-indigo-600 p-8 text-white relative">
+        <DialogContent className="max-w-md bg-white border border-gray-200 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
+           <div className="bg-indigo-600 p-8 text-gray-900 relative">
               <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
                  <Lock size={80} />
               </div>
@@ -627,43 +627,43 @@ export function AdminSettingsPage() {
            </div>
            <div className="p-8 space-y-6">
               <div className="space-y-2">
-                 <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Current Protocol Key</Label>
+                 <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Current Protocol Key</Label>
                  <div className="relative group">
                     <input
                       type={showPassword ? 'text' : 'password'}
                       value={passwordForm.currentPassword}
                       onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
                       placeholder="Enter current password"
-                      className="w-full h-14 px-5 bg-slate-950 border border-white/5 rounded-2xl text-white font-medium focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none"
+                      className="w-full h-14 px-5 bg-gray-50 border border-gray-100 rounded-2xl text-gray-900 font-medium focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none"
                     />
-                    <button onClick={() => setShowPassword(!showPassword)} className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors">
+                    <button onClick={() => setShowPassword(!showPassword)} className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-900 transition-colors">
                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
                  </div>
               </div>
               <div className="space-y-2">
-                 <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">New Protocol Key</Label>
+                 <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">New Protocol Key</Label>
                  <input
                    type="password"
                    value={passwordForm.newPassword}
                    onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
                    placeholder="Enter new password"
-                   className="w-full h-14 px-5 bg-slate-950 border border-white/5 rounded-2xl text-white font-medium focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none"
+                   className="w-full h-14 px-5 bg-gray-50 border border-gray-100 rounded-2xl text-gray-900 font-medium focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none"
                  />
               </div>
               <div className="space-y-2">
-                 <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Confirm New Key</Label>
+                 <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Confirm New Key</Label>
                  <input
                    type="password"
                    value={passwordForm.confirmPassword}
                    onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
                    placeholder="Confirm new password"
-                   className="w-full h-14 px-5 bg-slate-950 border border-white/5 rounded-2xl text-white font-medium focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none"
+                   className="w-full h-14 px-5 bg-gray-50 border border-gray-100 rounded-2xl text-gray-900 font-medium focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none"
                  />
               </div>
               <div className="flex gap-4 pt-4">
-                 <Button variant="outline" onClick={() => setChangePasswordOpen(false)} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 text-white font-bold">Abort</Button>
-                 <Button onClick={handlePasswordChange} disabled={changePasswordMutation.isPending} className="flex-1 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-600/20">
+                 <Button variant="outline" onClick={() => setChangePasswordOpen(false)} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 text-gray-900 font-bold">Abort</Button>
+                 <Button onClick={handlePasswordChange} disabled={changePasswordMutation.isPending} className="flex-1 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold shadow-lg shadow-indigo-600/20">
                     {changePasswordMutation.isPending ? 'Rotating...' : 'Rotate Key'}
                  </Button>
               </div>
@@ -672,8 +672,8 @@ export function AdminSettingsPage() {
       </Dialog>
 
       <Dialog open={twoFactorOpen} onOpenChange={setTwoFactorOpen}>
-        <DialogContent className="max-w-md bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
-           <div className={cn("p-8 text-white relative", security.twoFactorEnabled ? "bg-rose-600" : "bg-emerald-600")}>
+        <DialogContent className="max-w-md bg-white border border-gray-200 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
+           <div className={cn("p-8 text-gray-900 relative", security.twoFactorEnabled ? "bg-rose-600" : "bg-emerald-600")}>
               <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
                  <ShieldCheck size={80} />
               </div>
@@ -691,14 +691,14 @@ export function AdminSettingsPage() {
               </div>
               {!security.twoFactorEnabled && (
                 <div className="space-y-4">
-                   <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">Enforcement Sequence</p>
+                   <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2">Enforcement Sequence</p>
                    <ol className="space-y-3">
                       {[
                         'Synchronize with Authenticator Protocol (Google/Authy)',
                         'Scan Holographic QR Code on next screen',
                         'Verify Synchronized Time-based Token'
                       ].map((step, i) => (
-                        <li key={i} className="flex items-center gap-4 text-xs font-bold text-white bg-slate-950 p-4 rounded-2xl border border-white/5">
+                        <li key={i} className="flex items-center gap-4 text-xs font-bold text-gray-900 bg-gray-50 p-4 rounded-2xl border border-gray-100">
                            <span className="h-6 w-6 rounded-full bg-indigo-600 flex items-center justify-center text-[10px]">{i+1}</span>
                            {step}
                         </li>
@@ -707,7 +707,7 @@ export function AdminSettingsPage() {
                 </div>
               )}
               <div className="flex gap-4 pt-4">
-                 <Button variant="outline" onClick={() => setTwoFactorOpen(false)} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 text-white font-bold">Cancel</Button>
+                 <Button variant="outline" onClick={() => setTwoFactorOpen(false)} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 text-gray-900 font-bold">Cancel</Button>
                  <Button
                    onClick={handleTwoFactorToggle}
                    disabled={enableTwoFactorMutation.isPending || disableTwoFactorMutation.isPending}

@@ -181,7 +181,7 @@ export function OrganizationDetailsPage() {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-8">
         <div className="text-center">
           <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Building2 className="h-8 w-8 text-slate-400" />
+            <Building2 className="h-8 w-8 text-gray-500" />
           </div>
           <p className="text-slate-600 font-medium mb-4">Organization not found</p>
           <Button onClick={() => navigate('/admin/organizations')}>
@@ -225,9 +225,9 @@ export function OrganizationDetailsPage() {
                   {getStatusBadge(organization.status)}
                   <Badge className={cn(
                     "text-xs font-semibold",
-                    organization.trust_level === 'high' ? 'bg-emerald-500 text-white' :
-                    organization.trust_level === 'medium' ? 'bg-indigo-500 text-white' :
-                    'bg-amber-500 text-white'
+                    organization.trust_level === 'high' ? 'bg-emerald-500 text-gray-900' :
+                    organization.trust_level === 'medium' ? 'bg-indigo-500 text-gray-900' :
+                    'bg-amber-500 text-gray-900'
                   )}>
                     <Shield className="h-3 w-3 mr-1" />
                     {organization.trust_level?.toUpperCase() || 'NOT SET'} TRUST
@@ -294,44 +294,44 @@ export function OrganizationDetailsPage() {
                     <CardContent className="p-6 space-y-4 !bg-white">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <Label className="text-slate-500 text-xs font-bold uppercase">Organization Name</Label>
+                          <Label className="text-gray-400 text-xs font-bold uppercase">Organization Name</Label>
                           <p className="font-semibold text-slate-800 mt-1">{organization.name}</p>
                         </div>
                         <div>
-                          <Label className="text-slate-500 text-xs font-bold uppercase">Type</Label>
+                          <Label className="text-gray-400 text-xs font-bold uppercase">Type</Label>
                           <p className="font-semibold text-slate-800 mt-1">{organization.organization_type || 'Not specified'}</p>
                         </div>
                         <div>
-                          <Label className="text-slate-500 text-xs font-bold uppercase">Official Email</Label>
+                          <Label className="text-gray-400 text-xs font-bold uppercase">Official Email</Label>
                           <p className="flex items-center gap-2 text-sm text-slate-700 mt-1">
-                            <Mail className="h-4 w-4 text-slate-400" />
+                            <Mail className="h-4 w-4 text-gray-500" />
                             {organization.official_email || 'Not provided'}
                           </p>
                         </div>
                         <div>
-                          <Label className="text-slate-500 text-xs font-bold uppercase">Official Phone</Label>
+                          <Label className="text-gray-400 text-xs font-bold uppercase">Official Phone</Label>
                           <p className="flex items-center gap-2 text-sm text-slate-700 mt-1">
-                            <Phone className="h-4 w-4 text-slate-400" />
+                            <Phone className="h-4 w-4 text-gray-500" />
                             {organization.official_phone || 'Not provided'}
                           </p>
                         </div>
                         <div>
-                          <Label className="text-slate-500 text-xs font-bold uppercase">Location</Label>
+                          <Label className="text-gray-400 text-xs font-bold uppercase">Location</Label>
                           <p className="flex items-center gap-2 text-sm text-slate-700 mt-1">
-                            <MapPin className="h-4 w-4 text-slate-400" />
+                            <MapPin className="h-4 w-4 text-gray-500" />
                             {organization.city && organization.country 
                               ? `${organization.city}, ${organization.country}` 
                               : 'Not provided'}
                           </p>
                         </div>
                         <div>
-                          <Label className="text-slate-500 text-xs font-bold uppercase">Status</Label>
+                          <Label className="text-gray-400 text-xs font-bold uppercase">Status</Label>
                           <div className="mt-1">{getStatusBadge(organization.status)}</div>
                         </div>
                       </div>
                       {organization.address && (
                         <div>
-                          <Label className="text-slate-500 text-xs font-bold uppercase">Address</Label>
+                          <Label className="text-gray-400 text-xs font-bold uppercase">Address</Label>
                           <p className="text-sm text-slate-700 mt-1">{organization.address}</p>
                         </div>
                       )}
@@ -349,24 +349,24 @@ export function OrganizationDetailsPage() {
                     <CardContent className="p-6 space-y-4 !bg-white">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <Label className="text-slate-500 text-xs font-bold uppercase">Application Submitted</Label>
+                          <Label className="text-gray-400 text-xs font-bold uppercase">Application Submitted</Label>
                           <p className="text-sm text-slate-700 mt-1 flex items-center gap-2">
-                            <Calendar className="h-4 w-4 text-slate-400" />
+                            <Calendar className="h-4 w-4 text-gray-500" />
                             {organization.created_at ? new Date(organization.created_at).toLocaleDateString() : 'N/A'}
                           </p>
                         </div>
                         <div>
-                          <Label className="text-slate-500 text-xs font-bold uppercase">Application Reviewed</Label>
+                          <Label className="text-gray-400 text-xs font-bold uppercase">Application Reviewed</Label>
                           <p className="text-sm text-slate-700 mt-1">
                             {organization.application_reviewed_at ? new Date(organization.application_reviewed_at).toLocaleDateString() : 'Pending'}
                           </p>
                         </div>
                         <div>
-                          <Label className="text-slate-500 text-xs font-bold uppercase">Reviewed By</Label>
+                          <Label className="text-gray-400 text-xs font-bold uppercase">Reviewed By</Label>
                           <p className="text-sm text-slate-700 mt-1">{organization.reviewed_by || 'Pending'}</p>
                         </div>
                         <div>
-                          <Label className="text-slate-500 text-xs font-bold uppercase">Trust Level</Label>
+                          <Label className="text-gray-400 text-xs font-bold uppercase">Trust Level</Label>
                           <p className="font-semibold text-slate-800 mt-1 capitalize">{organization.trust_level || 'Not set'}</p>
                         </div>
                       </div>
@@ -403,7 +403,7 @@ export function OrganizationDetailsPage() {
                                 </div>
                                 <div>
                                   <p className="font-semibold text-slate-800">{member.user_email}</p>
-                                  <p className="text-xs text-slate-500">Joined {new Date(member.joined_at).toLocaleDateString()}</p>
+                                  <p className="text-xs text-gray-400">Joined {new Date(member.joined_at).toLocaleDateString()}</p>
                                 </div>
                               </div>
                               <div className="flex items-center gap-2">
@@ -419,10 +419,10 @@ export function OrganizationDetailsPage() {
                     ) : (
                       <div className="text-center py-12">
                         <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                          <Users className="h-8 w-8 text-slate-400" />
+                          <Users className="h-8 w-8 text-gray-500" />
                         </div>
                         <p className="text-slate-600 font-medium mb-1">No members found</p>
-                        <p className="text-sm text-slate-500">Add members to get started</p>
+                        <p className="text-sm text-gray-400">Add members to get started</p>
                       </div>
                     )}
                   </CardContent>
@@ -447,7 +447,7 @@ export function OrganizationDetailsPage() {
                         <div className="space-y-1">
                           <p className="text-sm font-medium text-slate-600">Credentials Issued</p>
                           <p className="text-3xl font-bold text-slate-800">{stats.total_issued || 0}</p>
-                          <p className="text-xs text-slate-500">Total issued</p>
+                          <p className="text-xs text-gray-400">Total issued</p>
                         </div>
                       </CardContent>
                     </Card>
@@ -464,7 +464,7 @@ export function OrganizationDetailsPage() {
                         <div className="space-y-1">
                           <p className="text-sm font-medium text-slate-600">Credentials Verified</p>
                           <p className="text-3xl font-bold text-slate-800">{stats.total_verified || 0}</p>
-                          <p className="text-xs text-slate-500">Total verified</p>
+                          <p className="text-xs text-gray-400">Total verified</p>
                         </div>
                       </CardContent>
                     </Card>
@@ -481,7 +481,7 @@ export function OrganizationDetailsPage() {
                         <div className="space-y-1">
                           <p className="text-sm font-medium text-slate-600">Credentials Revoked</p>
                           <p className="text-3xl font-bold text-slate-800">{stats.total_revoked || 0}</p>
-                          <p className="text-xs text-slate-500">Total revoked</p>
+                          <p className="text-xs text-gray-400">Total revoked</p>
                         </div>
                       </CardContent>
                     </Card>
@@ -498,7 +498,7 @@ export function OrganizationDetailsPage() {
                         <div className="space-y-1">
                           <p className="text-sm font-medium text-slate-600">Active Schemas</p>
                           <p className="text-3xl font-bold text-slate-800">{stats.active_schemas || 0}</p>
-                          <p className="text-xs text-slate-500">Schema templates</p>
+                          <p className="text-xs text-gray-400">Schema templates</p>
                         </div>
                       </CardContent>
                     </Card>
@@ -506,10 +506,10 @@ export function OrganizationDetailsPage() {
                 ) : (
                   <div className="text-center py-12">
                     <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Activity className="h-8 w-8 text-slate-400" />
+                      <Activity className="h-8 w-8 text-gray-500" />
                     </div>
                     <p className="text-slate-600 font-medium mb-1">No statistics available</p>
-                    <p className="text-sm text-slate-500">Statistics will appear once the organization starts activity</p>
+                    <p className="text-sm text-gray-400">Statistics will appear once the organization starts activity</p>
                   </div>
                 )}
               </div>
@@ -530,7 +530,7 @@ export function OrganizationDetailsPage() {
                             <div>
                               <p className="font-bold text-slate-800 uppercase">{doc.document_type}</p>
                               <p className="text-sm text-slate-600">{doc.file_name}</p>
-                              <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                              <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
                                 <Calendar className="h-3 w-3" />
                                 Uploaded: {new Date(doc.uploaded_at).toLocaleDateString()}
                               </p>
@@ -552,10 +552,10 @@ export function OrganizationDetailsPage() {
                 ) : (
                   <div className="text-center py-12">
                     <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <FileText className="h-8 w-8 text-slate-400" />
+                      <FileText className="h-8 w-8 text-gray-500" />
                     </div>
                     <p className="text-slate-600 font-medium mb-1">No documents uploaded</p>
-                    <p className="text-sm text-slate-500">Documents will appear here once uploaded</p>
+                    <p className="text-sm text-gray-400">Documents will appear here once uploaded</p>
                   </div>
                 )}
               </div>
@@ -581,10 +581,10 @@ export function OrganizationDetailsPage() {
                     {(organization.members || []).length === 0 ? (
                       <div className="text-center py-12">
                         <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                          <Users className="h-8 w-8 text-slate-400" />
+                          <Users className="h-8 w-8 text-gray-500" />
                         </div>
                         <p className="text-slate-600 font-medium mb-1">No members found</p>
-                        <p className="text-sm text-slate-500 mb-4">Add members to get started</p>
+                        <p className="text-sm text-gray-400 mb-4">Add members to get started</p>
                         <Button onClick={() => setIsAddDialogOpen(true)} className="bg-indigo-600 hover:bg-indigo-700">
                           <UserPlus className="h-4 w-4 mr-2" />
                           Add First Member
@@ -604,7 +604,7 @@ export function OrganizationDetailsPage() {
                                 </div>
                                 <div className="flex-1">
                                   <p className="font-semibold text-slate-800">{member.user_email}</p>
-                                  <p className="text-xs text-slate-500">Joined {new Date(member.joined_at).toLocaleDateString()}</p>
+                                  <p className="text-xs text-gray-400">Joined {new Date(member.joined_at).toLocaleDateString()}</p>
                                 </div>
                               </div>
                               <div className="flex items-center gap-2">

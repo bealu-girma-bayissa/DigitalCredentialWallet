@@ -42,7 +42,7 @@ import { toast } from 'sonner';
 import { cn } from '@/shared/utils/cn';
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; icon: any }> = {
-  draft: { label: 'Draft', color: 'text-slate-400', bg: 'bg-slate-500/10', icon: Clock },
+  draft: { label: 'Draft', color: 'text-gray-500', bg: 'bg-slate-500/10', icon: Clock },
   account_creation: { label: 'Account Created', color: 'text-blue-400', bg: 'bg-blue-500/10', icon: Users },
   org_details: { label: 'Org Details', color: 'text-blue-400', bg: 'bg-blue-500/10', icon: Building2 },
   use_case: { label: 'Use Case', color: 'text-indigo-400', bg: 'bg-indigo-500/10', icon: Tag },
@@ -88,7 +88,7 @@ export function AdminOrganizationsPage() {
   );
 
   const getStatusConfig = (status: string) => {
-    return STATUS_CONFIG[status] || { label: status, color: 'text-slate-400', bg: 'bg-slate-500/10', icon: Clock };
+    return STATUS_CONFIG[status] || { label: status, color: 'text-gray-500', bg: 'bg-slate-500/10', icon: Clock };
   };
 
   const handleQuickApprove = async () => {
@@ -133,7 +133,7 @@ export function AdminOrganizationsPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-slate-950">
+      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-gray-50">
         <div className="text-center space-y-6">
           <div className="relative">
             <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
@@ -141,7 +141,7 @@ export function AdminOrganizationsPage() {
               <Building2 className="w-8 h-8 text-indigo-400 animate-pulse" />
             </div>
           </div>
-          <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+          <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
             Scanning Entity Registry...
           </p>
         </div>
@@ -150,13 +150,13 @@ export function AdminOrganizationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
       
       {/* High-Fidelity Header */}
       <div className="relative group">
         <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
         
-        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+        <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-gray-200 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
           <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
              <Layers size={400} className="text-indigo-400" />
           </div>
@@ -167,10 +167,10 @@ export function AdminOrganizationsPage() {
                 <Building2 className="w-4 h-4 text-indigo-400" />
                 <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Global Entity Registry</span>
               </div>
-              <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
+              <h1 className="text-5xl lg:text-7xl font-bold text-gray-900 tracking-tight leading-[1.1]">
                 Institutional <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-indigo-400">Index.</span>
               </h1>
-              <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
+              <p className="text-gray-500 text-xl font-medium leading-relaxed max-w-2xl">
                 Comprehensive oversight of all organizations within the trust ecosystem. 
                 Manage authorization states, review compliance, and audit institutional nodes.
               </p>
@@ -179,7 +179,7 @@ export function AdminOrganizationsPage() {
               <Button 
                 onClick={reload}
                 variant="outline"
-                className="h-14 px-8 rounded-2xl border-white/10 bg-white/5 hover:bg-white/10 text-white font-bold backdrop-blur-xl transition-all"
+                className="h-14 px-8 rounded-2xl border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold backdrop-blur-xl transition-all"
               >
                 <Loader2 className={cn("w-5 h-5 mr-3", isProcessing && "animate-spin")} />
                 Refresh Registry
@@ -199,7 +199,7 @@ export function AdminOrganizationsPage() {
             { label: 'Authorized', val: statusCounts.approved, icon: Verified, color: 'emerald' },
             { label: 'Revoked/Rejected', val: statusCounts.rejected, icon: XCircle, color: 'rose' },
           ].map((stat, i) => (
-            <div key={i} className="relative group p-8 rounded-[40px] bg-slate-900 border border-white/5 hover:border-white/10 transition-all shadow-inner overflow-hidden">
+            <div key={i} className="relative group p-8 rounded-[40px] bg-white border border-gray-100 hover:border-gray-200 transition-all shadow-inner overflow-hidden">
                <div className={cn(
                  "absolute top-0 right-0 p-8 opacity-5 pointer-events-none translate-x-4 translate-y-[-4px]",
                  stat.color === 'indigo' && "text-indigo-400",
@@ -210,8 +210,8 @@ export function AdminOrganizationsPage() {
                   <stat.icon size={80} />
                </div>
                <div className="relative z-10 space-y-2">
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{stat.label}</p>
-                  <p className="text-4xl font-bold text-white">{stat.val}</p>
+                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{stat.label}</p>
+                  <p className="text-4xl font-bold text-gray-900">{stat.val}</p>
                </div>
             </div>
           ))}
@@ -220,12 +220,12 @@ export function AdminOrganizationsPage() {
         {/* Search and Filter HUD */}
         <div className="flex flex-col lg:flex-row gap-6 items-center">
           <div className="flex-1 w-full relative group">
-            <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+            <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
             <Input
               placeholder="Filter by organization name, email, or registry ID..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-16 pl-16 rounded-[24px] bg-slate-900 border-white/5 focus:ring-indigo-500/20 text-white font-medium"
+              className="h-16 pl-16 rounded-[24px] bg-white border-gray-100 focus:ring-indigo-500/20 text-gray-900 font-medium"
             />
           </div>
           <div className="flex gap-3 overflow-x-auto pb-2 w-full lg:w-auto no-scrollbar">
@@ -236,12 +236,12 @@ export function AdminOrganizationsPage() {
                 className={cn(
                   "h-14 px-6 rounded-2xl font-bold transition-all whitespace-nowrap",
                   statusFilter === tab.key 
-                    ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/20" 
-                    : "bg-slate-900 border border-white/5 text-slate-400 hover:text-white"
+                    ? "bg-indigo-600 text-gray-900 shadow-lg shadow-indigo-600/20" 
+                    : "bg-white border border-gray-100 text-gray-500 hover:text-gray-900"
                 )}
               >
                 {tab.label}
-                <Badge className="ml-3 bg-white/10 text-white border-0 text-[10px]">
+                <Badge className="ml-3 bg-white/10 text-gray-900 border-0 text-[10px]">
                   {statusCounts[tab.key as keyof typeof statusCounts] ?? 0}
                 </Badge>
               </Button>
@@ -252,13 +252,13 @@ export function AdminOrganizationsPage() {
         {/* Registry Feed */}
         <div className="grid grid-cols-1 gap-6">
           {filteredOrgs.length === 0 ? (
-            <div className="py-32 text-center space-y-6 bg-slate-900/50 rounded-[48px] border-2 border-dashed border-white/5">
-              <div className="h-24 w-24 rounded-[32px] bg-slate-950 flex items-center justify-center mx-auto text-slate-700 shadow-inner">
+            <div className="py-32 text-center space-y-6 bg-white/80 rounded-[48px] border-2 border-dashed border-gray-100">
+              <div className="h-24 w-24 rounded-[32px] bg-gray-50 flex items-center justify-center mx-auto text-slate-700 shadow-inner">
                 <Building2 size={48} />
               </div>
               <div className="space-y-2">
-                <h3 className="text-2xl font-bold text-white">Registry Empty</h3>
-                <p className="text-slate-500 max-w-sm mx-auto font-medium">No entities matched your current filter parameters in the global registry.</p>
+                <h3 className="text-2xl font-bold text-gray-900">Registry Empty</h3>
+                <p className="text-gray-400 max-w-sm mx-auto font-medium">No entities matched your current filter parameters in the global registry.</p>
               </div>
             </div>
           ) : (
@@ -273,39 +273,39 @@ export function AdminOrganizationsPage() {
                   className="group relative"
                 >
                   <div className="absolute -inset-0.5 bg-gradient-to-r from-white/10 to-transparent rounded-[40px] opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <Card className="relative bg-slate-900/50 border border-white/5 rounded-[40px] overflow-hidden backdrop-blur-xl shadow-2xl transition-all group-hover:translate-y-[-2px]">
+                  <Card className="relative bg-white/80 border border-gray-100 rounded-[40px] overflow-hidden backdrop-blur-xl shadow-2xl transition-all group-hover:translate-y-[-2px]">
                     <CardContent className="p-10">
                       <div className="flex flex-col xl:flex-row items-center justify-between gap-12">
                         {/* Info Block */}
                         <div className="flex flex-col md:flex-row items-center gap-10 flex-1 w-full">
                            <div className={cn(
                              "h-24 w-24 rounded-[32px] flex items-center justify-center border transition-all group-hover:scale-110 group-hover:rotate-3 shadow-2xl",
-                             config.bg.replace('10', '20'), config.color, "border-white/5 shadow-inner"
+                             config.bg.replace('10', '20'), config.color, "border-gray-100 shadow-inner"
                            )}>
                               <Building2 size={40} />
                            </div>
                            <div className="space-y-4 flex-1 text-center md:text-left min-w-0">
                               <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
-                                 <h3 className="text-2xl font-bold text-white truncate max-w-md">{org.name}</h3>
+                                 <h3 className="text-2xl font-bold text-gray-900 truncate max-w-md">{org.name}</h3>
                                  <Badge className={cn("px-4 py-1 rounded-full border-0 font-black text-[9px] uppercase tracking-[0.2em] shadow-lg", config.bg, config.color)}>
                                     {config.label}
                                  </Badge>
                                  {org.registration_role && (
-                                   <Badge variant="outline" className="border-white/10 text-slate-500 text-[9px] font-black uppercase tracking-widest px-3 py-1">
+                                   <Badge variant="outline" className="border-gray-200 text-gray-400 text-[9px] font-black uppercase tracking-widest px-3 py-1">
                                      {org.registration_role}
                                    </Badge>
                                  )}
                               </div>
                               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                 <div className="flex items-center justify-center md:justify-start gap-3 text-slate-400 font-medium">
+                                 <div className="flex items-center justify-center md:justify-start gap-3 text-gray-500 font-medium">
                                     <Tag className="w-4 h-4 text-indigo-400" />
                                     <span className="truncate">{org.organization_type_name || 'N/A'}</span>
                                  </div>
-                                 <div className="flex items-center justify-center md:justify-start gap-3 text-slate-400 font-medium">
+                                 <div className="flex items-center justify-center md:justify-start gap-3 text-gray-500 font-medium">
                                     <Mail className="w-4 h-4 text-indigo-400" />
                                     <span className="truncate">{org.official_email}</span>
                                  </div>
-                                 <div className="flex items-center justify-center md:justify-start gap-3 text-slate-400 font-medium">
+                                 <div className="flex items-center justify-center md:justify-start gap-3 text-gray-500 font-medium">
                                     <MapPin className="w-4 h-4 text-indigo-400" />
                                     <span className="truncate">{org.city ? `${org.city}, ` : ''}{org.country}</span>
                                  </div>
@@ -314,10 +314,10 @@ export function AdminOrganizationsPage() {
                         </div>
 
                         {/* Actions Block */}
-                        <div className="flex items-center gap-4 flex-shrink-0 w-full xl:w-auto border-t xl:border-t-0 pt-8 xl:pt-0 border-white/5">
+                        <div className="flex items-center gap-4 flex-shrink-0 w-full xl:w-auto border-t xl:border-t-0 pt-8 xl:pt-0 border-gray-100">
                           <Button
                             variant="outline"
-                            className="flex-1 xl:flex-none h-14 px-8 rounded-2xl border-white/5 bg-white/5 hover:bg-white/10 text-white font-bold transition-all"
+                            className="flex-1 xl:flex-none h-14 px-8 rounded-2xl border-gray-100 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold transition-all"
                             onClick={() => navigate(`/admin/organizations/${org.id}/review`)}
                           >
                             <Eye className="w-5 h-5 mr-3" />
@@ -326,7 +326,7 @@ export function AdminOrganizationsPage() {
                           {isActionable && (
                             <>
                               <Button
-                                className="flex-1 xl:flex-none h-14 px-8 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg shadow-emerald-600/20 transition-all"
+                                className="flex-1 xl:flex-none h-14 px-8 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-gray-900 font-bold shadow-lg shadow-emerald-600/20 transition-all"
                                 onClick={() => setQuickApproveOrg(org)}
                               >
                                 <CheckCircle className="w-5 h-5 mr-3" />
@@ -334,7 +334,7 @@ export function AdminOrganizationsPage() {
                               </Button>
                               <Button
                                 variant="outline"
-                                className="h-14 w-14 p-0 rounded-2xl border-white/5 bg-white/5 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30 text-slate-500 transition-all"
+                                className="h-14 w-14 p-0 rounded-2xl border-gray-100 bg-gray-50 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30 text-gray-400 transition-all"
                                 onClick={() => setQuickRejectOrg(org)}
                               >
                                 <XCircle className="w-5 h-5" />
@@ -354,8 +354,8 @@ export function AdminOrganizationsPage() {
 
       {/* Modern Holographic Dialogs */}
       <Dialog open={!!quickApproveOrg} onOpenChange={() => setQuickApproveOrg(null)}>
-        <DialogContent className="max-w-md bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
-          <div className="bg-emerald-600 p-8 text-white relative">
+        <DialogContent className="max-w-md bg-white border border-gray-200 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
+          <div className="bg-emerald-600 p-8 text-gray-900 relative">
              <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
                 <CheckCircle size={80} />
              </div>
@@ -363,11 +363,11 @@ export function AdminOrganizationsPage() {
                 <DialogTitle className="text-2xl font-bold tracking-tight">Entity Authorization</DialogTitle>
              </DialogHeader>
           </div>
-          <div className="p-8 space-y-8 text-white">
-            <p className="text-slate-300 font-medium">
-              You are about to authorize <strong className="text-white">{quickApproveOrg?.name}</strong> as a verified participant in the national digital identity ecosystem.
+          <div className="p-8 space-y-8 text-gray-900">
+            <p className="text-gray-600 font-medium">
+              You are about to authorize <strong className="text-gray-900">{quickApproveOrg?.name}</strong> as a verified participant in the national digital identity ecosystem.
             </p>
-            <div className="space-y-4 bg-slate-950 p-6 rounded-3xl border border-white/5 shadow-inner">
+            <div className="space-y-4 bg-gray-50 p-6 rounded-3xl border border-gray-100 shadow-inner">
                {[
                  'Activates all cryptographic endpoints',
                  'Enables credential issuance capabilities',
@@ -380,9 +380,9 @@ export function AdminOrganizationsPage() {
                ))}
             </div>
             <div className="flex gap-4">
-              <Button variant="outline" onClick={() => setQuickApproveOrg(null)} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 hover:bg-white/10 text-white font-bold">Cancel</Button>
+              <Button variant="outline" onClick={() => setQuickApproveOrg(null)} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold">Cancel</Button>
               <Button
-                className="flex-1 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg shadow-emerald-600/20"
+                className="flex-1 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-gray-900 font-bold shadow-lg shadow-emerald-600/20"
                 onClick={handleQuickApprove}
                 disabled={isProcessing}
               >
@@ -394,8 +394,8 @@ export function AdminOrganizationsPage() {
       </Dialog>
 
       <Dialog open={!!quickRejectOrg} onOpenChange={() => { setQuickRejectOrg(null); setRejectionReason(''); }}>
-        <DialogContent className="max-w-md bg-slate-900 border border-white/10 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
-          <div className="bg-rose-600 p-8 text-white relative">
+        <DialogContent className="max-w-md bg-white border border-gray-200 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
+          <div className="bg-rose-600 p-8 text-gray-900 relative">
              <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
                 <XCircle size={80} />
              </div>
@@ -403,24 +403,24 @@ export function AdminOrganizationsPage() {
                 <DialogTitle className="text-2xl font-bold tracking-tight">Application Rejection</DialogTitle>
              </DialogHeader>
           </div>
-          <div className="p-8 space-y-8 text-white">
-            <div className="p-6 bg-slate-950 border border-white/5 rounded-3xl space-y-1">
-              <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Rejecting Application For</p>
-              <p className="text-xl font-bold text-white">{quickRejectOrg?.name}</p>
+          <div className="p-8 space-y-8 text-gray-900">
+            <div className="p-6 bg-gray-50 border border-gray-100 rounded-3xl space-y-1">
+              <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Rejecting Application For</p>
+              <p className="text-xl font-bold text-gray-900">{quickRejectOrg?.name}</p>
             </div>
             <div className="space-y-3">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Forensic Rejection Reason</Label>
+              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Forensic Rejection Reason</Label>
               <textarea
                 placeholder="Detail the compliance failure or policy violation..."
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
-                className="w-full h-32 px-5 py-4 bg-slate-950 border border-white/5 rounded-2xl text-white font-medium focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500/30 transition-all outline-none resize-none"
+                className="w-full h-32 px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-gray-900 font-medium focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500/30 transition-all outline-none resize-none"
               />
             </div>
             <div className="flex gap-4">
-              <Button variant="outline" onClick={() => { setQuickRejectOrg(null); setRejectionReason(''); }} className="flex-1 h-14 rounded-2xl border-white/5 bg-white/5 hover:bg-white/10 text-white font-bold">Cancel</Button>
+              <Button variant="outline" onClick={() => { setQuickRejectOrg(null); setRejectionReason(''); }} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold">Cancel</Button>
               <Button
-                className="flex-1 h-14 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold shadow-lg shadow-rose-600/20"
+                className="flex-1 h-14 rounded-2xl bg-rose-600 hover:bg-rose-500 text-gray-900 font-bold shadow-lg shadow-rose-600/20"
                 onClick={handleQuickReject}
                 disabled={isProcessing || !rejectionReason.trim()}
               >

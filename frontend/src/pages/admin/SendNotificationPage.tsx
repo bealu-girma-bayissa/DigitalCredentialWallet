@@ -103,7 +103,7 @@ function SendNotificationPage() {
 
   if (sendNotificationMutation.isPending) {
     return (
-      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-slate-950">
+      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-gray-50">
         <div className="text-center space-y-6">
           <div className="relative">
             <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
@@ -111,7 +111,7 @@ function SendNotificationPage() {
               <Radio className="w-8 h-8 text-indigo-400 animate-pulse" />
             </div>
           </div>
-          <p className="text-slate-400 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+          <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
             Transmitting Broadcast Signal...
           </p>
         </div>
@@ -120,13 +120,13 @@ function SendNotificationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
       
       {/* Broadcast Header HUD */}
       <div className="relative group">
         <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
         
-        <div className="relative overflow-hidden rounded-b-[64px] bg-slate-900 border-b border-white/10 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+        <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-gray-200 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
           <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
              <Radio size={400} className="text-indigo-400" />
           </div>
@@ -137,10 +137,10 @@ function SendNotificationPage() {
                 <Megaphone className="w-4 h-4 text-indigo-400" />
                 <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Global Broadcast Terminal</span>
               </div>
-              <h1 className="text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1]">
+              <h1 className="text-5xl lg:text-7xl font-bold text-gray-900 tracking-tight leading-[1.1]">
                 Dispatch <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-indigo-400">Hub.</span>
               </h1>
-              <p className="text-slate-400 text-xl font-medium leading-relaxed max-w-2xl">
+              <p className="text-gray-500 text-xl font-medium leading-relaxed max-w-2xl">
                 Deploy critical system alerts, maintenance protocols, or institutional updates across the decentralized network. 
                 Synchronized delivery across all identity nodes.
               </p>
@@ -156,9 +156,9 @@ function SendNotificationPage() {
           <div className="lg:col-span-8 space-y-12">
             
             {/* Recipient Matrix */}
-            <Card className="bg-slate-900/50 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
-              <CardHeader className="p-10 border-b border-white/5 bg-white/5">
-                 <CardTitle className="text-2xl font-bold text-white flex items-center gap-4">
+            <Card className="bg-white/80 border border-gray-100 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
+              <CardHeader className="p-10 border-b border-gray-100 bg-gray-50">
+                 <CardTitle className="text-2xl font-bold text-gray-900 flex items-center gap-4">
                     <Users className="w-7 h-7 text-indigo-400" />
                     Recipient Matrix
                  </CardTitle>
@@ -173,19 +173,19 @@ function SendNotificationPage() {
                         "group relative p-6 rounded-[32px] border-2 transition-all text-left overflow-hidden",
                         recipientType === option.value
                           ? 'border-indigo-500 bg-indigo-500/5'
-                          : 'border-white/5 bg-slate-950 hover:border-white/10'
+                          : 'border-gray-100 bg-gray-50 hover:border-gray-200'
                       )}
                     >
                       <div className="relative z-10 flex items-start gap-4">
                         <div className={cn(
                           "h-12 w-12 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110",
-                          recipientType === option.value ? 'bg-indigo-600 text-white shadow-lg' : 'bg-white/5 text-slate-500'
+                          recipientType === option.value ? 'bg-indigo-600 text-gray-900 shadow-lg' : 'bg-gray-50 text-gray-400'
                         )}>
                            <option.icon size={24} />
                         </div>
                         <div>
-                          <p className={cn("font-bold text-lg mb-1 transition-colors", recipientType === option.value ? "text-white" : "text-slate-400")}>{option.label}</p>
-                          <p className="text-xs text-slate-500 font-medium leading-relaxed">{option.description}</p>
+                          <p className={cn("font-bold text-lg mb-1 transition-colors", recipientType === option.value ? "text-gray-900" : "text-gray-500")}>{option.label}</p>
+                          <p className="text-xs text-gray-400 font-medium leading-relaxed">{option.description}</p>
                         </div>
                       </div>
                       {recipientType === option.value && (
@@ -199,24 +199,24 @@ function SendNotificationPage() {
 
             {/* Target ID Integration */}
             {(recipientType === 'specific_user' || recipientType === 'specific_organization') && (
-              <Card className="bg-slate-900/50 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-xl animate-in fade-in slide-in-from-top-4 duration-500">
-                <CardHeader className="p-10 border-b border-white/5 bg-white/5">
-                  <CardTitle className="text-2xl font-bold text-white flex items-center gap-4">
+              <Card className="bg-white/80 border border-gray-100 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-xl animate-in fade-in slide-in-from-top-4 duration-500">
+                <CardHeader className="p-10 border-b border-gray-100 bg-gray-50">
+                  <CardTitle className="text-2xl font-bold text-gray-900 flex items-center gap-4">
                     <Fingerprint className="w-7 h-7 text-indigo-400" />
                     Target Node Resolution
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-10">
                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">Unique Identifier (UUID)</Label>
+                      <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2">Unique Identifier (UUID)</Label>
                       <div className="relative group">
-                         <Cpu className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+                         <Cpu className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
                          <Input
                            placeholder={recipientType === 'specific_user' ? "Trace specific User UUID..." : "Trace specific Organization UUID..."}
                            value={recipientType === 'specific_user' ? targetUserId : targetOrganizationId}
                            onChange={(e) => recipientType === 'specific_user' ? setTargetUserId(e.target.value) : setTargetOrganizationId(e.target.value)}
                            className={cn(
-                             "h-16 pl-16 rounded-[24px] bg-slate-950 border-white/5 text-white font-medium shadow-inner",
+                             "h-16 pl-16 rounded-[24px] bg-gray-50 border-gray-100 text-gray-900 font-medium shadow-inner",
                              (recipientType === 'specific_user' ? errors.targetUserId : errors.targetOrganizationId) && "border-rose-500/50 focus:ring-rose-500/20"
                            )}
                          />
@@ -227,35 +227,35 @@ function SendNotificationPage() {
             )}
 
             {/* Payload Construction */}
-            <Card className="bg-slate-900/50 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
-              <CardHeader className="p-10 border-b border-white/5 bg-white/5">
-                 <CardTitle className="text-2xl font-bold text-white flex items-center gap-4">
+            <Card className="bg-white/80 border border-gray-100 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl">
+              <CardHeader className="p-10 border-b border-gray-100 bg-gray-50">
+                 <CardTitle className="text-2xl font-bold text-gray-900 flex items-center gap-4">
                     <Terminal className="w-7 h-7 text-indigo-400" />
                     Transmission Payload
                  </CardTitle>
               </CardHeader>
               <CardContent className="p-10 space-y-8">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">Signal Title</Label>
+                  <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2">Signal Title</Label>
                   <Input
                     placeholder="Enter dispatch title..."
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     className={cn(
-                      "h-16 px-8 rounded-[24px] bg-slate-950 border-white/5 text-white font-bold text-lg shadow-inner",
+                      "h-16 px-8 rounded-[24px] bg-gray-50 border-gray-100 text-gray-900 font-bold text-lg shadow-inner",
                       errors.title && "border-rose-500/50 focus:ring-rose-500/20"
                     )}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">Signal Message (Full Context)</Label>
+                  <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-2">Signal Message (Full Context)</Label>
                   <Textarea
                     placeholder="Construct the broadcast payload content..."
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     className={cn(
-                      "min-h-[250px] px-8 py-6 rounded-[32px] bg-slate-950 border-white/5 text-white font-medium text-lg shadow-inner resize-none",
+                      "min-h-[250px] px-8 py-6 rounded-[32px] bg-gray-50 border-gray-100 text-gray-900 font-medium text-lg shadow-inner resize-none",
                       errors.message && "border-rose-500/50 focus:ring-rose-500/20"
                     )}
                   />
@@ -271,7 +271,7 @@ function SendNotificationPage() {
               <Button
                 onClick={handleSend}
                 disabled={sendNotificationMutation.isPending}
-                className="h-20 flex-1 rounded-[32px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xl shadow-2xl shadow-indigo-600/20 transition-all hover:scale-[1.01] active:scale-95 group"
+                className="h-20 flex-1 rounded-[32px] bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold text-xl shadow-2xl shadow-indigo-600/20 transition-all hover:scale-[1.01] active:scale-95 group"
               >
                 <Send className="w-6 h-6 mr-4 group-hover:translate-x-2 group-hover:-translate-y-1 transition-transform" />
                 {sendNotificationMutation.isPending ? 'Transmitting Signal...' : 'Transmit Broadcast'}
@@ -279,7 +279,7 @@ function SendNotificationPage() {
               <Button
                 variant="outline"
                 onClick={() => navigate('/admin/dashboard')}
-                className="h-20 px-10 rounded-[32px] border-white/10 bg-white/5 hover:bg-white/10 text-white font-bold text-xl backdrop-blur-xl transition-all"
+                className="h-20 px-10 rounded-[32px] border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold text-xl backdrop-blur-xl transition-all"
               >
                 Abort
               </Button>
@@ -292,12 +292,12 @@ function SendNotificationPage() {
              <div className="sticky top-24 space-y-12">
                 
                 {/* Live Preview Console */}
-                <Card className="bg-slate-900 border border-white/5 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl relative">
+                <Card className="bg-white border border-gray-100 rounded-[48px] overflow-hidden shadow-3xl backdrop-blur-3xl relative">
                   <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
                      <Eye size={160} className="text-indigo-400" />
                   </div>
-                  <CardHeader className="p-8 border-b border-white/5 bg-white/5">
-                    <CardTitle className="text-xl font-bold text-white flex items-center gap-3">
+                  <CardHeader className="p-8 border-b border-gray-100 bg-gray-50">
+                    <CardTitle className="text-xl font-bold text-gray-900 flex items-center gap-3">
                       <Zap className="w-5 h-5 text-amber-400" />
                       Dispatch Preview
                     </CardTitle>
@@ -305,26 +305,26 @@ function SendNotificationPage() {
                   <CardContent className="p-8 space-y-8">
                     <div className="space-y-4">
                       <div>
-                        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Selected Nodes</p>
+                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Selected Nodes</p>
                         <Badge className="bg-indigo-600/20 text-indigo-400 border-indigo-600/30 px-4 py-1.5 rounded-full font-bold text-[10px] uppercase tracking-widest">
                           {recipientOptions.find(o => o.value === recipientType)?.label}
                         </Badge>
                       </div>
 
-                      <div className="p-8 bg-slate-950 rounded-[32px] border border-white/5 space-y-4 shadow-inner relative group">
+                      <div className="p-8 bg-gray-50 rounded-[32px] border border-gray-100 space-y-4 shadow-inner relative group">
                         <div className="absolute top-4 right-4 h-2 w-2 rounded-full bg-emerald-500 animate-pulse opacity-50" />
                         <div className="flex items-center gap-3">
                            <div className="h-10 w-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 border border-indigo-500/20">
                               <Bell size={18} />
                            </div>
-                           <p className="font-bold text-white text-base">
+                           <p className="font-bold text-gray-900 text-base">
                              {title || 'Transmission Protocol...'}
                            </p>
                         </div>
-                        <p className="text-sm text-slate-500 font-medium leading-relaxed italic">
+                        <p className="text-sm text-gray-400 font-medium leading-relaxed italic">
                           {message || 'Awaiting signal construction...'}
                         </p>
-                        <div className="pt-4 border-t border-white/5 flex items-center justify-between">
+                        <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
                            <span className="text-[10px] font-black text-slate-700 uppercase tracking-widest">National Trust Dispatch</span>
                            <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">LIVE NOW</span>
                         </div>
@@ -341,12 +341,12 @@ function SendNotificationPage() {
                 </Card>
 
                 {/* Infrastructure Connectivity */}
-                <Card className="bg-slate-900 border border-white/5 rounded-[48px] overflow-hidden shadow-2xl backdrop-blur-xl">
+                <Card className="bg-white border border-gray-100 rounded-[48px] overflow-hidden shadow-2xl backdrop-blur-xl">
                    <CardContent className="p-10 space-y-8">
                       <div className="flex items-center justify-between">
                          <div className="space-y-1">
                             <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Broadcast Core</p>
-                            <h4 className="text-xl font-bold text-white">Signal Health</h4>
+                            <h4 className="text-xl font-bold text-gray-900">Signal Health</h4>
                          </div>
                          <Settings className="w-5 h-5 text-slate-700" />
                       </div>
@@ -356,11 +356,11 @@ function SendNotificationPage() {
                            { label: 'Encryption Protocol', val: 'AES-256-GCM', status: 'secure' },
                            { label: 'Node Sync State', val: 'Synchronized', status: 'active' },
                          ].map((item, i) => (
-                           <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-slate-950 border border-white/5">
-                              <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{item.label}</span>
+                           <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-gray-50 border border-gray-100">
+                              <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{item.label}</span>
                               <div className="flex items-center gap-2">
                                  <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
-                                 <span className="text-[10px] font-black text-white">{item.val}</span>
+                                 <span className="text-[10px] font-black text-gray-900">{item.val}</span>
                               </div>
                            </div>
                          ))}

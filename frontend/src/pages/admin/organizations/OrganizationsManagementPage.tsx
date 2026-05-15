@@ -236,7 +236,7 @@ export function OrganizationsManagementPage() {
           <TabsList className="bg-slate-200/50 p-1 rounded-xl h-11 sm:h-12 w-full md:w-auto overflow-x-auto">
             <TabsTrigger 
               value="approved" 
-              className="flex-1 md:flex-none px-4 sm:px-8 rounded-lg data-[state=active]:bg-white data-[state=active]:text-[#1E2A5E] data-[state=active]:shadow-md transition-all font-bold tracking-tight text-slate-500 whitespace-nowrap text-xs sm:text-sm"
+              className="flex-1 md:flex-none px-4 sm:px-8 rounded-lg data-[state=active]:bg-white data-[state=active]:text-[#1E2A5E] data-[state=active]:shadow-md transition-all font-bold tracking-tight text-gray-400 whitespace-nowrap text-xs sm:text-sm"
             >
               Verified
               <Badge variant="secondary" className="ml-2 bg-[#E2E8F0] text-[#1E2A5E] font-bold border-none px-1.5 py-0">
@@ -245,7 +245,7 @@ export function OrganizationsManagementPage() {
             </TabsTrigger>
             <TabsTrigger 
               value="pending" 
-              className="flex-1 md:flex-none px-4 sm:px-8 rounded-lg data-[state=active]:bg-white data-[state=active]:text-[#EA580C] data-[state=active]:shadow-md transition-all font-bold tracking-tight text-slate-500 whitespace-nowrap text-xs sm:text-sm"
+              className="flex-1 md:flex-none px-4 sm:px-8 rounded-lg data-[state=active]:bg-white data-[state=active]:text-[#EA580C] data-[state=active]:shadow-md transition-all font-bold tracking-tight text-gray-400 whitespace-nowrap text-xs sm:text-sm"
             >
               Pending
               <Badge variant="secondary" className="ml-2 bg-[#FFEDD5] text-[#9A3412] font-bold border-none px-1.5 py-0">
@@ -256,7 +256,7 @@ export function OrganizationsManagementPage() {
 
           <div className="flex items-center gap-2 sm:gap-3 w-full md:w-auto">
             <div className="relative group flex-1 md:w-80 lg:w-96">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-slate-400 group-focus-within:text-[#1E2A5E] transition-colors" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-gray-500 group-focus-within:text-[#1E2A5E] transition-colors" />
               <Input 
                 placeholder="Search..." 
                 className="pl-10 sm:pl-12 h-11 sm:h-12 bg-white border-slate-200 focus:border-[#1E2A5E] focus:ring-[#1E2A5E] rounded-xl shadow-sm transition-all text-slate-700 font-medium text-sm"
@@ -264,7 +264,7 @@ export function OrganizationsManagementPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <Button variant="outline" size="icon" className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl text-slate-400 bg-white border-slate-200 flex-shrink-0">
+            <Button variant="outline" size="icon" className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl text-gray-500 bg-white border-slate-200 flex-shrink-0">
               <Filter className="h-5 w-5" />
             </Button>
           </div>
@@ -310,7 +310,7 @@ export function OrganizationsManagementPage() {
                   </div>
                   <div className="flex gap-2">
                      <Badge className={cn("px-3 sm:px-4 py-1 text-[10px] sm:text-xs font-black uppercase tracking-widest", 
-                      selectedOrgForDrawer.status === 'approved' ? 'bg-green-500 text-white' : 'bg-orange-500 text-white'
+                      selectedOrgForDrawer.status === 'approved' ? 'bg-green-500 text-gray-900' : 'bg-orange-500 text-gray-900'
                     )}>
                       {selectedOrgForDrawer.status}
                     </Badge>
@@ -327,14 +327,14 @@ export function OrganizationsManagementPage() {
               <div className="p-6 sm:p-8 space-y-8 sm:space-y-10 flex-1">
                 {/* Contact Info */}
                 <section>
-                  <h3 className="text-[10px] sm:text-xs font-black text-slate-400 uppercase tracking-widest mb-4 sm:mb-6">Contact</h3>
+                  <h3 className="text-[10px] sm:text-xs font-black text-gray-500 uppercase tracking-widest mb-4 sm:mb-6">Contact</h3>
                   <div className="grid grid-cols-1 gap-6">
                     <div className="flex items-center gap-4 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-100/50 hover:bg-slate-100 transition-colors cursor-pointer group">
-                      <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 group-hover:text-[#1E2A5E]">
+                      <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-gray-500 group-hover:text-[#1E2A5E]">
                         <Mail size={18} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase">Official Email</p>
+                        <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase">Official Email</p>
                         <p className="text-slate-900 font-extrabold text-sm sm:text-base truncate">{selectedOrgForDrawer.official_email}</p>
                       </div>
                     </div>
@@ -343,16 +343,16 @@ export function OrganizationsManagementPage() {
 
                 {/* Metadata */}
                 <section>
-                  <h3 className="text-[10px] sm:text-xs font-black text-slate-400 uppercase tracking-widest mb-4 sm:mb-6">Operations</h3>
+                  <h3 className="text-[10px] sm:text-xs font-black text-gray-500 uppercase tracking-widest mb-4 sm:mb-6">Operations</h3>
                    <div className="grid grid-cols-2 gap-3 sm:gap-4">
                      <div className="bg-slate-50/50 p-4 sm:p-6 rounded-2xl border border-slate-100">
-                      <Users className="h-4 w-4 sm:h-5 sm:w-5 text-slate-400 mb-2" />
-                      <p className="text-[10px] font-bold text-slate-500 uppercase">Members</p>
+                      <Users className="h-4 w-4 sm:h-5 sm:w-5 text-gray-500 mb-2" />
+                      <p className="text-[10px] font-bold text-gray-400 uppercase">Members</p>
                       <p className="text-xl sm:text-2xl font-black text-slate-900">{selectedOrgForDrawer.member_count || 0}</p>
                     </div>
                      <div className="bg-slate-50/50 p-4 sm:p-6 rounded-2xl border border-slate-100">
-                      <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-slate-400 mb-2" />
-                      <p className="text-[10px] font-bold text-slate-500 uppercase">Documents</p>
+                      <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-gray-500 mb-2" />
+                      <p className="text-[10px] font-bold text-gray-400 uppercase">Documents</p>
                       <p className="text-xl sm:text-2xl font-black text-slate-900">{selectedOrgForDrawer.documents?.length || 0}</p>
                     </div>
                   </div>
@@ -360,7 +360,7 @@ export function OrganizationsManagementPage() {
 
                 {/* Status Specific Info */}
                 {selectedOrgForDrawer.status === 'approved' && (
-                  <section className="bg-[#1E2A5E] text-white p-6 sm:p-8 rounded-2xl sm:rounded-3xl shadow-xl shadow-[#1E2A5E]/20 relative overflow-hidden">
+                  <section className="bg-[#1E2A5E] text-gray-900 p-6 sm:p-8 rounded-2xl sm:rounded-3xl shadow-xl shadow-[#1E2A5E]/20 relative overflow-hidden">
                     <div className="absolute -right-4 sm:-right-6 -bottom-4 sm:-bottom-6 opacity-10">
                       <ShieldCheck className="w-20 h-20 sm:w-32 sm:h-32" />
                     </div>
@@ -398,7 +398,7 @@ export function OrganizationsManagementPage() {
                     </Button>
                     <Button 
                       variant="destructive" 
-                      className="h-12 sm:h-14 sm:col-span-2 bg-[#EF4444] hover:bg-[#DC2626] text-white font-black rounded-xl sm:rounded-2xl shadow-lg shadow-red-200 text-sm"
+                      className="h-12 sm:h-14 sm:col-span-2 bg-[#EF4444] hover:bg-[#DC2626] text-gray-900 font-black rounded-xl sm:rounded-2xl shadow-lg shadow-red-200 text-sm"
                       onClick={() => handleSuspendClick(selectedOrgForDrawer)}
                     >
                       <Pause className="h-4 w-4 sm:h-5 sm:w-5 mr-3" />
@@ -408,7 +408,7 @@ export function OrganizationsManagementPage() {
                 ) : (
                   <div className="grid grid-cols-1 gap-3 sm:gap-4">
                     <Button 
-                      className="h-14 sm:h-16 bg-[#009A44] hover:bg-[#007A36] text-white font-black rounded-xl sm:rounded-2xl shadow-xl shadow-green-200 text-base sm:text-lg"
+                      className="h-14 sm:h-16 bg-[#009A44] hover:bg-[#007A36] text-gray-900 font-black rounded-xl sm:rounded-2xl shadow-xl shadow-green-200 text-base sm:text-lg"
                       onClick={() => navigate(`/admin/organizations/${selectedOrgForDrawer.id}/review`)}
                     >
                       <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 mr-3" />
@@ -473,14 +473,14 @@ function StatCard({ label, value, icon: Icon, color, subtext }: any) {
             <Icon className="h-6 w-6 sm:h-7 sm:w-7" />
           </div>
           <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-            <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6 text-slate-300" />
+            <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6 text-gray-600" />
           </div>
         </div>
         <h3 className="text-3xl sm:text-4xl font-black text-[#0F172A] tracking-tighter mb-1">{value}</h3>
         <p className="text-[#64748B] text-[10px] sm:text-xs uppercase font-black tracking-widest flex items-center gap-2">
           {label}
         </p>
-        <p className="text-slate-400 text-[10px] sm:text-xs font-bold mt-1.5 sm:mt-2 tracking-tight">{subtext}</p>
+        <p className="text-gray-500 text-[10px] sm:text-xs font-bold mt-1.5 sm:mt-2 tracking-tight">{subtext}</p>
       </CardContent>
     </Card>
   );
@@ -520,7 +520,7 @@ function AdaptiveList({ data, type, onSelect }: any) {
                     </div>
                     <div>
                       <div className="font-black text-[#0F172A] text-sm sm:text-lg leading-tight uppercase tracking-tight group-hover:text-[#1E2A5E] transition-colors line-clamp-1">{org.name}</div>
-                      <div className="text-slate-400 font-bold text-[10px] sm:text-sm mt-0.5 sm:mt-1 flex items-center gap-2 uppercase tracking-wide">
+                      <div className="text-gray-500 font-bold text-[10px] sm:text-sm mt-0.5 sm:mt-1 flex items-center gap-2 uppercase tracking-wide">
                         {org.organization_type}
                         <span className="h-1 w-1 rounded-full bg-slate-200 hidden sm:block" />
                         <span className="hidden lg:block">ID: {org.id.slice(0, 8)}</span>
@@ -531,7 +531,7 @@ function AdaptiveList({ data, type, onSelect }: any) {
                 <TableCell>
                   <div className="flex flex-col">
                     <span className="text-[#0F172A] font-extrabold text-xs sm:text-sm truncate max-w-[150px] lg:max-w-none">{org.official_email}</span>
-                    <span className="text-slate-400 font-bold text-[9px] sm:text-[11px] uppercase tracking-widest mt-0.5 sm:mt-1">Verified Channel</span>
+                    <span className="text-gray-500 font-bold text-[9px] sm:text-[11px] uppercase tracking-widest mt-0.5 sm:mt-1">Verified Channel</span>
                   </div>
                 </TableCell>
                 <TableCell>
@@ -557,7 +557,7 @@ function AdaptiveList({ data, type, onSelect }: any) {
                 </TableCell>
                 <TableCell className="text-right px-8">
                    <Button variant="ghost" size="icon" className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl hover:bg-white hover:shadow-md transition-all group-hover:bg-white flex-shrink-0">
-                      <ChevronRight className={cn("h-5 w-5 sm:h-6 sm:w-6 text-slate-300 transition-all group-hover:text-[#1E2A5E] group-hover:translate-x-1")} />
+                      <ChevronRight className={cn("h-5 w-5 sm:h-6 sm:w-6 text-gray-600 transition-all group-hover:text-[#1E2A5E] group-hover:translate-x-1")} />
                    </Button>
                 </TableCell>
               </TableRow>
@@ -584,7 +584,7 @@ function AdaptiveList({ data, type, onSelect }: any) {
               <div className="min-w-0">
                 <div className="font-extrabold text-[#0F172A] text-base truncate uppercase tracking-tight">{org.name}</div>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-slate-400 font-bold text-[10px] uppercase tracking-wide truncate">{org.organization_type}</span>
+                  <span className="text-gray-500 font-bold text-[10px] uppercase tracking-wide truncate">{org.organization_type}</span>
                   {type === 'approved' ? (
                      <Badge className={cn("px-2 py-0.5 rounded-full font-black text-[8px] bg-emerald-50 text-emerald-700 border-emerald-100 whitespace-nowrap")}>
                       {org.trust_level?.toUpperCase()}
@@ -597,7 +597,7 @@ function AdaptiveList({ data, type, onSelect }: any) {
                 </div>
               </div>
             </div>
-            <ChevronRight className="h-5 w-5 text-slate-300 flex-shrink-0" />
+            <ChevronRight className="h-5 w-5 text-gray-600 flex-shrink-0" />
           </div>
         ))}
       </div>
@@ -609,10 +609,10 @@ function EmptyState({ icon: Icon, label }: any) {
   return (
     <div className="flex flex-col items-center justify-center py-20 lg:py-32 text-center bg-slate-50/30 rounded-2xl sm:rounded-3xl m-4 sm:m-10 border-2 border-dashed border-slate-100">
       <div className="h-16 w-16 lg:h-24 lg:w-24 bg-white rounded-2xl lg:rounded-3xl shadow-xl flex items-center justify-center mb-6 lg:mb-8 border border-slate-100">
-        <Icon className="h-7 w-7 lg:h-10 lg:w-10 text-slate-300" />
+        <Icon className="h-7 w-7 lg:h-10 lg:w-10 text-gray-600" />
       </div>
       <h3 className="text-xl lg:text-2xl font-black text-slate-900 mb-2 uppercase tracking-tighter px-4">{label}</h3>
-      <p className="text-slate-400 font-bold max-w-xs lg:max-w-sm mx-auto px-4 text-sm">Please refine your search or sync the data core.</p>
+      <p className="text-gray-500 font-bold max-w-xs lg:max-w-sm mx-auto px-4 text-sm">Please refine your search or sync the data core.</p>
     </div>
   );
 }
@@ -621,7 +621,7 @@ function RejectDialog({ isOpen, onClose, onConfirm, orgName, reason, setReason, 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="w-[95vw] sm:max-w-[600px] p-0 overflow-hidden border-none rounded-2xl sm:rounded-[32px] shadow-2xl">
-        <div className="bg-red-500 p-6 sm:p-8 text-white relative">
+        <div className="bg-red-500 p-6 sm:p-8 text-gray-900 relative">
            <div className="absolute top-0 right-0 p-6 sm:p-8 opacity-20">
               <XCircle className="w-16 h-16 sm:w-24 sm:h-24" />
            </div>
@@ -629,7 +629,7 @@ function RejectDialog({ isOpen, onClose, onConfirm, orgName, reason, setReason, 
            <p className="text-red-100 font-bold text-sm sm:text-base">Target: {orgName}</p>
         </div>
         <div className="p-6 sm:p-8 bg-white">
-          <Label htmlFor="reject-reason" className="mb-4 block text-[10px] sm:text-xs font-black text-slate-400 uppercase tracking-widest">Formal Rejection Reason</Label>
+          <Label htmlFor="reject-reason" className="mb-4 block text-[10px] sm:text-xs font-black text-gray-500 uppercase tracking-widest">Formal Rejection Reason</Label>
           <Textarea
             id="reject-reason"
             placeholder="Document reason for rejection..."
@@ -642,7 +642,7 @@ function RejectDialog({ isOpen, onClose, onConfirm, orgName, reason, setReason, 
             <Button variant="outline" className="h-12 sm:h-14 flex-1 rounded-xl sm:rounded-2xl font-black border-slate-200 text-slate-600 hover:bg-slate-50 text-sm" onClick={onClose} disabled={isProcessing}>
                Abort
             </Button>
-            <Button variant="destructive" className="h-12 sm:h-14 flex-1 bg-red-600 hover:bg-red-700 text-white font-black rounded-xl sm:rounded-2xl shadow-xl shadow-red-200 text-sm" onClick={onConfirm} disabled={isProcessing}>
+            <Button variant="destructive" className="h-12 sm:h-14 flex-1 bg-red-600 hover:bg-red-700 text-gray-900 font-black rounded-xl sm:rounded-2xl shadow-xl shadow-red-200 text-sm" onClick={onConfirm} disabled={isProcessing}>
               {isProcessing ? 'Processing...' : 'Confirm'}
             </Button>
           </div>
@@ -664,7 +664,7 @@ function SuspendDialog({ isOpen, onClose, onConfirm, orgName, reason, setReason,
            <p className="text-slate-600 font-bold text-sm sm:text-base">Target: {orgName}</p>
         </div>
         <div className="p-6 sm:p-8 bg-white">
-          <Label htmlFor="suspend-reason" className="mb-4 block text-[10px] sm:text-xs font-black text-slate-400 uppercase tracking-widest">Suspension Log Entry</Label>
+          <Label htmlFor="suspend-reason" className="mb-4 block text-[10px] sm:text-xs font-black text-gray-500 uppercase tracking-widest">Suspension Log Entry</Label>
           <Textarea
             id="suspend-reason"
             placeholder="Document the cause for suspension..."
@@ -677,7 +677,7 @@ function SuspendDialog({ isOpen, onClose, onConfirm, orgName, reason, setReason,
             <Button variant="outline" className="h-12 sm:h-14 flex-1 rounded-xl sm:rounded-2xl font-black border-slate-200 text-slate-600 hover:bg-slate-50 text-sm" onClick={onClose} disabled={isProcessing}>
                Cancel
             </Button>
-            <Button variant="destructive" className="h-12 sm:h-14 flex-1 bg-red-600 hover:bg-red-700 text-white font-black rounded-xl sm:rounded-2xl shadow-xl shadow-red-200 text-sm" onClick={onConfirm} disabled={isProcessing}>
+            <Button variant="destructive" className="h-12 sm:h-14 flex-1 bg-red-600 hover:bg-red-700 text-gray-900 font-black rounded-xl sm:rounded-2xl shadow-xl shadow-red-200 text-sm" onClick={onConfirm} disabled={isProcessing}>
               {isProcessing ? 'Processing...' : 'Enforce'}
             </Button>
           </div>
