@@ -178,7 +178,7 @@ export const IssuerRegistrationPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-[#009A44]/5">
+    <div className="min-h-screen bg-[#FFFFFF]">
       {/* ===== HEADER ===== */}
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
