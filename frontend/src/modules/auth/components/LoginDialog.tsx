@@ -3,7 +3,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Eye, EyeOff, Mail, Lock, CheckCircle2 } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, ShieldCheck } from "lucide-react";
 
 interface LoginDialogProps {
   open: boolean;
@@ -29,18 +29,18 @@ export function LoginDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md rounded-2xl p-0 border-none bg-white overflow-hidden shadow-2xl">
-        {/* Gradient Header */}
-        <div className="bg-gradient-to-r from-teal-500 via-teal-600 to-emerald-600 h-1.5" />
+        {/* Header Accent */}
+        <div className="bg-[#0056D2] h-1.5" />
         
         <div className="px-6 sm:px-8 py-8 sm:py-10">
           {/* Icon and Title */}
           <div className="mb-8 text-center space-y-3">
-            <div className="h-14 w-14 mx-auto bg-gradient-to-br from-teal-100 to-emerald-100 rounded-2xl flex items-center justify-center shadow-md">
-              <CheckCircle2 className="h-7 w-7 text-teal-600" />
+            <div className="h-14 w-14 mx-auto bg-[#F8F9FA] rounded-2xl flex items-center justify-center shadow-md border border-gray-200">
+              <ShieldCheck className="h-7 w-7 text-[#0056D2]" />
             </div>
             <div className="space-y-1">
-              <h2 className="text-2xl font-bold text-slate-900">Welcome Back</h2>
-              <p className="text-sm text-slate-500">Sign in to your account</p>
+              <h2 className="text-2xl font-bold text-[#333333]">Welcome Back</h2>
+              <p className="text-sm text-[#666666]">Sign in to your account</p>
             </div>
           </div>
           
@@ -52,16 +52,16 @@ export function LoginDialog({
                 name="email"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-sm font-semibold text-slate-700">Email Address</FormLabel>
+                    <FormLabel className="text-sm font-semibold text-[#333333]">Email Address</FormLabel>
                     <FormControl>
                       <div className="relative group">
-                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-teal-600 transition-colors" />
+                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#999999] group-focus-within:text-[#0056D2] transition-colors" />
                         <Input 
                           placeholder="you@institution.edu.et" 
                           type="email" 
                           disabled={isLoading} 
                           {...field} 
-                          className="h-12 pl-12 pr-4 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-slate-400 text-slate-900" 
+                          className="h-12 pl-12 pr-4 rounded-xl border-gray-200 bg-[#F8F9FA] focus:bg-white focus:ring-2 focus:ring-[#0056D2] focus:border-transparent transition-all placeholder:text-[#999999] text-[#333333]" 
                         />
                       </div>
                     </FormControl>
@@ -77,29 +77,29 @@ export function LoginDialog({
                 render={({ field }) => (
                   <FormItem className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <FormLabel className="text-sm font-semibold text-slate-700">Password</FormLabel>
+                      <FormLabel className="text-sm font-semibold text-[#333333]">Password</FormLabel>
                       <button
                         type="button"
                         onClick={onForgotPassword}
-                        className="text-xs text-teal-600 hover:text-teal-700 font-medium transition-colors"
+                        className="text-xs text-[#0056D2] hover:text-[#0044A8] font-medium transition-colors"
                       >
                         Forgot?
                       </button>
                     </div>
                     <FormControl>
                       <div className="relative group">
-                        <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-teal-600 transition-colors" />
+                        <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#999999] group-focus-within:text-[#0056D2] transition-colors" />
                         <Input
                           placeholder="Enter your password"
                           type={showPassword ? "text" : "password"}
                           disabled={isLoading}
                           {...field}
-                          className="h-12 pl-12 pr-12 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-slate-400 text-slate-900"
+                          className="h-12 pl-12 pr-12 rounded-xl border-gray-200 bg-[#F8F9FA] focus:bg-white focus:ring-2 focus:ring-[#0056D2] focus:border-transparent transition-all placeholder:text-[#999999] text-[#333333]"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors disabled:opacity-50"
+                          className="absolute right-4 top-1/2 -translate-y-1/2 text-[#999999] hover:text-[#666666] transition-colors disabled:opacity-50"
                           disabled={isLoading}
                         >
                           {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
@@ -116,9 +116,9 @@ export function LoginDialog({
                 <input
                   type="checkbox"
                   id="remember"
-                  className="w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500 cursor-pointer"
+                  className="w-4 h-4 rounded border-gray-300 text-[#0056D2] focus:ring-[#0056D2] cursor-pointer"
                 />
-                <label htmlFor="remember" className="text-sm text-slate-600 cursor-pointer">
+                <label htmlFor="remember" className="text-sm text-[#666666] cursor-pointer">
                   Keep me signed in
                 </label>
               </div>
@@ -126,7 +126,7 @@ export function LoginDialog({
               {/* Sign In Button */}
               <Button 
                 type="submit" 
-                className="w-full h-12 rounded-xl bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-emerald-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100 mt-6" 
+                className="w-full h-12 rounded-xl bg-[#0056D2] hover:bg-[#0044A8] text-white font-semibold shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0 mt-6" 
                 disabled={isLoading}
               >
                 {isLoading ? (
@@ -144,16 +144,16 @@ export function LoginDialog({
           {/* Divider */}
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200"></div>
+              <div className="w-full border-t border-gray-200"></div>
             </div>
             <div className="relative flex justify-center text-xs">
-              <span className="px-2 bg-white text-slate-500">or</span>
+              <span className="px-2 bg-white text-[#999999]">or</span>
             </div>
           </div>
 
           {/* Help Text */}
-          <p className="text-center text-sm text-slate-600">
-            Having trouble? <span className="text-teal-600 font-medium cursor-pointer hover:text-teal-700 transition-colors">Contact support</span>
+          <p className="text-center text-sm text-[#666666]">
+            Having trouble? <span className="text-[#0056D2] font-medium cursor-pointer hover:text-[#0044A8] transition-colors">Contact support</span>
           </p>
         </div>
       </DialogContent>
