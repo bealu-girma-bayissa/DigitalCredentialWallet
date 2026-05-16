@@ -104,7 +104,7 @@ export function IssuerDashboardPage() {
   if (!stats) return null;
 
   return (
-    <div className="min-h-screen bg-gray-50 font-poppins text-slate-200 pb-32 space-y-16">
+    <div className="min-h-screen bg-gray-50 font-poppins  pb-32 space-y-16">
       
       {/* Authority Command Center HUD */}
       <div className="relative group">
@@ -364,7 +364,7 @@ export function IssuerDashboardPage() {
                     ))
                   ) : (
                     <div className="py-32 text-center space-y-6">
-                      <div className="h-24 w-24 rounded-[32px] bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto text-slate-800 shadow-inner">
+                      <div className="h-24 w-24 rounded-[32px] bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto text-indigo-400 shadow-inner">
                          <History size={48} />
                       </div>
                       <p className="text-sm font-black text-slate-600 uppercase tracking-widest">Forensic logs empty for current cycle</p>

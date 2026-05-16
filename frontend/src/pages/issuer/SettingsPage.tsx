@@ -143,7 +143,7 @@ export function IssuerSettingsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50  pb-32 space-y-12 font-poppins">
       
       {/* Command Center Header HUD */}
       <div className="relative group">
@@ -302,7 +302,7 @@ export function IssuerSettingsPage() {
                                       placeholder="https://vault.institution.org/logo.png"
                                       value={brandingForm.logo_url}
                                       onChange={(e) => setBrandingForm({ ...brandingForm, logo_url: e.target.value })}
-                                      className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
+                                      className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-bold text-lg shadow-inner placeholder:text-gray-400"
                                     />
                                  </div>
                               </div>
@@ -316,7 +316,7 @@ export function IssuerSettingsPage() {
                                       placeholder="https://vault.institution.org/seal.png"
                                       value={brandingForm.seal_url}
                                       onChange={(e) => setBrandingForm({ ...brandingForm, seal_url: e.target.value })}
-                                      className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
+                                      className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-bold text-lg shadow-inner placeholder:text-gray-400"
                                     />
                                  </div>
                               </div>
@@ -340,7 +340,7 @@ export function IssuerSettingsPage() {
                                          placeholder="#4F46E5"
                                          value={brandingForm.brand_color}
                                          onChange={(e) => setBrandingForm({ ...brandingForm, brand_color: e.target.value })}
-                                         className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-mono text-xl font-bold shadow-inner uppercase tracking-widest placeholder:text-slate-800"
+                                         className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-mono text-xl font-bold shadow-inner uppercase tracking-widest placeholder:text-gray-400"
                                        />
                                     </div>
                                  </div>
@@ -376,7 +376,7 @@ export function IssuerSettingsPage() {
                                       placeholder="authority@institution.org"
                                       value={contactForm.official_email}
                                       onChange={(e) => setContactForm({ ...contactForm, official_email: e.target.value })}
-                                      className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
+                                      className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-bold text-lg shadow-inner placeholder:text-gray-400"
                                     />
                                  </div>
                               </div>
@@ -388,7 +388,7 @@ export function IssuerSettingsPage() {
                                    placeholder="+1 (555) 000-0000"
                                    value={contactForm.official_phone}
                                    onChange={(e) => setContactForm({ ...contactForm, official_phone: e.target.value })}
-                                   className="h-20 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
+                                   className="h-20 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-bold text-lg shadow-inner placeholder:text-gray-400"
                                  />
                               </div>
 
@@ -401,7 +401,7 @@ export function IssuerSettingsPage() {
                                       placeholder="https://institution.org"
                                       value={contactForm.website_url}
                                       onChange={(e) => setContactForm({ ...contactForm, website_url: e.target.value })}
-                                      className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-bold text-lg shadow-inner placeholder:text-slate-800"
+                                      className="h-20 pl-16 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[28px] text-gray-900 px-8 font-bold text-lg shadow-inner placeholder:text-gray-400"
                                     />
                                  </div>
                               </div>
@@ -468,7 +468,7 @@ export function IssuerSettingsPage() {
                                         }
                                         className="sr-only peer"
                                       />
-                                      <div className="w-12 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600 shadow-inner" />
+                                      <div className="w-12 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600 shadow-inner" />
                                    </div>
                                  </label>
                                ))}
@@ -661,7 +661,7 @@ export function IssuerSettingsPage() {
                                      </div>
                                      <div className="space-y-2">
                                         <div className="flex items-center gap-3">
-                                           <p className="text-xl font-bold text-slate-200 group-hover:text-gray-900 transition-colors">{log.action}</p>
+                                           <p className="text-xl font-bold  group-hover:text-gray-900 transition-colors">{log.action}</p>
                                            <div className="h-1.5 w-1.5 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(79,70,229,0.5)]" />
                                         </div>
                                         <p className="text-sm text-gray-400 font-medium leading-relaxed max-w-xl">{log.description}</p>

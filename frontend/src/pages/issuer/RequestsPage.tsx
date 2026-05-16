@@ -111,7 +111,7 @@ export function IssuerRequestsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50  pb-32 space-y-12 font-poppins">
       
       {/* Issuance Pipeline Header HUD */}
       <div className="relative group">
@@ -245,7 +245,7 @@ export function IssuerRequestsPage() {
                     className="group relative"
                   >
                     <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-[48px] opacity-0 group-hover:opacity-100 transition-opacity blur-sm" />
-                    <div className="relative bg-white border border-gray-100 rounded-[48px] p-10 backdrop-blur-3xl shadow-3xl transition-all group-hover:bg-slate-800/80 group-hover:translate-x-1">
+                    <div className="relative bg-white border border-gray-100 rounded-[48px] p-10 backdrop-blur-3xl shadow-3xl transition-all group-hover:bg-indigo-50/50 group-hover:translate-x-1">
                       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-10">
                         <div className="flex items-start gap-8 flex-1 min-w-0">
                           <div className={cn("h-20 w-20 rounded-[32px] flex items-center justify-center border-2 transition-all shadow-2xl relative overflow-hidden", config.bg, config.border)}>
@@ -377,7 +377,7 @@ export function IssuerRequestsPage() {
                                      <Fingerprint size={40} className="text-indigo-400" />
                                   </div>
                                   <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">{key?.replace('_', ' ') || 'N/A'}</span>
-                                  <p className="text-lg font-bold text-slate-200 break-words leading-tight">{String(value)}</p>
+                                  <p className="text-lg font-bold  break-words leading-tight">{String(value)}</p>
                                </div>
                             ))}
                             {!selected.identity_claims && (
@@ -416,7 +416,7 @@ export function IssuerRequestsPage() {
                                  placeholder="Detail why this cryptographic claim is being denied..." 
                                  value={rejectReason} 
                                  onChange={(e) => setRejectReason(e.target.value)} 
-                                 className="h-20 bg-gray-50 border-gray-100 focus:border-rose-500/40 rounded-[28px] text-gray-900 px-8 text-xl font-medium shadow-inner transition-all placeholder:text-slate-800"
+                                 className="h-20 bg-gray-50 border-gray-100 focus:border-rose-500/40 rounded-[28px] text-gray-900 px-8 text-xl font-medium shadow-inner transition-all placeholder:text-gray-400"
                                />
                             </div>
                          </div>
@@ -429,7 +429,7 @@ export function IssuerRequestsPage() {
                                <ShieldAlert size={100} className="text-rose-400" />
                             </div>
                             <p className="text-[10px] font-black text-rose-400 uppercase tracking-[0.2em] mb-4">Recorded Denial Sequence</p>
-                            <p className="text-2xl font-medium text-slate-200 italic leading-relaxed group-hover:text-gray-900 transition-colors">
+                            <p className="text-2xl font-medium  italic leading-relaxed group-hover:text-gray-900 transition-colors">
                                "{selected.rejection_reason}"
                             </p>
                          </div>

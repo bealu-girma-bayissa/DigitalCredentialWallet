@@ -152,7 +152,7 @@ export function IssuerCredentialTypesPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50  pb-32 space-y-12 font-poppins">
       
       {/* Schema Architect HUD Header */}
       <div className="relative group">
@@ -206,7 +206,7 @@ export function IssuerCredentialTypesPage() {
                   { label: 'Architect Health', val: '99.9%', icon: Zap, color: 'emerald' },
                   { label: 'System Version', val: 'v2.4', icon: Cpu, color: 'purple' },
                 ].map((stat, i) => (
-                  <div key={i} className="bg-slate-800/30 p-8 rounded-[40px] border border-gray-100 backdrop-blur-2xl shadow-inner min-w-[200px] space-y-2">
+                  <div key={i} className="bg-indigo-500/5 p-8 rounded-[40px] border border-gray-100 backdrop-blur-2xl shadow-inner min-w-[200px] space-y-2">
                     <stat.icon className={cn("w-6 h-6 mb-2", 
                       stat.color === 'indigo' ? 'text-indigo-400' : 
                       stat.color === 'cyan' ? 'text-cyan-400' : 
@@ -246,7 +246,7 @@ export function IssuerCredentialTypesPage() {
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
           {!filtered.length ? (
             <div className="col-span-full py-32 rounded-[64px] border-2 border-dashed border-gray-100 bg-gray-50 flex flex-col items-center justify-center text-center space-y-6">
-              <div className="h-24 w-24 rounded-[32px] bg-slate-800 flex items-center justify-center text-slate-600 shadow-inner">
+              <div className="h-24 w-24 rounded-[32px] bg-gray-200 flex items-center justify-center text-slate-600 shadow-inner">
                 <Layers size={40} />
               </div>
               <div className="space-y-2">
@@ -285,7 +285,7 @@ export function IssuerCredentialTypesPage() {
                           <Badge className="bg-cyan-500/10 text-cyan-400 border-cyan-500/20 px-4 py-1.5 rounded-full font-black text-[10px] uppercase tracking-widest">
                              {t.format}
                           </Badge>
-                          <Badge className="bg-slate-800 text-gray-500 border-gray-100 px-4 py-1.5 rounded-full font-black text-[10px] uppercase tracking-widest">
+                          <Badge className="bg-gray-200 text-gray-500 border-gray-100 px-4 py-1.5 rounded-full font-black text-[10px] uppercase tracking-widest">
                              {Object.keys(t.schema_data?.properties || {}).length} Fields
                           </Badge>
                        </div>
@@ -393,11 +393,11 @@ export function IssuerCredentialTypesPage() {
                               {Object.entries(selected.schema_data.properties).map(([name, config]: [string, any]) => (
                                 <div key={name} className="flex items-center justify-between p-6 bg-white border border-gray-100 rounded-[24px] hover:border-indigo-500/30 transition-colors shadow-inner">
                                    <div className="flex items-center gap-4">
-                                      <div className="h-10 w-10 rounded-xl bg-slate-800 flex items-center justify-center">
+                                      <div className="h-10 w-10 rounded-xl bg-gray-200 flex items-center justify-center">
                                          <Terminal className="w-5 h-5 text-gray-400" />
                                       </div>
                                       <div>
-                                         <p className="font-bold text-slate-200">{name}</p>
+                                         <p className="font-bold ">{name}</p>
                                          <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest">{config.type}</p>
                                       </div>
                                    </div>

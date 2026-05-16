@@ -147,7 +147,7 @@ export function IssuerIssuancePage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50  pb-32 space-y-12 font-poppins">
       
       {/* Minting Terminal Header HUD */}
       <div className="relative group">
@@ -242,7 +242,7 @@ export function IssuerIssuancePage() {
                     "w-full p-10 rounded-[56px] border transition-all duration-500 group relative overflow-hidden text-left",
                     selectedTemplate?.id === template.id
                       ? "bg-indigo-600 border-indigo-500 shadow-3xl shadow-indigo-600/30 scale-[1.02]"
-                      : "bg-white border-gray-100 hover:bg-slate-800/80 backdrop-blur-3xl"
+                      : "bg-white border-gray-100 hover:bg-indigo-50/50 backdrop-blur-3xl"
                   )}
                 >
                   <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none group-hover:rotate-12 transition-transform">
@@ -258,7 +258,7 @@ export function IssuerIssuancePage() {
                           <FileText className="w-8 h-8 relative z-10" />
                        </div>
                        <div className="flex-1">
-                          <h3 className={cn("font-bold text-xl leading-tight group-hover:text-indigo-200 transition-colors", selectedTemplate?.id === template.id ? "text-gray-900" : "text-slate-200")}>{template.name || 'Untitled Blueprint'}</h3>
+                          <h3 className={cn("font-bold text-xl leading-tight group-hover:text-indigo-200 transition-colors", selectedTemplate?.id === template.id ? "text-gray-900" : "")}>{template.name || 'Untitled Blueprint'}</h3>
                           <div className="flex items-center gap-2 mt-1">
                              <div className={cn("h-1.5 w-1.5 rounded-full animate-pulse", selectedTemplate?.id === template.id ? "bg-indigo-300" : "bg-emerald-500")} />
                              <p className={cn("text-[9px] font-black uppercase tracking-widest", selectedTemplate?.id === template.id ? "text-indigo-200" : "text-gray-400")}>

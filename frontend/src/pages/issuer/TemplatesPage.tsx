@@ -154,7 +154,7 @@ export function IssuerTemplatesPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50  pb-32 space-y-12 font-poppins">
       
       {/* Schema Forge Header HUD */}
       <div className="relative group">
@@ -378,7 +378,7 @@ export function IssuerTemplatesPage() {
                     value={form.name} 
                     onChange={(e) => setForm({...form, name: e.target.value})} 
                     placeholder="e.g. Authorized Healthcare Provider" 
-                    className="h-20 rounded-[28px] bg-white border-gray-100 focus:border-indigo-500/40 text-xl font-bold px-8 shadow-inner placeholder:text-slate-800" 
+                    className="h-20 rounded-[28px] bg-white border-gray-100 focus:border-indigo-500/40 text-xl font-bold px-8 shadow-inner placeholder:text-gray-400" 
                   />
                 </div>
                 <div className="space-y-3">
@@ -389,7 +389,7 @@ export function IssuerTemplatesPage() {
                         value={form.version} 
                         onChange={(e) => setForm({...form, version: e.target.value})} 
                         placeholder="1.0" 
-                        className="h-20 pl-16 rounded-[28px] bg-white border-gray-100 focus:border-indigo-500/40 text-xl font-bold px-8 shadow-inner placeholder:text-slate-800" 
+                        className="h-20 pl-16 rounded-[28px] bg-white border-gray-100 focus:border-indigo-500/40 text-xl font-bold px-8 shadow-inner placeholder:text-gray-400" 
                      />
                   </div>
                 </div>
@@ -398,7 +398,7 @@ export function IssuerTemplatesPage() {
               <div className="space-y-3">
                 <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Authority Entity Link</Label>
                 <div className="relative">
-                   <select className="w-full h-20 px-8 border border-gray-100 bg-white rounded-[28px] text-slate-200 focus:ring-2 focus:ring-indigo-500 transition-all font-bold text-xl appearance-none shadow-inner" value={form.credential_type_id} onChange={(e) => setForm({...form, credential_type_id: e.target.value})}>
+                   <select className="w-full h-20 px-8 border border-gray-100 bg-white rounded-[28px]  focus:ring-2 focus:ring-indigo-500 transition-all font-bold text-xl appearance-none shadow-inner" value={form.credential_type_id} onChange={(e) => setForm({...form, credential_type_id: e.target.value})}>
                      <option value="" className="bg-gray-50">Anchor to registry type...</option>
                      {credentialTypes?.map((t: any) => <option key={t.id} value={t.id} className="bg-gray-50">{t.name}</option>)}
                    </select>

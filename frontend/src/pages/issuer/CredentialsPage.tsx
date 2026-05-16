@@ -114,7 +114,7 @@ export function IssuerCredentialsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50  pb-32 space-y-12 font-poppins">
       
       {/* Asset Registry Header HUD */}
       <div className="relative group">
@@ -236,7 +236,7 @@ export function IssuerCredentialsPage() {
                 {!filtered.length ? (
                   <tr>
                     <td colSpan={5} className="py-48 text-center">
-                       <div className="h-32 w-32 rounded-[48px] bg-gray-50 border border-gray-100 flex items-center justify-center text-slate-800 mx-auto mb-8 shadow-inner group overflow-hidden relative">
+                       <div className="h-32 w-32 rounded-[48px] bg-gray-50 border border-gray-100 flex items-center justify-center text-indigo-400 mx-auto mb-8 shadow-inner group overflow-hidden relative">
                           <div className="absolute inset-0 bg-indigo-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                           <FileText size={56} className="relative z-10 transition-transform group-hover:scale-110" />
                        </div>
@@ -280,7 +280,7 @@ export function IssuerCredentialsPage() {
                         </td>
                         <td className="px-12 py-10">
                            <div className="space-y-2">
-                              <p className="text-base font-bold text-slate-200 flex items-center gap-3">
+                              <p className="text-base font-bold  flex items-center gap-3">
                                  <ArrowUpRight className="w-4 h-4 text-emerald-400" />
                                  {cred.issued_at ? new Date(cred.issued_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Pending Sync'}
                               </p>
@@ -397,7 +397,7 @@ export function IssuerCredentialsPage() {
                                  <item.icon size={14} />
                                  {item.label}
                               </div>
-                              <p className={cn("font-bold text-slate-200 break-all leading-tight text-lg", item.mono && "font-mono text-sm tracking-tighter")}>{item.val}</p>
+                              <p className={cn("font-bold  break-all leading-tight text-lg", item.mono && "font-mono text-sm tracking-tighter")}>{item.val}</p>
                            </div>
                          ))}
                       </div>
@@ -416,7 +416,7 @@ export function IssuerCredentialsPage() {
                                <div key={k} className="flex justify-between items-end py-6 border-b border-gray-100 last:border-0 group/item relative z-10">
                                   <div className="space-y-1">
                                      <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest block">{k?.replace('_', ' ') || 'N/A'}</span>
-                                     <span className="text-xl font-bold text-slate-200 group-hover/item:text-indigo-300 transition-colors tracking-tight">{String(v)}</span>
+                                     <span className="text-xl font-bold  group-hover/item:text-indigo-300 transition-colors tracking-tight">{String(v)}</span>
                                   </div>
                                   <div className="h-8 w-8 rounded-lg bg-gray-50 flex items-center justify-center text-slate-700 opacity-0 group-hover/item:opacity-100 transition-all">
                                      <ExternalLink size={16} />
@@ -425,7 +425,7 @@ export function IssuerCredentialsPage() {
                             ))}
                             {!selected.credential_data && (
                                <div className="py-20 text-center space-y-6">
-                                  <div className="h-20 w-20 rounded-3xl bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto text-slate-800 shadow-inner">
+                                  <div className="h-20 w-20 rounded-3xl bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto text-indigo-400 shadow-inner">
                                      <Box size={40} />
                                   </div>
                                   <p className="text-slate-600 font-bold italic text-lg">No embedded data payload resolved for this node.</p>
@@ -481,7 +481,7 @@ export function IssuerCredentialsPage() {
                    value={code} 
                    onChange={(e) => setCode(e.target.value)} 
                    placeholder="e.g. AUTH-ROOT-SIGN-992" 
-                   className="h-16 bg-white border-gray-200 focus:border-rose-500/50 rounded-2xl text-gray-900 px-8 font-mono text-lg tracking-widest shadow-inner placeholder:text-slate-800"
+                   className="h-16 bg-white border-gray-200 focus:border-rose-500/50 rounded-2xl text-gray-900 px-8 font-mono text-lg tracking-widest shadow-inner placeholder:text-gray-400"
                  />
                </div>
                <div className="space-y-3">
@@ -490,7 +490,7 @@ export function IssuerCredentialsPage() {
                    value={reason} 
                    onChange={(e) => setReason(e.target.value)} 
                    placeholder="Specify legal or operational grounds..." 
-                   className="h-16 bg-white border-gray-200 focus:border-rose-500/50 rounded-2xl text-gray-900 px-8 text-lg font-medium shadow-inner placeholder:text-slate-800"
+                   className="h-16 bg-white border-gray-200 focus:border-rose-500/50 rounded-2xl text-gray-900 px-8 text-lg font-medium shadow-inner placeholder:text-gray-400"
                  />
                </div>
              </div>

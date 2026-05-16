@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button';
 
 export function IssuerReportsPage() {
   return (
-    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50  pb-32 space-y-12 font-poppins">
       
       {/* Intelligence HUD Header */}
       <div className="relative group">
@@ -65,7 +65,7 @@ export function IssuerReportsPage() {
                    { label: 'System Health', val: '99.9%', icon: Activity, color: 'cyan' },
                    { label: 'Data Density', val: '4.8TB', icon: Database, color: 'purple' },
                  ].map((stat, i) => (
-                   <div key={i} className="bg-slate-800/30 p-6 rounded-[32px] border border-gray-100 backdrop-blur-xl shadow-inner min-w-[160px] space-y-1">
+                   <div key={i} className="bg-indigo-500/5 p-6 rounded-[32px] border border-gray-100 backdrop-blur-xl shadow-inner min-w-[160px] space-y-1">
                      <stat.icon className={cn("w-5 h-5 mb-1", 
                        stat.color === 'emerald' ? 'text-emerald-400' : 
                        stat.color === 'indigo' ? 'text-indigo-400' : 
@@ -108,7 +108,7 @@ export function IssuerReportsPage() {
                <div className="flex items-center justify-center gap-6 pt-8">
                   <div className="flex -space-x-3">
                      {[1, 2, 3, 4].map(i => (
-                       <div key={i} className="h-10 w-10 rounded-full border-2 border-slate-900 bg-slate-800 flex items-center justify-center text-[10px] font-black text-gray-400">
+                       <div key={i} className="h-10 w-10 rounded-full border-2 border-slate-900 bg-gray-200 flex items-center justify-center text-[10px] font-black text-gray-400">
                           {i}
                        </div>
                      ))}
