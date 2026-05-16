@@ -43,6 +43,8 @@ export function useAuth() {
     setIsLoading(true);
     try {
       const result = await authService.login(email, password);
+      // Clear query cache before setting new user to ensure fresh data fetch
+      queryClient.clear();
       const session = authStore.getSession();
       if (session) {
         setUser(session.user);
@@ -58,15 +60,19 @@ export function useAuth() {
   };
 
   const logout = useCallback(async () => {
-    try {
-      await authService.logout();
-    } catch {
-      // Even if logout API fails, clear local session
-    }
+    // Clear local state immediately for responsive UI
     authStore.clearSession();
     queryClient.clear();
     setUser(null);
     setToken(null);
+    
+    try {
+      await authService.logout();
+    } catch {
+      // Ignore remote logout failure
+    }
+    
+    // Force a hard refresh to the home page to ensure all state is reset
     window.location.href = '/';
   }, [queryClient]);
 

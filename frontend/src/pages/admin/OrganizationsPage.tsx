@@ -150,7 +150,7 @@ export function AdminOrganizationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50 pb-32 space-y-12 font-poppins">
       
       {/* High-Fidelity Header */}
       <div className="relative group">

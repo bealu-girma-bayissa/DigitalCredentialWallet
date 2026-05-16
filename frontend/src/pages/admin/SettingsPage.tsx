@@ -230,7 +230,7 @@ export function AdminSettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50 pb-32 space-y-12 font-poppins">
       
       {/* Root Config Header HUD */}
       <div className="relative group">
@@ -549,7 +549,7 @@ export function AdminSettingsPage() {
                           </div>
                           <div className={cn(
                             "h-6 w-11 rounded-full p-1 transition-colors relative flex-shrink-0",
-                            notifications[item.key as keyof typeof notifications] ? "bg-indigo-600" : "bg-slate-800"
+                            notifications[item.key as keyof typeof notifications] ? "bg-indigo-600" : "bg-gray-200"
                           )}>
                              <div className={cn(
                                "h-4 w-4 rounded-full bg-white transition-transform shadow-md",
@@ -584,7 +584,7 @@ export function AdminSettingsPage() {
                            </div>
                            <div className={cn(
                              "h-6 w-11 rounded-full p-1 transition-colors relative flex-shrink-0",
-                             notifications[item.key as keyof typeof notifications] ? "bg-purple-600" : "bg-slate-800"
+                             notifications[item.key as keyof typeof notifications] ? "bg-purple-600" : "bg-gray-200"
                            )}>
                               <div className={cn(
                                 "h-4 w-4 rounded-full bg-white transition-transform shadow-md",

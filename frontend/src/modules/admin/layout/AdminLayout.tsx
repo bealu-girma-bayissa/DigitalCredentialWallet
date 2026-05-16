@@ -69,24 +69,24 @@ export const AdminLayout: React.FC = () => {
           {sidebarExpanded ? (
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 bg-[#0056D2] rounded-lg flex items-center justify-center shadow-md">
-                  <ShieldCheck size={22} className="text-gray-900" />
+                <div className="h-10 w-10 bg-[#E5F0FF] rounded-lg flex items-center justify-center border border-[#B3D4FF] shadow-sm">
+                  <ShieldCheck size={22} className="text-[#0056D2]" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h1 className="text-base font-bold text-[#333333]">Admin</h1>
-                    <span className="px-1.5 py-0.5 bg-[#F8F9FA] text-[#0056D2] text-[9px] font-bold rounded border border-gray-200">
+                    <h1 className="text-base font-bold text-[#121A21]">Admin</h1>
+                    <span className="px-1.5 py-0.5 bg-[#E5F0FF] text-[#0056D2] text-[9px] font-bold rounded border border-[#B3D4FF]">
                       PORTAL
                     </span>
                   </div>
-                  <p className="text-[10px] font-medium text-[#666666] truncate">{user?.email}</p>
+                  <p className="text-[10px] font-medium text-[#5C6F84] truncate">{user?.email}</p>
                 </div>
               </div>
             </div>
           ) : (
             <div className="flex items-center justify-center w-full">
-              <div className="h-10 w-10 bg-[#0056D2] rounded-lg flex items-center justify-center shadow-md">
-                <ShieldCheck size={20} className="text-gray-900" />
+              <div className="h-10 w-10 bg-[#E5F0FF] rounded-lg flex items-center justify-center border border-[#B3D4FF] shadow-sm">
+                <ShieldCheck size={20} className="text-[#0056D2]" />
               </div>
             </div>
           )}
@@ -124,13 +124,13 @@ export const AdminLayout: React.FC = () => {
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 relative group",
                   isActive
-                    ? 'bg-[#0056D2] text-gray-900 shadow-sm'
-                    : 'text-[#666666] hover:bg-[#F8F9FA] hover:text-[#0056D2]',
+                    ? 'bg-[#E5F0FF] text-[#0056D2] shadow-sm'
+                    : 'text-[#5C6F84] hover:bg-[#F8F9FA] hover:text-[#0056D2]',
                   !sidebarExpanded && "lg:justify-center lg:px-2"
                 )}
                 title={!sidebarExpanded ? item.label : undefined}
               >
-                <Icon size={18} className="flex-shrink-0" />
+                <Icon size={18} className={cn("flex-shrink-0", isActive ? "text-[#0056D2]" : "text-[#5C6F84]")} />
                 {sidebarExpanded && <span className="text-sm font-semibold truncate">{item.label}</span>}
               </Link>
             );

@@ -4,6 +4,7 @@ import { ProtectedRoute } from '@/core/routing/ProtectedRoute';
 import { Loader } from '@/shared/components/Loader';
 import { GlobalHeader } from '@/shared/components/GlobalHeader';
 import { authStore } from '@/core/auth/authStore';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { getRedirectPath } from '@/core/routing/redirection';
 import { AuditLogModal } from '@/modules/admin/components/AuditLogModal';
 
@@ -19,9 +20,9 @@ const SupportPage = lazy(() => import('@/pages/SupportPage').then(m => ({ defaul
  * straight to their role-specific portal. Otherwise render the public landing page.
  */
 function RoleBasedHome() {
-  const session = authStore.getSession();
-  if (session?.user?.role) {
-    return <Navigate to={getRedirectPath(session.user.role)} replace />;
+  const { user, isAuthenticated } = useAuth();
+  if (isAuthenticated && user?.role) {
+    return <Navigate to={getRedirectPath(user.role)} replace />;
   }
   return <HomePage />;
 }

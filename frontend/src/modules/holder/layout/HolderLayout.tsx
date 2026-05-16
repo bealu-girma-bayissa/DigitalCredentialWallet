@@ -63,13 +63,13 @@ export const HolderLayout: React.FC = () => {
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed lg:sticky lg:top-0 z-50 bg-white text-gray-900 transition-all duration-300 flex flex-col shadow-2xl border-r border-slate-800',
+          'fixed lg:sticky lg:top-0 z-50 bg-white text-gray-900 transition-all duration-300 flex flex-col border-r border-[#E2E6EA]',
           'w-64 h-screen overflow-y-auto',
           sidebarExpanded ? 'lg:w-64' : 'lg:w-20',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
       >
-        <div className="p-6 border-b border-slate-800/50 flex items-center justify-between flex-shrink-0">
+        <div className="p-6 border-b border-[#F0F2F5] flex items-center justify-between flex-shrink-0">
           {sidebarExpanded ? (
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3">
@@ -78,19 +78,19 @@ export const HolderLayout: React.FC = () => {
                 </div>
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <h1 className="text-lg font-bold text-gray-900">My Wallet</h1>
-                    <span className="px-2 py-0.5 bg-violet-500/20 text-violet-300 text-xs font-semibold rounded border border-violet-500/30">
+                    <h1 className="text-lg font-bold text-[#121A21]">My Wallet</h1>
+                    <span className="px-2 py-0.5 bg-[#E5F0FF] text-[#0056D2] text-xs font-semibold rounded border border-[#B3D4FF]">
                       HOLDER
                     </span>
                   </div>
-                  <p className="text-xs text-purple-300 truncate">{user?.email}</p>
+                  <p className="text-xs text-[#5C6F84] truncate">{user?.email}</p>
                 </div>
               </div>
             </div>
           ) : (
             <div className="flex items-center justify-center w-full">
-              <div className="h-10 w-10 bg-gradient-to-br from-violet-500 to-violet-600 rounded-lg flex items-center justify-center shadow-lg">
-                <Wallet size={20} className="text-gray-900" />
+              <div className="h-10 w-10 bg-[#E5F0FF] rounded-lg flex items-center justify-center border border-[#B3D4FF] shadow-sm">
+                <Wallet size={20} className="text-[#0056D2]" />
               </div>
             </div>
           )}
@@ -129,13 +129,13 @@ export const HolderLayout: React.FC = () => {
                 className={cn(
                   'flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-200',
                   isActive
-                    ? 'bg-violet-600 text-gray-900 shadow-md'
-                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
+                    ? 'bg-[#E5F0FF] text-[#0056D2] shadow-sm'
+                    : 'text-[#5C6F84] hover:bg-[#F7F9FA] hover:text-[#121A21]',
                   !sidebarExpanded && 'lg:justify-center lg:px-2'
                 )}
                 title={!sidebarExpanded ? item.label : undefined}
               >
-                <Icon size={20} className="flex-shrink-0" />
+                <Icon size={20} className={cn("flex-shrink-0", isActive ? "text-[#0056D2]" : "text-[#5C6F84]")} />
                 {sidebarExpanded && (
                   <span className="text-sm font-medium truncate">{item.label}</span>
                 )}
@@ -144,7 +144,7 @@ export const HolderLayout: React.FC = () => {
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-800/50 flex-shrink-0">
+        <div className="p-4 border-t border-[#F0F2F5] flex-shrink-0">
           <button
             onClick={handleLogout}
             className={cn(

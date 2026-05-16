@@ -188,7 +188,7 @@ export function AdminDashboardPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50 pb-32 space-y-12 font-poppins">
       
       {/* Global Registry Header HUD */}
       <div className="relative group">
@@ -245,10 +245,10 @@ export function AdminDashboardPage() {
               {/* System Health Pulse HUD */}
               <div className="flex-shrink-0 relative">
                  <div className="absolute -inset-8 bg-indigo-500/5 rounded-full blur-2xl" />
-                 <div className="relative flex flex-col items-center gap-6 bg-slate-800/30 p-10 rounded-[48px] border border-gray-100 backdrop-blur-2xl shadow-inner min-w-[300px]">
+                 <div className="relative flex flex-col items-center gap-6 bg-[#0B1120]/5 p-10 rounded-[48px] border border-gray-100 backdrop-blur-2xl shadow-inner min-w-[300px]">
                     <div className="relative h-44 w-44">
                       <svg className="h-full w-full transform -rotate-90">
-                        <circle cx="88" cy="88" r="80" className="stroke-slate-800/50 fill-none" strokeWidth="12" />
+                        <circle cx="88" cy="88" r="80" className="stroke-indigo-500/10 fill-none" strokeWidth="12" />
                         <circle
                           cx="88" cy="88" r="80"
                           className="stroke-indigo-500 fill-none transition-all duration-[2000ms] ease-in-out"

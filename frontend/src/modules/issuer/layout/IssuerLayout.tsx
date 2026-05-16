@@ -66,8 +66,8 @@ export const IssuerLayout: React.FC = () => {
           {sidebarExpanded ? (
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 bg-[#02B3E4] rounded-lg flex items-center justify-center shadow-lg shadow-[#02B3E4]/20">
-                  <FileText size={22} className="text-gray-900" />
+                <div className="h-10 w-10 bg-[#E5F0FF] rounded-lg flex items-center justify-center border border-[#B3D4FF] shadow-sm">
+                  <FileText size={22} className="text-[#0056D2]" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
@@ -82,8 +82,8 @@ export const IssuerLayout: React.FC = () => {
             </div>
           ) : (
             <div className="flex items-center justify-center w-full">
-              <div className="h-10 w-10 bg-[#02B3E4] rounded-lg flex items-center justify-center shadow-lg shadow-[#02B3E4]/20">
-                <FileText size={20} className="text-gray-900" />
+              <div className="h-10 w-10 bg-[#E5F0FF] rounded-lg flex items-center justify-center border border-[#B3D4FF] shadow-sm">
+                <FileText size={20} className="text-[#0056D2]" />
               </div>
             </div>
           )}
@@ -121,13 +121,13 @@ export const IssuerLayout: React.FC = () => {
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 relative group",
                   isActive
-                    ? 'bg-[#02B3E4] text-gray-900 shadow-md shadow-[#02B3E4]/20'
+                    ? 'bg-[#E5F0FF] text-[#0056D2] shadow-sm'
                     : 'text-[#5C6F84] hover:bg-[#F7F9FA] hover:text-[#121A21]',
                   !sidebarExpanded && "lg:justify-center lg:px-2"
                 )}
                 title={!sidebarExpanded ? item.label : undefined}
               >
-                <Icon size={18} className="flex-shrink-0" />
+                <Icon size={18} className={cn("flex-shrink-0", isActive ? "text-[#0056D2]" : "text-[#5C6F84]")} />
                 {sidebarExpanded && <span className="text-sm font-bold tracking-tight truncate">{item.label}</span>}
               </Link>
             );

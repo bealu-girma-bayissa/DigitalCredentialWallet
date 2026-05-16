@@ -124,7 +124,7 @@ export function AdminDIDsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 text-slate-200 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50 pb-32 space-y-12 font-poppins">
       
       {/* DID Index Header */}
       <div className="relative group">
