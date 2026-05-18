@@ -42,8 +42,10 @@ import {
   ArrowRight,
   ShieldCheck,
   Calendar,
+  Building2,
+  User,
 } from 'lucide-react';
-import { useDIDs, useCreateDID, useDeleteDID, useExportDID } from '@/modules/admin/features/dids/dids.hook';
+import { useDIDs, useCreateHolderDID, useDeleteDID, useExportDID } from '@/modules/admin/features/dids/dids.hook';
 import { DID, DIDCreatePayload } from '@/modules/admin/features/dids/dids.types';
 import { Loader } from '@/shared/components/Loader';
 import { toast } from 'sonner';
@@ -58,7 +60,7 @@ export function AdminDIDsPage() {
   const [newDID, setNewDID] = useState<DIDCreatePayload>({ method: 'key' });
 
   const { data: didsData, isLoading } = useDIDs(page, searchQuery || undefined);
-  const createDIDMutation = useCreateDID();
+  const createHolderDIDMutation = useCreateHolderDID();
   const deleteDIDMutation = useDeleteDID();
   const exportDIDMutation = useExportDID();
 
@@ -66,7 +68,7 @@ export function AdminDIDsPage() {
 
   const handleCreate = async () => {
     try {
-      await createDIDMutation.mutateAsync(newDID);
+      await createHolderDIDMutation.mutateAsync(newDID.method || 'key');
       setIsCreateOpen(false);
       setNewDID({ method: 'key' });
       toast.success('Decentralized Identity generated');
@@ -76,16 +78,16 @@ export function AdminDIDsPage() {
   const handleDelete = async () => {
     if (!selectedDID) return;
     try {
-      await deleteDIDMutation.mutateAsync(selectedDID.id);
+      await deleteDIDMutation.mutateAsync(selectedDID.did_string);
       setIsDeleteOpen(false);
       setSelectedDID(null);
       toast.success('DID record purged from ledger');
     } catch {}
   };
 
-  const handleExport = async (id: string) => {
+  const handleExport = async (didString: string) => {
     try { 
-      await exportDIDMutation.mutateAsync(id); 
+      await exportDIDMutation.mutateAsync(didString); 
       toast.success('DID document exported');
     } catch {}
   };
@@ -166,7 +168,7 @@ export function AdminDIDsPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           {[
             { label: 'Indexed DIDs', val: dids.length, icon: Fingerprint, color: 'indigo' },
-            { label: 'Active Endpoints', val: dids.filter((d: DID) => d.is_active).length, icon: Activity, color: 'emerald' },
+            { label: 'Published Endpoints', val: dids.filter((d: DID) => d.is_published).length, icon: Activity, color: 'emerald' },
             { label: 'did:key Protocol', val: dids.filter((d: DID) => d.method === 'key').length, icon: Key, color: 'amber' },
             { label: 'did:web Protocol', val: dids.filter((d: DID) => d.method === 'web').length, icon: Globe, color: 'cyan' },
           ].map((stat, i) => (
@@ -193,7 +195,7 @@ export function AdminDIDsPage() {
           <div className="flex-1 w-full relative group">
             <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
             <Input
-              placeholder="Scan ledger by DID URI, Holder name, or Wallet identifier..."
+              placeholder="Scan ledger by DID URI, Owner identifier..."
               value={searchQuery}
               onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
               className="h-16 pl-16 rounded-[24px] bg-white border-gray-100 focus:ring-indigo-500/20 text-gray-900 font-medium"
@@ -237,28 +239,30 @@ export function AdminDIDsPage() {
                          <div className="space-y-4 flex-1 text-center md:text-left min-w-0">
                             <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
                                <div className="flex items-center gap-3 bg-gray-50 px-4 py-2 rounded-2xl border border-gray-100 min-w-0 max-w-full">
-                                  <span className="font-mono text-sm text-indigo-300 truncate">{did.did}</span>
-                                  <button onClick={() => handleCopyDID(did.did)} className="text-gray-400 hover:text-gray-900 transition-colors">
+                                  <span className="font-mono text-sm text-indigo-300 truncate">{did.did_string}</span>
+                                  <button onClick={() => handleCopyDID(did.did_string)} className="text-gray-400 hover:text-gray-900 transition-colors">
                                      <Copy size={16} />
                                   </button>
                                </div>
                                {getMethodBadge(did.method)}
-                               {did.is_primary && (
-                                 <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest">Primary Endpoint</Badge>
+                               {did.is_published && (
+                                 <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest">
+                                   <Verified className="h-3 w-3 mr-1" />Published
+                                 </Badge>
                                )}
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                <div className="flex items-center justify-center md:justify-start gap-3 text-gray-500 font-medium">
-                                  <Database className="w-4 h-4 text-indigo-400" />
-                                  <span className="truncate">Holder: {did.holder || 'System Anchor'}</span>
+                                  <Building2 className="w-4 h-4 text-indigo-400" />
+                                  <span className="truncate">Org: {did.owner_organization || '—'}</span>
                                </div>
                                <div className="flex items-center justify-center md:justify-start gap-3 text-gray-500 font-medium">
-                                  <Smartphone className="w-4 h-4 text-indigo-400" />
-                                  <span className="truncate">Wallet: {did.wallet_name || 'Cloud HSM'}</span>
+                                  <User className="w-4 h-4 text-indigo-400" />
+                                  <span className="truncate">Owner: {did.owner_user || 'System'}</span>
                                </div>
                                <div className="flex items-center justify-center md:justify-start gap-3 text-gray-500 font-medium">
                                   <Calendar className="w-4 h-4 text-indigo-400" />
-                                  <span className="truncate">Anchored: {did.created_at ? new Date(did.created_at).toLocaleDateString() : 'Genesis'}</span>
+                                  <span className="truncate">Created: {did.created_at ? new Date(did.created_at).toLocaleDateString() : '—'}</span>
                                </div>
                             </div>
                          </div>
@@ -269,7 +273,7 @@ export function AdminDIDsPage() {
                         <Button
                           variant="outline"
                           className="flex-1 xl:flex-none h-14 px-8 rounded-2xl border-gray-100 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold transition-all"
-                          onClick={() => handleExport(did.id)}
+                          onClick={() => handleExport(did.did_string)}
                         >
                           <Download className="w-5 h-5 mr-3" />
                           Resolve Document
@@ -291,7 +295,7 @@ export function AdminDIDsPage() {
         </div>
       </div>
 
-      {/* Modern Holographic Dialogs */}
+      {/* Create DID Dialog */}
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
         <DialogContent className="max-w-md bg-white border border-gray-200 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
           <div className="bg-indigo-600 p-8 text-gray-900 relative">
@@ -334,16 +338,17 @@ export function AdminDIDsPage() {
               <Button variant="outline" onClick={() => setIsCreateOpen(false)} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 text-gray-900 font-bold">Cancel</Button>
               <Button 
                 onClick={handleCreate} 
-                disabled={createDIDMutation.isPending} 
+                disabled={createHolderDIDMutation.isPending} 
                 className="flex-1 h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold shadow-lg shadow-indigo-600/20"
               >
-                {createDIDMutation.isPending ? 'Anchoring...' : 'Generate Node'}
+                {createHolderDIDMutation.isPending ? 'Anchoring...' : 'Generate Node'}
               </Button>
             </div>
           </div>
         </DialogContent>
       </Dialog>
 
+      {/* Delete DID Dialog */}
       <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
         <AlertDialogContent className="bg-white border border-gray-200 rounded-[40px] shadow-3xl text-gray-900 font-poppins p-0 overflow-hidden">
           <div className="bg-rose-600 p-8 text-gray-900">
@@ -356,7 +361,7 @@ export function AdminDIDsPage() {
           </div>
           <div className="p-8 space-y-6">
             <div className="bg-gray-50 p-6 rounded-3xl border border-gray-100 font-mono text-xs text-indigo-300 break-all shadow-inner">
-               {selectedDID?.did}
+               {selectedDID?.did_string}
             </div>
             <div className="flex gap-4">
               <AlertDialogCancel className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 text-gray-900 hover:bg-gray-100 font-bold">Cancel</AlertDialogCancel>

@@ -44,7 +44,10 @@ import {
   Database,
   Globe,
   Fingerprint,
-  Users
+  Users,
+  Hash,
+  Award,
+  Gavel,
 } from 'lucide-react';
 import {
   useAccreditations,
@@ -57,7 +60,12 @@ import {
   useDeleteAuthorization,
   useToggleAuthorizationStatus,
 } from '@/modules/admin/features/trust-registry/trust-registry.hook';
-import { Accreditation, Authorization, AccreditationFormData, AuthorizationFormData } from '@/modules/admin/features/trust-registry/trust-registry.types';
+import {
+  IssuerAccreditation,
+  CredentialTypeAuthorization,
+  CreateIssuerAccreditationPayload,
+  CreateCredentialTypeAuthorizationPayload,
+} from '@/modules/admin/features/trust-registry/trust-registry.types';
 import { Loader } from '@/shared/components/Loader';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/cn';
@@ -73,24 +81,29 @@ export function AdminTrustRegistryPage() {
   const [isCreateAccreditationOpen, setIsCreateAccreditationOpen] = useState(false);
   const [isDeleteAccreditationOpen, setIsDeleteAccreditationOpen] = useState(false);
   const [isRejectAccreditationOpen, setIsRejectAccreditationOpen] = useState(false);
-  const [selectedAccreditation, setSelectedAccreditation] = useState<Accreditation | null>(null);
+  const [selectedAccreditation, setSelectedAccreditation] = useState<IssuerAccreditation | null>(null);
   const [rejectReason, setRejectReason] = useState('');
-  const [newAccreditation, setNewAccreditation] = useState<AccreditationFormData>({
-    name: '',
+  const [newAccreditation, setNewAccreditation] = useState<CreateIssuerAccreditationPayload>({
     organization_id: '',
-    credential_type_id: '',
-    valid_from: '',
-    valid_to: '',
+    issuer_did: '',
+    valid_until: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    accreditation_type: 'provisional',
+    accreditation_level: 1,
+    notes: '',
+    metadata: {},
   });
 
   // Authorization Dialogs
   const [isCreateAuthorizationOpen, setIsCreateAuthorizationOpen] = useState(false);
   const [isDeleteAuthorizationOpen, setIsDeleteAuthorizationOpen] = useState(false);
-  const [selectedAuthorization, setSelectedAuthorization] = useState<Authorization | null>(null);
-  const [newAuthorization, setNewAuthorization] = useState<AuthorizationFormData>({
+  const [selectedAuthorization, setSelectedAuthorization] = useState<CredentialTypeAuthorization | null>(null);
+  const [newAuthorization, setNewAuthorization] = useState<CreateCredentialTypeAuthorizationPayload>({
+    issuer_accreditation_id: '',
     credential_type_id: '',
-    issuer_id: '',
-    verifier_id: '',
+    valid_until: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    max_issuances_per_month: null,
+    notes: '',
+    metadata: {},
   });
 
   // Queries
@@ -110,25 +123,35 @@ export function AdminTrustRegistryPage() {
   const accreditations = Array.isArray(accreditationsData) ? accreditationsData : accreditationsData?.results || [];
   const authorizations = Array.isArray(authorizationsData) ? authorizationsData : authorizationsData?.results || [];
 
-  const filteredAccreditations = accreditations.filter((a: Accreditation) =>
-    !searchQuery || a.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    a.organization?.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredAccreditations = accreditations.filter((a: IssuerAccreditation) =>
+    !searchQuery ||
+    a.organization_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    a.issuer_did?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const filteredAuthorizations = authorizations.filter((a: Authorization) =>
-    !searchQuery || a.credential_type?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    a.issuer?.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredAuthorizations = authorizations.filter((a: CredentialTypeAuthorization) =>
+    !searchQuery ||
+    a.credential_type_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    a.issuer_name?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleCreateAccreditation = async () => {
-    if (!newAccreditation.name || !newAccreditation.organization_id) {
-      toast.error('Name and organization are required');
+    if (!newAccreditation.organization_id || !newAccreditation.issuer_did) {
+      toast.error('Organization ID and Issuer DID are required');
       return;
     }
     try {
       await createAccreditationMutation.mutateAsync(newAccreditation);
       setIsCreateAccreditationOpen(false);
-      setNewAccreditation({ name: '', organization_id: '', credential_type_id: '', valid_from: '', valid_to: '' });
+      setNewAccreditation({
+        organization_id: '',
+        issuer_did: '',
+        valid_until: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        accreditation_type: 'provisional',
+        accreditation_level: 1,
+        notes: '',
+        metadata: {},
+      });
       toast.success('Accreditation record initiated');
     } catch {}
   };
@@ -144,8 +167,8 @@ export function AdminTrustRegistryPage() {
   };
 
   const handleApproveAccreditation = async (id: string) => {
-    try { 
-      await approveAccreditationMutation.mutateAsync(id); 
+    try {
+      await approveAccreditationMutation.mutateAsync(id);
       toast.success('Accreditation state: AUTHORIZED');
     } catch {}
   };
@@ -165,14 +188,21 @@ export function AdminTrustRegistryPage() {
   };
 
   const handleCreateAuthorization = async () => {
-    if (!newAuthorization.credential_type_id || !newAuthorization.issuer_id) {
-      toast.error('Credential type and issuer are required');
+    if (!newAuthorization.credential_type_id || !newAuthorization.issuer_accreditation_id) {
+      toast.error('Credential type and issuer accreditation are required');
       return;
     }
     try {
       await createAuthorizationMutation.mutateAsync(newAuthorization);
       setIsCreateAuthorizationOpen(false);
-      setNewAuthorization({ credential_type_id: '', issuer_id: '', verifier_id: '' });
+      setNewAuthorization({
+        issuer_accreditation_id: '',
+        credential_type_id: '',
+        valid_until: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        max_issuances_per_month: null,
+        notes: '',
+        metadata: {},
+      });
       toast.success('Authorization token generated');
     } catch {}
   };
@@ -189,8 +219,8 @@ export function AdminTrustRegistryPage() {
 
   const handleToggleAuthorization = async (id: string, currentStatus: string) => {
     const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
-    try { 
-      await toggleAuthorizationStatusMutation.mutateAsync({ id, status: newStatus as 'active' | 'inactive' }); 
+    try {
+      await toggleAuthorizationStatusMutation.mutateAsync({ id, status: newStatus as 'active' | 'inactive' });
       toast.success(`Authorization state: ${newStatus.toUpperCase()}`);
     } catch {}
   };
@@ -239,16 +269,16 @@ export function AdminTrustRegistryPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-32 space-y-12 font-poppins">
-      
+
       {/* National Trust Hub Header */}
       <div className="relative group">
         <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
-        
+
         <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-gray-200 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
           <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
              <Shield size={400} className="text-indigo-400" />
           </div>
-          
+
           <div className="max-w-[1500px] mx-auto relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-12">
             <div className="space-y-6">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
@@ -259,11 +289,11 @@ export function AdminTrustRegistryPage() {
                 Trust <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-indigo-400">Registry.</span>
               </h1>
               <p className="text-gray-500 text-xl font-medium leading-relaxed max-w-2xl">
-                The authoritative source of truth for entity accreditation and cryptographic authorization. 
+                The authoritative source of truth for entity accreditation and cryptographic authorization.
                 Manage the root of trust for all verifiable interactions in the ecosystem.
               </p>
             </div>
-            <Button 
+            <Button
               onClick={() => activeTab === 'accreditations' ? setIsCreateAccreditationOpen(true) : setIsCreateAuthorizationOpen(true)}
               className="h-16 px-10 rounded-[24px] bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold text-lg shadow-2xl shadow-indigo-600/20 transition-all hover:scale-[1.02] active:scale-95 group"
             >
@@ -275,10 +305,10 @@ export function AdminTrustRegistryPage() {
       </div>
 
       <div className="max-w-[1500px] mx-auto px-10 lg:px-16 space-y-12">
-        
+
         {/* Trust Workspace Tabs */}
         <div className="flex flex-col lg:flex-row gap-8 items-start">
-           
+
            {/* Left Column: Navigation & Search */}
            <div className="lg:col-span-3 w-full lg:w-80 space-y-8 flex-shrink-0">
               <div className="bg-white border border-gray-100 rounded-[40px] p-4 shadow-xl backdrop-blur-xl">
@@ -307,7 +337,7 @@ export function AdminTrustRegistryPage() {
               <div className="bg-white border border-gray-100 rounded-[40px] p-8 space-y-6 shadow-xl backdrop-blur-xl">
                  <h4 className="text-xs font-black text-gray-400 uppercase tracking-widest">Filter Protocol</h4>
                  <div className="space-y-3">
-                    {['all', 'pending', 'approved', 'rejected'].filter(s => activeTab === 'accreditations' ? true : s !== 'rejected').map((status) => (
+                    {['all', 'pending', 'approved', 'suspended', 'revoked'].filter(s => activeTab === 'accreditations' ? true : s !== 'rejected').map((status) => (
                       <button
                         key={status}
                         onClick={() => setStatusFilter(status === 'all' ? undefined : status)}
@@ -331,7 +361,7 @@ export function AdminTrustRegistryPage() {
               <div className="relative group">
                 <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
                 <Input
-                  placeholder={activeTab === 'accreditations' ? 'Scan accreditation records...' : 'Scan authorization keys...'}
+                  placeholder={activeTab === 'accreditations' ? 'Search by org name or issuer DID...' : 'Search by credential type or issuer name...'}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="h-16 pl-16 rounded-[24px] bg-white border-gray-100 focus:ring-indigo-500/20 text-gray-900 font-medium"
@@ -343,10 +373,10 @@ export function AdminTrustRegistryPage() {
                   {filteredAccreditations.length === 0 ? (
                     <EmptyState icon={Shield} title="Registry Records Empty" />
                   ) : (
-                    filteredAccreditations.map((a: Accreditation) => (
-                      <AccreditationCard 
-                        key={a.id} 
-                        accreditation={a} 
+                    filteredAccreditations.map((a: IssuerAccreditation) => (
+                      <AccreditationCard
+                        key={a.id}
+                        accreditation={a}
                         onApprove={handleApproveAccreditation}
                         onReject={() => { setSelectedAccreditation(a); setIsRejectAccreditationOpen(true); }}
                         onDelete={() => { setSelectedAccreditation(a); setIsDeleteAccreditationOpen(true); }}
@@ -360,10 +390,10 @@ export function AdminTrustRegistryPage() {
                   {filteredAuthorizations.length === 0 ? (
                     <EmptyState icon={FileKey} title="Authorization Hub Empty" />
                   ) : (
-                    filteredAuthorizations.map((a: Authorization) => (
-                      <AuthorizationCard 
-                        key={a.id} 
-                        authorization={a} 
+                    filteredAuthorizations.map((a: CredentialTypeAuthorization) => (
+                      <AuthorizationCard
+                        key={a.id}
+                        authorization={a}
                         onToggle={() => handleToggleAuthorization(a.id, a.status)}
                         onDelete={() => { setSelectedAuthorization(a); setIsDeleteAuthorizationOpen(true); }}
                         getStatusBadge={getStatusBadge}
@@ -376,12 +406,12 @@ export function AdminTrustRegistryPage() {
         </div>
       </div>
 
-      {/* Modern Holographic Dialogs */}
+      {/* Create Accreditation Dialog */}
       <Dialog open={isCreateAccreditationOpen} onOpenChange={setIsCreateAccreditationOpen}>
         <DialogContent className="max-w-md bg-white border border-gray-200 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
           <div className="bg-indigo-600 p-8 text-gray-900 relative">
              <div className="absolute top-0 right-0 p-6 opacity-20 rotate-12">
-                <ShieldCheck size={80} />
+                <Award size={80} />
              </div>
              <DialogHeader className="relative z-10">
                 <DialogTitle className="text-2xl font-bold tracking-tight">Accredit Authority</DialogTitle>
@@ -390,32 +420,40 @@ export function AdminTrustRegistryPage() {
           </div>
           <div className="p-8 space-y-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Accreditation Label</Label>
-              <Input 
-                value={newAccreditation.name} 
-                onChange={e => setNewAccreditation({ ...newAccreditation, name: e.target.value })} 
-                placeholder="e.g. National Health Authority"
-                className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900" 
+              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Organization ID</Label>
+              <Input
+                value={newAccreditation.organization_id}
+                onChange={e => setNewAccreditation({ ...newAccreditation, organization_id: e.target.value })}
+                placeholder="UUID of the organization"
+                className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Organization Node ID</Label>
-              <Input 
-                value={newAccreditation.organization_id} 
-                onChange={e => setNewAccreditation({ ...newAccreditation, organization_id: e.target.value })} 
-                placeholder="REG-ORG-000"
-                className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900" 
+              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Issuer DID</Label>
+              <Input
+                value={newAccreditation.issuer_did}
+                onChange={e => setNewAccreditation({ ...newAccreditation, issuer_did: e.target.value })}
+                placeholder="did:web:example.com"
+                className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Activation Date</Label>
-                <Input type="date" value={newAccreditation.valid_from} onChange={e => setNewAccreditation({ ...newAccreditation, valid_from: e.target.value })} className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900" />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Expiry Protocol</Label>
-                <Input type="date" value={newAccreditation.valid_to} onChange={e => setNewAccreditation({ ...newAccreditation, valid_to: e.target.value })} className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900" />
-              </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Valid Until</Label>
+              <Input
+                type="date"
+                value={newAccreditation.valid_until}
+                onChange={e => setNewAccreditation({ ...newAccreditation, valid_until: e.target.value })}
+                className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Notes (optional)</Label>
+              <Input
+                value={newAccreditation.notes || ''}
+                onChange={e => setNewAccreditation({ ...newAccreditation, notes: e.target.value })}
+                placeholder="Accreditation notes"
+                className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900"
+              />
             </div>
             <div className="flex gap-4 pt-4">
               <Button variant="outline" onClick={() => setIsCreateAccreditationOpen(false)} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 text-gray-900 font-bold">Cancel</Button>
@@ -427,6 +465,7 @@ export function AdminTrustRegistryPage() {
         </DialogContent>
       </Dialog>
 
+      {/* Reject Accreditation Dialog */}
       <Dialog open={isRejectAccreditationOpen} onOpenChange={setIsRejectAccreditationOpen}>
         <DialogContent className="max-w-md bg-white border border-gray-200 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0">
           <div className="bg-rose-600 p-8 text-gray-900">
@@ -450,6 +489,7 @@ export function AdminTrustRegistryPage() {
         </DialogContent>
       </Dialog>
 
+      {/* Delete Accreditation Dialog */}
       <AlertDialog open={isDeleteAccreditationOpen} onOpenChange={setIsDeleteAccreditationOpen}>
         <AlertDialogContent className="bg-white border border-gray-200 rounded-[40px] shadow-3xl text-gray-900 font-poppins">
           <AlertDialogHeader>
@@ -467,6 +507,7 @@ export function AdminTrustRegistryPage() {
         </AlertDialogContent>
       </AlertDialog>
 
+      {/* Create Authorization Dialog */}
       <Dialog open={isCreateAuthorizationOpen} onOpenChange={setIsCreateAuthorizationOpen}>
         <DialogContent className="max-w-md bg-white border border-gray-200 rounded-[40px] shadow-3xl backdrop-blur-3xl overflow-hidden p-0 font-poppins">
           <div className="bg-indigo-600 p-8 text-gray-900">
@@ -474,12 +515,31 @@ export function AdminTrustRegistryPage() {
           </div>
           <div className="p-8 space-y-6">
             <div className="space-y-2">
-              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Credential Template ID</Label>
-              <Input value={newAuthorization.credential_type_id} onChange={e => setNewAuthorization({ ...newAuthorization, credential_type_id: e.target.value })} placeholder="UUID" className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900" />
+              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Issuer Accreditation ID</Label>
+              <Input
+                value={newAuthorization.issuer_accreditation_id}
+                onChange={e => setNewAuthorization({ ...newAuthorization, issuer_accreditation_id: e.target.value })}
+                placeholder="UUID of issuer accreditation"
+                className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900"
+              />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Authorized Issuer ID</Label>
-              <Input value={newAuthorization.issuer_id} onChange={e => setNewAuthorization({ ...newAuthorization, issuer_id: e.target.value })} placeholder="UUID" className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900" />
+              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Credential Type ID</Label>
+              <Input
+                value={newAuthorization.credential_type_id}
+                onChange={e => setNewAuthorization({ ...newAuthorization, credential_type_id: e.target.value })}
+                placeholder="UUID of credential type"
+                className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">Valid Until</Label>
+              <Input
+                type="date"
+                value={newAuthorization.valid_until}
+                onChange={e => setNewAuthorization({ ...newAuthorization, valid_until: e.target.value })}
+                className="h-14 rounded-2xl bg-gray-50 border-gray-100 text-gray-900"
+              />
             </div>
             <div className="flex gap-4 pt-4">
               <Button variant="outline" onClick={() => setIsCreateAuthorizationOpen(false)} className="flex-1 h-14 rounded-2xl border-gray-100 bg-gray-50 text-gray-900 font-bold">Cancel</Button>
@@ -510,7 +570,13 @@ function EmptyState({ icon: Icon, title }: { icon: any, title: string }) {
   );
 }
 
-function AccreditationCard({ accreditation, onApprove, onReject, onDelete, getStatusBadge }: any) {
+function AccreditationCard({ accreditation, onApprove, onReject, onDelete, getStatusBadge }: {
+  accreditation: IssuerAccreditation;
+  onApprove: (id: string) => void;
+  onReject: () => void;
+  onDelete: () => void;
+  getStatusBadge: (status: string) => JSX.Element;
+}) {
   return (
     <div className="group relative">
       <div className="absolute -inset-0.5 bg-gradient-to-r from-white/10 to-transparent rounded-[40px] opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -523,12 +589,18 @@ function AccreditationCard({ accreditation, onApprove, onReject, onDelete, getSt
                  </div>
                  <div className="space-y-2 flex-1 min-w-0 text-center md:text-left">
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
-                       <h3 className="text-xl font-bold text-gray-900 truncate">{accreditation.name}</h3>
+                       <h3 className="text-xl font-bold text-gray-900 truncate">{accreditation.organization_name}</h3>
                        {getStatusBadge(accreditation.status)}
                     </div>
                     <div className="flex items-center justify-center md:justify-start gap-4 text-xs font-medium text-gray-400">
-                       <span className="flex items-center gap-2"><Building2 size={14} className="text-slate-600" /> {accreditation.organization || 'Root Authority'}</span>
-                       <span className="flex items-center gap-2"><Clock size={14} className="text-slate-600" /> {accreditation.valid_from ? new Date(accreditation.valid_from).toLocaleDateString() : 'INF'} → {accreditation.valid_to ? new Date(accreditation.valid_to).toLocaleDateString() : '∞'}</span>
+                       <span className="flex items-center gap-2"><Hash size={14} className="text-slate-600" /> {accreditation.issuer_did || '—'}</span>
+                       <span className="flex items-center gap-2"><Award size={14} className="text-slate-600" /> Level {accreditation.accreditation_level}</span>
+                       <span className="flex items-center gap-2"><Clock size={14} className="text-slate-600" /> {accreditation.valid_from ? new Date(accreditation.valid_from).toLocaleDateString() : '—'} → {accreditation.valid_until ? new Date(accreditation.valid_until).toLocaleDateString() : '∞'}</span>
+                    </div>
+                    <div className="flex items-center justify-center md:justify-start gap-2 text-[10px] font-bold text-gray-400">
+                      <span>Trust Score: {(accreditation.trust_score * 100).toFixed(0)}%</span>
+                      <span className="mx-1">•</span>
+                      <span>Type: {accreditation.accreditation_type}</span>
                     </div>
                  </div>
               </div>
@@ -539,7 +611,7 @@ function AccreditationCard({ accreditation, onApprove, onReject, onDelete, getSt
                         <CheckCircle className="h-4 w-4 mr-2" />Approve
                      </Button>
                      <Button size="sm" variant="outline" className="h-11 px-6 rounded-xl border-gray-100 bg-gray-50 text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/30 font-bold" onClick={() => onReject()}>
-                        <ShieldX className="h-4 w-4 mr-2" />Reject
+                        <Gavel className="h-4 w-4 mr-2" />Reject
                      </Button>
                    </>
                  )}
@@ -554,7 +626,12 @@ function AccreditationCard({ accreditation, onApprove, onReject, onDelete, getSt
   );
 }
 
-function AuthorizationCard({ authorization, onToggle, onDelete, getStatusBadge }: any) {
+function AuthorizationCard({ authorization, onToggle, onDelete, getStatusBadge }: {
+  authorization: CredentialTypeAuthorization;
+  onToggle: () => void;
+  onDelete: () => void;
+  getStatusBadge: (status: string) => JSX.Element;
+}) {
   return (
     <div className="group relative">
       <div className="absolute -inset-0.5 bg-gradient-to-r from-white/10 to-transparent rounded-[40px] opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -567,12 +644,12 @@ function AuthorizationCard({ authorization, onToggle, onDelete, getStatusBadge }
                  </div>
                  <div className="space-y-2 flex-1 min-w-0 text-center md:text-left">
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
-                       <h3 className="text-xl font-bold text-gray-900 truncate">{authorization.credential_type}</h3>
+                       <h3 className="text-xl font-bold text-gray-900 truncate">{authorization.credential_type_name || authorization.credential_type}</h3>
                        {getStatusBadge(authorization.status)}
                     </div>
                     <div className="flex items-center justify-center md:justify-start gap-4 text-xs font-medium text-gray-400">
-                       <span className="flex items-center gap-2"><Users size={14} className="text-slate-600" /> {authorization.issuer || 'System'}</span>
-                       <span className="flex items-center gap-2"><Cpu size={14} className="text-slate-600" /> Key: {authorization.id.substring(0, 12)}...</span>
+                       <span className="flex items-center gap-2"><Building2 size={14} className="text-slate-600" /> Issuer: {authorization.issuer_name || '—'}</span>
+                       <span className="flex items-center gap-2"><Cpu size={14} className="text-slate-600" /> Issued: {authorization.total_issuances} / month: {authorization.issuances_this_month}</span>
                     </div>
                  </div>
               </div>
@@ -582,14 +659,14 @@ function AuthorizationCard({ authorization, onToggle, onDelete, getStatusBadge }
                     variant="outline"
                     className={cn(
                       "flex-1 md:flex-none h-11 px-6 rounded-xl font-bold transition-all",
-                      authorization.status === 'active' 
-                        ? 'border-amber-500/20 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20' 
+                      authorization.status === 'approved'
+                        ? 'border-amber-500/20 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20'
                         : 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
                     )}
                     onClick={() => onToggle()}
                  >
-                    {authorization.status === 'active' ? <Lock className="h-4 w-4 mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2" />}
-                    {authorization.status === 'active' ? 'Deactivate' : 'Activate'}
+                    {authorization.status === 'approved' ? <Lock className="h-4 w-4 mr-2" /> : <ShieldCheck className="h-4 w-4 mr-2" />}
+                    {authorization.status === 'approved' ? 'Suspend' : 'Activate'}
                  </Button>
                  <Button size="sm" variant="ghost" className="h-11 w-11 p-0 rounded-xl text-slate-600 hover:text-rose-400 hover:bg-rose-500/10" onClick={() => onDelete()}>
                     <Trash2 className="h-4 w-4" />

@@ -1,9 +1,15 @@
 /**
  * DIDs Management React Query Hooks
+ * 
+ * Backend endpoints:
+ * - POST /dids/generate_issuer/  → createIssuerDID
+ * - POST /dids/generate_holder/  → createHolderDID
+ * - DELETE /dids/{did_string}/   → deleteDID
+ * - GET /dids/{did_string}/resolve/ → exportDID
  */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { didsApi } from './dids.api';
-import { DIDCreatePayload } from './dids.types';
+import { DID, DIDCreatePayload } from './dids.types';
 import { toast } from 'sonner';
 
 const QUERY_KEYS = {
@@ -19,24 +25,53 @@ export function useDIDs(page = 1, search?: string) {
   });
 }
 
-export function useDIDDetail(id: string | undefined) {
+export function useDIDDetail(didString: string | undefined) {
   return useQuery({
-    queryKey: QUERY_KEYS.didDetail(id!),
-    queryFn: () => didsApi.getDID(id!),
-    enabled: !!id,
+    queryKey: QUERY_KEYS.didDetail(didString!),
+    queryFn: () => didsApi.getDID(didString!),
+    enabled: !!didString,
   });
 }
 
-export function useCreateDID() {
+export function useCreateIssuerDID() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: DIDCreatePayload) => didsApi.createDID(payload),
+    mutationFn: (payload: { organization_id: string; method: 'web' | 'ion'; domain?: string }) =>
+      didsApi.createIssuerDID(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dids });
-      toast.success('DID created successfully');
+      toast.success('Issuer DID generated successfully');
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.detail || 'Failed to create DID');
+      toast.error(error.response?.data?.error || error.response?.data?.detail || 'Failed to generate issuer DID');
+    },
+  });
+}
+
+export function useCreateHolderDID() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (method: 'key' | 'web' = 'key') => didsApi.createHolderDID(method),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dids });
+      toast.success('Holder DID generated successfully');
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.error || error.response?.data?.detail || 'Failed to generate holder DID');
+    },
+  });
+}
+
+export function usePublishDID() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (didString: string) => didsApi.publishDID(didString),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dids });
+      toast.success('DID published successfully');
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.error || 'Failed to publish DID');
     },
   });
 }
@@ -44,20 +79,20 @@ export function useCreateDID() {
 export function useDeleteDID() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => didsApi.deleteDID(id),
+    mutationFn: (didString: string) => didsApi.deleteDID(didString),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dids });
-      toast.success('DID deleted');
+      toast.success('DID deleted from registry');
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.detail || 'Failed to delete DID');
+      toast.error(error.response?.data?.error || error.response?.data?.detail || 'Failed to delete DID');
     },
   });
 }
 
 export function useExportDID() {
   return useMutation({
-    mutationFn: (id: string) => didsApi.exportDID(id),
+    mutationFn: (didString: string) => didsApi.exportDID(didString),
     onSuccess: (blob) => {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -67,10 +102,10 @@ export function useExportDID() {
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
-      toast.success('DID exported');
+      toast.success('DID document exported');
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.detail || 'Failed to export DID');
+      toast.error(error.response?.data?.error || error.response?.data?.detail || 'Failed to export DID');
     },
   });
 }
