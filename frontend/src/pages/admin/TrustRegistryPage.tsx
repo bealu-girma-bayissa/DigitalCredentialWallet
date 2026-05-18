@@ -218,9 +218,9 @@ export function AdminTrustRegistryPage() {
   };
 
   const handleToggleAuthorization = async (id: string, currentStatus: string) => {
-    const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+    const newStatus = currentStatus === 'approved' ? 'suspended' : 'approved';
     try {
-      await toggleAuthorizationStatusMutation.mutateAsync({ id, status: newStatus as 'active' | 'inactive' });
+      await toggleAuthorizationStatusMutation.mutateAsync({ id, status: newStatus as 'approved' | 'suspended' });
       toast.success(`Authorization state: ${newStatus.toUpperCase()}`);
     } catch {}
   };
@@ -228,17 +228,15 @@ export function AdminTrustRegistryPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'approved':
-      case 'active':
-        return <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><CheckCircle className="h-3 w-3 mr-1" />{status}</Badge>;
+        return <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><CheckCircle className="h-3 w-3 mr-1" />Approved</Badge>;
       case 'pending':
         return <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><Clock className="h-3 w-3 mr-1" />Pending</Badge>;
-      case 'rejected':
+      case 'suspended':
+        return <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><AlertTriangle className="h-3 w-3 mr-1" />Suspended</Badge>;
       case 'revoked':
-        return <Badge className="bg-rose-500/10 text-rose-400 border-rose-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><XCircle className="h-3 w-3 mr-1" />{status}</Badge>;
-      case 'inactive':
-        return <Badge className="bg-slate-500/10 text-gray-500 border-slate-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><AlertTriangle className="h-3 w-3 mr-1" />Inactive</Badge>;
+        return <Badge className="bg-rose-500/10 text-rose-400 border-rose-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><XCircle className="h-3 w-3 mr-1" />Revoked</Badge>;
       case 'expired':
-        return <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><Clock className="h-3 w-3 mr-1" />Expired</Badge>;
+        return <Badge className="bg-slate-500/10 text-gray-500 border-slate-500/20 px-3 py-1 font-black text-[9px] uppercase tracking-widest"><Clock className="h-3 w-3 mr-1" />Expired</Badge>;
       default:
         return <Badge variant="outline" className="text-[9px] font-black">{status}</Badge>;
     }
