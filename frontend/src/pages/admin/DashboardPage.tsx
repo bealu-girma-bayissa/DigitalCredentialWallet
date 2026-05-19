@@ -10,7 +10,6 @@ import {
   ShieldCheck, 
   ArrowRight,
   Activity,
-  Cpu,
   Search,
   RefreshCw,
   Clock,
@@ -32,42 +31,35 @@ export function AdminDashboardPage() {
   if (statsLoading) return (
     <div className="flex items-center justify-center py-20 min-h-[60vh] bg-gray-50">
       <div className="text-center space-y-4">
-        <div className="relative">
-          <div className="w-14 h-14 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <Cpu className="w-5 h-5 text-indigo-400 animate-pulse" />
-          </div>
-        </div>
-        <p className="text-gray-500 font-semibold tracking-wider text-[11px] uppercase animate-pulse">
-          Loading dashboard...
-        </p>
+        <div className="w-14 h-14 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
+        <p className="text-gray-500 font-semibold text-sm">Loading dashboard...</p>
       </div>
     </div>
   );
 
   const summaryCards = [
-    { label: 'Organizations', value: stats?.issuers || 0, icon: Building2, color: 'emerald', path: '/admin/organizations', sub: 'registered entities' },
-    { label: 'Credentials', value: stats?.credentials?.total || 0, active: stats?.credentials?.active || 0, icon: FileCheck, color: 'violet', path: '/admin/organizations', sub: 'secured assets' },
-    { label: 'Verifications', value: stats?.verifications?.total || 0, week: stats?.verifications?.last_week || 0, icon: Activity, color: 'indigo', path: '/admin/organizations', sub: 'trust handshakes' },
-    { label: 'Users', value: stats?.users?.total || 0, active: stats?.users?.active || 0, icon: Users, color: 'amber', path: '/admin/users', sub: 'platform participants' },
+    { label: 'Organizations', value: stats?.issuers || 0, icon: Building2, path: '/admin/organizations', sub: 'registered entities' },
+    { label: 'Credentials', value: stats?.credentials?.total || 0, active: stats?.credentials?.active || 0, icon: FileCheck, path: '/admin/organizations', sub: 'issued documents' },
+    { label: 'Verifications', value: stats?.verifications?.total || 0, week: stats?.verifications?.last_week || 0, icon: Activity, path: '/admin/organizations', sub: 'verified' },
+    { label: 'Users', value: stats?.users?.total || 0, active: stats?.users?.active || 0, icon: Users, path: '/admin/users', sub: 'registered users' },
   ];
 
   const quickActions = [
-    { label: 'Organizations', desc: 'Review & manage organizations', icon: Building2, path: '/admin/organizations', color: 'indigo' },
-    { label: 'Organizations', desc: 'Accreditations, DIDs & Members', icon: ShieldCheck, path: '/admin/organizations', color: 'emerald' },
-    { label: 'Audit Logs', desc: 'Track system activities', icon: History, path: '/admin/audit', color: 'violet' },
-    { label: 'Reports', desc: 'Ecosystem analytics', icon: BarChart3, path: '/admin/reports', color: 'amber' },
+    { label: 'Organizations', desc: 'Review and manage organizations', icon: Building2, path: '/admin/organizations' },
+    { label: 'Accreditations', desc: 'Manage DIDs and trust registry', icon: ShieldCheck, path: '/admin/organizations' },
+    { label: 'Audit Logs', desc: 'Track system activities', icon: History, path: '/admin/audit' },
+    { label: 'Reports', desc: 'View platform analytics', icon: BarChart3, path: '/admin/reports' },
   ];
 
   const activityItems = [
-    { label: 'Active Credentials', count: stats?.credentials?.active || 0, status: 'active', icon: CheckCircle, color: 'emerald' },
-    { label: 'Expired Credentials', count: stats?.credentials?.expired || 0, status: 'expired', icon: Clock, color: 'amber' },
-    { label: 'Revoked Credentials', count: stats?.credentials?.revoked || 0, status: 'revoked', icon: XCircle, color: 'rose' },
-    { label: 'Active Users', count: stats?.users?.active || 0, status: 'active', icon: Users, color: 'indigo' },
+    { label: 'Active Credentials', count: stats?.credentials?.active || 0, status: 'active', icon: CheckCircle },
+    { label: 'Expired Credentials', count: stats?.credentials?.expired || 0, status: 'expired', icon: Clock },
+    { label: 'Revoked Credentials', count: stats?.credentials?.revoked || 0, status: 'revoked', icon: XCircle },
+    { label: 'Active Users', count: stats?.users?.active || 0, status: 'active', icon: Users },
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-12 space-y-6 font-poppins">
+    <div className="min-h-screen bg-gray-50 pb-12 space-y-6">
       
       {/* Header */}
       <div className="bg-white border-b border-gray-200 pt-6 pb-8 px-6 lg:px-10">
@@ -75,7 +67,7 @@ export function AdminDashboardPage() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
-              <p className="text-sm text-gray-500 mt-1">Overview of the digital identity ecosystem</p>
+              <p className="text-sm text-gray-500 mt-1">Overview of the digital identity platform</p>
             </div>
             <span className="px-2 py-1 bg-emerald-50 text-emerald-600 text-xs font-semibold rounded-lg border border-emerald-100">
               <Activity className="w-3.5 h-3.5 mr-1 inline" /> System Online
@@ -95,13 +87,7 @@ export function AdminDashboardPage() {
               className="bg-white border border-gray-100 rounded-xl p-5 text-left hover:border-gray-200 hover:shadow-sm transition-all"
             >
               <div className="flex items-start justify-between mb-3">
-                <div className={cn(
-                  "w-10 h-10 rounded-lg flex items-center justify-center",
-                  item.color === 'indigo' && "bg-indigo-50 text-indigo-500",
-                  item.color === 'emerald' && "bg-emerald-50 text-emerald-500",
-                  item.color === 'violet' && "bg-violet-50 text-violet-500",
-                  item.color === 'amber' && "bg-amber-50 text-amber-500",
-                )}>
+                <div className="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center">
                   <item.icon size={20} />
                 </div>
                 <ArrowRight className="w-4 h-4 text-gray-300" />
@@ -132,13 +118,7 @@ export function AdminDashboardPage() {
                   onClick={() => navigate(action.path)}
                   className="bg-white border border-gray-100 rounded-xl p-5 text-left hover:border-gray-200 hover:shadow-sm transition-all"
                 >
-                  <div className={cn(
-                    "w-10 h-10 rounded-lg flex items-center justify-center mb-3",
-                    action.color === 'indigo' && "bg-indigo-50 text-indigo-500",
-                    action.color === 'emerald' && "bg-emerald-50 text-emerald-500",
-                    action.color === 'violet' && "bg-violet-50 text-violet-500",
-                    action.color === 'amber' && "bg-amber-50 text-amber-500",
-                  )}>
+                  <div className="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center mb-3">
                     <action.icon size={20} />
                   </div>
                   <p className="text-sm font-semibold text-gray-900">{action.label}</p>
@@ -155,23 +135,12 @@ export function AdminDashboardPage() {
               {activityItems.map((item, i) => (
                 <div key={i} className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className={cn(
-                      "w-8 h-8 rounded-lg flex items-center justify-center",
-                      item.color === 'emerald' && "bg-emerald-50 text-emerald-500",
-                      item.color === 'amber' && "bg-amber-50 text-amber-500",
-                      item.color === 'rose' && "bg-rose-50 text-rose-500",
-                      item.color === 'indigo' && "bg-indigo-50 text-indigo-500",
-                    )}>
+                    <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center">
                       <item.icon size={16} />
                     </div>
                     <span className="text-sm font-medium text-gray-700">{item.label}</span>
                   </div>
-                  <Badge variant="outline" className={cn(
-                    "text-[10px] font-semibold px-2 py-0.5",
-                    item.status === 'active' && "border-emerald-200 text-emerald-600 bg-emerald-50",
-                    item.status === 'expired' && "border-amber-200 text-amber-600 bg-amber-50",
-                    item.status === 'revoked' && "border-rose-200 text-rose-600 bg-rose-50",
-                  )}>
+                  <Badge variant="outline" className="text-[10px] font-semibold px-2 py-0.5 border-gray-200 text-gray-600">
                     {item.count}
                   </Badge>
                 </div>
