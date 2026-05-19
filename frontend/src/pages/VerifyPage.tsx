@@ -306,7 +306,7 @@ export const VerifyPage: React.FC = () => {
                                 value={presentationId}
                                 onChange={(e) => setPresentationId(e.target.value)}
                                 onKeyPress={(e) => e.key === 'Enter' && handleVerify()}
-                                placeholder="Verification ID (UUID)"
+                                placeholder="Paste verification link or ID"
                                 className="w-full h-16 bg-[#F8F9FA] border border-gray-200 rounded-2xl px-6 font-mono text-sm text-[#333333] focus:outline-none focus:border-[#0056D2] transition-all"
                               />
                               <Button 

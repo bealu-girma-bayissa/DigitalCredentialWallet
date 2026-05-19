@@ -97,9 +97,15 @@ export default function SettingsScreen() {
                 <FadeInSection delay={150}>
                     <View style={styles.section}>
                         <Text style={[styles.sectionTitle, { color: theme.colors.textSubtle }]}>Security & Access</Text>
+                        <SettingItem
+                            icon="shield-checkmark"
+                            label="Security Center"
+                            subtitle="Hardware binding, encryption, device info"
+                            onPress={() => router.push('/settings/security')} showChevron
+                        />
                         {Platform.OS !== 'web' && biometricAvailable && (
                             <SettingItem
-                                icon="happy-outline"
+                                icon="finger-print"
                                 label="Biometric Login"
                                 showSwitch switchValue={biometricEnabled} onSwitchChange={handleBiometricToggle}
                             />
