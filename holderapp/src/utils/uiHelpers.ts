@@ -110,22 +110,31 @@ export function getCredentialClaims(
   return rawClaims;
 }
 
+/**
+ * Returns claims that should be visible to the verifier during sharing.
+ * Includes ALL claims except internal/technical fields.
+ */
 export function getCredentialDisclosureClaims(
   credential: Pick<Credential, 'claims' | 'claim_attributes' | 'credential_data'> | DecentralizedCredential
 ): ClaimRecord {
   const structured = getStructuredCredentialClaims(credential);
-  const baseClaims = (structured.credential_data && Object.keys(structured.credential_data).length > 0)
-    ? structured.credential_data
-    : getCredentialClaims(credential);
+  
+  // If structured, combine all three sections for disclosure
+  if (structured.holder_info || structured.issuer_info || structured.credential_data) {
+    const all = {
+      ...(structured.holder_info || {}),
+      ...(structured.issuer_info || {}),
+      ...(structured.credential_data || {}),
+    };
+    return all;
+  }
 
+  const baseClaims = getCredentialClaims(credential);
+  
+  // Only exclude truly internal fields
   const excludeKeys = [
-    'full_name', 'fullname', 'full name',
-    'national_id', 'nationalid', 'nid', 'fin', 'verified id', 'national id',
-    'date_of_birth', 'dob', 'date of birth',
-    'gender',
-    'issuer_name', 'issuer_id', 'organization_name',
-    'template_name', 'template_type', 'title', 'body_text',
-    'credential_title'
+    'template_name', 'template_type', 'body_text',
+    'credential_title', 'render_metadata', 'display_order'
   ];
 
   return Object.entries(baseClaims).reduce<ClaimRecord>((acc, [key, value]) => {
