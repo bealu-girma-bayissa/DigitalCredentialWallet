@@ -28,7 +28,6 @@ export default function CredentialsScreen() {
     } = useCredentials();
     const { authState } = useAuth();
     const { authenticateBeforeShare } = useShareAuthentication();
-    const fullName = authState.user?.full_name || authState.user?.name || 'Holder';
 
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [selectedCredential, setSelectedCredential] = useState<any>(null);
@@ -40,11 +39,11 @@ export default function CredentialsScreen() {
 
     const activeCount = credentials.filter((item) => item.status?.toLowerCase() === 'active').length;
     const revokedCount = credentials.filter((item) => item.status?.toLowerCase() === 'revoked').length;
-    const getFilterCount = (filter: 'all' | 'ACTIVE' | 'REVOKED') => {
-        if (filter === 'all') return credentials.length;
-        if (filter === 'ACTIVE') return activeCount;
-        return revokedCount;
-    };
+
+    const filteredCredentials = useMemo(() => {
+        if (activeFilter === 'all') return credentials;
+        return credentials.filter(c => c.status?.toLowerCase() === activeFilter.toLowerCase());
+    }, [credentials, activeFilter]);
 
     const onRefresh = useCallback(async () => {
         setIsRefreshing(true);
@@ -69,18 +68,6 @@ export default function CredentialsScreen() {
          setShowShareModal(true);
      };
 
-     const handleDownload = async (credential: any) => {
-         const authenticated = await authenticateBeforeShare();
-         if (!authenticated) return;
-         setSelectedCredential(credential);
-         setShowDownloadModal(true);
-     };
-
-     const filteredCredentials = useMemo(() => {
-        if (activeFilter === 'all') return credentials;
-        return credentials.filter(c => c.status?.toLowerCase() === activeFilter.toLowerCase());
-    }, [credentials, activeFilter]);
-
     useFocusEffect(
         useCallback(() => {
             void loadCredentials();
@@ -90,86 +77,93 @@ export default function CredentialsScreen() {
 
     return (
         <ScreenBackground>
-            {/* Header */}
-            <View style={[styles.header, { backgroundColor: theme.colors.background, borderBottomColor: theme.colors.border }]}>
+            {/* ── Compact Header ── */}
+            <View style={[styles.header, { 
+                backgroundColor: theme.colors.background, 
+                borderBottomColor: theme.colors.border,
+                paddingBottom: 8,
+                paddingTop: 8,
+            }]}>
                 <AppTopHeader
                     avatarUri={authState.user?.photo}
                     onPressAvatar={() => router.push('/settings')}
                     showNotificationDot
                 />
 
-                {/* Page Title & Add Button */}
-                <View style={styles.headerTop}>
-                    <View>
-                        <Text style={[styles.userName, { color: theme.colors.textSubtle }]}>{fullName}</Text>
-                        <Text style={[styles.title, { color: theme.colors.text }]}>My Vault</Text>
-                        <View style={[styles.statusIndicator]}>
-                            <View style={[styles.statusDot]} />
-                            <Text style={styles.statusText}>Secure Enclave Active</Text>
-                            <Ionicons name="checkmark-circle" size={12} color={appTheme.colors.success} style={{ marginLeft: 6 }} />
+                <View style={[styles.headerTop, { marginBottom: 6 }]}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+                        <Text style={[styles.title, { color: theme.colors.text, fontSize: 28 }]}>Vault</Text>
+                        <View style={[styles.statusIndicator, { paddingVertical: 4, paddingHorizontal: 8 }]}>
+                            <View style={[styles.statusDot, { width: 6, height: 6, marginRight: 4 }]} />
+                            <Text style={[styles.statusText, { fontSize: 10, letterSpacing: 0.3 }]}>SECURE</Text>
                         </View>
                     </View>
                     <TouchableOpacity
-                        style={[styles.addBtn, theme.shadows.premium, { backgroundColor: theme.colors.primary }]}
+                        style={[styles.addBtn, { width: 44, height: 44, borderRadius: 14 }]}
                         onPress={() => setShowRequestModal(true)}
                         activeOpacity={0.7}
                     >
-                        <Ionicons name="add" size={24} color="#FFF" />
+                        <Ionicons name="add" size={22} color="#FFF" />
                     </TouchableOpacity>
                 </View>
 
-                {/* Filter Chips */}
-                <ScrollView 
-                    horizontal 
-                    showsHorizontalScrollIndicator={false} 
-                    contentContainerStyle={styles.filterBar}
-                >
-                    {(['all', 'ACTIVE', 'REVOKED'] as const).map((filter) => {
-                        const isActive = activeFilter === filter;
-                        return (
-                            <TouchableOpacity
-                                key={filter}
-                                style={[
-                                    styles.filterChip, 
-                                    { backgroundColor: isActive ? theme.colors.text : theme.colors.surfaceSubtle },
-                                    isActive && theme.shadows.soft
-                                ]}
-                                onPress={() => setActiveFilter(filter)}
-                            >
-                                <Text style={[
-                                    styles.filterText, 
-                                    { color: isActive ? theme.colors.background : theme.colors.textSubtle },
-                                    isActive && styles.filterTextActive
-                                ]}>
-                                    {`${filter.charAt(0).toUpperCase() + filter.slice(1).toLowerCase()} (${getFilterCount(filter)})`}
-                                </Text>
-                            </TouchableOpacity>
-                        );
-                    })}
-                </ScrollView>
+                {/* ── Compact Stats Bar + Filters ── */}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 }}>
+                    {/* Filter Chips */}
+                    <ScrollView 
+                        horizontal 
+                        showsHorizontalScrollIndicator={false} 
+                        contentContainerStyle={[styles.filterBar, { gap: 8, paddingVertical: 0 }]}
+                    >
+                        {(['all', 'ACTIVE', 'REVOKED'] as const).map((filter) => {
+                            const isActive = activeFilter === filter;
+                            const count = filter === 'all' ? credentials.length : filter === 'ACTIVE' ? activeCount : revokedCount;
+                            return (
+                                <TouchableOpacity
+                                    key={filter}
+                                    style={[
+                                        styles.filterChip, 
+                                        { 
+                                            paddingHorizontal: 14, paddingVertical: 8,
+                                            backgroundColor: isActive ? theme.colors.primary : theme.colors.surfaceSubtle,
+                                        },
+                                        isActive && theme.shadows.soft
+                                    ]}
+                                    onPress={() => setActiveFilter(filter)}
+                                >
+                                    <Text style={[
+                                        styles.filterText, 
+                                        { 
+                                            fontSize: 12, fontWeight: '700',
+                                            color: isActive ? '#FFF' : theme.colors.textSubtle,
+                                        },
+                                    ]}>
+                                        {filter === 'all' ? 'All' : filter.charAt(0).toUpperCase() + filter.slice(1).toLowerCase()} {count}
+                                    </Text>
+                                </TouchableOpacity>
+                            );
+                        })}
+                    </ScrollView>
 
-                {/* Health Summary */}
-                <View style={[styles.healthSummary, theme.shadows.soft]}>
-                    <View style={styles.healthItem}>
-                        <Text style={[styles.healthValue, { color: appTheme.colors.text }]}>{activeCount}</Text>
-                        <Text style={[styles.healthLabel, { color: appTheme.colors.textSubtle }]}>ACTIVE</Text>
-                    </View>
-                    <View style={styles.healthDivider} />
-                    <View style={styles.healthItem}>
-                        <Text style={[styles.healthValue, { color: appTheme.colors.text }]}>{revokedCount}</Text>
-                        <Text style={[styles.healthLabel, { color: appTheme.colors.textSubtle }]}>REVOKED</Text>
-                    </View>
-                    <View style={styles.healthDivider} />
-                    <View style={styles.healthItem}>
-                        <Text style={[styles.healthValue, { color: appTheme.colors.primary }]}>{requestHistory.length}</Text>
-                        <Text style={[styles.healthLabel, { color: appTheme.colors.textSubtle }]}>REQUESTS</Text>
-                    </View>
+                    {/* Pending Requests Badge */}
+                    {requestHistory.length > 0 && (
+                        <TouchableOpacity style={{
+                            flexDirection: 'row', alignItems: 'center', gap: 4,
+                            backgroundColor: appTheme.colors.primarySoft,
+                            paddingHorizontal: 10, paddingVertical: 8, borderRadius: 12,
+                        }}>
+                            <Ionicons name="time-outline" size={14} color={appTheme.colors.primary} />
+                            <Text style={{ fontSize: 12, fontWeight: '700', color: appTheme.colors.primary }}>
+                                {requestHistory.length}
+                            </Text>
+                        </TouchableOpacity>
+                    )}
                 </View>
             </View>
 
-            {/* Credentials List */}
+            {/* ── Full-Width Credential List ── */}
             <ScrollView 
-                contentContainerStyle={styles.content} 
+                contentContainerStyle={{ padding: 0 }} 
                 showsVerticalScrollIndicator={false}
                 refreshControl={
                     <RefreshControl 
@@ -181,21 +175,23 @@ export default function CredentialsScreen() {
                 }
             >
                 {isLoading && !isRefreshing ? (
-                    <View style={styles.loadingContainer}>
-                        {[0, 1, 2].map((i) => (
-                            <SkeletonLoader key={i} width="100%" height={180} borderRadius={24} />
+                    <View style={{ padding: 20, gap: 20 }}>
+                        {[0, 1, 2, 3].map((i) => (
+                            <SkeletonLoader key={i} width="100%" height={140} borderRadius={16} />
                         ))}
                     </View>
                 ) : filteredCredentials.length === 0 ? (
-                    <EmptyState
-                        icon="shield-checkmark-outline"
-                        title="Empty Secure Vault"
-                        subtitle="Your verified documents will appear here."
-                        actionLabel="Request Credential"
-                        onAction={() => setShowRequestModal(true)}
-                    />
+                    <View style={{ padding: 40, paddingTop: 80 }}>
+                        <EmptyState
+                            icon="shield-checkmark-outline"
+                            title="Empty Vault"
+                            subtitle="Tap + to request credentials."
+                            actionLabel="Request"
+                            onAction={() => setShowRequestModal(true)}
+                        />
+                    </View>
                  ) : (
-                  <View style={styles.credList}>
+                  <View style={{ padding: 16, gap: 8 }}>
                       {filteredCredentials.map(c => (
                           <CredentialCard
                               key={c.id}
@@ -215,19 +211,16 @@ export default function CredentialsScreen() {
                 onClose={() => setShowDetailModal(false)}
                 onShare={handleShare}
             />
-
             <ShareModal
                 visible={showShareModal}
                 credential={selectedCredential}
                 onClose={() => setShowShareModal(false)}
             />
-
             <DownloadModal
                 visible={showDownloadModal}
                 credential={selectedCredential}
                 onClose={() => setShowDownloadModal(false)}
             />
-
             <RequestModal
                 visible={showRequestModal}
                 onClose={() => setShowRequestModal(false)}
