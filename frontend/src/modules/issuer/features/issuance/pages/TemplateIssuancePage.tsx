@@ -25,26 +25,26 @@ export const TemplateIssuancePage: React.FC<TemplateIssuancePageProps> = ({
   const [mode, setMode] = useState<IssuanceMode>('single');
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // Load initial data
+  // Load initial data (actions is stable via useMemo)
   useEffect(() => {
     actions.listIssuedCredentials(template.id);
     actions.fetchTemplateStats(template.id);
     actions.fetchOrganizationStats();
-  }, [template.id, actions]);
+  }, [template.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSingleIssue = useCallback(
     async (data: IssuanceFormData) => {
-      try {
-        await actions.issueSingleCredential(template.id, {
-          holder_email: data.holderEmail,
-          field_values: data.fieldValues,
-          expiry_days: data.expiryDays,
-        });
-        setSuccessMessage(`Credential issued successfully to ${data.holderEmail}`);
-        setTimeout(() => setSuccessMessage(null), 5000);
-      } catch (error) {
-        // Error is handled by the hook
-      }
+      const credential = await actions.issueSingleCredential(template.id, {
+        holder_email: data.holderEmail,
+        field_values: data.fieldValues,
+        expiry_days: data.expiryDays,
+      });
+      setSuccessMessage(`Credential issued successfully to ${data.holderEmail}`);
+      setTimeout(() => setSuccessMessage(null), 5000);
+      return {
+        credential_id: credential.id,
+        verification_url: credential.verification_url,
+      };
     },
     [template.id, actions]
   );

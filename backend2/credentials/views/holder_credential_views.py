@@ -14,6 +14,7 @@ from django.http import FileResponse
 from django.utils import timezone
 
 from credentials.models import Credential, CredentialVerification, CredentialVerificationLog
+from credentials.utils.holder_wallet import get_holder_wallet
 from credentials.serializers.holder_credential_serializers import (
     HolderCredentialListSerializer,
     HolderCredentialDetailSerializer,
@@ -48,23 +49,18 @@ class HolderCredentialViewSet(viewsets.ViewSet):
         - end_date: Filter by issue date (to)
         """
         user = request.user
-        
-        # Get holder's wallet
-        try:
-            wallet = user.wallets.first()
-            if not wallet:
-                return Response(
-                    {'error': 'No wallet found for user'},
-                    status=status.HTTP_404_NOT_FOUND
-                )
-        except Exception as e:
+        wallet_id = request.query_params.get('wallet_id')
+
+        wallet = get_holder_wallet(user, wallet_id)
+        if not wallet:
             return Response(
-                {'error': str(e)},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                {'error': 'No active wallet found for user'},
+                status=status.HTTP_404_NOT_FOUND,
             )
-        
-        # Get credentials for wallet
-        queryset = Credential.objects.filter(wallet=wallet)
+
+        queryset = Credential.objects.filter(wallet=wallet).select_related(
+            'organization', 'credential_type',
+        )
         
         # Apply filters
         status_filter = request.query_params.get('status')
@@ -103,16 +99,20 @@ class HolderCredentialViewSet(viewsets.ViewSet):
         Get credential detail for the authenticated holder.
         """
         user = request.user
-        
+        wallet = get_holder_wallet(user, request.query_params.get('wallet_id'))
+        if not wallet:
+            return Response({'error': 'No active wallet found'}, status=status.HTTP_404_NOT_FOUND)
+
         try:
-            wallet = user.wallets.first()
-            credential = Credential.objects.get(id=pk, wallet=wallet)
+            credential = Credential.objects.select_related(
+                'organization', 'credential_type', 'wallet',
+            ).get(id=pk, wallet=wallet)
         except Credential.DoesNotExist:
             return Response(
                 {'error': 'Credential not found'},
-                status=status.HTTP_404_NOT_FOUND
+                status=status.HTTP_404_NOT_FOUND,
             )
-        
+
         serializer = HolderCredentialDetailSerializer(
             credential,
             context={'request': request}
@@ -126,16 +126,18 @@ class HolderCredentialViewSet(viewsets.ViewSet):
         Download credential as PDF.
         """
         user = request.user
-        
+        wallet = get_holder_wallet(user, request.query_params.get('wallet_id'))
+        if not wallet:
+            return Response({'error': 'No active wallet found'}, status=status.HTTP_404_NOT_FOUND)
+
         try:
-            wallet = user.wallets.first()
             credential = Credential.objects.get(id=pk, wallet=wallet)
         except Credential.DoesNotExist:
             return Response(
                 {'error': 'Credential not found'},
-                status=status.HTTP_404_NOT_FOUND
+                status=status.HTTP_404_NOT_FOUND,
             )
-        
+
         # Check if PDF exists
         if not credential.render_metadata.get('pdf_url'):
             return Response(
@@ -154,16 +156,18 @@ class HolderCredentialViewSet(viewsets.ViewSet):
         Returns verification count and history (count only, no verifier identity).
         """
         user = request.user
-        
+        wallet = get_holder_wallet(user, request.query_params.get('wallet_id'))
+        if not wallet:
+            return Response({'error': 'No active wallet found'}, status=status.HTTP_404_NOT_FOUND)
+
         try:
-            wallet = user.wallets.first()
             credential = Credential.objects.get(id=pk, wallet=wallet)
         except Credential.DoesNotExist:
             return Response(
                 {'error': 'Credential not found'},
-                status=status.HTTP_404_NOT_FOUND
+                status=status.HTTP_404_NOT_FOUND,
             )
-        
+
         # Get verification tracking
         try:
             verification = credential.verification_tracking
@@ -212,22 +216,15 @@ class HolderCredentialViewSet(viewsets.ViewSet):
         Get credential statistics for the authenticated holder.
         """
         user = request.user
-        
-        try:
-            wallet = user.wallets.first()
-            if not wallet:
-                return Response(
-                    {'error': 'No wallet found for user'},
-                    status=status.HTTP_404_NOT_FOUND
-                )
-        except Exception as e:
+        wallet = get_holder_wallet(user, request.query_params.get('wallet_id'))
+        if not wallet:
             return Response(
-                {'error': str(e)},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                {'error': 'No active wallet found for user'},
+                status=status.HTTP_404_NOT_FOUND,
             )
-        
+
         credentials = Credential.objects.filter(wallet=wallet)
-        
+
         stats = {
             'total_credentials': credentials.count(),
             'active': credentials.filter(status=Credential.Status.ACTIVE).count(),
@@ -259,20 +256,13 @@ class HolderCredentialViewSet(viewsets.ViewSet):
         Get verification summary for all holder's credentials.
         """
         user = request.user
-        
-        try:
-            wallet = user.wallets.first()
-            if not wallet:
-                return Response(
-                    {'error': 'No wallet found for user'},
-                    status=status.HTTP_404_NOT_FOUND
-                )
-        except Exception as e:
+        wallet = get_holder_wallet(user, request.query_params.get('wallet_id'))
+        if not wallet:
             return Response(
-                {'error': str(e)},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                {'error': 'No active wallet found for user'},
+                status=status.HTTP_404_NOT_FOUND,
             )
-        
+
         credentials = Credential.objects.filter(wallet=wallet)
         
         total_verifications = 0

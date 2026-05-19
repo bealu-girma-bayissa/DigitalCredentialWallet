@@ -51,7 +51,14 @@ from .template_views import (
     TemplateFieldViewSet,
 )
 from .template_issuance_views import (
-    TemplateIssuanceViewSet,
+    IssueSingleCredentialView,
+    BulkValidateView,
+    BulkIssueView,
+    ListIssuedCredentialsView,
+    GetIssuedCredentialView,
+    RevokeIssuedCredentialView,
+    ExpireIssuedCredentialView,
+    SetCredentialExpiryView,
 )
 from .issuance_stats_views import (
     IssuanceStatsViewSet,

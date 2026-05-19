@@ -21,6 +21,7 @@ import { cn } from '@/shared/utils/cn';
 
 const navItems = [
   { path: '/issuer/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { path: '/issuer/issue', icon: FileText, label: 'Issue Credential' },
   { path: '/issuer/credentials', icon: FolderOpen, label: 'Credentials' },
   { path: '/issuer/credential-types', icon: FileType, label: 'Credential Types' },
   { path: '/issuer/templates', icon: Layout, label: 'Templates' },

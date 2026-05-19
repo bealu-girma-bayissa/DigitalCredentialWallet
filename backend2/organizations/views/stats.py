@@ -25,7 +25,17 @@ class OrganizationStatsView(generics.RetrieveAPIView):
         
         roles_stats = {"issuers": [], "verifiers": [], "managers": []}
         for mem in members:
-            data = {"id": str(mem.user.id), "email": mem.user.email, "full_name": mem.user.full_name, "joined_at": mem.joined_at}
+            user_full_name = getattr(mem.user, 'full_name', None)
+            if not user_full_name:
+                if hasattr(mem.user, 'get_full_name') and callable(mem.user.get_full_name):
+                    user_full_name = mem.user.get_full_name()
+                else:
+                    first_name = getattr(mem.user, 'first_name', '')
+                    last_name = getattr(mem.user, 'last_name', '')
+                    user_full_name = f"{first_name} {last_name}".strip()
+            if not user_full_name:
+                user_full_name = mem.user.email.split('@')[0]
+            data = {"id": str(mem.user.id), "email": mem.user.email, "full_name": user_full_name, "joined_at": mem.joined_at}
             if mem.role_in_org == OrganizationMember.RoleInOrg.ISSUER_STAFF: roles_stats["issuers"].append(data)
             elif mem.role_in_org == OrganizationMember.RoleInOrg.VERIFIER_STAFF: roles_stats["verifiers"].append(data)
             elif mem.role_in_org == OrganizationMember.RoleInOrg.MANAGER: roles_stats["managers"].append(data)
@@ -42,6 +52,6 @@ class OrganizationStatsView(generics.RetrieveAPIView):
                 "requests": VerificationRequest.objects.filter(verifier_org=organization).count(),
                 "fulfilled": VerificationRequest.objects.filter(verifier_org=organization, is_fulfilled=True).count(),
                 "presentations": Presentation.objects.filter(verifier_org=organization).count(),
-                "verified": Presentation.objects.filter(verifier_org=organization, verification_results__is_valid=True).distinct().count()
+                "verified": Presentation.objects.filter(verifier_org=organization, verification_result__status="success").distinct().count()
             }
         })

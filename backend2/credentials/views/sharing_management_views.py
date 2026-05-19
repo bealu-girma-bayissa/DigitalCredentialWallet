@@ -46,6 +46,7 @@ class CredentialSharingManagementViewSet(viewsets.ViewSet):
         """
         credential_id = request.data.get('credential_id')
         metadata = request.data.get('metadata', {})
+        disclosed_claims = request.data.get('disclosed_claims', None)
         
         if not credential_id:
             return Response(
@@ -65,6 +66,10 @@ class CredentialSharingManagementViewSet(viewsets.ViewSet):
                 )
         
         try:
+            # If selective disclosure claims are specified, store them in the sharing metadata
+            if disclosed_claims is not None:
+                metadata['disclosed_claims'] = disclosed_claims
+
             # Enable sharing
             share_token = CredentialSharingService.enable_sharing(
                 credential,

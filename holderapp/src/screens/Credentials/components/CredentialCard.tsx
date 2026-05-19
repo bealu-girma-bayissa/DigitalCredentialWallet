@@ -201,7 +201,7 @@ export const CredentialCard: React.FC<CredentialCardProps> = React.memo(({
                     styles.statusBadgeCorner, 
                     { backgroundColor: isActive ? '#10B981' : '#EF4444' }
                 ]}>
-                    <Text style={styles.statusTextCorner}>{credential.status.toUpperCase()}</Text>
+                    <Text style={styles.statusTextCorner}>{(credential.status || 'ACTIVE').toUpperCase()}</Text>
                 </View>
 
                 {/* Expiring Alert */}

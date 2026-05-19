@@ -7,19 +7,20 @@ export interface IssueCredentialPayload {
   holder_did?: string;
   credential_data: Record<string, any>;
   expires_at?: string;
+  template_id?: string;
 }
 
 export interface IssueCredentialResponse {
-  id: string;
-  holder: string;
-  credential_type: string;
-  issuer_did: string;
-  claims: Record<string, any>;
-  status: 'valid' | 'revoked' | 'expired';
-  issued_at: string;
-  expires_at: string;
-  format: string;
-  credential_payload: string;
+  credential_id?: string;
+  id?: string;
+  status?: string;
+  holder?: {
+    id: string;
+    email?: string;
+    national_id?: string;
+    full_name?: string;
+  };
+  rendered_svg?: string;
 }
 
 export interface IssuanceFormData {

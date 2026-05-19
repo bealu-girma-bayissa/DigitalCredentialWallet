@@ -3,11 +3,11 @@ import { credentialService } from '@/src/services/credentials';
 import { DecentralizedCredential } from '@/src/types/credential';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
-import { Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, ScrollView, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { Button } from '../../../components/common';
 import type { Credential } from '../../../services/api/types';
-import { formatClaimValue, getCredentialClaimSections, humanizeKey } from '../../../utils/uiHelpers';
+import { formatClaimValue, getCredentialClaimSections, humanizeKey, getCredentialClaims } from '../../../utils/uiHelpers';
 import { styles } from '../styles';
 import { ProfessionalCredentialCard } from './ProfessionalCredentialCard';
 import { ShareCredentialModal } from './ShareCredentialModal';
@@ -52,20 +52,22 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                 ]);
 
                 if (!mounted) return;
-                if (detail) setResolvedCredential(detail);
                 setRenderSvg(svg);
+                if (detail) {
+                    setResolvedCredential(detail);
+                    
+                    // Load wallet binding and verification status
+                    if ('wallet_id' in detail) {
+                        setWalletInfo({
+                            wallet_id: detail.wallet_id,
+                            bound_at: detail.received_at,
+                        });
+                    }
 
-                // Load wallet binding and verification status
-                if ('wallet_id' in detail) {
-                    setWalletInfo({
-                        wallet_id: detail.wallet_id,
-                        bound_at: detail.created_at,
-                    });
-                }
-
-                // Load verification status if available
-                if ('verification_status' in detail) {
-                    setVerificationStatus(detail.verification_status);
+                    // Load verification status if available
+                    if ('verification_status' in detail) {
+                        setVerificationStatus(detail.verification_status);
+                    }
                 }
             } catch {
                 if (!mounted) return;
@@ -82,6 +84,30 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
     if (!credential) return null;
 
     const activeCredential = resolvedCredential || credential;
+
+    const claimSections = getCredentialClaimSections(activeCredential);
+    const holderClaims = claimSections.find(s => s.key === 'holder_info')?.claims || {};
+    const issuerClaims = claimSections.find(s => s.key === 'issuer_info')?.claims || {};
+    const credentialClaims = claimSections.find(s => s.key === 'credential_data')?.claims || {};
+    
+    const rawClaims = getCredentialClaims(activeCredential);
+    
+    const resolvedHolder: Record<string, any> = { ...holderClaims };
+    const resolvedIssuer: Record<string, any> = { ...issuerClaims };
+    const resolvedCredData: Record<string, any> = { ...credentialClaims };
+    
+    if (Object.keys(resolvedHolder).length === 0) {
+        Object.entries(rawClaims).forEach(([k, v]) => {
+            const lower = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (['fullname', 'name', 'fin', 'nationalid', 'national_id', 'dob', 'dateofbirth', 'gender', 'photo'].some(x => lower.includes(x))) {
+                resolvedHolder[k] = v;
+            } else if (['issuer', 'organization', 'signatory', 'seal'].some(x => lower.includes(x))) {
+                resolvedIssuer[k] = v;
+            } else {
+                resolvedCredData[k] = v;
+            }
+        });
+    }
 
     const isDecentralized = 'render_metadata' in activeCredential;
     const typeLabel = (isDecentralized 
@@ -155,32 +181,73 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                                             <Text style={[styles.detailSummaryPillText, { color: getStatusColor(status) }]}>{status.toUpperCase()}</Text>
                                         </View>
                                         <View style={[styles.detailSummaryPill, { backgroundColor: appTheme.colors.surfaceSubtle }]}>
-                                            <Text style={styles.detailSummaryPillText}>Hardware Verified</Text>
+                                            <Text style={styles.detailSummaryPillText}>Hardware Secured</Text>
                                         </View>
                                     </View>
                                 </View>
 
-                                {isDecentralized ? (
-                                    <ProfessionalCredentialCard credential={activeCredential as DecentralizedCredential} />
-                                ) : (
-                                    <>
-                                        {renderSvg ? (
-                                            <View style={localStyles.svgContainer}>
-                                                <SvgXml xml={renderSvg} width="100%" height={240} />
+                                {/* High-Fidelity Unified Document Layout */}
+                                <View style={localStyles.documentCertificate}>
+                                    {/* 1. TOP: Holder Identification */}
+                                    <View style={localStyles.certificateHeader}>
+                                        <Text style={localStyles.certificateSectionTitle}>I. HOLDER IDENTIFICATION</Text>
+                                        <View style={localStyles.holderCard}>
+                                            <View style={localStyles.holderAvatar}>
+                                                <Ionicons name="person" size={26} color={appTheme.colors.primary} />
                                             </View>
-                                        ) : (
-                                            <View style={styles.detailHero}>
-                                                <View style={[styles.detailIconWrap, { backgroundColor: appTheme.colors.background }]}>
-                                                    <Ionicons name={getCredentialIcon(typeLabel)} size={60} color={appTheme.colors.primary} />
+                                            <View style={localStyles.holderMeta}>
+                                                <Text style={localStyles.holderName}>
+                                                    {formatClaimValue(resolvedHolder.full_name || resolvedHolder.name || (activeCredential as Credential).claims?.full_name || 'N/A')}
+                                                </Text>
+                                                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
+                                                    <Text style={localStyles.holderSub}>
+                                                        ID: {formatClaimValue(resolvedHolder.national_id || resolvedHolder.fin || 'N/A')}
+                                                    </Text>
+                                                    <Text style={localStyles.holderSub}>
+                                                        DOB: {formatClaimValue(resolvedHolder.dob || resolvedHolder.date_of_birth || 'N/A')}
+                                                    </Text>
                                                 </View>
-                                                <Text style={styles.detailType}>{typeLabel}</Text>
-                                                <Text style={styles.detailIssuer}>
-                                                    {(activeCredential as Credential).organization_name ?? 'National Authority'}
+                                            </View>
+                                        </View>
+                                    </View>
+
+                                    {/* 2. MIDDLE: Credential Specific Data */}
+                                    <View style={localStyles.certificateBody}>
+                                        <Text style={localStyles.certificateSectionTitle}>II. CREDENTIAL SPECIFIC DATA</Text>
+                                        <View style={localStyles.payloadGrid}>
+                                            {Object.entries(resolvedCredData).map(([key, value]) => (
+                                                <View key={key} style={localStyles.payloadField}>
+                                                    <Text style={localStyles.payloadLabel}>{humanizeKey(key)}</Text>
+                                                    <Text style={localStyles.payloadValue}>{formatClaimValue(value)}</Text>
+                                                </View>
+                                            ))}
+                                            {Object.keys(resolvedCredData).length === 0 && (
+                                                <Text style={localStyles.emptyPayloadText}>No dynamic claims defined in template.</Text>
+                                            )}
+                                        </View>
+                                    </View>
+
+                                    {/* 3. BOTTOM: Issuer & Authority Seals */}
+                                    <View style={localStyles.certificateFooter}>
+                                        <Text style={localStyles.certificateSectionTitle}>III. ISSUING AUTHORITY TRUST</Text>
+                                        <View style={localStyles.issuerCard}>
+                                            <View style={localStyles.issuerMeta}>
+                                                <Text style={localStyles.issuerTitle}>
+                                                    {(activeCredential as Credential).organization_name ?? 'National Registry Authority'}
+                                                </Text>
+                                                <Text style={localStyles.issuerSub}>
+                                                    Status: Active Sovereign Signatory
+                                                </Text>
+                                                <Text style={localStyles.issuerSub}>
+                                                    Issued: {activeCredential.issued_at ? new Date(activeCredential.issued_at).toLocaleDateString() : 'N/A'}
                                                 </Text>
                                             </View>
-                                        )}
-                                    </>
-                                )}
+                                            <View style={localStyles.sealIcon}>
+                                                <Ionicons name="ribbon" size={26} color={appTheme.colors.success} />
+                                            </View>
+                                        </View>
+                                    </View>
+                                </View>
                             </View>
                         )}
 
@@ -303,6 +370,7 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                 visible={shareModalVisible}
                 credentialId={activeCredential?.id || ''}
                 credentialType={typeLabel}
+                credential={activeCredential}
                 onClose={() => setShareModalVisible(false)}
                 onSuccess={() => {
                     setShareModalVisible(false);
@@ -338,5 +406,129 @@ const localStyles = StyleSheet.create({
         borderRadius: 24,
         marginHorizontal: 16,
         ...appTheme.shadows.soft,
-    }
+    },
+    documentCertificate: {
+        backgroundColor: '#fff',
+        borderRadius: 24,
+        borderWidth: 1,
+        borderColor: '#E2E8F0',
+        padding: 20,
+        marginHorizontal: 16,
+        marginTop: 16,
+        ...appTheme.shadows.soft,
+    },
+    certificateSectionTitle: {
+        fontSize: 9,
+        fontWeight: '900',
+        color: appTheme.colors.primary,
+        letterSpacing: 1.5,
+        marginBottom: 10,
+    },
+    certificateHeader: {
+        borderBottomWidth: 1,
+        borderBottomColor: '#F1F5F9',
+        paddingBottom: 16,
+        marginBottom: 16,
+    },
+    holderCard: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+    },
+    holderAvatar: {
+        height: 56,
+        width: 56,
+        borderRadius: 18,
+        backgroundColor: appTheme.colors.primarySoft,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    holderMeta: {
+        flex: 1,
+        gap: 2,
+    },
+    holderName: {
+        fontSize: 16,
+        fontWeight: '800',
+        color: '#0F172A',
+    },
+    holderSub: {
+        fontSize: 11,
+        fontWeight: '600',
+        color: '#64748B',
+    },
+    certificateBody: {
+        borderBottomWidth: 1,
+        borderBottomColor: '#F1F5F9',
+        paddingBottom: 16,
+        marginBottom: 16,
+    },
+    payloadGrid: {
+        gap: 12,
+        backgroundColor: '#F8FAFC',
+        borderRadius: 16,
+        padding: 16,
+        borderWidth: 1,
+        borderColor: '#F1F5F9',
+    },
+    payloadField: {
+        borderBottomWidth: 1,
+        borderBottomColor: '#F1F5F9',
+        paddingBottom: 8,
+    },
+    payloadLabel: {
+        fontSize: 10,
+        fontWeight: '800',
+        color: '#64748B',
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
+    },
+    payloadValue: {
+        fontSize: 13,
+        fontWeight: '700',
+        color: '#0F172A',
+        marginTop: 2,
+    },
+    emptyPayloadText: {
+        fontSize: 12,
+        fontWeight: '600',
+        color: '#94A3B8',
+        textAlign: 'center',
+        paddingVertical: 12,
+    },
+    certificateFooter: {
+        paddingBottom: 4,
+    },
+    issuerCard: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        backgroundColor: '#F0FDF4',
+        borderRadius: 16,
+        padding: 14,
+        borderWidth: 1,
+        borderColor: '#DCFCE7',
+    },
+    issuerMeta: {
+        flex: 1,
+        gap: 2,
+    },
+    issuerTitle: {
+        fontSize: 13,
+        fontWeight: '800',
+        color: '#14532D',
+    },
+    issuerSub: {
+        fontSize: 10,
+        fontWeight: '600',
+        color: '#15803D',
+    },
+    sealIcon: {
+        height: 48,
+        width: 48,
+        borderRadius: 24,
+        backgroundColor: '#DCFCE7',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
 });

@@ -36,6 +36,16 @@ export const organizationsApi = {
     return response.data as Organization;
   },
 
+  listApprovedOrganizations: async () => {
+    try {
+      const response = await baseClient.get('/organizations/admin/organizations/approved-list/');
+      return Array.isArray(response.data) ? response.data : response.data.data || [];
+    } catch (error: any) {
+      console.error('Error fetching approved organizations:', error);
+      return [];
+    }
+  },
+
   listPendingOrganizations: async () => {
     try {
       const response = await baseClient.get('/organizations/admin/organizations/pending-list/');
@@ -44,6 +54,41 @@ export const organizationsApi = {
       console.error('Error fetching pending organizations:', error);
       return [];
     }
+  },
+
+  listRejectedOrganizations: async () => {
+    try {
+      const response = await baseClient.get('/organizations/admin/organizations/rejected-list/');
+      return Array.isArray(response.data) ? response.data : response.data.data || [];
+    } catch (error: any) {
+      console.error('Error fetching rejected organizations:', error);
+      return [];
+    }
+  },
+
+  listSuspendedOrganizations: async () => {
+    try {
+      const response = await baseClient.get('/organizations/admin/organizations/suspended-list/');
+      return Array.isArray(response.data) ? response.data : response.data.data || [];
+    } catch (error: any) {
+      console.error('Error fetching suspended organizations:', error);
+      return [];
+    }
+  },
+
+  listAllOrganizations: async () => {
+    try {
+      const response = await baseClient.get('/organizations/admin/organizations/all-list/');
+      return Array.isArray(response.data) ? response.data : response.data.data || [];
+    } catch (error: any) {
+      console.error('Error fetching all organizations:', error);
+      return [];
+    }
+  },
+
+  reactivateOrganization: async (orgId: string) => {
+    const response = await baseClient.post(`/organizations/admin/organizations/${orgId}/reactivate/`);
+    return response.data as Organization;
   },
 
   listVerifierOrganizations: async () => {
@@ -80,11 +125,18 @@ export const organizationsApi = {
     return response.data as Organization;
   },
 
+  suspendOrganization: async (orgId: string, reason: string) => {
+    const response = await baseClient.post(`/organizations/admin/organizations/${orgId}/suspend/`, {
+      reason,
+    });
+    return response.data as Organization;
+  },
+
   // Member management
   listOrganizationMembers: async (orgId: string) => {
-    // The detail endpoint includes the members list
-    const response = await baseClient.get(`/organizations/admin/organizations/${orgId}/detail/`);
-    return response.data;  // Returns the full detail object with .members
+    // Fetch members directly from the members list endpoint
+    const response = await baseClient.get(`/organizations/admin/organizations/${orgId}/members/`);
+    return response.data;  // Returns the members list
   },
 
   addOrganizationMember: async (orgId: string, userEmail: string, role: 'verifier_staff' | 'issuer_staff' | 'manager') => {
@@ -160,5 +212,24 @@ export const organizationsApi = {
   createOrganizationType: async (typeData: { name: string; description?: string; is_active?: boolean }) => {
     const response = await baseClient.post('/organizations/types/', typeData);
     return response.data;
+  },
+
+  // Org-specific DID and Trust Registry
+  getOrganizationDIDs: async (orgId: string) => {
+    try {
+      const response = await baseClient.get(`/organizations/admin/organizations/${orgId}/dids/`);
+      return Array.isArray(response.data) ? response.data : response.data.results || response.data.data || [];
+    } catch {
+      return [];
+    }
+  },
+
+  getOrganizationTrustRegistry: async (orgId: string) => {
+    try {
+      const response = await baseClient.get(`/organizations/admin/organizations/${orgId}/trust-registry/`);
+      return Array.isArray(response.data) ? response.data : response.data.results || response.data.data || [];
+    } catch {
+      return [];
+    }
   },
 };

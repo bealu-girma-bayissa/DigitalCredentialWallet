@@ -13,6 +13,8 @@ from django.utils import timezone
 from django.db.models import Q, Count
 
 from organizations.models import Organization
+from organizations.services.admin import approve_organization as org_approve_organization
+from organizations.services.admin.list_queries import get_pending_applications
 from trust_registry.models import IssuerAccreditation
 from credentials.models import Credential
 from identity.models import User
@@ -28,50 +30,41 @@ class AdminIssuerService:
     @staticmethod
     @transaction.atomic
     def approve_issuer(organization_id: str, admin_user: User, notes: str = '') -> IssuerAccreditation:
-        """Approve an issuer organization"""
+        """Approve an issuer organization (delegates to unified org approval)."""
         try:
-            org = Organization.objects.get(id=organization_id)
-            
-            # Create accreditation
-            accreditation = IssuerAccreditation.objects.create(
-                organization=org,
-                issuer_did=f"did:web:{org.website or 'platform.local'}:issuer:{org.id}",
-                status=IssuerAccreditation.Status.APPROVED,
-                accreditation_type=IssuerAccreditation.AccreditationType.FULL,
-                accreditation_level=3,
-                valid_from=timezone.now(),
-                valid_until=timezone.now() + timedelta(days=365),
-                accredited_by=admin_user,
-                accreditation_notes=notes
+            org = org_approve_organization(
+                admin_user,
+                organization_id,
+                trust_level='medium',
+                notes=notes,
             )
-            
-            # Update organization
-            org.is_accredited = True
-            org.save()
-            
-            # Log action
+
+            try:
+                accreditation = org.issuer_accreditation
+            except IssuerAccreditation.DoesNotExist:
+                accreditation = None
+
             AdminAuditLog.objects.create(
                 admin_user=admin_user,
                 action_type=AdminAuditLog.ActionType.ISSUER_APPROVED,
                 description=f"Approved issuer: {org.name}",
                 related_object_id=org.id,
                 related_object_type='Organization',
-                changes={'status': 'approved'}
+                changes={'status': 'approved'},
             )
-            
-            # Create notification
+
             AdminNotification.objects.create(
                 admin_user=admin_user,
                 notification_type=AdminNotification.NotificationType.ISSUER_APPROVED,
                 title=f"Issuer Approved: {org.name}",
                 message=f"Organization {org.name} has been approved as an issuer.",
                 related_object_id=org.id,
-                related_object_type='Organization'
+                related_object_type='Organization',
             )
-            
+
             logger.info(f"Issuer {org.name} approved by {admin_user.email}")
             return accreditation
-            
+
         except Organization.DoesNotExist:
             raise ValueError(f"Organization {organization_id} not found")
     
@@ -82,11 +75,18 @@ class AdminIssuerService:
         try:
             org = Organization.objects.get(id=organization_id)
             
-            # Update accreditation
-            accreditation = org.issuer_accreditation
-            accreditation.status = IssuerAccreditation.Status.REVOKED
-            accreditation.accreditation_notes = reason
-            accreditation.save()
+            try:
+                accreditation = org.issuer_accreditation
+                accreditation.status = IssuerAccreditation.Status.REVOKED
+                accreditation.revoked_at = timezone.now()
+                accreditation.revoked_by = admin_user
+                accreditation.revocation_reason = reason
+                accreditation.accreditation_notes = reason
+                accreditation.save()
+            except IssuerAccreditation.DoesNotExist:
+                pass
+
+            org.revoke_issuer_status()
             
             # Suspend all active credentials
             Credential.objects.filter(
@@ -94,10 +94,9 @@ class AdminIssuerService:
                 status=Credential.Status.ACTIVE
             ).update(status='suspended')
             
-            # Update organization
-            org.is_accredited = False
             org.is_active = False
-            org.save()
+            org.status = 'suspended'
+            org.save(update_fields=['is_active', 'status', 'updated_at'])
             
             # Log action
             AdminAuditLog.objects.create(
@@ -116,13 +115,8 @@ class AdminIssuerService:
     
     @staticmethod
     def get_pending_issuers() -> List[Organization]:
-        """Get all pending issuer applications"""
-        # Pending issuers are those without an accreditation record or with pending status
-        return Organization.objects.filter(
-            is_active=True
-        ).exclude(
-            issuer_accreditation__isnull=False
-        ).order_by('-created_at')
+        """Issuer orgs awaiting admin review."""
+        return get_pending_applications().filter(registration_role='issuer')
     
     @staticmethod
     def get_approved_issuers() -> List[Organization]:
@@ -326,10 +320,17 @@ class AdminDashboardService:
         """Generate daily platform statistics"""
         stats = PlatformStatistics.objects.create(
             date=timezone.now().date(),
-            total_issuers=Organization.objects.filter(is_accredited=True).count(),
-            active_issuers=Organization.objects.filter(is_accredited=True, is_active=True).count(),
-            pending_issuers=Organization.objects.filter(is_accredited=False).count(),
-            revoked_issuers=Organization.objects.filter(is_accredited=False, is_active=False).count(),
+            total_issuers=Organization.objects.filter(
+                issuer_accreditation__status=IssuerAccreditation.Status.APPROVED
+            ).count(),
+            active_issuers=Organization.objects.filter(
+                issuer_accreditation__status=IssuerAccreditation.Status.APPROVED,
+                is_active=True,
+            ).count(),
+            pending_issuers=get_pending_applications().filter(registration_role='issuer').count(),
+            revoked_issuers=Organization.objects.filter(
+                issuer_accreditation__status=IssuerAccreditation.Status.REVOKED
+            ).count(),
             total_credentials_issued=Credential.objects.count(),
             active_credentials=Credential.objects.filter(status=Credential.Status.ACTIVE).count(),
             revoked_credentials=Credential.objects.filter(status=Credential.Status.REVOKED).count(),

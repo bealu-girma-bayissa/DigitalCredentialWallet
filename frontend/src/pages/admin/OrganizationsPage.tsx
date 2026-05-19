@@ -125,7 +125,7 @@ export function AdminOrganizationsPage() {
 
   const statusCounts = {
     all: allOrganizations.length,
-    submitted: allOrganizations.filter(o => o.status === 'submitted').length,
+    submitted: allOrganizations.filter(o => ['submitted', 'under_review', 'pending'].includes(o.status)).length,
     approved: allOrganizations.filter(o => o.status === 'approved').length,
     rejected: allOrganizations.filter(o => o.status === 'rejected').length,
     draft: allOrganizations.filter(o => ['draft', 'account_creation', 'org_details', 'use_case', 'authorization'].includes(o.status)).length,
@@ -318,10 +318,16 @@ export function AdminOrganizationsPage() {
                           <Button
                             variant="outline"
                             className="flex-1 xl:flex-none h-14 px-8 rounded-2xl border-gray-100 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold transition-all"
-                            onClick={() => navigate(`/admin/organizations/${org.id}/review`)}
+                            onClick={() => {
+                              if (org.status === 'approved' || org.status === 'suspended') {
+                                navigate(`/admin/organizations/${org.id}/details`);
+                              } else {
+                                navigate(`/admin/organizations/${org.id}/review`);
+                              }
+                            }}
                           >
                             <Eye className="w-5 h-5 mr-3" />
-                            Full Audit
+                            {org.status === 'approved' || org.status === 'suspended' ? 'Manage Entity' : 'Full Audit'}
                           </Button>
                           {isActionable && (
                             <>

@@ -40,5 +40,6 @@
     }
   },
   "include": ["src"],
+  "exclude": ["src/smoke", "**/*.test.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

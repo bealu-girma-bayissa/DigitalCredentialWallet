@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTemplates } from '@/modules/issuer/features/templates/templates.hook';
+import { templatesApi } from '@/modules/issuer/features/templates/templates.api';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useIssueCredential } from '@/modules/issuer/features/issue/issue.hook';
 import { useRequests } from '@/modules/issuer/features/requests/requests.hook';
@@ -10,9 +11,10 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Loader } from '@/shared/components/Loader';
 import { EmptyState } from '@/shared/components/EmptyState';
-import { CheckCircle, ArrowRight, ArrowLeft, User, FileText, Inbox, Send, Search, Award, Sparkles } from 'lucide-react';
+import { CheckCircle, ArrowRight, ArrowLeft, User, FileText, Inbox, Send, Search, Award, Sparkles, Fingerprint, UserCheck } from 'lucide-react';
 import { IssuanceForm } from '@/modules/issuer/features/issue/components/IssuanceForm';
 import { toast } from 'sonner';
+import { baseClient } from '@/core/api/baseClient';
 
 type Step = 'mode' | 'template' | 'request' | 'holder' | 'claims' | 'review' | 'success';
 type IssueMode = 'manual' | 'request';
@@ -47,17 +49,193 @@ export function IssueCredentialModal({ open, onOpenChange }: IssueCredentialModa
   const [issueMode, setIssueMode] = useState<IssueMode | null>(null);
   const [search, setSearch] = useState('');
   const [template, setTemplate] = useState<any>(null);
+  const [templateFields, setTemplateFields] = useState<any[] | null>(null);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
   const [holderNationalId, setHolderNationalId] = useState('');
   const [expiresAt, setExpiresAt] = useState('');
   const [claims, setClaims] = useState<Record<string, any>>({});
+  const [isLookingUp, setIsLookingUp] = useState(false);
+  const [holderProfile, setHolderProfile] = useState<any>(null);
 
   const activeTemplates = templates?.filter((t: any) => t.is_active && (!search || t.name.toLowerCase().includes(search.toLowerCase())));
+
+  // Fetch fields for selected template dynamically
+  useEffect(() => {
+    if (template?.id) {
+      templatesApi.getFields(template.id)
+        .then((fields) => {
+          if (Array.isArray(fields) && fields.length > 0) {
+            setTemplateFields(fields);
+          } else {
+            setTemplateFields(null);
+          }
+        })
+        .catch((err) => {
+          console.error("Failed to load template fields, falling back to schema properties:", err);
+          setTemplateFields(null);
+        });
+    } else {
+      setTemplateFields(null);
+    }
+  }, [template]);
 
   let parsedSchema = template?.schema_json || template?.schema_data || template?.schema;
   if (typeof parsedSchema === 'string') {
     try { parsedSchema = JSON.parse(parsedSchema); } catch (e) { parsedSchema = {}; }
   }
+  if (parsedSchema && templateFields && templateFields.length > 0) {
+    parsedSchema = {
+      ...parsedSchema,
+      fields: templateFields
+    };
+  }
+
+  // Look up holder by national ID from HolderIdentity model
+  const handleNationalIdLookup = async () => {
+    const fin = holderNationalId.trim();
+    if (!fin) {
+      toast.error('Please enter a National ID');
+      return;
+    }
+    setIsLookingUp(true);
+    try {
+      const response = await baseClient.get(`/credentials/issuer/holder-lookup/?national_id=${encodeURIComponent(fin)}`);
+      const data = response.data;
+      if (!data || data.error) {
+        toast.error('Holder not found for this National ID');
+        setHolderProfile(null);
+        return;
+      }
+      
+      const identity = data.identity || {};
+      const profile = {
+        id: data.id,
+        full_name: identity.full_name || data.username,
+        fin: data.national_id,
+        gender: identity.gender,
+        dob: identity.dob,
+        address: identity.address,
+        phone: data.phone_number,
+        photo: identity.photo,
+        email: data.email,
+        user_id: data.id,
+      };
+      
+      setHolderProfile(profile);
+      toast.success(`Found holder: ${profile.full_name}`);
+    } catch (error: any) {
+      if (error.response?.status === 404) {
+        toast.error('Holder not found for this National ID');
+      } else {
+        toast.error('Failed to look up National ID');
+      }
+      setHolderProfile(null);
+    } finally {
+      setIsLookingUp(false);
+    }
+  };
+
+  // Auto-fill claims when step changes to 'claims'
+  useEffect(() => {
+    if (step === 'claims') {
+      const autoFilled: Record<string, any> = {};
+
+      // 1. Fill with holder info
+      if (issueMode === 'manual' && holderProfile) {
+        autoFilled.full_name = holderProfile.full_name;
+        autoFilled.name = holderProfile.full_name;
+        autoFilled.holder_name = holderProfile.full_name;
+        
+        autoFilled.national_id = holderProfile.fin;
+        autoFilled.fin = holderProfile.fin;
+        
+        autoFilled.gender = holderProfile.gender;
+        autoFilled.dob = holderProfile.dob;
+        autoFilled.birth_date = holderProfile.dob;
+        autoFilled.date_of_birth = holderProfile.dob;
+        
+        autoFilled.address = holderProfile.address;
+        autoFilled.phone = holderProfile.phone;
+        autoFilled.phone_number = holderProfile.phone;
+        autoFilled.email = holderProfile.email;
+      } else if (issueMode === 'request' && selectedRequest) {
+        // Pre-fill claims with identity_claims + additional_claims + submitted_data from request
+        const requestData = {
+          ...(selectedRequest.identity_claims || {}),
+          ...(selectedRequest.additional_claims || {}),
+          ...(selectedRequest.submitted_data || {}),
+        };
+        Object.assign(autoFilled, requestData);
+
+        // Standardise key names if not present
+        if (selectedRequest.holder_name) {
+          if (!autoFilled.full_name) autoFilled.full_name = selectedRequest.holder_name;
+          if (!autoFilled.name) autoFilled.name = selectedRequest.holder_name;
+          if (!autoFilled.holder_name) autoFilled.holder_name = selectedRequest.holder_name;
+        }
+        if (selectedRequest.holder_national_id) {
+          if (!autoFilled.national_id) autoFilled.national_id = selectedRequest.holder_national_id;
+          if (!autoFilled.fin) autoFilled.fin = selectedRequest.holder_national_id;
+        }
+      }
+
+      // 2. Fill with issuer organization info
+      if (user?.organization) {
+        autoFilled.issuer = user.organization.name;
+        autoFilled.issuer_name = user.organization.name;
+        autoFilled.organization = user.organization.name;
+        autoFilled.organization_name = user.organization.name;
+        autoFilled.issuer_did = (user.organization as any).did || (user.organization as any).organization_did || '';
+      }
+
+      // 3. Fill with system info
+      autoFilled.issue_date = new Date().toISOString().split('T')[0];
+      autoFilled.issued_at = new Date().toISOString().split('T')[0];
+
+      // 4. Fill from template fields or schema default values where claims are empty
+      if (templateFields && templateFields.length > 0) {
+        templateFields.forEach((field: any) => {
+          const key = field.field_name || field.name;
+          const matchedKey = Object.keys(autoFilled).find(
+            (k) => k.toLowerCase().replace(/[^a-z0-9]/g, '') === key.toLowerCase().replace(/[^a-z0-9]/g, '')
+          );
+
+          if (matchedKey) {
+            if (key !== matchedKey) {
+              autoFilled[key] = autoFilled[matchedKey];
+            }
+          } else if (field.default_value !== undefined) {
+            autoFilled[key] = field.default_value;
+          } else if (autoFilled[key] === undefined) {
+            autoFilled[key] = '';
+          }
+        });
+      } else {
+        const properties = parsedSchema?.properties || {};
+        Object.keys(properties).forEach((key) => {
+          const prop = properties[key];
+          
+          // If claims key matches case-insensitively or with normalized name, set it
+          const matchedKey = Object.keys(autoFilled).find(
+            (k) => k.toLowerCase().replace(/[^a-z0-9]/g, '') === key.toLowerCase().replace(/[^a-z0-9]/g, '')
+          );
+
+          if (matchedKey) {
+            // If we had a matched key, assign it to the correct schema property key
+            if (key !== matchedKey) {
+              autoFilled[key] = autoFilled[matchedKey];
+            }
+          } else if (prop.default !== undefined) {
+            autoFilled[key] = prop.default;
+          } else if (autoFilled[key] === undefined) {
+            autoFilled[key] = '';
+          }
+        });
+      }
+
+      setClaims(autoFilled);
+    }
+  }, [step, issueMode, holderProfile, selectedRequest, user, parsedSchema, templateFields]);
 
   const selectMode = (mode: IssueMode) => {
     setIssueMode(mode);
@@ -70,6 +248,7 @@ export function IssueCredentialModal({ open, onOpenChange }: IssueCredentialModa
     if (step === 'request' && !selectedRequest) return toast.error('Select a request');
     if (step === 'holder' && issueMode === 'manual') {
       if (!holderNationalId.trim()) return toast.error('Enter a Holder National ID');
+      if (!holderProfile) return toast.error('Please verify the National ID before proceeding');
     }
     if (step === 'claims') {
       const required = parsedSchema?.required || [];
@@ -115,6 +294,9 @@ export function IssueCredentialModal({ open, onOpenChange }: IssueCredentialModa
         credential_type_id: template.credential_type_id || template.type_id,
         credential_data: claims,
       };
+      if (template?.id) {
+        payload.template_id = template.id;
+      }
       if (user?.organization_id) {
         payload.organization_id = String(user.organization_id);
       }
@@ -142,6 +324,8 @@ export function IssueCredentialModal({ open, onOpenChange }: IssueCredentialModa
     setStep('mode');
     setIssueMode(null);
     setSearch('');
+    setHolderProfile(null);
+    setIsLookingUp(false);
     resetIssue(); 
   };
 
@@ -375,35 +559,107 @@ export function IssueCredentialModal({ open, onOpenChange }: IssueCredentialModa
 
           {/* Step 3: Holder Information */}
           {step === 'holder' && issueMode === 'manual' && (
-            <div className="space-y-4">
+            <div className="space-y-6">
               <div>
                 <h3 className="text-lg font-bold text-slate-800 mb-2">Holder Information</h3>
+                <p className="text-sm text-slate-600">Enter and verify the holder's National ID before proceeding.</p>
               </div>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-sm font-semibold text-slate-700">Holder National ID *</Label>
-                  <Input 
-                    value={holderNationalId} 
-                    onChange={(e) => setHolderNationalId(e.target.value)} 
-                    placeholder="Enter national ID" 
-                    className="h-10"
-                  />
+              <div className="space-y-4 bg-slate-50 p-6 rounded-xl border border-slate-200">
+                <div className="flex gap-3 items-end">
+                  <div className="flex-1 space-y-2">
+                    <Label className="text-sm font-semibold text-slate-700">Holder National ID *</Label>
+                    <div className="relative">
+                      <Fingerprint className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                      <Input 
+                        value={holderNationalId} 
+                        onChange={(e) => setHolderNationalId(e.target.value)} 
+                        placeholder="e.g. 587302914653" 
+                        className="pl-10 h-11 bg-white border-slate-200 focus:border-violet-500 font-mono text-base tracking-wider"
+                      />
+                    </div>
+                  </div>
+                  <Button 
+                    type="button" 
+                    onClick={handleNationalIdLookup}
+                    disabled={isLookingUp}
+                    className="bg-violet-600 hover:bg-violet-700 h-11 px-6 shadow-md transition-all flex items-center gap-2"
+                  >
+                    {isLookingUp ? 'Verifying...' : (
+                      <>
+                        <Search size={16} />
+                        Verify ID
+                      </>
+                    )}
+                  </Button>
                 </div>
+
                 <div className="space-y-2">
                   <Label className="text-sm font-semibold text-slate-700">Expiration Date (Optional)</Label>
                   <Input 
                     type="date" 
                     value={expiresAt} 
                     onChange={(e) => setExpiresAt(e.target.value)} 
-                    className="h-10"
+                    className="h-11 bg-white border-slate-200 focus:border-violet-500"
                   />
                 </div>
               </div>
+
+              {/* Verified Holder Profile Display */}
+              {holderProfile ? (
+                <div className="p-5 bg-emerald-50/60 border border-emerald-200 rounded-xl space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                  <div className="flex items-center gap-2 text-emerald-800 font-bold text-sm">
+                    <UserCheck size={18} />
+                    Verified Holder Found
+                  </div>
+                  <div className="flex items-start gap-4">
+                    {holderProfile.photo && holderProfile.photo !== 'FACE_FETCHED_FROM_NID' ? (
+                      <img 
+                        src={holderProfile.photo} 
+                        alt="Holder Photo" 
+                        className="w-16 h-16 rounded-lg object-cover border-2 border-emerald-200 shadow-sm"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 rounded-lg bg-emerald-100 border-2 border-emerald-200 flex items-center justify-center text-emerald-700">
+                        <User size={32} />
+                      </div>
+                    )}
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-2 flex-1 text-sm">
+                      <div>
+                        <span className="text-slate-500 block text-xs font-semibold">Full Name</span>
+                        <span className="font-semibold text-slate-800">{holderProfile.full_name}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-xs font-semibold">National ID</span>
+                        <span className="font-semibold text-slate-800 font-mono">{holderProfile.fin}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-xs font-semibold">Gender / DOB</span>
+                        <span className="font-semibold text-slate-800">
+                          {holderProfile.gender === 'M' ? 'Male' : holderProfile.gender === 'F' ? 'Female' : holderProfile.gender || 'N/A'} — {holderProfile.dob || 'N/A'}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-xs font-semibold">Phone Number</span>
+                        <span className="font-semibold text-slate-800">{holderProfile.phone || 'N/A'}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-4 border border-dashed border-slate-300 rounded-xl flex items-center justify-center bg-slate-50/50 text-slate-500 text-sm">
+                  Please verify the Holder National ID to fetch profile data.
+                </div>
+              )}
+
               <div className="flex justify-between pt-4 border-t">
                 <Button variant="outline" onClick={back}>
                   <ArrowLeft size={16} className="mr-2" />Back
                 </Button>
-                <Button onClick={next} className="bg-violet-600 hover:bg-violet-700">
+                <Button 
+                  onClick={next} 
+                  disabled={!holderProfile} 
+                  className="bg-violet-600 hover:bg-violet-700 shadow-md"
+                >
                   Continue <ArrowRight size={16} className="ml-2" />
                 </Button>
               </div>

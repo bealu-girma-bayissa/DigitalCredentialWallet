@@ -217,12 +217,17 @@ class PresentationService:
 
         if disclosed_claims:
             disclosed_set = set(disclosed_claims)
+            always_shared_keys = {
+                "full_name", "fullname", "full_name",
+                "national_id", "nationalid", "nid", "fin", "verified_id", "verifiedid",
+                "organization_name", "issuer_id", "issuer_name", "issuername", "organizationname"
+            }
             disclosures = []
             for c in credentials:
                 shared_claims = {
                     key: value
                     for key, value in self._extract_claim_map(c).items()
-                    if key in disclosed_set
+                    if key in disclosed_set or str(key).lower().replace("_", "").replace(" ", "") in always_shared_keys
                 }
                 disclosures.append(
                     {"credential_id": str(c.id), "disclosed_claims": shared_claims}

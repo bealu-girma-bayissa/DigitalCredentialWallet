@@ -67,6 +67,10 @@ export function OrganizationReviewPage() {
     setIsLoading(true);
     try {
       const data = await organizationsApi.getOrganizationDetails(id);
+      if (data.status === 'approved' || data.status === 'suspended') {
+        navigate(`/admin/organizations/${id}/details`, { replace: true });
+        return;
+      }
       setOrganization(data);
     } catch (error: any) {
       toast.error(error.response?.data?.detail || 'Failed to load organization details');

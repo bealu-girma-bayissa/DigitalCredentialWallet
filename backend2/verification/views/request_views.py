@@ -69,6 +69,6 @@ class VerificationRequestDetailView(generics.RetrieveAPIView):
     what is being requested before they share anything.
     """
 
-    permission_class_list = [IsAuthenticated]
+    permission_classes = [IsAuthenticated]
     queryset = VerificationRequest.objects.all()
     serializer_class = VerificationRequestSerializer

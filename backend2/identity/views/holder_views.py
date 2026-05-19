@@ -36,6 +36,14 @@ def request_otp_view(request):
     if not national_id:
         return Response({"error": "national_id is required"}, status=status.HTTP_400_BAD_REQUEST)
     
+    # Normalize: strip dashes, spaces, and any non-digit characters
+    # Mobile apps often format IDs as '587-302-914-653' while DB stores '587302914653'
+    import re
+    national_id = re.sub(r'[^\d]', '', str(national_id))
+    
+    if not national_id:
+        return Response({"error": "national_id must contain digits"}, status=status.HTTP_400_BAD_REQUEST)
+    
     try:
         result = IdentityService().request_otp(national_id)
         
@@ -82,8 +90,14 @@ def register_holder_view(request):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
     try:
+        # Normalize national_id: strip dashes, spaces and non-digit characters
+        # (mobile sends '587-302-914-653'; OTPs stored with '587302914653')
+        import re
+        raw_national_id = serializer.validated_data['national_id']
+        national_id_normalized = re.sub(r'[^\d]', '', str(raw_national_id))
+        print(f"DEBUG: register_holder_view: raw={raw_national_id!r} normalized={national_id_normalized!r}")
         result = IdentityService().register_holder(
-            national_id=serializer.validated_data['national_id'],
+            national_id=national_id_normalized,
             otp=serializer.validated_data['otp'],
             device_id=serializer.validated_data['device_id'],
             device_public_key=serializer.validated_data['public_key'],

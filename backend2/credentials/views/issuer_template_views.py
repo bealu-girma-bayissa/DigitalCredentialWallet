@@ -47,7 +47,7 @@ class IssuerTemplateListCreateView(generics.ListCreateAPIView):
             return CredentialSchema.objects.none()
 
         return CredentialSchema.objects.filter(
-            credential_type__organization=org,
+            credential_type__issuing_organization=org,
             is_active=True
         ).order_by('-created_at')
 
@@ -71,11 +71,29 @@ class IssuerTemplateListCreateView(generics.ListCreateAPIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
+            # Retrieve, validate, and auto-increment unique schema version
+            version = request.data.get('version')
+            if version:
+                try:
+                    version = int(version)
+                except (TypeError, ValueError):
+                    version = None
+
+            existing_schemas = CredentialSchema.objects.filter(credential_type_id=credential_type_id)
+            if existing_schemas.exists():
+                highest_version = max(s.version for s in existing_schemas)
+                if not version or version <= highest_version:
+                    version = highest_version + 1
+            else:
+                if not version:
+                    version = 1
+
             template = IssuerTemplateService.create_template(
                 organization=org,
                 credential_type_id=credential_type_id,
                 schema_json=schema_json,
-                credential_option_id=credential_option_id
+                credential_option_id=credential_option_id,
+                version=version
             )
 
             return Response(

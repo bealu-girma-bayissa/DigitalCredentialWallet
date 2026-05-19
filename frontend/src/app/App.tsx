@@ -38,8 +38,9 @@ const AdminAuditLogs = lazy(() => import('@/pages/admin/AuditLogsPage').then(m =
 const AdminReports = lazy(() => import('@/pages/admin/ReportsPage').then(m => ({ default: m.AdminReportsPage })));
 const AdminSettings = lazy(() => import('@/pages/admin/SettingsPage').then(m => ({ default: m.AdminSettingsPage })));
 const AdminSendNotification = lazy(() => import('@/pages/admin/SendNotificationPage').then(m => ({ default: m.default })));
-const AdminTrustRegistry = lazy(() => import('@/pages/admin/TrustRegistryPage').then(m => ({ default: m.AdminTrustRegistryPage })));
-const AdminDIDs = lazy(() => import('@/pages/admin/DIDsPage').then(m => ({ default: m.AdminDIDsPage })));
+// Org sub-pages for DIDs and Trust Registry (embedded under organizations)
+const OrgDIDsPage = lazy(() => import('@/pages/admin/organizations/OrgDIDsPage').then(m => ({ default: m.OrgDIDsPage })));
+const OrgTrustRegistryPage = lazy(() => import('@/pages/admin/organizations/OrgTrustRegistryPage').then(m => ({ default: m.OrgTrustRegistryPage })));
 
 // Issuer Pages
 const IssuerLanding = lazy(() => import('@/pages/auth/IssuerLandingPage').then(m => ({ default: m.IssuerLandingPage })));
@@ -130,8 +131,8 @@ const App: React.FC = () => {
             <Route path="settings" element={<AdminSettings />} />
             <Route path="send-notification" element={<AdminSendNotification />} />
             <Route path="support" element={<SupportPage />} />
-            <Route path="trust-registry" element={<AdminTrustRegistry />} />
-            <Route path="dids" element={<AdminDIDs />} />
+            <Route path="organizations/:id/dids" element={<OrgDIDsPage />} />
+            <Route path="organizations/:id/trust-registry" element={<OrgTrustRegistryPage />} />
           </Route>
 
           {/* Issuer Portal */}

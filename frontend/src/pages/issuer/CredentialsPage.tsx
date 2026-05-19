@@ -114,68 +114,68 @@ export function IssuerCredentialsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50  pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-gray-50 pb-20 space-y-8 font-poppins text-gray-900">
       
       {/* Asset Registry Header HUD */}
       <div className="relative group">
-        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
+        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[40px] blur-3xl opacity-50 pointer-events-none" />
         
-        <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-gray-200 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
-          <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
-             <Box size={400} className="text-indigo-400" />
+        <div className="relative overflow-hidden rounded-b-[40px] bg-white border-b border-gray-200 pt-12 pb-16 px-8 lg:px-12 shadow-md">
+          <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none rotate-12">
+             <Box size={240} className="text-indigo-400" />
           </div>
           
           <div className="max-w-[1500px] mx-auto relative z-10">
-            <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-16">
-              <div className="space-y-10 max-w-3xl flex-1">
-                <div className="flex flex-wrap items-center gap-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
-                    <Database className="w-4 h-4 text-indigo-400" />
-                    <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Asset Registry v4.8</span>
+            <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-10">
+              <div className="space-y-6 max-w-3xl flex-1">
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 shadow-inner">
+                    <Database className="w-3.5 h-3.5 text-indigo-500" />
+                    <span className="text-[9px] font-black text-indigo-600 uppercase tracking-wider">Asset Registry v4.8</span>
                   </div>
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20">
-                    <ShieldCheck className="w-4 h-4 text-cyan-400" />
-                    <span className="text-[10px] font-black text-cyan-300 uppercase tracking-widest">Immutability Protocol Active</span>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-100">
+                    <ShieldCheck className="w-3.5 h-3.5 text-cyan-600" />
+                    <span className="text-[9px] font-black text-cyan-600 uppercase tracking-wider">Immutability Active</span>
                   </div>
                 </div>
 
-                <div className="space-y-4">
-                  <h1 className="text-5xl lg:text-8xl font-bold text-gray-900 tracking-tight leading-[1.1]">
-                    Asset <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-200 to-purple-400">Registry.</span>
+                <div className="space-y-2">
+                  <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 tracking-tight">
+                    Asset <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600">Registry.</span>
                   </h1>
-                  <p className="text-gray-500 text-xl lg:text-2xl font-medium leading-relaxed max-w-2xl">
+                  <p className="text-gray-500 text-sm lg:text-base font-medium leading-relaxed max-w-xl">
                     Unified authority ledger for all issued digital credentials. 
                     Monitor asset lifecycle, perform forensic revocation, and orchestrate ecosystem trust.
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-6 pt-4">
+                <div className="flex flex-wrap gap-4 pt-2">
                   <Button 
-                    className="h-20 px-12 rounded-[32px] bg-white text-slate-950 hover:bg-slate-200 font-bold text-xl shadow-2xl transition-all hover:scale-[1.02] active:scale-95 group"
+                    className="h-11 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold text-sm shadow-md transition-all hover:scale-[1.02] active:scale-95 group"
                   >
-                    <Download className="w-7 h-7 mr-4 group-hover:translate-y-1 transition-transform" />
+                    <Download className="w-4 h-4 mr-2 group-hover:translate-y-0.5 transition-transform" />
                     Extract Forensic Ledger
                   </Button>
                 </div>
               </div>
 
               {/* Status HUD Ribbon */}
-              <div className="flex-shrink-0 grid grid-cols-2 gap-6">
+              <div className="flex-shrink-0 grid grid-cols-2 md:grid-cols-4 xl:grid-cols-2 gap-4">
                 {[
                   { label: 'Active Signals', val: stats.active, icon: CheckCircle, color: 'emerald' },
                   { label: 'Revoked Nodes', val: stats.revoked, icon: XCircle, color: 'rose' },
                   { label: 'Trust Velocity', val: '+14%', icon: TrendingUp, color: 'indigo' },
                   { label: 'Total Volume', val: stats.total, icon: Layers, color: 'cyan' },
                 ].map((stat, i) => (
-                  <div key={i} className="bg-gray-50/40 p-10 rounded-[48px] border border-gray-100 backdrop-blur-3xl shadow-inner min-w-[240px] space-y-4 group/stat">
-                    <stat.icon className={cn("w-10 h-10 mb-2 transition-transform group-hover/stat:scale-110", 
-                      stat.color === 'emerald' ? 'text-emerald-400' : 
-                      stat.color === 'rose' ? 'text-rose-400' : 
-                      stat.color === 'indigo' ? 'text-indigo-400' : 'text-cyan-400'
+                  <div key={i} className="bg-gray-50/50 p-5 rounded-2xl border border-gray-100 shadow-sm min-w-[180px] space-y-2 group/stat">
+                    <stat.icon className={cn("w-6 h-6 transition-transform group-hover/stat:scale-110", 
+                      stat.color === 'emerald' ? 'text-emerald-500' : 
+                      stat.color === 'rose' ? 'text-rose-500' : 
+                      stat.color === 'indigo' ? 'text-indigo-500' : 'text-cyan-500'
                     )} />
                     <div>
-                       <p className="text-4xl font-black text-gray-900 tracking-tighter">{stat.val}</p>
-                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1">{stat.label}</p>
+                       <p className="text-2xl font-black text-gray-900 tracking-tight">{stat.val}</p>
+                       <p className="text-[9px] font-black text-gray-400 uppercase tracking-wider mt-0.5">{stat.label}</p>
                     </div>
                   </div>
                 ))}
@@ -185,29 +185,118 @@ export function IssuerCredentialsPage() {
         </div>
       </div>
 
-      <div className="max-w-[1500px] mx-auto px-10 lg:px-16 space-y-12">
+      <div className="max-w-[1500px] mx-auto px-6 lg:px-12 space-y-8">
         
+        {/* Forensic Inspection HUD Card */}
+        {viewOpen && selected && (
+          <Card className="bg-white border-2 border-indigo-100 rounded-2xl shadow-xl overflow-hidden relative transition-all duration-300">
+            <div className="absolute top-0 right-0 p-6 opacity-[0.02] pointer-events-none">
+              <ShieldCheck size={200} className="text-indigo-900" />
+            </div>
+            
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-slate-50/50">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-indigo-100/60 rounded-xl text-indigo-600 shadow-inner">
+                  <Award className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-gray-900">Forensic Registry Inspection</h3>
+                  <p className="text-xs text-gray-500 font-medium">Secure analysis of payload and cryptographic authority metadata</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className={cn(
+                  "inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[10px] font-black uppercase tracking-wider",
+                  getStatusConfig(selected.status).bg, getStatusConfig(selected.status).color, getStatusConfig(selected.status).border
+                )}>
+                  <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
+                  {selected.status}
+                </div>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => { setViewOpen(false); setSelected(null); }}
+                  className="h-10 px-4 rounded-xl border border-gray-200 bg-white text-gray-900 font-bold hover:bg-gray-50 transition-all text-xs"
+                >
+                  Close Inspection
+                </Button>
+              </div>
+            </div>
+
+            <CardContent className="p-6 space-y-6">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                {/* Left Panel: Ledger Metadata */}
+                <div className="lg:col-span-6 space-y-4">
+                  <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-1">Ledger Authority Telemetry</h4>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {[
+                      { label: 'Asset Reference ID', val: selected.id, icon: Lock, mono: true },
+                      { label: 'Holder Decentralized ID', val: selected.holder_did || 'UNLINKED NODE', icon: Fingerprint, mono: true },
+                      { label: 'Genesis Block Event', val: selected.issued_at ? new Date(selected.issued_at).toLocaleString() : 'Pending Sync', icon: Calendar },
+                      { label: 'Protocol Expiry', val: selected.expires_at ? new Date(selected.expires_at).toLocaleString() : 'Permanent Infrastructure', icon: Clock }
+                    ].map((item, i) => (
+                      <div key={i} className="p-4 bg-gray-50/50 border border-gray-100 rounded-xl shadow-inner relative group/item overflow-hidden">
+                        <div className="flex items-center gap-2 text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1.5">
+                          <item.icon size={12} className="text-indigo-400" />
+                          {item.label}
+                        </div>
+                        <p className={cn("font-bold text-gray-900 break-all leading-tight text-sm", item.mono && "font-mono text-xs tracking-tighter text-slate-700")}>{item.val}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Right Panel: Cryptographic Payload */}
+                <div className="lg:col-span-6 space-y-4">
+                  <div className="flex items-center justify-between px-1">
+                    <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Cryptographic Payload Matrix</h4>
+                    <div className="flex items-center gap-1.5 text-indigo-500 text-[10px] font-black uppercase tracking-widest">
+                      <ShieldCheck size={12} />
+                      Signed & Verified
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-gray-50/50 border border-gray-100 rounded-xl shadow-inner space-y-2 max-h-[220px] overflow-y-auto custom-scrollbar">
+                    {(selected.claims || selected.credential_data) && Object.entries(selected.claims || selected.credential_data).map(([k, v]) => (
+                      <div key={k} className="flex justify-between items-center py-2 border-b border-gray-100/60 last:border-0">
+                        <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">{k?.replace('_', ' ') || 'N/A'}</span>
+                        <span className="text-xs font-bold text-gray-900 tracking-tight">{String(v)}</span>
+                      </div>
+                    ))}
+                    {!(selected.claims || selected.credential_data) && (
+                      <p className="text-xs font-bold italic text-slate-500 text-center py-6">No embedded data payload resolved.</p>
+                    )}
+                  </div>
+                </div>
+
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Registry Search HUD */}
-        <div className="flex flex-col xl:flex-row items-center justify-between gap-8 bg-white border border-gray-100 p-8 rounded-[48px] shadow-3xl backdrop-blur-3xl">
-           <div className="relative flex-1 w-full max-w-2xl group">
-              <Search className="absolute left-8 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-6 h-6" />
+        <div className="flex flex-col xl:flex-row items-center justify-between gap-6 bg-white border border-gray-100 p-5 rounded-2xl shadow-sm">
+           <div className="relative flex-1 w-full max-w-xl group">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-500 transition-colors w-4 h-4" />
               <Input 
                 placeholder="Search ledger by holder DID, asset ID, or type..." 
                 value={search} 
                 onChange={(e) => setSearch(e.target.value)} 
-                className="pl-20 h-20 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-[32px] text-lg font-bold text-gray-900 transition-all shadow-inner placeholder:text-slate-700" 
+                className="pl-11 h-11 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-xl text-sm font-semibold text-gray-900 transition-all shadow-inner placeholder:text-gray-400" 
               />
            </div>
-           <div className="flex flex-wrap items-center gap-3">
+           <div className="flex flex-wrap items-center gap-2">
               {statuses.map(s => (
                 <button
                   key={s}
                   onClick={() => setFilter(s)}
                   className={cn(
-                    "h-16 px-10 rounded-[24px] font-bold text-sm transition-all capitalize border",
+                    "h-10 px-6 rounded-xl font-bold text-xs transition-all capitalize border",
                     filter === s 
-                      ? "bg-indigo-600 border-indigo-500 text-gray-900 shadow-xl shadow-indigo-600/20" 
-                      : "bg-gray-50 border-gray-100 text-gray-400 hover:text-gray-900 hover:bg-gray-50"
+                      ? "bg-indigo-600 border-indigo-500 text-gray-900 shadow-md" 
+                      : "bg-gray-50 border-gray-100 text-gray-400 hover:text-gray-950 hover:bg-gray-100"
                   )}
                 >
                   {s} Signals
@@ -217,34 +306,30 @@ export function IssuerCredentialsPage() {
         </div>
 
         {/* Immersive Ledger Table */}
-        <Card className="bg-white border border-gray-100 rounded-[56px] overflow-hidden shadow-3xl backdrop-blur-3xl relative">
-          <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
-             <Terminal size={300} className="text-gray-400" />
-          </div>
+        <Card className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm relative">
           <div className="overflow-x-auto relative z-10">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-200">
-                  <th className="px-12 py-8 text-[11px] font-black text-gray-400 uppercase tracking-widest">Asset Parameters</th>
-                  <th className="px-12 py-8 text-[11px] font-black text-gray-400 uppercase tracking-widest text-center">Holder Vector</th>
-                  <th className="px-12 py-8 text-[11px] font-black text-gray-400 uppercase tracking-widest">Genesis Timeline</th>
-                  <th className="px-12 py-8 text-[11px] font-black text-gray-400 uppercase tracking-widest text-center">Trust State</th>
-                  <th className="px-12 py-8 text-[11px] font-black text-gray-400 uppercase tracking-widest text-right">HUD Controls</th>
+                  <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">Asset Parameters</th>
+                  <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest text-center">Holder Vector</th>
+                  <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">Genesis Timeline</th>
+                  <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest text-center">Trust State</th>
+                  <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right">HUD Controls</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-gray-100">
                 {!filtered.length ? (
                   <tr>
-                    <td colSpan={5} className="py-48 text-center">
-                       <div className="h-32 w-32 rounded-[48px] bg-gray-50 border border-gray-100 flex items-center justify-center text-indigo-400 mx-auto mb-8 shadow-inner group overflow-hidden relative">
-                          <div className="absolute inset-0 bg-indigo-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                          <FileText size={56} className="relative z-10 transition-transform group-hover:scale-110" />
+                    <td colSpan={5} className="py-20 text-center">
+                       <div className="h-16 w-16 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center text-indigo-400 mx-auto mb-4 shadow-inner">
+                          <FileText size={28} />
                        </div>
-                       <p className="text-3xl font-bold text-gray-900 tracking-tight">Ledger Silent</p>
-                       <p className="text-gray-400 text-lg font-medium max-w-sm mx-auto leading-relaxed mt-2">The registry contains no active records matching the current resolution criteria.</p>
+                       <p className="text-lg font-bold text-gray-900 tracking-tight">Ledger Silent</p>
+                       <p className="text-gray-400 text-xs font-medium max-w-xs mx-auto leading-relaxed mt-1">The registry contains no active records matching the current criteria.</p>
                        <Button 
                         variant="outline" 
-                        className="mt-8 h-14 px-10 rounded-2xl border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold"
+                        className="mt-4 h-10 px-6 rounded-xl border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold text-xs"
                         onClick={() => { setSearch(''); setFilter('all'); }}
                        >
                          Reset HUD Filter
@@ -256,75 +341,69 @@ export function IssuerCredentialsPage() {
                     const config = getStatusConfig(cred.status);
                     const Icon = config.icon;
                     return (
-                      <tr key={cred.id} className="group hover:bg-white/[0.03] transition-all duration-300">
-                        <td className="px-12 py-10">
-                           <div className="flex items-center gap-8">
-                              <div className={cn("h-16 w-16 rounded-[24px] flex items-center justify-center border-2 transition-all shadow-2xl relative overflow-hidden", config.bg, config.border)}>
-                                 <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-30" />
-                                 <FileText className={cn("w-8 h-8 relative z-10", config.color)} />
+                      <tr key={cred.id} className="group hover:bg-slate-50/40 transition-all duration-150">
+                        <td className="px-6 py-4">
+                           <div className="flex items-center gap-4">
+                              <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center border transition-all shadow-sm relative overflow-hidden", config.bg, config.border)}>
+                                 <FileText className={cn("w-5 h-5 relative z-10", config.color)} />
                               </div>
-                              <div className="space-y-1">
-                                 <p className="text-xl font-bold text-gray-900 group-hover:text-indigo-300 transition-colors tracking-tight leading-tight">{cred.credential_type_name || 'Standard Protocol Unit'}</p>
-                                 <p className="text-[11px] font-black text-indigo-400/50 mt-1 uppercase tracking-widest flex items-center gap-2">
-                                    <Lock size={10} />
+                              <div className="space-y-0.5">
+                                 <p className="text-sm font-bold text-gray-900 group-hover:text-indigo-600 transition-colors tracking-tight leading-tight">{cred.credential_type_name || 'Standard Protocol Unit'}</p>
+                                 <p className="text-[9px] font-black text-indigo-400 mt-0.5 uppercase tracking-wider flex items-center gap-1">
+                                    <Lock size={8} />
                                     {cred.id?.slice(0, 16).toUpperCase() || 'N/A'}
                                  </p>
                               </div>
                            </div>
                         </td>
-                        <td className="px-12 py-10 text-center">
-                           <div className="inline-flex items-center gap-3 px-5 py-2 rounded-2xl bg-gray-50 border border-gray-100 group/did">
-                              <Fingerprint className="w-4 h-4 text-slate-600 group-hover/did:text-indigo-400 transition-colors" />
-                              <p className="text-xs font-mono font-bold text-gray-400 group-hover/did:text-gray-600 transition-colors max-w-[200px] truncate">{cred.holder_did || 'UNLINKED'}</p>
+                        <td className="px-6 py-4 text-center">
+                           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-gray-50 border border-gray-100 group/did">
+                              <Fingerprint className="w-3.5 h-3.5 text-gray-400 group-hover/did:text-indigo-500 transition-colors" />
+                              <p className="text-xs font-mono font-bold text-gray-400 group-hover/did:text-gray-600 transition-colors max-w-[150px] truncate">{cred.holder_did || 'UNLINKED'}</p>
                            </div>
                         </td>
-                        <td className="px-12 py-10">
-                           <div className="space-y-2">
-                              <p className="text-base font-bold  flex items-center gap-3">
-                                 <ArrowUpRight className="w-4 h-4 text-emerald-400" />
+                        <td className="px-6 py-4">
+                           <div className="space-y-1">
+                              <p className="text-xs font-bold text-gray-900 flex items-center gap-2">
+                                 <ArrowUpRight className="w-3.5 h-3.5 text-emerald-500" />
                                  {cred.issued_at ? new Date(cred.issued_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Pending Sync'}
                               </p>
-                              <div className="flex items-center gap-2">
-                                 <div className="h-1 w-8 bg-emerald-500/20 rounded-full overflow-hidden">
-                                    <div className="h-full w-full bg-emerald-500" />
-                                 </div>
-                                 <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Genesis Event Verified</p>
-                              </div>
+                              <p className="text-[8px] font-black text-gray-400 uppercase tracking-wider">Genesis Event Verified</p>
                            </div>
                         </td>
-                        <td className="px-12 py-10 text-center">
+                        <td className="px-6 py-4 text-center">
                            <div className={cn(
-                             "inline-flex items-center gap-3 px-6 py-2 rounded-full border shadow-xl text-[10px] font-black uppercase tracking-widest transition-all group-hover:scale-105",
+                             "inline-flex items-center gap-1.5 px-3 py-1 rounded-full border shadow-sm text-[9px] font-black uppercase tracking-wider transition-all",
                              config.bg, config.color, config.border
                            )}>
-                              <Icon size={14} className="animate-pulse" />
+                              <Icon size={10} className="animate-pulse" />
                               {cred.status}
                            </div>
                         </td>
-                        <td className="px-12 py-10 text-right">
-                           <div className="flex items-center justify-end gap-4 opacity-30 group-hover:opacity-100 transition-all">
+                        <td className="px-6 py-4 text-right">
+                           <div className="flex items-center justify-end gap-2 opacity-50 group-hover:opacity-100 transition-all">
                               <Button 
                                 variant="ghost" 
                                 size="sm" 
                                 onClick={() => openDetails(cred)} 
-                                className="h-14 w-14 p-0 rounded-[20px] hover:bg-indigo-600 hover:text-gray-900 transition-all shadow-lg hover:rotate-3"
+                                className="h-9 w-9 p-0 rounded-lg hover:bg-indigo-50 text-indigo-600 hover:text-indigo-700 transition-all shadow-sm"
                                 title="Forensic Inspection"
                               >
-                                <Eye size={24} />
+                                <Eye size={16} />
                               </Button>
                               {cred.status === 'active' && (
                                 <Button 
                                   variant="ghost" 
                                   size="sm" 
                                   onClick={() => openRevoke(cred)} 
-                                  className="h-14 w-14 p-0 rounded-[20px] hover:bg-rose-600 hover:text-gray-900 transition-all shadow-lg hover:-rotate-3"
+                                  className="h-9 w-9 p-0 rounded-lg hover:bg-rose-50 text-rose-600 hover:text-rose-700 transition-all shadow-sm"
                                   title="Authorized Revocation"
                                 >
-                                  <Ban size={24} />
+                                  <Ban size={16} />
                                 </Button>
                               )}
-                              <Button variant="ghost" size="sm" className="h-14 w-14 p-0 rounded-[20px] hover:bg-gray-100 text-gray-400 hover:text-gray-900">
-                                 <MoreVertical size={24} />
+                              <Button variant="ghost" size="sm" className="h-9 w-9 p-0 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600">
+                                 <MoreVertical size={16} />
                               </Button>
                            </div>
                         </td>
@@ -338,180 +417,68 @@ export function IssuerCredentialsPage() {
         </Card>
       </div>
 
-      {/* Forensic Inspection HUD Dialog */}
-      <Dialog open={viewOpen} onOpenChange={setViewOpen}>
-        <DialogContent className="max-w-5xl bg-white border border-gray-200 rounded-[56px] p-0 overflow-hidden shadow-3xl backdrop-blur-3xl text-gray-900 font-poppins">
-          <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[600px]">
-             <div className="lg:col-span-4 bg-gradient-to-br from-indigo-900/80 to-slate-950 p-12 space-y-10 border-r border-gray-200 relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-12 opacity-10 pointer-events-none translate-x-12 translate-y-[-24px]">
-                   <ShieldCheck size={280} />
-                </div>
-                <div className="p-5 bg-white/10 w-fit rounded-3xl backdrop-blur-xl border border-gray-200 shadow-2xl relative z-10 transition-transform hover:rotate-6">
-                   <Award className="w-12 h-12 text-indigo-200" />
-                </div>
-                <div className="space-y-6 relative z-10">
-                   <h2 className="text-4xl font-bold tracking-tight leading-tight">Registry <br />Inspection.</h2>
-                   <p className="text-indigo-100/60 leading-relaxed font-medium text-lg">
-                      Secure forensic analysis of the cryptographic payload and authority metadata for the selected asset node.
-                   </p>
-                </div>
-                {selected && (
-                   <div className="space-y-6 pt-12 relative z-10">
-                      <div className={cn("p-8 rounded-[32px] border border-gray-200 backdrop-blur-md shadow-inner space-y-4", getStatusConfig(selected.status).bg)}>
-                         <div className="flex items-center justify-between">
-                            <p className="text-[10px] font-black text-gray-900/60 uppercase tracking-widest">Asset Integrity</p>
-                            <div className={cn("h-2 w-2 rounded-full animate-pulse", getStatusConfig(selected?.status)?.color?.replace('text-', 'bg-'))} />
-                         </div>
-                         <p className="text-2xl font-bold flex items-center gap-3">
-                            {selected.status.toUpperCase()}
-                         </p>
-                      </div>
-                      <div className="flex items-center gap-4 px-4 text-xs font-bold text-indigo-300/40">
-                         <Activity size={16} />
-                         Telemetry Synchronization Active
-                      </div>
-                   </div>
-                )}
-             </div>
-
-             <div className="lg:col-span-8 p-12 overflow-y-auto custom-scrollbar space-y-12 bg-gray-50/50 backdrop-blur-xl">
-                {selected && (
-                   <div className="space-y-12">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                         {[
-                           { label: 'Asset Reference ID', val: selected.id, icon: Lock, mono: true, color: 'indigo' },
-                           { label: 'Holder Decentralized ID', val: selected.holder_did || 'UNLINKED NODE', icon: Fingerprint, mono: true, color: 'purple' },
-                           { label: 'Genesis Block Event', val: selected.issued_at ? new Date(selected.issued_at).toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'medium' }) : 'N/A', icon: Calendar, color: 'emerald' },
-                           { label: 'Protocol Expiry', val: selected.expires_at ? new Date(selected.expires_at).toLocaleString() : 'Permanent Infrastructure', icon: Clock, color: 'amber' }
-                         ].map((item, i) => (
-                           <div key={i} className="p-8 bg-white border border-gray-100 rounded-[32px] shadow-inner group hover:border-gray-200 transition-all relative overflow-hidden">
-                              <div className="absolute top-0 right-0 p-6 opacity-0 group-hover:opacity-10 transition-opacity">
-                                 <item.icon size={48} className={cn(
-                                   item.color === 'indigo' && "text-indigo-400",
-                                   item.color === 'purple' && "text-purple-400",
-                                   item.color === 'emerald' && "text-emerald-400",
-                                   item.color === 'amber' && "text-amber-400"
-                                 )} />
-                              </div>
-                              <div className="flex items-center gap-3 text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">
-                                 <item.icon size={14} />
-                                 {item.label}
-                              </div>
-                              <p className={cn("font-bold  break-all leading-tight text-lg", item.mono && "font-mono text-sm tracking-tighter")}>{item.val}</p>
-                           </div>
-                         ))}
-                      </div>
-
-                      <div className="space-y-8">
-                         <div className="flex items-center justify-between px-2">
-                            <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em]">Cryptographic Payload Matrix</h3>
-                            <div className="flex items-center gap-2 text-indigo-400 text-[10px] font-black uppercase tracking-widest">
-                               <ShieldCheck size={16} />
-                               Signed & Verified
-                            </div>
-                         </div>
-                         <div className="p-10 bg-white border border-gray-100 rounded-[48px] shadow-3xl space-y-6 relative overflow-hidden group/payload">
-                            <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-transparent opacity-0 group-hover/payload:opacity-100 transition-opacity" />
-                            {selected.credential_data && Object.entries(selected.credential_data).map(([k, v]) => (
-                               <div key={k} className="flex justify-between items-end py-6 border-b border-gray-100 last:border-0 group/item relative z-10">
-                                  <div className="space-y-1">
-                                     <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest block">{k?.replace('_', ' ') || 'N/A'}</span>
-                                     <span className="text-xl font-bold  group-hover/item:text-indigo-300 transition-colors tracking-tight">{String(v)}</span>
-                                  </div>
-                                  <div className="h-8 w-8 rounded-lg bg-gray-50 flex items-center justify-center text-slate-700 opacity-0 group-hover/item:opacity-100 transition-all">
-                                     <ExternalLink size={16} />
-                                  </div>
-                               </div>
-                            ))}
-                            {!selected.credential_data && (
-                               <div className="py-20 text-center space-y-6">
-                                  <div className="h-20 w-20 rounded-3xl bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto text-indigo-400 shadow-inner">
-                                     <Box size={40} />
-                                  </div>
-                                  <p className="text-slate-600 font-bold italic text-lg">No embedded data payload resolved for this node.</p>
-                               </div>
-                            )}
-                         </div>
-                      </div>
-                   </div>
-                )}
-
-                <div className="flex items-center justify-end pt-12 border-t border-gray-100">
-                   <Button 
-                    onClick={() => setViewOpen(false)} 
-                    className="h-20 px-16 rounded-[32px] bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold text-xl shadow-2xl shadow-indigo-600/40 transition-all hover:scale-[1.02] active:scale-95 group"
-                   >
-                      <Terminal className="w-6 h-6 mr-4 group-hover:rotate-12 transition-transform" />
-                      Close Inspection Session
-                   </Button>
-                </div>
-             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Authorized Revocation Terminal */}
+      {/* Authorized Revocation Terminal Dialog */}
       <Dialog open={revokeOpen} onOpenChange={setRevokeOpen}>
-        <DialogContent className="max-w-xl bg-white border border-rose-500/30 rounded-[56px] p-0 overflow-hidden shadow-3xl backdrop-blur-3xl text-gray-900 font-poppins">
-          <div className="bg-rose-600 p-10 text-gray-900 relative">
-             <div className="absolute top-0 right-0 p-10 opacity-20 rotate-12">
-                <ShieldAlert size={120} />
+        <DialogContent className="max-w-md bg-white border border-rose-100 rounded-2xl p-0 overflow-hidden shadow-2xl text-gray-900 font-poppins">
+          <div className="bg-rose-50/50 p-6 text-gray-950 border-b border-rose-100 relative">
+             <div className="absolute top-0 right-0 p-6 opacity-5 rotate-12 pointer-events-none">
+                <ShieldAlert size={80} className="text-rose-900" />
              </div>
-             <div className="relative z-10 flex items-center gap-6">
-                <div className="h-20 w-20 rounded-[28px] bg-white/20 backdrop-blur-md flex items-center justify-center shadow-2xl">
-                   <Ban size={40} />
+             <div className="relative z-10 flex items-center gap-4">
+                <div className="h-12 w-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shadow-inner">
+                   <Ban size={24} />
                 </div>
                 <div>
-                   <h2 className="text-3xl font-bold tracking-tighter">Revocation Protocol</h2>
-                   <p className="text-rose-100/70 font-bold uppercase text-[10px] tracking-[0.2em] mt-1">Irreversible Authority Command</p>
+                   <h2 className="text-lg font-bold">Revocation Protocol</h2>
+                   <p className="text-rose-600 font-bold uppercase text-[8px] tracking-wider mt-0.5">Irreversible Authority Command</p>
                 </div>
              </div>
           </div>
-          <div className="p-12 space-y-10 bg-gray-50/80 backdrop-blur-xl">
-             <div className="p-8 bg-rose-500/5 border border-rose-500/20 rounded-[32px] space-y-3">
-                <p className="text-sm font-bold text-rose-200 leading-relaxed">
-                   Warning: Authorizing revocation will permanently invalidate this asset's cryptographic chain of trust across the global network. This action is irreversible.
+          <div className="p-6 space-y-6 bg-white">
+             <div className="p-4 bg-rose-50 border border-rose-100 rounded-xl">
+                <p className="text-xs font-semibold text-rose-700 leading-relaxed">
+                   Warning: Authorizing revocation will permanently invalidate this asset's cryptographic chain of trust. This action is irreversible.
                 </p>
              </div>
 
-             <div className="space-y-8">
-               <div className="space-y-3">
-                 <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Authority Override Code</Label>
+             <div className="space-y-4">
+               <div className="space-y-1.5">
+                 <Label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Authority Override Code</Label>
                  <Input 
                    value={code} 
                    onChange={(e) => setCode(e.target.value)} 
                    placeholder="e.g. AUTH-ROOT-SIGN-992" 
-                   className="h-16 bg-white border-gray-200 focus:border-rose-500/50 rounded-2xl text-gray-900 px-8 font-mono text-lg tracking-widest shadow-inner placeholder:text-gray-400"
+                   className="h-10 bg-gray-50 border-gray-100 focus:border-rose-500/50 rounded-lg text-gray-900 px-4 font-mono text-sm tracking-wider shadow-inner"
                  />
                </div>
-               <div className="space-y-3">
-                 <Label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Official Revocation Rationale</Label>
+               <div className="space-y-1.5">
+                 <Label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Official Revocation Rationale</Label>
                  <Input 
                    value={reason} 
                    onChange={(e) => setReason(e.target.value)} 
                    placeholder="Specify legal or operational grounds..." 
-                   className="h-16 bg-white border-gray-200 focus:border-rose-500/50 rounded-2xl text-gray-900 px-8 text-lg font-medium shadow-inner placeholder:text-gray-400"
+                   className="h-10 bg-gray-50 border-gray-100 focus:border-rose-500/50 rounded-lg text-gray-900 px-4 text-sm font-medium shadow-inner"
                  />
                </div>
              </div>
 
-             <div className="flex flex-col gap-4 pt-6">
+             <div className="flex flex-col gap-2 pt-2">
                 <Button 
-                 variant="destructive" 
-                 onClick={handleRevoke} 
-                 disabled={revoking}
-                 className="h-20 rounded-[32px] bg-rose-600 hover:bg-rose-500 text-gray-900 font-bold text-xl shadow-2xl shadow-rose-600/40 transition-all hover:scale-[1.02] active:scale-95 group/auth"
-               >
-                 {revoking ? <RefreshCw className="w-7 h-7 animate-spin mr-3" /> : (
-                   <>
-                      <Zap className="w-6 h-6 mr-4 group-hover/auth:animate-pulse" />
-                      Authorize Revocation
-                   </>
-                 )}
-               </Button>
-               <Button variant="ghost" onClick={() => setRevokeOpen(false)} className="h-14 rounded-2xl font-bold text-gray-400 hover:text-gray-900 transition-colors">
-                 Abort Command Cycle
-               </Button>
+                  variant="destructive" 
+                  onClick={handleRevoke} 
+                  disabled={revoking}
+                  className="h-11 rounded-xl bg-rose-600 hover:bg-rose-500 text-gray-900 font-bold text-sm shadow-md transition-all hover:scale-[1.01] active:scale-95 group/auth"
+                >
+                  {revoking ? <RefreshCw className="w-5 h-5 animate-spin mr-2" /> : (
+                    <>
+                       <Zap className="w-4 h-4 mr-2" />
+                       Authorize Revocation
+                    </>
+                  )}
+                </Button>
+                <Button variant="ghost" onClick={() => setRevokeOpen(false)} className="h-10 rounded-xl font-bold text-gray-400 hover:text-gray-600 transition-colors text-xs">
+                  Abort Command Cycle
+                </Button>
              </div>
           </div>
         </DialogContent>

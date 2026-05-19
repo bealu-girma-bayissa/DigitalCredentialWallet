@@ -88,7 +88,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         ordering = ["-created_at"]
 
     def __str__(self):
-        return self.email
+        return self.email or self.username or self.national_id or f"user-{self.id}"
 
 
 class HolderIdentity(models.Model):

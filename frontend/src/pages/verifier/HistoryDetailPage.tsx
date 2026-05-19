@@ -125,7 +125,10 @@ export function VerifierHistoryDetailPage() {
     );
   }
 
-  const isVerified = result.status === 'verified' || result.status === 'success';
+  const isVerified =
+    result.status === 'verified' ||
+    result.status === 'success' ||
+    result.ui_status === 'verified';
 
   return (
     <div className="p-6 lg:p-8 space-y-6">

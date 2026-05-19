@@ -171,6 +171,7 @@ class CredentialIssueView(APIView):
                 credential_option=credential_option,
                 expires_at=serializer.validated_data.get("expires_at"),
                 request_id=request_id,
+                template_id=template_id,
             )
 
             holder_profile = HolderIdentity.objects.filter(user=holder).first()

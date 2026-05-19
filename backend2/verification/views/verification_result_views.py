@@ -74,7 +74,7 @@ class VerificationListView(generics.ListAPIView):
         org_ids = OrganizationMember.objects.filter(
             user=self.request.user, is_active=True
         ).values_list("organization_id", flat=True)
-        return VerificationResult.objects.filter(
+        qs = VerificationResult.objects.filter(
             verifier_org_id__in=org_ids
         ).select_related(
             "verifier_org", "verifier_user", "presentation"
@@ -82,6 +82,15 @@ class VerificationListView(generics.ListAPIView):
             "presentation__credentials__credential__organization",
             "presentation__credentials__credential__credential_type",
         )
+        status_param = self.request.query_params.get("status")
+        if status_param:
+            normalized = status_param.strip().lower()
+            if normalized == "verified":
+                normalized = "success"
+            elif normalized == "failed":
+                normalized = "failure"
+            qs = qs.filter(status=normalized)
+        return qs
 
 
 class VerificationDetailView(generics.RetrieveAPIView):

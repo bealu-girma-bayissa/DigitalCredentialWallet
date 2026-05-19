@@ -26,13 +26,21 @@ urlpatterns = [
     
     # --- ADMIN API (Matching Specification) ---
     path('admin/organizations/pending-list/', admin_org_views.AdminOrgPendingView.as_view(), name='admin-org-pending-list'),
+    path('admin/organizations/approved-list/', admin_org_views.AdminOrgApprovedListView.as_view(), name='admin-org-approved-list'),
+    path('admin/organizations/rejected-list/', admin_org_views.AdminOrgRejectedListView.as_view(), name='admin-org-rejected-list'),
+    path('admin/organizations/suspended-list/', admin_org_views.AdminOrgSuspendedListView.as_view(), name='admin-org-suspended-list'),
+    path('admin/organizations/all-list/', admin_org_views.AdminOrgAllListView.as_view(), name='admin-org-all-list'),
+    path('admin/organizations/<uuid:pk>/reactivate/', admin_org_views.AdminOrgReactivateView.as_view(), name='admin-org-reactivate'),
     path('admin/organizations/verifier-list/', admin_org_views.AdminVerifierOrgListView.as_view(), name='admin-org-verifier-list'),
     path('admin/organizations/issuer-list/', admin_org_views.AdminIssuerOrgListView.as_view(), name='admin-org-issuer-list'),
     path('admin/organizations/<uuid:pk>/detail/', admin_org_views.AdminOrgDetailView.as_view(), name='admin-org-detail-view'),
     path('admin/organizations/<uuid:pk>/approve/', admin_org_views.AdminOrgApproveView.as_view(), name='admin-org-approve'),
     path('admin/organizations/<uuid:pk>/reject/', admin_org_views.AdminOrgRejectView.as_view(), name='admin-org-reject'),
+    path('admin/organizations/<uuid:pk>/suspend/', admin_org_views.AdminOrgSuspendView.as_view(), name='admin-org-suspend'),
     path('admin/organizations/<uuid:pk>/members/', admin_org_views.AdminOrgMemberView.as_view(), name='admin-org-members'),
-    re_path(r'^admin/organizations/(?P<pk>[0-9a-f-]+)/members/(?P<user_id>[^/]+)/$', admin_org_views.AdminOrgMemberView.as_view(), name='admin-org-member-detail'),
+    path('admin/organizations/<uuid:pk>/members/<int:member_id>/', admin_org_views.AdminOrgMemberView.as_view(), name='admin-org-member-detail'),
+    path('admin/organizations/<uuid:pk>/dids/', admin_org_views.AdminOrgDIDListView.as_view(), name='admin-org-dids'),
+    path('admin/organizations/<uuid:pk>/trust-registry/', admin_org_views.AdminOrgTrustRegistryView.as_view(), name='admin-org-trust-registry'),
     
     # Organization Type endpoints
     path('types/', views.OrganizationTypeListCreateView.as_view(), name='organization-type-list-create'),

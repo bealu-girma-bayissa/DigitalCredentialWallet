@@ -107,7 +107,7 @@ class RequestService:
 
         try:
             # Auto-issue the credential
-            from .issuance_service import IssuanceService
+            from credentials.services.issuer_service import IssuanceService
             service = IssuanceService()
             credential = service.issue_credential(
                 issuer=reviewer,

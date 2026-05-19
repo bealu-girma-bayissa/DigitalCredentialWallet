@@ -2,7 +2,7 @@
  * Template-based Credential Issuance Hook
  */
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { templateIssuanceApi } from './template-issuance.api';
 import type {
   SingleCredentialIssuePayload,
@@ -330,7 +330,7 @@ export function useTemplateIssuance(): [UseTemplateIssuanceState, UseTemplateIss
     setError(null);
   }, []);
 
-  const actions: UseTemplateIssuanceActions = {
+  const actions: UseTemplateIssuanceActions = useMemo(() => ({
     issueSingleCredential,
     validateBulkCsv,
     issueBulkCredentials,
@@ -345,7 +345,22 @@ export function useTemplateIssuance(): [UseTemplateIssuanceState, UseTemplateIss
     fetchRevocationStats,
     fetchPerformanceMetrics,
     clearError,
-  };
+  }), [
+    issueSingleCredential,
+    validateBulkCsv,
+    issueBulkCredentials,
+    listIssuedCredentials,
+    getIssuedCredential,
+    revokeCredential,
+    expireCredential,
+    setCredentialExpiry,
+    fetchOrganizationStats,
+    fetchTemplateStats,
+    fetchHolderStats,
+    fetchRevocationStats,
+    fetchPerformanceMetrics,
+    clearError,
+  ]);
 
   return [state, actions];
 }

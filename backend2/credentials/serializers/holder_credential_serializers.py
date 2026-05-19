@@ -24,6 +24,8 @@ class HolderCredentialListSerializer(serializers.Serializer):
     
     id = serializers.CharField()
     credential_uuid = serializers.CharField()
+    wallet_id = serializers.SerializerMethodField()
+    holder_did = serializers.CharField(read_only=True)
     status = serializers.CharField()
     issued_at = serializers.DateTimeField()
     expires_at = serializers.DateTimeField(required=False, allow_null=True)
@@ -38,6 +40,9 @@ class HolderCredentialListSerializer(serializers.Serializer):
     
     # Verification info
     verification_count = serializers.SerializerMethodField()
+
+    def get_wallet_id(self, obj):
+        return str(obj.wallet_id) if obj.wallet_id else None
     
     def get_template_name(self, obj):
         return obj.render_metadata.get('template_name', 'Unknown')
@@ -63,6 +68,8 @@ class HolderCredentialDetailSerializer(serializers.Serializer):
     
     id = serializers.CharField()
     credential_uuid = serializers.CharField()
+    wallet_id = serializers.SerializerMethodField()
+    holder_did = serializers.CharField(read_only=True)
     status = serializers.CharField()
     issued_at = serializers.DateTimeField()
     expires_at = serializers.DateTimeField(required=False, allow_null=True)
@@ -72,6 +79,9 @@ class HolderCredentialDetailSerializer(serializers.Serializer):
     template_type = serializers.SerializerMethodField()
     title = serializers.SerializerMethodField()
     body_text = serializers.SerializerMethodField()
+
+    def get_wallet_id(self, obj):
+        return str(obj.wallet_id) if obj.wallet_id else None
     
     # Issuer info
     issuer_info = serializers.SerializerMethodField()

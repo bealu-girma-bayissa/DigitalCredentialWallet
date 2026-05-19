@@ -152,7 +152,16 @@ class HolderCredentialsApi {
     const url = `/holder/my-credentials/${queryString ? '?' + queryString : ''}`;
     
     const response = await apiClient.get(url);
-    return response.data;
+    const data = response.data;
+    if (data && Array.isArray(data.results)) {
+      data.results = data.results.map((item: any) => ({
+        ...item,
+        credential_id: item.id,
+        type: item.template_name || item.template_type || 'Credential',
+        option: item.template_type !== 'Unknown' ? item.template_type : undefined,
+      }));
+    }
+    return data;
   }
 
   /**
@@ -160,7 +169,57 @@ class HolderCredentialsApi {
    */
   async getCredentialDetail(credentialId: string): Promise<HolderCredentialDetail> {
     const response = await apiClient.get(`/holder/my-credentials/${credentialId}/`);
-    return response.data;
+    const data = response.data;
+    if (data) {
+      data.credential_id = data.id;
+      if (!data.claims) {
+        const holderInfo: Record<string, any> = {};
+        const fullName = data.field_values?.full_name || data.field_values?.Full_Name || data.field_values?.['Full Name'];
+        const nationalId = data.field_values?.national_id || data.field_values?.nid || data.field_values?.['Verified ID'] || data.field_values?.['National ID'];
+        const dob = data.field_values?.dob || data.field_values?.date_of_birth || data.field_values?.['Date of Birth'];
+        const gender = data.field_values?.gender || data.field_values?.Gender;
+
+        if (fullName) holderInfo.full_name = fullName;
+        if (nationalId) holderInfo.national_id = nationalId;
+        if (dob) holderInfo.date_of_birth = dob;
+        if (gender) holderInfo.gender = gender;
+
+        const credentialData: Record<string, any> = {};
+        if (data.field_values) {
+          const skipKeys = [
+            'full_name', 'full name',
+            'national_id', 'nid', 'verified id', 'national id',
+            'date_of_birth', 'dob', 'date of birth',
+            'gender',
+            'issuer_name', 'issuer_id', 'organization_name',
+            'template_name', 'template_type', 'title', 'body_text',
+            'credential_title'
+          ];
+          for (const [key, value] of Object.entries(data.field_values)) {
+            if (!skipKeys.includes(key.toLowerCase())) {
+              credentialData[key] = value;
+            }
+          }
+        }
+
+        data.claims = {
+          holder_info: holderInfo,
+          issuer_info: {
+            organization_name: data.issuer_info?.organization_name,
+            issuer_id: data.issuer_info?.issuer_id,
+          },
+          credential_data: credentialData,
+        };
+      }
+      if (!data.template_used) {
+        data.template_used = {
+          type: data.template_type || 'Credential',
+          option: data.template_name || 'Standard',
+          version: '1.0',
+        };
+      }
+    }
+    return data;
   }
 }
 

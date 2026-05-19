@@ -1,71 +1,37 @@
 import { baseClient } from '@/core/api/baseClient';
-
-export interface OrganizationMember {
-  id: string;
-  user_id: string;
-  user_name: string;
-  user_email: string;
-  role: string;
-  status: 'active' | 'inactive';
-  joined_at: string;
-  permissions: string[];
-}
+import { OrganizationMember } from './organizations.types';
 
 export interface AddMemberPayload {
-  user_id: string;
-  role: string;
+  user_email: string;
+  role: 'verifier_staff' | 'issuer_staff' | 'manager';
 }
 
 export interface UpdateMemberPayload {
   role?: string;
-  status?: 'active' | 'inactive';
 }
 
 class OrganizationMembersApi {
-  async listMembers(orgId: string, page = 1, pageSize = 25) {
-    const params = { page, page_size: pageSize };
-    const response = await baseClient.get(
-      `/organizations/admin/organizations/${orgId}/members/`,
-      { params }
-    );
-    return response.data;
-  }
-
-  async getMember(orgId: string, memberId: string) {
-    const response = await baseClient.get(
-      `/organizations/admin/organizations/${orgId}/members/${memberId}/`
-    );
-    return response.data;
+  /** Members are included on the admin detail endpoint. */
+  async listMembers(orgId: string) {
+    const response = await baseClient.get(`/organizations/admin/organizations/${orgId}/detail/`);
+    return (response.data?.members || []) as OrganizationMember[];
   }
 
   async addMember(orgId: string, data: AddMemberPayload) {
-    const response = await baseClient.post(
-      `/organizations/admin/organizations/${orgId}/members/`,
-      data
-    );
-    return response.data;
+    const response = await baseClient.post(`/organizations/admin/organizations/${orgId}/members/`, data);
+    return response.data as OrganizationMember;
   }
 
   async updateMember(orgId: string, memberId: string, data: UpdateMemberPayload) {
     const response = await baseClient.patch(
       `/organizations/admin/organizations/${orgId}/members/${memberId}/`,
-      data
+      { role: data.role },
     );
-    return response.data;
+    return response.data as OrganizationMember;
   }
 
   async removeMember(orgId: string, memberId: string) {
-    await baseClient.delete(
-      `/organizations/admin/organizations/${orgId}/members/${memberId}/`
-    );
-  }
-
-  async bulkAddMembers(orgId: string, members: AddMemberPayload[]) {
-    const response = await baseClient.post(
-      `/organizations/admin/organizations/${orgId}/members/bulk/`,
-      { members }
-    );
-    return response.data;
+    await baseClient.delete(`/organizations/admin/organizations/${orgId}/members/${memberId}/`);
   }
 }
 

@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.contrib.auth import get_user_model
 
 from credentials.models import Credential, CredentialType, CredentialSchema
-from credentials.services.issuance_service import IssuanceService
+from credentials.services.issuer_service import IssuanceService
 from credentials.services.status_list_service import StatusListService
 from identity.models import User, Wallet, DID, HolderIdentity
 from organizations.models import Organization, OrganizationType
@@ -64,7 +64,7 @@ class PresentationVerificationTests(TestCase):
             organization_type=self.issuer_org_type,
             organization_did="did:web:university.edu",
             public_key=issuer_keypair.public_key_pem,
-            private_key_encrypted=issuer_encrypted_key.decode('utf-8'),
+            private_key_encrypted=issuer_encrypted_key if isinstance(issuer_encrypted_key, str) else issuer_encrypted_key.decode('utf-8'),
             is_active=True
         )
 
@@ -74,7 +74,7 @@ class PresentationVerificationTests(TestCase):
             organization_type=self.verifier_org_type,
             organization_did="did:web:employer.com",
             public_key=verifier_keypair.public_key_pem,
-            private_key_encrypted=verifier_encrypted_key.decode('utf-8'),
+            private_key_encrypted=verifier_encrypted_key if isinstance(verifier_encrypted_key, str) else verifier_encrypted_key.decode('utf-8'),
             is_active=True
         )
 

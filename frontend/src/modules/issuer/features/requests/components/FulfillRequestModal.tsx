@@ -18,8 +18,9 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
-import { Check, ChevronRight, ChevronLeft, FileText, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { Check, ChevronRight, ChevronLeft, FileText, CheckCircle2, AlertTriangle, ShieldCheck, UserCheck, Fingerprint } from 'lucide-react';
 import { toast } from 'sonner';
+import { baseClient } from '@/core/api/baseClient';
 
 interface FulfillRequestModalProps {
   request: CredentialRequest | null;
@@ -45,14 +46,79 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
   const [claims, setClaims] = useState<Record<string, any>>({});
   const [isProcessing, setIsProcessing] = useState(false);
   const [issuanceResult, setIssuanceResult] = useState<any>(null);
+  const [nationalId, setNationalId] = useState('');
+  const [isLookingUp, setIsLookingUp] = useState(false);
+  const [holderProfile, setHolderProfile] = useState<any>(null);
 
   // Initialize claims from request data when transitioning to 'claims' step
   useEffect(() => {
     if (currentStep === 'claims' && request) {
-      // Pre-fill claims with submitted data from request
-      setClaims({ ...(request.submitted_data || {}) });
+      // Pre-fill claims with identity_claims + additional_claims + submitted_data from request
+      const prefillData: Record<string, any> = {
+        ...(request.identity_claims || {}),
+        ...(request.additional_claims || {}),
+        ...(request.submitted_data || {}),
+      };
+      setClaims(prefillData);
     }
   }, [currentStep, request]);
+
+  // Look up holder by national ID from HolderIdentity model
+  const handleNationalIdLookup = async () => {
+    const fin = nationalId.trim();
+    if (!fin) {
+      toast.error('Please enter a National ID');
+      return;
+    }
+    setIsLookingUp(true);
+    try {
+      const response = await baseClient.get(`/credentials/issuer/holder-lookup/?national_id=${encodeURIComponent(fin)}`);
+      const data = response.data;
+      if (!data || data.error) {
+        toast.error('Holder not found for this National ID');
+        setHolderProfile(null);
+        return;
+      }
+      
+      const identity = data.identity || {};
+      const profile = {
+        id: data.id,
+        full_name: identity.full_name || data.username,
+        fin: data.national_id,
+        gender: identity.gender,
+        dob: identity.dob,
+        address: identity.address,
+        phone: data.phone_number,
+        photo: identity.photo,
+        user_id: data.id,
+      };
+      
+      setHolderProfile(profile);
+      toast.success(`Found holder: ${profile.full_name}`);
+      
+      // Auto-fill claims from the holder profile
+      if (selectedTemplate) {
+        const autoFilled: Record<string, any> = {
+          full_name: profile.full_name,
+          fin: profile.fin,
+          gender: profile.gender,
+          dob: profile.dob,
+          address: profile.address,
+          phone: profile.phone,
+        };
+        setClaims(autoFilled);
+      }
+    } catch (error: any) {
+      if (error.response?.status === 404) {
+        toast.error('Holder not found for this National ID');
+      } else {
+        toast.error('Failed to look up National ID');
+      }
+      setHolderProfile(null);
+    } finally {
+      setIsLookingUp(false);
+    }
+  };
 
   // Reset state when modal opens/closes
   useEffect(() => {
@@ -61,14 +127,24 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
       setSelectedTemplate(null);
       setClaims({});
       setIssuanceResult(null);
+      setNationalId('');
+      setHolderProfile(null);
     }
   }, [isOpen]);
 
   if (!request) return null;
 
-  // Filter templates by request's credential type
+  const requestCredentialTypeId = request.credential_type && typeof request.credential_type === 'object'
+    ? request.credential_type.id
+    : request.credential_type;
+
+  // Filter templates by request's credential type safely
   const activeTemplates = Array.isArray(templates) 
-    ? templates.filter(t => t.is_active && (t.credential_type_id === request.credential_type.id || t.type_id === request.credential_type.id))
+    ? templates.filter(t => {
+        if (!t.is_active) return false;
+        const templateTypeId = t.credential_type_id || t.type_id || (t.credential_type ? (typeof t.credential_type === 'object' ? (t.credential_type as any).id : t.credential_type) : undefined);
+        return templateTypeId === requestCredentialTypeId;
+      })
     : [];
 
   const handleNext = () => {
@@ -90,10 +166,11 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
       // Issue the credential for the request (this will mark the request as issued)
       const payload: any = {
         organization_id: selectedTemplate?.organization_id || selectedTemplate?.organization?.id || (user?.organization_id ? String(user.organization_id) : undefined),
-        credential_type_id: selectedTemplate?.credential_type_id || selectedTemplate?.credential_type?.id || selectedTemplate?.type_id || request.credential_type?.id,
+        credential_type_id: selectedTemplate?.credential_type_id || selectedTemplate?.credential_type?.id || selectedTemplate?.type_id || requestCredentialTypeId,
         template_id: selectedTemplate?.id,
         request_id: request.id,
         credential_data: claims,
+        holder_national_id: holderProfile?.fin || nationalId || undefined,
       };
       
       const defaultExpiry = new Date();
@@ -158,8 +235,39 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
                 <FileText className="h-5 w-5 text-blue-500 shrink-0 mt-0.5" />
                 <div>
                   <h4 className="text-sm font-semibold text-blue-900">Step 1: Select Template</h4>
-                  <p className="text-xs text-blue-700">Choose the official rendering template for this {request.credential_type.name} credential.</p>
+                  <p className="text-xs text-blue-700">Choose the official rendering template for this {request.credential_type?.name || 'credential'} credential.</p>
                 </div>
+              </div>
+
+              {/* National ID Lookup */}
+              <div className="bg-gray-50 border border-gray-200 p-4 rounded-lg mb-4">
+                <Label className="text-xs font-bold text-gray-700 flex items-center gap-2 mb-2">
+                  <Fingerprint className="w-4 h-4 text-indigo-500" />
+                  Look Up Holder by National ID
+                </Label>
+                <div className="flex gap-2">
+                  <Input
+                    value={nationalId}
+                    onChange={(e) => setNationalId(e.target.value)}
+                    placeholder="Enter National ID (e.g. 123456789012)"
+                    className="flex-1"
+                  />
+                  <Button
+                    onClick={handleNationalIdLookup}
+                    disabled={isLookingUp || !nationalId.trim()}
+                    variant="outline"
+                    className="shrink-0"
+                  >
+                    <UserCheck className="w-4 h-4 mr-2" />
+                    {isLookingUp ? 'Searching...' : 'Look Up'}
+                  </Button>
+                </div>
+                {holderProfile && (
+                  <div className="mt-3 p-3 bg-green-50 border border-green-100 rounded-lg">
+                    <p className="text-sm font-bold text-green-800">{holderProfile.full_name}</p>
+                    <p className="text-xs text-green-700">FIN: {holderProfile.fin} | DOB: {holderProfile.dob}</p>
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -197,12 +305,16 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
                 <CheckCircle2 className="h-5 w-5 text-[#009A44] shrink-0 mt-0.5" />
                 <div>
                   <h4 className="text-sm font-semibold text-[#008239]">Step 2: Verify & Edit Claims</h4>
-                  <p className="text-xs text-[#008239]">Data has been pre-filled from the holder's request. Please verify accuracy before final issuance.</p>
+                  <p className="text-xs text-[#008239]">
+                    {holderProfile 
+                      ? 'Data was auto-filled from National ID lookup. Verify accuracy before final issuance.'
+                      : 'Data has been pre-filled from the holder\'s request. Please verify accuracy before final issuance.'}
+                  </p>
                 </div>
               </div>
 
               <IssuanceForm
-                schema={selectedTemplate.schema_data || selectedTemplate.schema}
+                schema={selectedTemplate.schema_data || selectedTemplate.schema || { properties: {}, required: [] }}
                 values={claims}
                 onChange={setClaims}
               />
@@ -224,11 +336,12 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
                   <CardContent className="pt-6 space-y-4">
                     <div>
                       <Label className="text-[10px] uppercase text-gray-400">Template</Label>
-                      <p className="font-bold text-sm">{selectedTemplate.name}</p>
+                      <p className="font-bold text-sm">{selectedTemplate?.name}</p>
                     </div>
                     <div>
                       <Label className="text-[10px] uppercase text-gray-400">Recipient</Label>
-                      <p className="font-bold text-sm">{request.holder_name || 'Holder'}</p>
+                      <p className="font-bold text-sm">{request.holder_name || holderProfile?.full_name || 'Holder'}</p>
+                      {holderProfile && <p className="text-xs text-gray-500">National ID: {holderProfile.fin}</p>}
                       <p className="text-[10px] font-mono text-gray-500 truncate">{request.holder_id}</p>
                     </div>
                   </CardContent>

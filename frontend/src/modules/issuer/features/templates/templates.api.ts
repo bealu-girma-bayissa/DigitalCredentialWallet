@@ -17,7 +17,7 @@ class TemplatesApi {
    */
   async listTemplates(page = 1): Promise<PaginatedResponse<CredentialTemplate>> {
     const response = await baseClient.get<PaginatedResponse<CredentialTemplate>>(
-      '/credentials/issuer/templates/',
+      '/credentials/issuer/templates-legacy/',
       { params: { page } }
     );
     return response.data;
@@ -46,7 +46,7 @@ class TemplatesApi {
     qr_code_position?: Record<string, any>;
     signature_position?: Record<string, any>;
   }): Promise<CredentialTemplate> {
-    const response = await baseClient.post<CredentialTemplate>('/credentials/issuer/templates/', data);
+    const response = await baseClient.post<CredentialTemplate>('/credentials/issuer/templates-legacy/', data);
     return response.data;
   }
 
@@ -54,7 +54,7 @@ class TemplatesApi {
    * Get template detail
    */
   async getTemplate(templateId: string): Promise<CredentialTemplate> {
-    const response = await baseClient.get<CredentialTemplate>(`/credentials/issuer/templates/${templateId}/`);
+    const response = await baseClient.get<CredentialTemplate>(`/credentials/issuer/templates-legacy/${templateId}/`);
     return response.data;
   }
 
@@ -66,7 +66,7 @@ class TemplatesApi {
     data: Partial<CredentialTemplate>
   ): Promise<CredentialTemplate> {
     const response = await baseClient.patch<CredentialTemplate>(
-      `/credentials/issuer/templates/${templateId}/`,
+      `/credentials/issuer/templates-legacy/${templateId}/`,
       data
     );
     return response.data;
@@ -77,7 +77,7 @@ class TemplatesApi {
    */
   async deactivateTemplate(templateId: string): Promise<{ message: string }> {
     const response = await baseClient.delete<{ message: string }>(
-      `/credentials/issuer/templates/${templateId}/`
+      `/credentials/issuer/templates-legacy/${templateId}/`
     );
     return response.data;
   }
@@ -90,7 +90,7 @@ class TemplatesApi {
     sampleData: Record<string, any>
   ): Promise<TemplatePreview> {
     const response = await baseClient.post<TemplatePreview>(
-      `/credentials/issuer/templates/${templateId}/preview/`,
+      `/credentials/issuer/templates-legacy/${templateId}/preview/`,
       { sample_data: sampleData }
     );
     return response.data;

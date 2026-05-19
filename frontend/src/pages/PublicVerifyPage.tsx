@@ -208,11 +208,22 @@ export const PublicVerifyPage: React.FC = () => {
                 <span className="text-[10px] font-bold text-[#0056D2] uppercase tracking-widest">Validation Active</span>
               </div>
               <h1 className="text-4xl lg:text-6xl font-bold text-[#333333] tracking-tight leading-tight">
-                {isExpired ? 'Verification Link Expired' : 'Digital Credential Verified'}
+                {isExpired
+                  ? 'Verification Link Expired'
+                  : error
+                    ? 'Verification Unavailable'
+                    : verificationData?.status === 'failed'
+                      ? 'Verification Failed'
+                      : verificationData?.status === 'verified'
+                        ? 'Digital Credential Verified'
+                        : 'Verification Result'}
               </h1>
               <p className="text-[#666666] text-lg lg:text-xl font-medium leading-relaxed max-w-2xl">
-                This presentation has been cryptographically validated against the 
-                official issuer registry. The data is authentic and untampered.
+                {error
+                  ? error.details || error.message
+                  : verificationData?.status === 'failed'
+                    ? 'One or more validity checks did not pass. Review the checks below before trusting this presentation.'
+                    : 'This presentation has been cryptographically validated against the official issuer registry.'}
               </p>
             </div>
 
@@ -280,15 +291,24 @@ export const PublicVerifyPage: React.FC = () => {
                   <div className="absolute left-[9px] top-4 bottom-4 w-0.5 bg-gray-200" />
                   
                   {[
-                    { title: 'Issuer Accreditation', desc: 'Verified by National Trust Registry', status: 'validated' },
-                    { title: 'Signature Integrity', desc: 'Cryptographic check completed', status: 'validated' },
-                    { title: 'Revocation Check', desc: 'Real-time status query completed', status: 'validated' },
-                    { title: 'Public Presentation', desc: 'Secure ephemeral presentation link', status: 'active' },
+                    ...(verificationData?.validity_checks?.length
+                      ? verificationData.validity_checks.flatMap((vc) =>
+                          (vc.checks || []).map((check) => ({
+                            title: (check.name || 'check').replace(/_/g, ' '),
+                            desc: check.message || '',
+                            status: check.status === 'passed' ? 'validated' : 'failed',
+                          }))
+                        )
+                      : [{ title: 'Verification', desc: 'No check details', status: 'active' }]),
                   ].map((step, sIdx) => (
                     <div key={sIdx} className="relative flex items-start gap-5">
                       <div className={cn(
                         "z-10 h-5 w-5 rounded-full flex items-center justify-center border-2",
-                        step.status === 'validated' ? "bg-[#0056D2] border-[#0056D2]" : "bg-white border-[#0056D2]"
+                        step.status === 'validated'
+                          ? "bg-[#0056D2] border-[#0056D2]"
+                          : step.status === 'failed'
+                            ? "bg-red-500 border-red-500"
+                            : "bg-white border-[#0056D2]"
                       )}>
                         {step.status === 'validated' ? <CheckCircle2 className="w-3 h-3 text-gray-900" /> : <div className="w-1.5 h-1.5 bg-[#0056D2] rounded-full animate-pulse" />}
                       </div>

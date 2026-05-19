@@ -1,5 +1,5 @@
 from datetime import timedelta
-from .base import SECRET_KEY, os
+from .base import SECRET_KEY, os, ENVIRONMENT
 
 
 def _get_list(name: str) -> list[str]:
@@ -33,12 +33,21 @@ SPECTACULAR_SETTINGS = {
     'COMPONENT_SPLIT_REQUEST': True,
 }
 
-CORS_ALLOW_ALL_ORIGINS = os.getenv('CORS_ALLOW_ALL_ORIGINS', 'False').lower() == 'true'
+CORS_ALLOW_ALL_ORIGINS = (ENVIRONMENT != 'production') or (os.getenv('CORS_ALLOW_ALL_ORIGINS', 'False').lower() == 'true')
 CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOWED_ORIGINS = _get_list('CORS_ALLOWED_ORIGINS') or [
+_raw_origins = _get_list('CORS_ALLOWED_ORIGINS')
+_valid_origins = [o for o in _raw_origins if o and ('://' in o)]
+CORS_ALLOWED_ORIGINS = _valid_origins or [
     'http://localhost:3000',
     'http://localhost:5173',
     'http://localhost:8081',
+    'http://10.0.2.2:8081',
+    'http://192.168.137.101:8000',
+    'http://192.168.137.101:5173',
+    'http://192.168.137.101:8081',
+    'http://192.168.137.101:3000',
+    'http://10.28.98.158:5173/'
+    
 ]
 CSRF_TRUSTED_ORIGINS = _get_list('CSRF_TRUSTED_ORIGINS')
 

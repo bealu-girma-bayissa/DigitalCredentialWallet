@@ -60,24 +60,30 @@ class CredentialService {
         return 'ACTIVE';
     }
 
-    private toCredentialFromSummary(summary: HolderCredentialSummary): DecentralizedCredential {
+    private toCredentialFromSummary(summary: any): DecentralizedCredential {
+        // New HolderCredentialListSerializer returns: id, credential_uuid, status,
+        // issued_at, expires_at, template_name, template_type,
+        // issuer_name, issuer_logo_url, verification_count
+        const isNewFormat = summary.id && typeof summary.id === 'string' && !summary.credential_id;
+        const id = isNewFormat ? summary.id : (summary.credential_id || '');
         return {
-            id: summary.credential_id,
-            type: summary.type,
+            id,
+            type: summary.template_type || summary.type || 'Credential',
             holder_did: '',
             credential_jwt: '',
             render_metadata: {
-                title: summary.type,
-                issuer_name: 'Issuer Organization',
+                title: summary.template_name || summary.type || 'Credential',
+                issuer_name: summary.issuer_name || 'Issuer Organization',
                 visual: {
-                    background_color: '#072e54',
+                    background_color: summary.brand_color || '#072e54',
                     text_color: '#FFFFFF',
+                    logo_url: summary.issuer_logo_url,
                 },
-                template_type: 'CERTIFICATE',
+                template_type: summary.template_type || 'CERTIFICATE',
             },
             fields: [],
             received_at: summary.issued_at,
-            expires_at: null,
+            expires_at: summary.expires_at || null,
             status: this.mapHolderStatus(summary.status),
             local_metadata: {
                 sync_status: 'SYNCHRONIZED',
@@ -144,28 +150,35 @@ class CredentialService {
         return fields;
     }
 
-    private toCredentialFromDetail(detail: HolderCredentialDetail): DecentralizedCredential {
-        const rawClaims = this.isRecord(detail.claims) ? detail.claims : {};
-        const fields = this.claimsToFields(rawClaims);
+    private toCredentialFromDetail(detail: any): DecentralizedCredential {
+        // New HolderCredentialDetailSerializer returns: id, credential_uuid, status,
+        // issued_at, expires_at, template_name, template_type, title, body_text,
+        // issuer_info: {organization_id, organization_name, issuer_id, logo_url, seal_url, brand_color},
+        // field_values: {}, verification_url, pdf_url, qr_code
+        const isNewFormat = detail.id && typeof detail.id === 'string' && !detail.credential_id;
+        const rawClaims = isNewFormat ? (detail.field_values || {}) : (detail.claims ? {holder_info: detail.claims.holder_info, credential_data: detail.claims.credential_data} : {});
+        const fields = isNewFormat ? this._buildFieldsFromFieldValues(detail.field_values, detail.issuer_info) : this.claimsToFields(detail.claims || {});
+        const issuerInfo = detail.issuer_info || {};
 
         return {
-            id: detail.credential_id,
-            type: detail.template_used?.type || 'Credential',
+            id: isNewFormat ? detail.id : (detail.credential_id || ''),
+            type: detail.template_type || (detail.template_used?.type) || detail.template_name || 'Credential',
             holder_did: '',
             credential_jwt: '',
-            claims: rawClaims,
+            claims: isNewFormat ? (detail.field_values || {}) : (detail.claims || {}),
             render_metadata: {
-                title: detail.template_used?.type || 'Credential',
-                issuer_name: 'Issuer Organization',
+                title: detail.title || detail.template_name || (detail.template_used?.type) || 'Credential',
+                issuer_name: issuerInfo.organization_name || 'Issuer Organization',
                 visual: {
-                    background_color: '#072e54',
+                    background_color: issuerInfo.brand_color || '#072e54',
                     text_color: '#FFFFFF',
+                    logo_url: issuerInfo.logo_url,
                 },
-                template_type: 'CERTIFICATE',
+                template_type: detail.template_type || 'CERTIFICATE',
             },
             fields,
             received_at: detail.issued_at,
-            expires_at: null,
+            expires_at: detail.expires_at || null,
             status: this.mapHolderStatus(detail.status),
             local_metadata: {
                 sync_status: 'SYNCHRONIZED',
@@ -174,6 +187,37 @@ class CredentialService {
             },
             rendered_svg: detail.rendered_svg,
         };
+    }
+
+    private _buildFieldsFromFieldValues(
+        fieldValues: Record<string, any> = {},
+        issuerInfo: Record<string, any> = {}
+    ): CredentialField[] {
+        const fields: CredentialField[] = [];
+
+        // Add issuer info as view-only fields
+        if (issuerInfo.organization_name) {
+            fields.push({ key: 'issuer_info.name', label: 'Issuer', value: issuerInfo.organization_name, type: 'text', is_protected: false });
+        }
+        if (issuerInfo.issuer_id) {
+            fields.push({ key: 'issuer_info.issuer_id', label: 'Issuer ID', value: issuerInfo.issuer_id, type: 'text', is_protected: false });
+        }
+
+        // Add credential field values
+        for (const [key, value] of Object.entries(fieldValues)) {
+            const skipKeys = ['full_name', 'fin', 'national_id', 'credential_title'];
+            const label = key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+            const isProtected = skipKeys.includes(key) && key !== 'full_name';
+            fields.push({
+                key,
+                label,
+                value: this.toFieldValue(value),
+                type: 'text',
+                is_protected: false,
+            });
+        }
+
+        return fields;
     }
 
     /**
@@ -308,20 +352,23 @@ class CredentialService {
         let failed = 0;
 
         try {
-            const remoteSummaries = await credentialApi.listHolderCredentials();
+            const remoteSummaries: any[] = await credentialApi.listHolderCredentials() as any;
             const localCredentials = await this.storage.getCredentials();
             const localIds = new Set(localCredentials.map(c => c.id));
             const localById = new Map(localCredentials.map((item) => [item.id, item]));
 
             for (const summary of remoteSummaries) {
+                const isNewFormat = summary.id && typeof summary.id === 'string' && !summary.credential_id;
+                const summaryId = isNewFormat ? summary.id : (summary.credential_id || '');
+                if (!summaryId) continue;
                 const nextStatus = this.mapHolderStatus(summary.status);
-                const existing = localById.get(summary.credential_id);
-                const needsUpdate = !localIds.has(summary.credential_id) || existing?.status !== nextStatus;
+                const existing = localById.get(summaryId);
+                const needsUpdate = !localIds.has(summaryId) || existing?.status !== nextStatus;
 
                 if (needsUpdate) {
                     try {
-                        const detail = await credentialApi.getHolderCredential(summary.credential_id);
-                        const render = await credentialApi.getHolderCredentialRender(summary.credential_id).catch(() => ({ svg: '' }));
+                        const detail = await credentialApi.getHolderCredential(summaryId);
+                        const render = await credentialApi.getHolderCredentialRender(summaryId).catch(() => ({ svg: '' }));
                         
                         const credential = this.toCredentialFromDetail({
                             ...detail,
@@ -565,7 +612,7 @@ class CredentialService {
         end_date?: string;
     }): Promise<any> {
         try {
-            return await credentialApi.listHolderCredentials(filters);
+            return await credentialApi.listHolderCredentialsWithFilters(filters);
         } catch (error) {
             console.debug('[CredentialService] Could not list holder credentials:', error);
             return null;

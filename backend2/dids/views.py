@@ -45,12 +45,10 @@ class DIDViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         """Filter DIDs based on user permissions."""
         user = self.request.user
-        
-        # Admins see all DIDs
-        if user.is_staff:
-            return DID.objects.all()
-        
-        # Users see their own DIDs and organization DIDs
+
+        if getattr(user, 'role', None) == 'admin' or user.is_staff:
+            return DID.objects.all().order_by('-created_at')
+
         return DID.objects.filter(
             owner_user=user
         ) | DID.objects.filter(

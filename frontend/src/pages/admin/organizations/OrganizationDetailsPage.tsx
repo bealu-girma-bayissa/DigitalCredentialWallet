@@ -7,7 +7,6 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { 
-  ArrowLeft, 
   Building2, 
   Mail, 
   Phone, 
@@ -26,6 +25,8 @@ import {
   Sparkles,
   TrendingUp,
   AlertCircle,
+  AlertTriangle,
+  ExternalLink,
   Calendar,
   Award
 } from 'lucide-react';
@@ -34,6 +35,7 @@ import { Organization, OrganizationStats, OrganizationMember } from '@/modules/a
 import { Loader } from '@/shared/components/Loader';
 import { toast } from 'sonner';
 import { cn } from '@/shared/utils/cn';
+import { OrgSubNav } from './components/OrgSubNav';
 
 export function OrganizationDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -52,6 +54,84 @@ export function OrganizationDetailsPage() {
   const [newMemberRole, setNewMemberRole] = useState<'verifier_staff' | 'issuer_staff' | 'manager'>('manager');
   const [editMemberRole, setEditMemberRole] = useState<'verifier_staff' | 'issuer_staff' | 'manager'>('manager');
   const [isProcessing, setIsProcessing] = useState(false);
+
+  // Status management states
+  const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false);
+  const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
+  const [isSuspendDialogOpen, setIsSuspendDialogOpen] = useState(false);
+  const [isReactivateDialogOpen, setIsReactivateDialogOpen] = useState(false);
+  const [trustLevel, setTrustLevel] = useState<'low' | 'medium' | 'high'>('medium');
+  const [actionReason, setActionReason] = useState('');
+
+  const handleApproveStatus = async () => {
+    if (!id) return;
+    setIsProcessing(true);
+    try {
+      await organizationsApi.approveOrganization(id, trustLevel);
+      toast.success(`Organization approved with ${trustLevel} trust level`);
+      setIsApproveDialogOpen(false);
+      loadOrganizationData();
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || 'Failed to approve organization');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleRejectStatus = async () => {
+    if (!id) return;
+    if (!actionReason.trim()) {
+      toast.error('Please provide a reason');
+      return;
+    }
+    setIsProcessing(true);
+    try {
+      await organizationsApi.rejectOrganization(id, actionReason);
+      toast.success('Organization status updated to rejected');
+      setIsRejectDialogOpen(false);
+      setActionReason('');
+      loadOrganizationData();
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || 'Failed to reject organization');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleSuspendStatus = async () => {
+    if (!id) return;
+    if (!actionReason.trim()) {
+      toast.error('Please provide a reason');
+      return;
+    }
+    setIsProcessing(true);
+    try {
+      await organizationsApi.suspendOrganization(id, actionReason);
+      toast.success('Organization status updated to suspended');
+      setIsSuspendDialogOpen(false);
+      setActionReason('');
+      loadOrganizationData();
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || 'Failed to suspend organization');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleReactivateStatus = async () => {
+    if (!id) return;
+    setIsProcessing(true);
+    try {
+      await organizationsApi.reactivateOrganization(id);
+      toast.success('Organization reactivated successfully');
+      setIsReactivateDialogOpen(false);
+      loadOrganizationData();
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || 'Failed to reactivate organization');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
 
   const loadOrganizationData = async () => {
     if (!id) return;
@@ -185,8 +265,7 @@ export function OrganizationDetailsPage() {
           </div>
           <p className="text-slate-600 font-medium mb-4">Organization not found</p>
           <Button onClick={() => navigate('/admin/organizations')}>
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Organizations
+            ← Back to Organizations
           </Button>
         </div>
       </div>
@@ -194,7 +273,8 @@ export function OrganizationDetailsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-gray-50">
+      <OrgSubNav organizationName={organization?.name} />
       <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
         
         {/* Header with Gradient */}
@@ -203,14 +283,6 @@ export function OrganizationDetailsPage() {
           <div className="absolute bottom-0 left-0 w-48 h-48 bg-indigo-100/50 rounded-full -ml-24 -mb-24 blur-2xl" />
           
           <div className="relative z-10">
-            <Button 
-              variant="ghost" 
-              onClick={() => navigate('/admin/organizations')} 
-              className="mb-4 text-slate-700 hover:bg-slate-100 -ml-2"
-            >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Organizations
-            </Button>
             
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
               <div className="space-y-2">
@@ -235,15 +307,59 @@ export function OrganizationDetailsPage() {
                 </div>
               </div>
               
-              <Button 
-                onClick={loadOrganizationData}
-                size="lg"
-                variant="outline"
-                className="bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100"
-              >
-                <RefreshCw className="w-4 h-4 mr-2" />
-                Refresh
-              </Button>
+              <div className="flex flex-wrap items-center gap-3">
+                {organization.status === 'approved' && (
+                  <Button 
+                    onClick={() => { setActionReason(''); setIsSuspendDialogOpen(true); }}
+                    size="lg"
+                    variant="outline"
+                    className="bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 font-semibold"
+                  >
+                    <AlertTriangle className="w-4 h-4 mr-2" />
+                    Suspend Entity
+                  </Button>
+                )}
+                {(organization.status === 'suspended' || organization.status === 'rejected') && (
+                  <Button 
+                    onClick={() => setIsReactivateDialogOpen(true)}
+                    size="lg"
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-lg shadow-indigo-600/20"
+                  >
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Reactivate Entity
+                  </Button>
+                )}
+                {['submitted', 'pending', 'under_review'].includes(organization.status) && (
+                  <>
+                    <Button 
+                      onClick={() => { setTrustLevel('medium'); setIsApproveDialogOpen(true); }}
+                      size="lg"
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-lg shadow-emerald-600/20"
+                    >
+                      <CheckCircle className="w-4 h-4 mr-2" />
+                      Approve
+                    </Button>
+                    <Button 
+                      onClick={() => { setActionReason(''); setIsRejectDialogOpen(true); }}
+                      size="lg"
+                      variant="outline"
+                      className="bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 font-semibold"
+                    >
+                      <XCircle className="w-4 h-4 mr-2" />
+                      Reject
+                    </Button>
+                  </>
+                )}
+                <Button 
+                  onClick={loadOrganizationData}
+                  size="lg"
+                  variant="outline"
+                  className="bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100"
+                >
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  Refresh
+                </Button>
+              </div>
             </div>
           </div>
         </div>
@@ -536,15 +652,32 @@ export function OrganizationDetailsPage() {
                               </p>
                             </div>
                           </div>
-                          <Badge variant={doc.is_verified ? 'default' : 'secondary'} className={cn(
-                            doc.is_verified ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
-                          )}>
-                            {doc.is_verified ? (
-                              <><CheckCircle className="h-3 w-3 mr-1" />Verified</>
-                            ) : (
-                              <><Clock className="h-3 w-3 mr-1" />Pending</>
-                            )}
-                          </Badge>
+                          <div className="flex items-center gap-3">
+                            <Badge variant={doc.is_verified ? 'default' : 'secondary'} className={cn(
+                              doc.is_verified ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                            )}>
+                              {doc.is_verified ? (
+                                <><CheckCircle className="h-3 w-3 mr-1" />Verified</>
+                              ) : (
+                                <><Clock className="h-3 w-3 mr-1" />Pending</>
+                              )}
+                            </Badge>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-10 px-4 rounded-xl border-indigo-200 text-indigo-700 hover:bg-indigo-50 font-semibold"
+                              onClick={() => {
+                                const backendBase = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+                                const url = doc.file_url.startsWith('http') 
+                                  ? doc.file_url 
+                                  : `${backendBase}${doc.file_url}`;
+                                window.open(url, '_blank');
+                              }}
+                            >
+                              <ExternalLink className="h-4 w-4 mr-1" />
+                              View
+                            </Button>
+                          </div>
                         </div>
                       </CardContent>
                     </Card>
@@ -620,14 +753,6 @@ export function OrganizationDetailsPage() {
                                     Inactive
                                   </Badge>
                                 )}
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50"
-                                  onClick={() => openEditDialog(member)}
-                                >
-                                  <Edit2 className="h-4 w-4" />
-                                </Button>
                                 <Button
                                   size="sm"
                                   variant="outline"
@@ -836,6 +961,134 @@ export function OrganizationDetailsPage() {
                   Update Role
                 </>
               )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Approve Dialog */}
+      <Dialog open={isApproveDialogOpen} onOpenChange={setIsApproveDialogOpen}>
+        <DialogContent className="sm:max-w-[450px]">
+          <DialogHeader>
+            <DialogTitle>Confirm Accreditation</DialogTitle>
+            <DialogDescription>
+              You are about to authorize <strong>{organization?.name}</strong> as a trusted entity.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <Label className="text-xs font-bold text-gray-500 uppercase tracking-wider block">Assigned Trust Profile</Label>
+            <div className="grid grid-cols-1 gap-2">
+              {[
+                { id: 'high', label: 'HIGH TRUST', sub: 'National Auth / University', color: 'text-emerald-600 bg-emerald-50 border-emerald-500' },
+                { id: 'medium', label: 'MEDIUM TRUST', sub: 'Verified Corporate / NGO', color: 'text-indigo-600 bg-indigo-50 border-indigo-500' },
+                { id: 'low', label: 'BASIC TRUST', sub: 'Restricted Capabilities', color: 'text-slate-600 bg-slate-50 border-slate-500' },
+              ].map((level) => (
+                <button
+                  key={level.id}
+                  onClick={() => setTrustLevel(level.id as any)}
+                  className={`p-3 border-2 rounded-xl text-left transition-all ${
+                    trustLevel === level.id
+                      ? level.color
+                      : 'border-gray-100 hover:border-gray-200 bg-white'
+                  }`}
+                >
+                  <div className="font-bold text-sm">{level.label}</div>
+                  <div className="text-xs text-gray-400">{level.sub}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsApproveDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleApproveStatus} disabled={isProcessing} className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
+              {isProcessing ? 'Processing...' : 'Approve & Activate'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Reject Dialog */}
+      <Dialog open={isRejectDialogOpen} onOpenChange={setIsRejectDialogOpen}>
+        <DialogContent className="sm:max-w-[450px]">
+          <DialogHeader>
+            <DialogTitle>Reject Application</DialogTitle>
+            <DialogDescription>
+              Please specify the reason for rejecting <strong>{organization?.name}</strong>.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="reject-reason">Rejection Reason</Label>
+              <Input
+                id="reject-reason"
+                placeholder="e.g. Incomplete documentation, mismatch in official name"
+                value={actionReason}
+                onChange={(e) => setActionReason(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsRejectDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleRejectStatus} disabled={isProcessing}>
+              {isProcessing ? 'Processing...' : 'Confirm Rejection'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Suspend Dialog */}
+      <Dialog open={isSuspendDialogOpen} onOpenChange={setIsSuspendDialogOpen}>
+        <DialogContent className="sm:max-w-[450px]">
+          <DialogHeader>
+            <DialogTitle>Suspend Organization</DialogTitle>
+            <DialogDescription>
+              Provide the suspension reason for <strong>{organization?.name}</strong>.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="suspend-reason">Suspension Reason</Label>
+              <Input
+                id="suspend-reason"
+                placeholder="e.g. Expired credentials, compliance breach"
+                value={actionReason}
+                onChange={(e) => setActionReason(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsSuspendDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleSuspendStatus} disabled={isProcessing}>
+              {isProcessing ? 'Processing...' : 'Confirm Suspension'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Reactivate Dialog */}
+      <Dialog open={isReactivateDialogOpen} onOpenChange={setIsReactivateDialogOpen}>
+        <DialogContent className="sm:max-w-[450px]">
+          <DialogHeader>
+            <DialogTitle>Reactivate Organization</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to reactivate <strong>{organization?.name}</strong>?
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4 text-sm text-gray-500 leading-relaxed">
+            Reactivating will return the organization to review status and require a new accreditation decision.
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsReactivateDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleReactivateStatus} disabled={isProcessing} className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">
+              {isProcessing ? 'Processing...' : 'Reactivate'}
             </Button>
           </DialogFooter>
         </DialogContent>

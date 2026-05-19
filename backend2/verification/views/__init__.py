@@ -12,14 +12,10 @@ from .holder_initiated_views import (
     VerifierVerifiedHoldersView,
     VerifierVerifiedHolderDetailView,
 )
-from .verification_request_views import (
+from .request_views import (
     VerificationRequestListCreateView,
     VerificationRequestDetailView,
-)  # Old references
-from .request_views import (
-    VerificationRequestListCreateView as NewRequestListCreateView,
-    VerificationRequestDetailView as NewRequestDetailView,
-)  # Update as needed or use request_views.py
+)  # Service-based request views
 from .verification_result_views import (
     VerificationCreateView,
     VerificationListView,

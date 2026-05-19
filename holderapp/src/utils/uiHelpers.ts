@@ -114,10 +114,26 @@ export function getCredentialDisclosureClaims(
   credential: Pick<Credential, 'claims' | 'claim_attributes' | 'credential_data'> | DecentralizedCredential
 ): ClaimRecord {
   const structured = getStructuredCredentialClaims(credential);
-  if (structured.credential_data && Object.keys(structured.credential_data).length > 0) {
-    return structured.credential_data;
-  }
-  return getCredentialClaims(credential);
+  const baseClaims = (structured.credential_data && Object.keys(structured.credential_data).length > 0)
+    ? structured.credential_data
+    : getCredentialClaims(credential);
+
+  const excludeKeys = [
+    'full_name', 'fullname', 'full name',
+    'national_id', 'nationalid', 'nid', 'fin', 'verified id', 'national id',
+    'date_of_birth', 'dob', 'date of birth',
+    'gender',
+    'issuer_name', 'issuer_id', 'organization_name',
+    'template_name', 'template_type', 'title', 'body_text',
+    'credential_title'
+  ];
+
+  return Object.entries(baseClaims).reduce<ClaimRecord>((acc, [key, value]) => {
+    if (!excludeKeys.includes(key.toLowerCase())) {
+      acc[key] = value;
+    }
+    return acc;
+  }, {});
 }
 
 export function getCredentialClaimSections(

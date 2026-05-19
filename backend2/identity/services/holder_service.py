@@ -64,6 +64,11 @@ class HolderService:
         - Generates 6-digit OTP
         - Sends OTP via SMS to registered phone
         """
+        # Normalize: strip dashes, spaces and any non-digit characters
+        # (mobile apps often format NID as '587-302-914-653')
+        import re
+        national_id = re.sub(r'[^\d]', '', str(national_id))
+        
         # Check in local system database first
         user = User.objects.filter(national_id=national_id).first()
         
@@ -143,10 +148,11 @@ class HolderService:
         4. Create user + identity + wallet + DID
         5. Register device
         6. Generate sync token
-        
-        Security: Each holder has unique national_id and DID
-        Data isolation: Holders can only access their own data via sync_token
         """
+        # Normalize: strip dashes, spaces and any non-digit characters
+        import re
+        national_id = re.sub(r'[^\d]', '', str(national_id))
+        
         nid_service = NationalIDService()
         fayda_sub = f"NID_{national_id}"
         
@@ -177,6 +183,10 @@ class HolderService:
                 raise ValueError("error_phone_mismatch_possible_fraud")
             
             # Verify OTP locally only (no external NID service call)
+            print(f"DEBUG RECOVERY: register_holder called for national_id: {national_id}, otp: {otp}, phone_number: {phone_number}")
+            matching_otps = list(OTPCode.objects.filter(national_id=national_id))
+            print(f"DEBUG RECOVERY: matching OTPCodes in DB: {[(o.code, o.expires_at, o.verified, o.is_valid()) for o in matching_otps]}")
+            
             otp_record = OTPCode.objects.filter(
                 national_id=national_id,
                 code=otp,
@@ -194,10 +204,26 @@ class HolderService:
             user.national_id_verified = True
             user.save()
             
-            # Create new wallet/DID for this device (user can have multiple devices)
-            wallet, did = self._create_wallet_with_did(user, {
-                'full_name': existing_identity.full_name
-            })
+            # Reuse existing wallet/DID if they exist, or create new
+            wallet = user.wallets.first()
+            if not wallet:
+                wallet, did_obj = self._create_wallet_with_did(user, {
+                    'full_name': existing_identity.full_name
+                })
+            else:
+                did_obj = wallet.dids.filter(is_primary=True).first()
+                if not did_obj:
+                    # Create DID for existing wallet if primary is missing
+                    did_string = generate_did(user_id=str(user.id))
+                    # Avoid unique DID conflict
+                    did_obj = DID.objects.filter(did=did_string).first()
+                    if not did_obj:
+                        did_obj = DID.objects.create(
+                            wallet=wallet,
+                            did=did_string,
+                            method=DID.DID_KEY,
+                            is_primary=True,
+                        )
             
             # Register/update device
             DeviceRegistration.objects.update_or_create(
@@ -216,12 +242,16 @@ class HolderService:
             return {
                 'user': user,
                 'wallet': wallet,
-                'did': did.did,
+                'did': did_obj.did if did_obj else None,
                 'sync_token': sync_token,
                 'is_recovery': True  # Flag to indicate recovery flow
             }
         
         # STEP 2: NEW REGISTRATION - Verify OTP locally
+        print(f"DEBUG NEW REG: register_holder called for national_id: {national_id}, otp: {otp}")
+        matching_otps = list(OTPCode.objects.filter(national_id=national_id))
+        print(f"DEBUG NEW REG: matching OTPCodes in DB: {[(o.code, o.expires_at, o.verified, o.is_valid()) for o in matching_otps]}")
+        
         otp_record = OTPCode.objects.filter(
             national_id=national_id,
             code=otp,

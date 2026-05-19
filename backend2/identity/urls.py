@@ -57,6 +57,7 @@ urlpatterns = [
     # --- NATIONAL ID INTEGRATION ---
     path('nid/initiate/', views.nid_initiate_view, name='nid-initiate'),
     path('nid/verify/', views.nid_verify_otp_view, name='nid-verify'),
+    path('nid/get-profile/', views.nid_get_profile_view, name='nid-get-profile'),
     
     # --- ROLES ---
     path('roles/', views.RoleListView.as_view(), name='role-list'),

@@ -23,7 +23,7 @@ urlpatterns = [
     path('api/', include('identity.urls')),
     path('api/organizations/', include('organizations.urls')),
     path('api/dids/', include('dids.urls')),
-    path('api/', include('credentials.urls')),
+    path('api/credentials/', include('credentials.urls')),
     path('api/verification/', include('verification.urls')),
     path('api/trust-registry/', include('trust_registry.urls')),
     path('api/audit-logs/', include('audit.urls')),

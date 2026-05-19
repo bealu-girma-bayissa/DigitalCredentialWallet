@@ -62,6 +62,16 @@ class WalletDetailView(generics.RetrieveAPIView):
             for d in wallet.dids.all()
         ]
 
+        user_full_name = getattr(wallet.user, 'full_name', None)
+        if not user_full_name:
+            if hasattr(wallet.user, 'get_full_name') and callable(wallet.user.get_full_name):
+                user_full_name = wallet.user.get_full_name()
+            else:
+                first_name = getattr(wallet.user, 'first_name', '')
+                last_name = getattr(wallet.user, 'last_name', '')
+                user_full_name = f"{first_name} {last_name}".strip()
+        user_full_name = user_full_name or wallet.user.email.split('@')[0]
+
         return Response(
             {
                 "id": str(wallet.id),
@@ -71,7 +81,7 @@ class WalletDetailView(generics.RetrieveAPIView):
                 "user": {
                     "id": str(wallet.user.id),
                     "email": wallet.user.email,
-                    "full_name": wallet.user.full_name,
+                    "full_name": user_full_name,
                 },
                 "dids": did_data,
             }
@@ -83,7 +93,17 @@ class WalletCreateView(generics.CreateAPIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        wallet_name = request.data.get("wallet_name", f"{request.user.full_name}'s Wallet")
+        user_full_name = getattr(request.user, 'full_name', None)
+        if not user_full_name:
+            if hasattr(request.user, 'get_full_name') and callable(request.user.get_full_name):
+                user_full_name = request.user.get_full_name()
+            else:
+                first_name = getattr(request.user, 'first_name', '')
+                last_name = getattr(request.user, 'last_name', '')
+                user_full_name = f"{first_name} {last_name}".strip()
+        user_full_name = user_full_name or request.user.email.split('@')[0]
+
+        wallet_name = request.data.get("wallet_name", f"{user_full_name}'s Wallet")
         device_id = request.data.get("device_id", "default_device")
 
         wallet = Wallet.objects.create(user=request.user, wallet_name=wallet_name, device_id=device_id)

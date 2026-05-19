@@ -8,7 +8,9 @@ from __future__ import annotations
 
 from typing import Dict, Any, List
 from datetime import datetime, timedelta
+# pyrefly: ignore [missing-import]
 from django.utils import timezone
+# pyrefly: ignore [missing-import]
 from django.db.models import Count, Q
 
 from credentials.models import Credential, CredentialTemplate
@@ -135,7 +137,7 @@ class IssuanceStatsService:
         # Identify bulk jobs (more than 10 credentials in a day)
         bulk_jobs = [
             {
-                'date': stat['date'].isoformat(),
+                'date': stat['date'].isoformat() if hasattr(stat['date'], 'isoformat') else str(stat['date']),
                 'credential_count': stat['count'],
                 'is_bulk': stat['count'] > 10,
             }
@@ -215,7 +217,7 @@ class IssuanceStatsService:
             'revocation_reasons': list(revocations),
             'revocation_timeline': [
                 {
-                    'date': item['date'].isoformat(),
+                    'date': item['date'].isoformat() if hasattr(item['date'], 'isoformat') else str(item['date']),
                     'count': item['count'],
                 }
                 for item in revocation_timeline
@@ -252,7 +254,7 @@ class IssuanceStatsService:
         
         return [
             {
-                'date': stat['date'].isoformat(),
+                'date': stat['date'].isoformat() if hasattr(stat['date'], 'isoformat') else str(stat['date']),
                 'total': stat['total'],
                 'active': stat['active'],
                 'revoked': stat['revoked'],
@@ -288,7 +290,7 @@ class IssuanceStatsService:
         peak_count = 0
         if daily_counts.exists():
             peak = daily_counts.first()
-            peak_day = peak['date'].isoformat()
+            peak_day = peak['date'].isoformat() if hasattr(peak['date'], 'isoformat') else str(peak['date'])
             peak_count = peak['count']
         
         # Revocation rate

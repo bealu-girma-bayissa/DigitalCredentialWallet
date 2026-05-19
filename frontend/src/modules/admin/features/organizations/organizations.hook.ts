@@ -13,7 +13,7 @@ export function useOrganizations() {
   const loadOrganizations = async () => {
     setIsLoading(true);
     try {
-      const data = await organizationsApi.listPendingOrganizations();
+      const data = await organizationsApi.listAllOrganizations();
       setOrganizations(Array.isArray(data) ? data : []);
     } catch (error: any) {
       console.error('Failed to load organizations:', error);
@@ -29,9 +29,17 @@ export function useOrganizations() {
     }
   }, [isAuthenticated]);
 
-  const filteredOrganizations = statusFilter === 'all' 
-    ? organizations 
-    : organizations.filter(o => o.status === statusFilter);
+  const filteredOrganizations = statusFilter === 'all'
+    ? organizations
+    : organizations.filter(o => {
+        if (statusFilter === 'submitted') {
+          return ['submitted', 'under_review', 'pending'].includes(o.status);
+        }
+        if (statusFilter === 'draft') {
+          return ['draft', 'account_creation', 'org_details', 'use_case', 'authorization'].includes(o.status);
+        }
+        return o.status === statusFilter;
+      });
 
   const approveOrganization = async (orgId: string, trustLevel: 'low' | 'medium' | 'high' = 'medium') => {
     try {

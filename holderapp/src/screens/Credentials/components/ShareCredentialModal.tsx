@@ -1,6 +1,6 @@
 /**
  * Share Credential Modal for Mobile
- * Allows users to enable credential sharing and get QR code
+ * Allows users to enable credential sharing, select claims for selective disclosure, and get QR code
  */
 
 import React, { useState } from 'react';
@@ -17,12 +17,14 @@ import {
   Image,
 } from 'react-native';
 import { sharingApi } from '../../../services/sharing';
+import { getCredentialClaims } from '../../../utils/uiHelpers';
 import { styles } from '../styles';
 
 interface ShareCredentialModalProps {
   visible: boolean;
   credentialId: string;
   credentialType: string;
+  credential?: any; // Active credential object for selective disclosure
   onClose: () => void;
   onSuccess?: () => void;
 }
@@ -31,6 +33,7 @@ export const ShareCredentialModal: React.FC<ShareCredentialModalProps> = ({
   visible,
   credentialId,
   credentialType,
+  credential,
   onClose,
   onSuccess,
 }) => {
@@ -39,6 +42,43 @@ export const ShareCredentialModal: React.FC<ShareCredentialModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shareData, setShareData] = useState<any>(null);
+
+  // Extract available claims from credential for selective sharing
+  const availableClaims = React.useMemo(() => {
+    if (!credential) return [];
+    try {
+      const claims = getCredentialClaims(credential);
+      return Object.entries(claims)
+        .map(([key, value]) => ({
+          key,
+          value: typeof value === 'object' ? JSON.stringify(value) : String(value),
+          label: key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+        }))
+        .filter((c) => c.key !== 'photo' && c.key !== 'signature' && c.key !== 'credential_jwt'); // Skip large binary data
+    } catch (e) {
+      console.warn('[ShareCredentialModal] Failed to parse claims:', e);
+      return [];
+    }
+  }, [credential]);
+
+  // Selected claims state (all selected by default)
+  const [selectedClaims, setSelectedClaims] = useState<string[]>([]);
+
+  React.useEffect(() => {
+    if (availableClaims.length > 0) {
+      setSelectedClaims(availableClaims.map((c) => c.key));
+    } else {
+      setSelectedClaims([]);
+    }
+  }, [availableClaims]);
+
+  const toggleClaim = (key: string) => {
+    if (selectedClaims.includes(key)) {
+      setSelectedClaims(selectedClaims.filter((k) => k !== key));
+    } else {
+      setSelectedClaims([...selectedClaims, key]);
+    }
+  };
 
   const handleShare = async () => {
     setLoading(true);
@@ -51,6 +91,7 @@ export const ShareCredentialModal: React.FC<ShareCredentialModalProps> = ({
           title,
           description,
         },
+        disclosed_claims: selectedClaims.length > 0 ? selectedClaims : undefined,
       });
 
       setShareData(response);
@@ -80,7 +121,7 @@ export const ShareCredentialModal: React.FC<ShareCredentialModalProps> = ({
 
   const handleCopyLink = () => {
     if (shareData?.share_url) {
-      // Copy to clipboard
+      // Copy to clipboard is simulated on native/expo if Clipboard is not linked
       Alert.alert('Success', 'Link copied to clipboard');
     }
   };
@@ -124,7 +165,7 @@ export const ShareCredentialModal: React.FC<ShareCredentialModalProps> = ({
                 <View style={styles.formGroup}>
                   <Text style={styles.label}>Description (optional)</Text>
                   <TextInput
-                    style={[styles.input, { height: 100 }]}
+                    style={[styles.input, { height: 80 }]}
                     value={description}
                     onChangeText={setDescription}
                     placeholder="Add a description"
@@ -132,6 +173,66 @@ export const ShareCredentialModal: React.FC<ShareCredentialModalProps> = ({
                     editable={!loading}
                   />
                 </View>
+
+                {/* Selective Disclosure Section */}
+                {availableClaims.length > 0 && (
+                  <View style={{ marginBottom: 20 }}>
+                    <Text style={[styles.label, { marginBottom: 4 }]}>Selective Disclosure</Text>
+                    <Text style={{ fontSize: 11, color: '#737373', marginBottom: 12 }}>
+                      Select which fields you wish to share publicly. Deselected fields will be hidden.
+                    </Text>
+                    <View style={{ gap: 8 }}>
+                      {availableClaims.map((claim) => {
+                        const isSelected = selectedClaims.includes(claim.key);
+                        return (
+                          <TouchableOpacity
+                            key={claim.key}
+                            activeOpacity={0.7}
+                            onPress={() => toggleClaim(claim.key)}
+                            style={{
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              padding: 12,
+                              backgroundColor: isSelected ? '#f5fafd' : '#fafafa',
+                              borderWidth: 1,
+                              borderColor: isSelected ? '#3b82f6' : '#e5e5e5',
+                              borderRadius: 8,
+                            }}
+                          >
+                            <View
+                              style={{
+                                width: 20,
+                                height: 20,
+                                borderRadius: 4,
+                                borderWidth: 2,
+                                borderColor: isSelected ? '#3b82f6' : '#a3a3a3',
+                                backgroundColor: isSelected ? '#3b82f6' : 'transparent',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                marginRight: 12,
+                              }}
+                            >
+                              {isSelected && (
+                                <Text style={{ color: '#fff', fontSize: 11, fontWeight: 'bold' }}>✓</Text>
+                              )}
+                            </View>
+                            <View style={{ flex: 1 }}>
+                              <Text style={{ fontSize: 13, fontWeight: '600', color: '#171717' }}>
+                                {claim.label}
+                              </Text>
+                              <Text
+                                style={{ fontSize: 12, color: '#737373', marginTop: 2 }}
+                                numberOfLines={1}
+                              >
+                                {claim.value}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </View>
+                )}
 
                 <TouchableOpacity
                   style={[styles.button, loading && styles.buttonDisabled]}

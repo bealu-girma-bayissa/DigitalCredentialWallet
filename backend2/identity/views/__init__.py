@@ -39,7 +39,8 @@ from .admin_views import (
 
 from .nid_integration import (
     nid_initiate_view,
-    nid_verify_otp_view
+    nid_verify_otp_view,
+    nid_get_profile_view
 )
 
 from .wallets import (

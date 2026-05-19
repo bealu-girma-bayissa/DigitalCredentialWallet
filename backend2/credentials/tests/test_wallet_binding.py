@@ -7,7 +7,7 @@ from django.utils import timezone
 from uuid import uuid4
 
 from credentials.models.credentials import Credential
-from credentials.services.issuance_service import IssuanceService
+from credentials.services.issuer_service import IssuanceService
 from identity.models import User, Wallet, DID, HolderIdentity
 from organizations.models import Organization, OrganizationType
 from credentials.models.types import CredentialType, CredentialSchema

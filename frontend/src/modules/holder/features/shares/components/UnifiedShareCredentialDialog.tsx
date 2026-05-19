@@ -70,7 +70,32 @@ export const UnifiedShareCredentialDialog: React.FC<ShareDialogProps> = ({
   const mode = credential ? 'single' : 'multi';
   const availableClaims = React.useMemo(() => {
     const currentCred = mode === 'single' ? credential : share.selectedCredentials[0];
-    return currentCred ? Object.keys(currentCred.claims || currentCred.data || {}) : [];
+    if (!currentCred) return [];
+    const rawClaims = currentCred.claims || currentCred.data || {};
+    let allKeys: string[] = [];
+    if (rawClaims.holder_info || rawClaims.credential_data) {
+      const flat: string[] = [];
+      if (rawClaims.holder_info && typeof rawClaims.holder_info === 'object') {
+        flat.push(...Object.keys(rawClaims.holder_info as object));
+      }
+      if (rawClaims.credential_data && typeof rawClaims.credential_data === 'object') {
+        flat.push(...Object.keys(rawClaims.credential_data as object));
+      }
+      allKeys = Array.from(new Set(flat));
+    } else {
+      allKeys = Object.keys(rawClaims);
+    }
+
+    const excludeKeys = [
+      'full_name', 'fullname', 'full name',
+      'national_id', 'nationalid', 'nid', 'fin', 'verified id', 'national id',
+      'date_of_birth', 'dob', 'date of birth',
+      'gender',
+      'issuer_name', 'issuer_id', 'organization_name',
+      'template_name', 'template_type', 'title', 'body_text',
+      'credential_title'
+    ];
+    return allKeys.filter(k => !excludeKeys.includes(k.toLowerCase()));
   }, [mode, credential, share.selectedCredentials]);
 
   const displayCredentials = mode === 'single' ? (credential ? [credential] : []) : (credentials || []);

@@ -43,8 +43,21 @@ class OrganizationCreateSerializer(serializers.Serializer):
 class OrganizationMemberSerializer(serializers.ModelSerializer):
     """Membership record with user/org context."""
     user_email = serializers.EmailField(source="user.email", read_only=True)
-    user_name = serializers.CharField(source="user.full_name", read_only=True)
+    user_name = serializers.SerializerMethodField()
     organization_name = serializers.CharField(source="organization.name", read_only=True)
+
+    def get_user_name(self, obj):
+        if not obj.user:
+            return ""
+        user_full_name = getattr(obj.user, 'full_name', None)
+        if not user_full_name:
+            if hasattr(obj.user, 'get_full_name') and callable(obj.user.get_full_name):
+                user_full_name = obj.user.get_full_name()
+            else:
+                first_name = getattr(obj.user, 'first_name', '')
+                last_name = getattr(obj.user, 'last_name', '')
+                user_full_name = f"{first_name} {last_name}".strip()
+        return user_full_name or obj.user.email.split('@')[0]
 
     class Meta:
         model = OrganizationMember

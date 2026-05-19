@@ -134,3 +134,82 @@
     }
   }
 }
+
+/* ── Admin Portal Global Font Standardization ── */
+@layer components {
+  .admin-content h1 {
+    font-size: 1.5rem !important;       /* text-2xl */
+    line-height: 1.2 !important;
+    font-weight: 700 !important;
+  }
+
+  .admin-content h2 {
+    font-size: 1.125rem !important;     /* text-lg */
+    line-height: 1.3 !important;
+    font-weight: 600 !important;
+  }
+
+  .admin-content h3 {
+    font-size: 0.875rem !important;     /* text-sm */
+    font-weight: 600 !important;
+  }
+
+  .admin-content .text-5xl,
+  .admin-content .lg\:text-7xl,
+  .admin-content .text-4xl,
+  .admin-content .lg\:text-6xl {
+    font-size: 1.5rem !important;       /* max text-2xl */
+  }
+
+  .admin-content .text-3xl,
+  .admin-content .lg\:text-5xl {
+    font-size: 1.25rem !important;      /* max text-xl */
+  }
+
+  .admin-content .text-2xl,
+  .admin-content .lg\:text-4xl {
+    font-size: 1.125rem !important;     /* max text-lg */
+  }
+
+  .admin-content .text-xl,
+  .admin-content .lg\:text-3xl {
+    font-size: 0.875rem !important;     /* max text-sm */
+  }
+
+  .admin-content .text-lg,
+  .admin-content .lg\:text-2xl {
+    font-size: 0.8125rem !important;    /* max text-[13px] */
+  }
+
+  /* Dialog titles */
+  .admin-content [role="dialog"] h2 {
+    font-size: 1.125rem !important;     /* text-lg */
+  }
+
+  /* Card titles */
+  .admin-content .card-title,
+  .admin-content [class*="CardTitle"] {
+    font-size: 0.9375rem !important;    /* text-[15px] */
+  }
+
+  /* Stat numbers */
+  .admin-content .stat-value {
+    font-size: 1.5rem !important;       /* text-2xl */
+  }
+
+  /* Badge text - keep small */
+  .admin-content .badge-text {
+    font-size: 0.625rem !important;     /* text-[10px] */
+  }
+
+  /* Reduce oversized icons in admin */
+  .admin-content .icon-oversize {
+    width: 1.5rem !important;
+    height: 1.5rem !important;
+  }
+
+  /* Reduce gap and padding in admin cards */
+  .admin-content .card-padding {
+    padding: 1rem !important;           /* p-4 */
+  }
+}

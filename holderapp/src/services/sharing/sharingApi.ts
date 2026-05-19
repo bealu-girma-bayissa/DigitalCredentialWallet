@@ -12,6 +12,7 @@ export interface ShareCredentialRequest {
     title?: string;
     description?: string;
   };
+  disclosed_claims?: string[];
 }
 
 export interface ShareCredentialResponse {

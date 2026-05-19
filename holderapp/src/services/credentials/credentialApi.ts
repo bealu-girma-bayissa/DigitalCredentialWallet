@@ -110,50 +110,43 @@ class CredentialApi {
         const walletParam = walletId ? `wallet_id=${walletId}&` : '';
         const paginationParams = `page=${page}&page_size=${pageSize}`;
 
-        const endpoints = [
-            `/credentials/holder/credentials/?${walletParam}${statusParam}${paginationParams}`,
-            `/credentials/?${walletParam}${statusParam}${paginationParams}`
-        ];
+        const path = `/holder/my-credentials/?${walletParam}${statusParam}${paginationParams}`;
 
-        for (const path of endpoints) {
-            try {
-                const response = await this.apiClient.get<any>(path, token);
+        try {
+            const response = await this.apiClient.get<any>(path, token);
 
-                // Handle paginated response
-                if (response && typeof response === 'object') {
-                    if ('results' in response && Array.isArray(response.results)) {
-                        return {
-                            credentials: response.results,
-                            hasMore: !!response.next,
-                            total: response.count,
-                        };
-                    }
-                    if ('data' in response && Array.isArray(response.data)) {
-                        return {
-                            credentials: response.data,
-                            hasMore: response.has_more || false,
-                            total: response.total,
-                        };
-                    }
-                }
-
-                // Handle non-paginated response (backward compatibility)
-                if (Array.isArray(response)) {
+            // Handle paginated response
+            if (response && typeof response === 'object') {
+                if ('results' in response && Array.isArray(response.results)) {
                     return {
-                        credentials: response,
-                        hasMore: false,
-                        total: response.length,
+                        credentials: response.results,
+                        hasMore: !!response.next,
+                        total: response.count,
                     };
                 }
-            } catch (error) {
-                // Expected offline errors are already converted to friendly errors
-                // Only log debug info - don't spam console.error for expected offline scenarios
-                const friendly = ErrorService.toUserFriendlyError(error, `listCredentials path ${path}`);
-                if (friendly.type !== 'offline' && friendly.type !== 'network') {
-                  console.warn(`[CredentialApi] Path ${path} failed:`, friendly.message);
-                } else {
-                  console.debug(`[CredentialApi] Offline - cannot fetch credentials`);
+                if ('data' in response && Array.isArray(response.data)) {
+                    return {
+                        credentials: response.data,
+                        hasMore: response.has_more || false,
+                        total: response.total,
+                    };
                 }
+            }
+
+            // Handle non-paginated response (backward compatibility)
+            if (Array.isArray(response)) {
+                return {
+                    credentials: response,
+                    hasMore: false,
+                    total: response.length,
+                };
+            }
+        } catch (error) {
+            const friendly = ErrorService.toUserFriendlyError(error, `listCredentials path ${path}`);
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn(`[CredentialApi] Path ${path} failed:`, friendly.message);
+            } else {
+                console.debug(`[CredentialApi] Offline - cannot fetch credentials`);
             }
         }
 
@@ -172,20 +165,14 @@ class CredentialApi {
         }
 
         try {
-            return await this.apiClient.get(`/credentials/holder/credentials/${id}/`, token);
+            return await this.apiClient.get(`/holder/my-credentials/${id}/`, token);
         } catch (error) {
             const friendly = ErrorService.toUserFriendlyError(error, `getCredential ${id}`);
             // Only log non-offline errors
             if (friendly.type !== 'offline' && friendly.type !== 'network') {
                 console.warn(`[CredentialApi] Failed to fetch credential ${id}:`, friendly.message);
             }
-            // Fallback to legacy endpoint
-            try {
-                return await this.apiClient.get(`/credentials/${id}/`, token);
-            } catch (fallbackError) {
-                console.debug('[CredentialApi] Legacy credential fetch also failed');
-                return null;
-            }
+            return null;
         }
     }
 
@@ -208,7 +195,7 @@ class CredentialApi {
             if (friendly.type !== 'offline' && friendly.type !== 'network') {
                 console.warn('[CredentialApi] Error listing credential types:', friendly.message);
             }
-            // Fallback: try old endpoint without filter if new one fails
+            // Fallback: try endpoint without filter if new one fails
             try {
                 const fallbackPath = '/credentials/types/';
                 const legacyResponse = await this.apiClient.get<any>(fallbackPath, token);
@@ -366,26 +353,22 @@ class CredentialApi {
         return await this.apiClient.get<HolderRequestCatalogResponse>(path, token);
     }
 
-    async listHolderCredentials(): Promise<HolderCredentialSummary[]> {
-        const token = await authService.getToken();
-        if (!token) return [];
-
-        const response = await this.apiClient.get<any>('/holder/credentials/', token);
+    /** Delegate to new listHolderCredentials(filters) for backward compatibility */
+    async listHolderCredentials(): Promise<any[]> {
+        const response = await this.listHolderCredentialsWithFilters();
+        if (!response) return [];
         if (Array.isArray(response)) return response;
-        if (response && typeof response === 'object') {
-            if ('results' in response && Array.isArray(response.results)) return response.results;
-            if ('data' in response && Array.isArray(response.data)) return response.data;
-        }
+        if ('results' in response && Array.isArray(response.results)) return response.results;
         return [];
     }
 
-    async getHolderCredential(credentialId: string): Promise<HolderCredentialDetail> {
+    async getHolderCredential(credentialId: string): Promise<any> {
         const token = await authService.getToken();
         if (!token) {
             console.warn('[CredentialApi] No token available - cannot get holder credential');
             throw new Error('Cannot fetch credential detail offline. Please go online and try again.');
         }
-        return await this.apiClient.get(`/holder/credentials/${credentialId}/`, token);
+        return await this.apiClient.get(`/holder/my-credentials/${credentialId}/`, token);
     }
 
     async getHolderCredentialRender(credentialId: string): Promise<HolderCredentialRender> {
@@ -394,7 +377,15 @@ class CredentialApi {
             console.warn('[CredentialApi] No token available - cannot render credential');
             throw new Error('Cannot render credential offline. Please go online and try again.');
         }
-        return await this.apiClient.get(`/holder/credentials/${credentialId}/render/`, token);
+        const legacy = await this.apiClient
+            .get<HolderCredentialRender>(`/holder/credentials/${credentialId}/render/`, token)
+            .catch(() => null);
+        if (legacy?.svg) {
+            return legacy;
+        }
+        const detail = await this.apiClient.get<any>(`/holder/my-credentials/${credentialId}/`, token);
+        const svg = detail?.render_metadata?.svg_rendered || detail?.svg_rendered;
+        return { svg: svg || '' };
     }
 
     /**
@@ -410,20 +401,16 @@ class CredentialApi {
     }
 
     /**
-     * Accepts a credential from a verified offer.
+     * Legacy offer accept — credentials are delivered when the issuer issues.
+     * Refresh the holder wallet list instead of calling a removed endpoint.
      */
-    async acceptOffer(offerId: string, holderDid: string): Promise<any> {
-        const token = await authService.getToken();
-        if (!token) {
-            console.warn('[CredentialApi] No token available - cannot accept offer');
-            throw new Error('Cannot accept credential offer offline. Please go online and try again.');
-        }
-        
-        return await this.apiClient.post(
-            `/credentials/offers/${offerId}/accept/`, 
-            { holder_did: holderDid },
-            token
-        );
+    async acceptOffer(_offerId: string, _holderDid: string): Promise<any> {
+        const list = await this.listHolderCredentialsWithFilters();
+        return {
+            success: true,
+            message: 'Credential is issued to your wallet when the issuer completes approval. List refreshed.',
+            credentials: list,
+        };
     }
 
     /**
@@ -701,7 +688,7 @@ class CredentialApi {
      * - start_date: Filter by issue date (from)
      * - end_date: Filter by issue date (to)
      */
-    async listHolderCredentials(filters?: {
+    async listHolderCredentialsWithFilters(filters?: {
         status?: 'active' | 'revoked' | 'expired';
         template_id?: string;
         start_date?: string;

@@ -12,6 +12,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { 
   Search, 
   UserCheck, 
@@ -47,6 +55,8 @@ export function AdminUsersPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [suspendConfirmDialog, setSuspendConfirmDialog] = useState<{ open: boolean; userId: string; userName: string }>({ open: false, userId: '', userName: '' });
+  const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<any>(null);
   const [reactivateConfirmDialog, setReactivateConfirmDialog] = useState<{ open: boolean; userId: string; userName: string }>({ open: false, userId: '', userName: '' });
   const [isSuspending, setIsSuspending] = useState(false);
   
@@ -373,6 +383,17 @@ export function AdminUsersPage() {
                            </Button>
                         )}
                         <Button
+                          variant="outline"
+                          className="flex-1 xl:flex-none h-14 px-8 rounded-2xl border-gray-100 hover:bg-gray-50 text-slate-700 font-bold transition-all"
+                          onClick={() => {
+                            setSelectedUser(user);
+                            setIsDetailsDialogOpen(true);
+                          }}
+                        >
+                          <Search className="w-5 h-5 mr-3 text-indigo-500" />
+                          View Details
+                        </Button>
+                        <Button
                           variant="ghost"
                           className="h-14 w-14 p-0 rounded-2xl border border-gray-100 bg-gray-50 text-gray-400 hover:text-gray-900"
                         >
@@ -468,6 +489,156 @@ export function AdminUsersPage() {
           </div>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* User Details Dossier Dialog */}
+      <Dialog open={isDetailsDialogOpen} onOpenChange={setIsDetailsDialogOpen}>
+        <DialogContent className="max-w-2xl bg-white border border-gray-200 rounded-[32px] shadow-3xl text-gray-900 font-poppins p-0 overflow-hidden">
+          <div className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-800 p-8 text-white relative">
+            <div className="absolute top-0 right-0 p-6 opacity-10 rotate-12">
+               <Fingerprint size={120} />
+            </div>
+            <div className="relative z-10 space-y-2">
+               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20">
+                 <ShieldCheck className="w-3.5 h-3.5 text-indigo-200" />
+                 <span className="text-[9px] font-black text-indigo-100 uppercase tracking-widest">Identity Dossier</span>
+               </div>
+               <DialogTitle className="text-3xl font-bold tracking-tight">
+                 {selectedUser?.identity?.full_name || selectedUser?.username}
+               </DialogTitle>
+               <DialogDescription className="text-indigo-200/80 font-medium">
+                 Ecosystem Node Reference: <code className="bg-white/10 px-2 py-0.5 rounded text-white text-xs">{selectedUser?.id}</code>
+               </DialogDescription>
+            </div>
+          </div>
+
+          <div className="p-8 space-y-6 max-h-[60vh] overflow-y-auto">
+            {/* Profile Information */}
+            <div className="space-y-4">
+              <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Profile Information</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-6 rounded-2xl border border-gray-100 shadow-inner">
+                <div>
+                  <span className="block text-[10px] text-gray-400 font-black uppercase">Email Address</span>
+                  <span className="text-sm font-semibold text-slate-800 flex items-center gap-1.5 mt-1">
+                    <Mail className="w-4 h-4 text-indigo-500" />
+                    {selectedUser?.email}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] text-gray-400 font-black uppercase">Phone Number</span>
+                  <span className="text-sm font-semibold text-slate-800 flex items-center gap-1.5 mt-1">
+                    <Smartphone className="w-4 h-4 text-indigo-500" />
+                    {selectedUser?.phone_number || 'N/A'}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] text-gray-400 font-black uppercase">National Identity ID</span>
+                  <span className="text-sm font-semibold text-slate-800 flex items-center gap-1.5 mt-1">
+                    <Shield className="w-4 h-4 text-indigo-500" />
+                    {selectedUser?.national_id || 'N/A'}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] text-gray-400 font-black uppercase">National ID Status</span>
+                  <span className="inline-flex items-center gap-1 mt-1">
+                    <Badge className={cn(
+                      "px-2.5 py-0.5 rounded-full border-0 text-[10px] font-black uppercase tracking-wider",
+                      selectedUser?.national_id_verified ? "bg-emerald-500/10 text-emerald-400" : "bg-amber-500/10 text-amber-400"
+                    )}>
+                      {selectedUser?.national_id_verified ? 'VERIFIED' : 'PENDING'}
+                    </Badge>
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] text-gray-400 font-black uppercase">Ecosystem Role</span>
+                  <span className="inline-flex items-center gap-1 mt-1">
+                    <Badge className="px-2.5 py-0.5 rounded-full bg-indigo-50/10 text-indigo-400 border-0 text-[10px] font-black uppercase tracking-wider">
+                      {selectedUser?.role}
+                    </Badge>
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] text-gray-400 font-black uppercase">Node Status</span>
+                  <span className="inline-flex items-center gap-1 mt-1">
+                    <Badge className={cn(
+                      "px-2.5 py-0.5 rounded-full border-0 text-[10px] font-black uppercase tracking-wider",
+                      selectedUser?.is_active ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
+                    )}>
+                      {selectedUser?.is_active ? 'ACTIVE' : 'RESTRICTED'}
+                    </Badge>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Cryptographic DID */}
+            <div className="space-y-4">
+              <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Decentralized Identifier (DID)</h4>
+              <div className="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100 flex items-center justify-between gap-4">
+                <code className="text-xs font-mono text-indigo-700 break-all select-all flex-1">{selectedUser?.did || 'did:key:not_provisioned_yet'}</code>
+                <Badge variant="outline" className="border-indigo-200 text-indigo-500 bg-white uppercase text-[8px] font-black tracking-wider flex-shrink-0">
+                  did:key
+                </Badge>
+              </div>
+            </div>
+
+            {/* Wallet Integration Details */}
+            <div className="space-y-4">
+              <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Active Wallet Profile</h4>
+              {selectedUser?.wallet ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-6 rounded-2xl border border-gray-100 shadow-inner">
+                  <div>
+                    <span className="block text-[10px] text-gray-400 font-black uppercase">Wallet Name</span>
+                    <span className="text-sm font-semibold text-slate-800 mt-1 block">{selectedUser.wallet.name}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] text-gray-400 font-black uppercase">Device Association ID</span>
+                    <span className="text-sm font-semibold text-slate-800 mt-1 block truncate">{selectedUser.wallet.device_id}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] text-gray-400 font-black uppercase">Wallet Node UUID</span>
+                    <span className="text-xs font-mono text-gray-500 mt-1 block truncate">{selectedUser.wallet.id}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] text-gray-400 font-black uppercase">Wallet Provisioned</span>
+                    <span className="text-sm font-semibold text-slate-800 mt-1 block">
+                      {new Date(selectedUser.wallet.created_at).toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-6 text-center rounded-2xl border border-dashed border-gray-200 bg-white text-gray-400 font-medium text-sm">
+                  No active hardware/mobile wallet registered to this node.
+                </div>
+              )}
+            </div>
+
+            {/* System Events */}
+            <div className="space-y-4">
+              <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Ecosystem Timeline</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-6 rounded-2xl border border-gray-100 shadow-inner">
+                <div>
+                  <span className="block text-[10px] text-gray-400 font-black uppercase">Registration Date</span>
+                  <span className="text-sm font-semibold text-slate-800 mt-1 block">
+                    {selectedUser?.created_at ? new Date(selectedUser.created_at).toLocaleString() : 'N/A'}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[10px] text-gray-400 font-black uppercase">Last Registry Synchronization</span>
+                  <span className="text-sm font-semibold text-slate-800 mt-1 block">
+                    {selectedUser?.last_sync_at ? new Date(selectedUser.last_sync_at).toLocaleString() : 'Never Sync'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter className="bg-gray-50 p-6 border-t border-gray-100">
+            <Button onClick={() => setIsDetailsDialogOpen(false)} className="w-full sm:w-auto h-12 px-8 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
+              Close Dossier
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

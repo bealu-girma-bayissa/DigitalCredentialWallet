@@ -1,4 +1,6 @@
+# pyrefly: ignore [missing-import]
 from django.db import models
+# pyrefly: ignore [missing-import]
 from django.utils import timezone
 
 
@@ -21,4 +23,4 @@ class OTP(models.Model):
 	created_at = models.DateTimeField(auto_now_add=True)
 
 	def is_expired(self):
-		return (timezone.now() - self.created_at).total_seconds() > 180
+		return (timezone.now() - self.created_at).total_seconds() > 300

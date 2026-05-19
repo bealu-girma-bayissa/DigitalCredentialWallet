@@ -144,30 +144,40 @@ class VerifierPresentationScanView(generics.CreateAPIView):
             ).all()
         ]
 
-        checks_summary = []
+        validity_checks = []
         for cred_log in result.verification_log or []:
             if not isinstance(cred_log, dict):
                 continue
-            checks_summary.append(
+            transformed_checks = [
+                {
+                    "name": check.get("name"),
+                    "status": "passed" if check.get("success") else "failed",
+                    "message": check.get("message"),
+                }
+                for check in cred_log.get("checks", [])
+            ]
+            validity_checks.append(
                 {
                     "credential_id": cred_log.get("credential_id"),
                     "credential_type": cred_log.get("credential_type"),
                     "issuer": cred_log.get("issuer"),
-                    "checks": cred_log.get("checks", []),
+                    "checks": transformed_checks,
                 }
             )
+
+        status_map = {"success": "verified", "failure": "failed"}
 
         return response.Response(
             {
                 "verification_result_id": str(result.id),
                 "presentation_id": str(presentation.id),
                 "holder_did": presentation.holder_did,
-                "status": result.status,
+                "status": status_map.get(result.status, result.status),
                 "verified_claims": result.verified_claims,
                 "verifier_org_name": org.name,
                 "presentation_disclosed_claims": presentation.disclosed_claims_snapshot or [],
                 "credential_disclosures": credential_disclosures,
-                "validity_checks": checks_summary,
+                "validity_checks": validity_checks,
             },
             status=status.HTTP_200_OK
         )

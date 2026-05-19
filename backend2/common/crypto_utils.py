@@ -279,7 +279,7 @@ class KeyStorageService:
             private_key_pem: Private key in PEM format
             
         Returns:
-            bytes: Encrypted private key
+            str: Encrypted private key as string
             
         Raises:
             KeyEncryptionError: If encryption fails
@@ -306,7 +306,7 @@ class KeyStorageService:
             encrypted = cipher.encrypt(private_key_pem.encode('utf-8'))
             
             logger.debug("Encrypted private key successfully")
-            return encrypted
+            return encrypted.decode('utf-8')
             
         except Exception as e:
             logger.error(f"Failed to encrypt private key: {str(e)}")
@@ -318,7 +318,7 @@ class KeyStorageService:
         Decrypt a stored private key.
         
         Args:
-            encrypted_key: Encrypted private key bytes
+            encrypted_key: Encrypted private key bytes or string
             
         Returns:
             str: Decrypted private key in PEM format
@@ -344,6 +344,18 @@ class KeyStorageService:
             fernet_key = base64.urlsafe_b64encode(encryption_key)
             cipher = Fernet(fernet_key)
             
+            # Handle various formats encrypted_key might be in
+            if isinstance(encrypted_key, str):
+                if encrypted_key.startswith("b'") and encrypted_key.endswith("'"):
+                    # Handle legacy string representation of bytes
+                    encrypted_key = encrypted_key[2:-1].encode('utf-8')
+                else:
+                    encrypted_key = encrypted_key.encode('utf-8')
+            elif isinstance(encrypted_key, bytes):
+                pass
+            else:
+                raise ValueError("Encrypted key must be string or bytes")
+
             # Decrypt the private key
             decrypted = cipher.decrypt(encrypted_key)
             
@@ -606,7 +618,7 @@ def generate_key_pair() -> Tuple[str, str]:
     return keypair.public_key_pem, keypair.private_key_pem
 
 
-def encrypt_private_key(private_key_pem: str) -> bytes:
+def encrypt_private_key(private_key_pem: str) -> str:
     """
     Legacy function: Encrypt a private key.
     
@@ -616,7 +628,7 @@ def encrypt_private_key(private_key_pem: str) -> bytes:
         private_key_pem: Private key in PEM format
         
     Returns:
-        bytes: Encrypted private key
+        str: Encrypted private key
     """
     return KeyStorageService.encrypt_private_key(private_key_pem)
 

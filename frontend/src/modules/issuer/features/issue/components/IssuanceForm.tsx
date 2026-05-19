@@ -7,6 +7,7 @@ import { cn } from '@/shared/utils/cn';
 
 interface Field {
   name: string;
+  label?: string;
   type: string;
   required?: boolean;
 }
@@ -34,9 +35,15 @@ export const IssuanceForm: React.FC<IssuanceFormProps> = ({ schema, values, onCh
   // Determine if we are using the standard JSON schema or the fields array format
   const isFieldsArray = !!schema?.fields && Array.isArray(schema.fields);
   const fields = isFieldsArray 
-    ? schema.fields! 
+    ? schema.fields!.map((f: any) => ({
+        name: f.field_name || f.name,
+        label: f.label || (f.field_name || f.name).replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()),
+        type: f.field_type || f.type || 'string',
+        required: typeof f.is_required === 'boolean' ? f.is_required : f.required
+      }))
     : Object.entries(schema?.properties || {}).map(([key, config]) => ({
         name: key,
+        label: key.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
         type: config.type,
         required: schema?.required?.includes(key)
       }));
@@ -52,7 +59,7 @@ export const IssuanceForm: React.FC<IssuanceFormProps> = ({ schema, values, onCh
           return (
             <div key={key} className="space-y-1.5 sm:space-y-2">
               <Label htmlFor={key} className="flex items-center gap-1 text-xs sm:text-sm">
-                {key.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())}
+                {field.label}
                 {isRequired && <span className="text-destructive">*</span>}
               </Label>
 
@@ -62,7 +69,7 @@ export const IssuanceForm: React.FC<IssuanceFormProps> = ({ schema, values, onCh
                   type={field.type === 'date' ? 'date' : 'text'}
                   value={values[key] || ''}
                   onChange={(e) => handleFieldChange(key, e.target.value)}
-                  placeholder={`Enter ${key.replace(/_/g, ' ')}`}
+                  placeholder={`Enter ${field.label}`}
                   className={cn("h-10 sm:h-11 text-sm", error ? 'border-destructive' : '')}
                 />
               )}
@@ -73,7 +80,7 @@ export const IssuanceForm: React.FC<IssuanceFormProps> = ({ schema, values, onCh
                   type="number"
                   value={values[key] || ''}
                   onChange={(e) => handleFieldChange(key, e.target.value === '' ? '' : parseFloat(e.target.value))}
-                  placeholder={`Enter ${key.replace(/_/g, ' ')}`}
+                  placeholder={`Enter ${field.label}`}
                   className={cn("h-10 sm:h-11 text-sm", error ? 'border-destructive' : '')}
                 />
               )}
@@ -104,7 +111,7 @@ export const IssuanceForm: React.FC<IssuanceFormProps> = ({ schema, values, onCh
                       handleFieldChange(key, e.target.value);
                     }
                   }}
-                  placeholder={`Enter JSON for ${key}`}
+                  placeholder={`Enter JSON for ${field.label}`}
                   rows={4}
                   className="text-sm"
                 />

@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+# pyrefly: ignore [missing-import]
 from dotenv import load_dotenv
 from django.core.exceptions import ImproperlyConfigured
 
@@ -39,7 +40,7 @@ def _validate_runtime_settings() -> None:
 
 SECRET_KEY = os.getenv('SECRET_KEY', DEFAULT_SECRET_KEY)
 DEBUG = _get_bool('DEBUG', ENVIRONMENT != 'production')
-ALLOWED_HOSTS = _get_list('ALLOWED_HOSTS', ['localhost', '127.0.0.1', '[::1]'])
+ALLOWED_HOSTS = _get_list('ALLOWED_HOSTS', ['*'] if ENVIRONMENT != 'production' else ['localhost', '127.0.0.1', '[::1]'])
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -80,5 +81,8 @@ ROOT_URLCONF = 'digital_wallet.urls'
 WSGI_APPLICATION = 'digital_wallet.wsgi.application'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'identity.User'
+
+# When True, issuance requires valid IssuerAccreditation (and type auth if configured).
+TRUST_REGISTRY_ENFORCE_ISSUANCE = _get_bool('TRUST_REGISTRY_ENFORCE_ISSUANCE', True)
 
 _validate_runtime_settings()

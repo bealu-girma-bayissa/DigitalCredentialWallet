@@ -62,4 +62,19 @@ class OrganizationDetailAdminSerializer(serializers.ModelSerializer):
 
     def get_documents(self, obj):
         from .issuer_org_serializers import OrganizationDocumentSerializer
-        return OrganizationDocumentSerializer(obj.documents.all(), many=True).data
+
+        org_docs = list(obj.documents.all())
+        reg_docs = list(obj.registration_documents.all())
+        if org_docs:
+            return OrganizationDocumentSerializer(org_docs, many=True).data
+        # Registration flow uploads use RegistrationDocument
+        return [
+            {
+                'id': str(doc.id),
+                'document_type': doc.document_type,
+                'file_url': doc.file_url,
+                'file_name': doc.file_name,
+                'uploaded_at': doc.uploaded_at,
+            }
+            for doc in reg_docs
+        ]

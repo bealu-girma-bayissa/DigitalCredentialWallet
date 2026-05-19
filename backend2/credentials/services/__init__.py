@@ -8,12 +8,11 @@ Example (still valid after refactor):
     from credentials.services import CredentialService
 """
 from .schema_service import SchemaService
-from .issuance_service import IssuanceService
 from .revocation_service import RevocationService
 from .request_service import RequestService
 from .oid4vci_service import OID4VCIService
 from .template_service import TemplateService
-from .template_issuance_service import TemplateIssuanceService
+from .issuer_service import TemplateIssuanceService, IssuanceService
 from .issuance_stats_service import IssuanceStatsService
 
 # ---------------------------------------------------------------------------

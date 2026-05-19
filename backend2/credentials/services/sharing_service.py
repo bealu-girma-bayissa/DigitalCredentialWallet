@@ -138,6 +138,19 @@ class CredentialSharingService:
         except Exception:
             claims = {}
         
+        # Apply selective disclosure if disclosed_claims is specified
+        if credential.share_metadata:
+            disclosed_claims = credential.share_metadata.get('disclosed_claims')
+            if isinstance(disclosed_claims, list):
+                # Filter claims (normalize keys to avoid casing/spacing mismatches)
+                disclosed_set = {str(c).lower().replace('_', '').replace(' ', '') for c in disclosed_claims}
+                filtered_claims = {}
+                for k, v in claims.items():
+                    norm_k = str(k).lower().replace('_', '').replace(' ', '')
+                    if norm_k in disclosed_set:
+                        filtered_claims[k] = v
+                claims = filtered_claims
+        
         # Generate QR code
         qr_code = CredentialSharingService.generate_qr_code(credential, share_url)
         
@@ -171,22 +184,27 @@ class CredentialSharingService:
             Verification result
         """
         engine = VerificationEngine()
-        
-        # Verify the credential
-        verification_result = engine.verify_credential(
-            credential_jwt=credential.credential_jwt,
-            holder_did=credential.holder_did,
-            issuer_did=credential.issuer_did,
-        )
-        
+        step_results = engine.verify(credential, context={})
+
+        checks = [r.to_dict() for r in step_results]
+        is_valid = bool(step_results) and all(r.success for r in step_results)
+
         return {
-            'is_valid': verification_result.get('is_valid', False),
-            'issuer_accredited': verification_result.get('issuer_accredited', False),
-            'not_revoked': verification_result.get('not_revoked', False),
-            'signature_valid': verification_result.get('signature_valid', False),
-            'not_expired': verification_result.get('not_expired', False),
+            'is_valid': is_valid,
+            'signature_valid': any(
+                c['name'] == 'signature_verification' and c['success'] for c in checks
+            ),
+            'not_revoked': any(
+                c['name'] == 'revocation_check' and c['success'] for c in checks
+            ),
+            'not_expired': any(
+                c['name'] == 'expiry_check' and c['success'] for c in checks
+            ),
+            'issuer_accredited': any(
+                c['name'] == 'issuer_status' and c['success'] for c in checks
+            ),
             'verification_timestamp': timezone.now().isoformat(),
-            'details': verification_result,
+            'checks': checks,
         }
     
     @staticmethod

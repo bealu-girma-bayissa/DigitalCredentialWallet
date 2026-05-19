@@ -90,10 +90,15 @@ class VerificationService:
                 is_overall_valid = False
             else:
                 # Capture claims only from valid credentials
-                # Selective disclosure logic is already handled by presentation metadata
                 allowed_claims = set(pc.disclosed_claims or [])
+                always_allowed = {
+                    "full_name", "fullname", "full_name",
+                    "national_id", "nationalid", "nid", "fin", "verified_id", "verifiedid",
+                    "organization_name", "issuer_id", "issuer_name", "issuername", "organizationname"
+                }
                 for claim_name, claim_value in self._extract_claim_map(credential).items():
-                    if allowed_claims and claim_name not in allowed_claims:
+                    normalized_name = str(claim_name).lower().replace("_", "").replace(" ", "")
+                    if allowed_claims and claim_name not in allowed_claims and normalized_name not in always_allowed:
                         continue
                     verified_claims[claim_name] = claim_value
 

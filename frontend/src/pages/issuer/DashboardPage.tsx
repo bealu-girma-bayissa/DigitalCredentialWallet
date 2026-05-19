@@ -8,7 +8,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Loader } from '@/shared/components/Loader';
-import { IssueCredentialModal } from '@/modules/issuer/features/issue/components/IssueCredentialModal';
 import { ProfileCard, SignatoryList, AddSignatoryDialog } from '@/modules/issuer/features/profile/components';
 import { 
   FileText, 
@@ -54,7 +53,6 @@ export function IssuerDashboardPage() {
   const { stats, isLoading, error } = useDashboard(user?.organization_id ? String(user.organization_id) : undefined);
   const { data: profile } = useIssuerProfile();
   const { data: signatories } = useSignatories();
-  const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
   const [isAddSignatoryOpen, setIsAddSignatoryOpen] = useState(false);
   const [greeting, setGreeting] = useState('Welcome back');
 
@@ -128,30 +126,30 @@ export function IssuerDashboardPage() {
                 </div>
               </div>
 
-              <div className="space-y-6">
-                <h1 className="text-5xl lg:text-8xl font-bold text-gray-900 tracking-tight leading-[1.1]">
-                  {greeting}, <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-200 to-purple-400">{user?.organization?.name || 'Authority'}.</span>
+              <div className="space-y-4">
+                <h1 className="text-3xl lg:text-5xl font-bold text-gray-900 tracking-tight">
+                  {greeting}, <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-indigo-400 to-purple-600">{user?.organization?.name || 'Authority'}.</span>
                 </h1>
-                <p className="text-gray-500 text-xl lg:text-2xl font-medium leading-relaxed max-w-3xl">
+                <p className="text-gray-500 text-base lg:text-lg leading-relaxed max-w-2xl">
                   Unified command interface for credential orchestration. Manage authority signatures, 
                   asynchronous issuance queues, and institutional trust metrics.
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-6 pt-4">
+              <div className="flex flex-wrap gap-4 pt-2">
                 <Button 
-                  onClick={() => setIsIssueModalOpen(true)}
-                  className="h-20 px-12 rounded-[32px] bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold text-xl shadow-2xl shadow-indigo-600/20 transition-all hover:scale-[1.02] active:scale-95 group"
+                  onClick={() => navigate('/issuer/issue')}
+                  className="h-14 px-8 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold text-base shadow-lg shadow-indigo-600/20 transition-all hover:scale-[1.02] active:scale-95 group"
                 >
-                  <Plus className="w-7 h-7 mr-4 group-hover:rotate-90 transition-transform duration-300" />
+                  <Plus className="w-5 h-5 mr-2.5 group-hover:rotate-90 transition-transform duration-300" />
                   Initiate Issuance
                 </Button>
                 <Button 
                   variant="outline"
                   onClick={() => navigate('/issuer/requests')}
-                  className="h-20 px-12 rounded-[32px] border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold text-xl backdrop-blur-xl transition-all"
+                  className="h-14 px-8 rounded-2xl border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold text-base backdrop-blur-xl transition-all"
                 >
-                  <Clock className="w-7 h-7 mr-4" />
+                  <Clock className="w-5 h-5 mr-2.5" />
                   Queue: {stats.pendingRequests || 0}
                 </Button>
               </div>
@@ -159,30 +157,30 @@ export function IssuerDashboardPage() {
 
             {/* Immersive Performance HUD */}
             <div className="flex-shrink-0 relative hidden lg:block">
-               <div className="absolute -inset-12 bg-indigo-500/10 rounded-full blur-3xl" />
-               <div className="relative flex flex-col items-center gap-8 bg-gray-50/40 p-12 rounded-[56px] border border-gray-200 backdrop-blur-3xl shadow-inner min-w-[320px]">
-                  <div className="relative h-48 w-48">
+               <div className="absolute -inset-8 bg-indigo-500/10 rounded-full blur-3xl" />
+               <div className="relative flex flex-col items-center gap-6 bg-gray-50/40 p-8 rounded-3xl border border-gray-200 backdrop-blur-3xl shadow-inner min-w-[280px]">
+                  <div className="relative h-36 w-36">
                     <svg className="h-full w-full transform -rotate-90">
-                      <circle cx="96" cy="96" r="88" className="stroke-white/5 fill-none" strokeWidth="12" />
+                      <circle cx="72" cy="72" r="64" className="stroke-white/5 fill-none" strokeWidth="10" />
                       <circle
-                        cx="96" cy="96" r="88"
+                        cx="72" cy="72" r="64"
                         className="stroke-indigo-500 fill-none transition-all duration-[2000ms] ease-in-out"
-                        strokeWidth="12"
-                        strokeDasharray="553"
-                        strokeDashoffset={553 - (553 * 94) / 100}
+                        strokeWidth="10"
+                        strokeDasharray="402"
+                        strokeDashoffset={402 - (402 * 94) / 100}
                         strokeLinecap="round"
-                        style={{ filter: 'drop-shadow(0 0 12px rgba(99, 102, 241, 0.6))' }}
+                        style={{ filter: 'drop-shadow(0 0 10px rgba(99, 102, 241, 0.5))' }}
                       />
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="text-5xl font-black text-gray-900">94%</span>
-                      <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1">Health Index</span>
+                      <span className="text-3xl font-black text-gray-900">94%</span>
+                      <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-0.5">Health Index</span>
                     </div>
                   </div>
                   <div className="text-center space-y-2 w-full">
                     <div className="flex items-center justify-between px-2">
                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Core Status</p>
-                       <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest flex items-center gap-1.5">
+                       <p className="text-[10px] font-black text-emerald-500 uppercase tracking-widest flex items-center gap-1.5">
                           <Activity size={10} className="animate-pulse" />
                           Optimal
                        </p>
@@ -200,7 +198,7 @@ export function IssuerDashboardPage() {
       <div className="max-w-[1500px] mx-auto px-10 lg:px-16 space-y-16">
         
         {/* Holographic Stats Ribbon */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {[
             { label: 'Issued Assets', val: stats.totalCredentials || 0, icon: FileText, color: 'indigo', trend: 'up', growth: '12%' },
             { label: 'Active Registry', val: stats.activeCredentials || 0, icon: CheckCircle, color: 'emerald', trend: 'up', growth: '08%' },
@@ -208,10 +206,10 @@ export function IssuerDashboardPage() {
             { label: 'Pipeline Queue', val: stats.pendingRequests || 0, icon: Clock, color: 'amber', trend: 'up', growth: '05%' },
           ].map((item, idx) => (
             <div key={idx} className="group relative">
-              <div className="absolute -inset-0.5 bg-gradient-to-r from-white/10 to-transparent rounded-[40px] opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="relative h-full bg-white/80 border border-gray-100 rounded-[40px] p-10 hover:bg-gray-50 transition-all shadow-3xl backdrop-blur-xl">
+              <div className="absolute -inset-0.5 bg-gradient-to-r from-white/10 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="relative h-full bg-white/80 border border-gray-100 rounded-2xl p-6 hover:bg-gray-50 transition-all shadow-lg backdrop-blur-xl">
                 <div className="flex items-start justify-between">
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                     <div className="flex items-center gap-2">
                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">{item.label}</p>
                        <div className={cn(
@@ -222,7 +220,7 @@ export function IssuerDashboardPage() {
                           {item.growth}
                        </div>
                     </div>
-                    <p className="text-5xl font-bold text-gray-900 tracking-tighter">{item.val}</p>
+                    <p className="text-3xl font-bold text-gray-900 tracking-tighter">{item.val}</p>
                     <div className="flex items-center gap-2">
                        <div className="h-1 w-12 bg-gray-50 rounded-full overflow-hidden">
                           <div className={cn("h-full w-2/3", 
@@ -235,13 +233,13 @@ export function IssuerDashboardPage() {
                     </div>
                   </div>
                   <div className={cn(
-                    "h-16 w-16 rounded-2xl flex items-center justify-center transition-all group-hover:scale-110 group-hover:rotate-3 shadow-inner",
+                    "h-12 w-12 rounded-xl flex items-center justify-center transition-all group-hover:scale-110 group-hover:rotate-3 shadow-inner",
                     item.color === 'indigo' && "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20",
                     item.color === 'emerald' && "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
                     item.color === 'rose' && "bg-rose-500/10 text-rose-400 border border-rose-500/20",
                     item.color === 'amber' && "bg-amber-500/10 text-amber-400 border border-amber-500/20"
                   )}>
-                    <item.icon size={32} />
+                    <item.icon size={22} />
                   </div>
                 </div>
               </div>
@@ -250,57 +248,57 @@ export function IssuerDashboardPage() {
         </div>
 
         {/* Authority Operations Workspace */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
           {/* Left: Operational HUB */}
-          <div className="lg:col-span-8 space-y-12">
+          <div className="lg:col-span-8 space-y-10">
             
             {/* Quick Control Matrix */}
-            <div className="space-y-8">
-              <div className="flex items-center justify-between px-6">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between px-2">
                 <div className="space-y-1">
-                  <h2 className="text-3xl font-bold text-gray-900 flex items-center gap-4">
-                    <Zap className="w-8 h-8 text-amber-400" />
+                  <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                    <Zap className="w-6 h-6 text-amber-400" />
                     Protocol Matrix
                   </h2>
-                  <p className="text-sm text-gray-400 font-medium">Institutional operation direct-access endpoints</p>
+                  <p className="text-xs text-gray-400 font-medium">Institutional operation direct-access endpoints</p>
                 </div>
               </div>
               
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {[
-                  { label: 'Issuance Core', desc: 'Secure asset generation', icon: Plus, path: 'issue', color: 'indigo' },
+                  { label: 'Issuance Core', desc: 'Secure asset generation', icon: Plus, path: '/issuer/issue', color: 'indigo' },
                   { label: 'Asynchronous Queue', desc: `${stats.pendingRequests || 0} items processing`, icon: Clock, path: '/issuer/requests', color: 'amber' },
                   { label: 'Institutional Registry', desc: 'Global asset directory', icon: FileText, path: '/issuer/credentials', color: 'emerald' },
                   { label: 'Intelligence Reports', desc: 'Throughput & Audit metrics', icon: BarChart3, path: '/issuer/reports', color: 'purple' },
                 ].map((action, i) => (
                   <button
                     key={i}
-                    onClick={action.path === 'issue' ? () => setIsIssueModalOpen(true) : () => navigate(action.path)}
-                    className="group relative bg-white/80 border border-gray-100 rounded-[48px] p-10 text-left hover:bg-gray-50 transition-all hover:scale-[1.02] active:scale-95 shadow-2xl backdrop-blur-3xl overflow-hidden"
+                    onClick={() => navigate(action.path)}
+                    className="group relative bg-white/80 border border-gray-100 rounded-2xl p-6 text-left hover:bg-gray-50 transition-all hover:scale-[1.02] active:scale-95 shadow-md backdrop-blur-3xl overflow-hidden"
                   >
                     <div className={cn(
-                      "absolute top-0 right-0 p-16 opacity-5 pointer-events-none translate-x-4 translate-y-[-4px]",
+                      "absolute top-0 right-0 p-8 opacity-5 pointer-events-none translate-x-4 translate-y-[-4px]",
                       action.color === 'indigo' && "text-indigo-400",
                       action.color === 'amber' && "text-amber-400",
                       action.color === 'emerald' && "text-emerald-400",
                       action.color === 'purple' && "text-purple-400"
                     )}>
-                      <action.icon size={160} />
+                      <action.icon size={100} />
                     </div>
-                    <div className="relative z-10 space-y-6">
+                    <div className="relative z-10 space-y-4">
                       <div className={cn(
-                        "h-20 w-20 rounded-[28px] flex items-center justify-center shadow-xl transition-transform group-hover:scale-110 group-hover:rotate-6",
+                        "h-12 w-12 rounded-xl flex items-center justify-center shadow-md transition-transform group-hover:scale-110 group-hover:rotate-6",
                         action.color === 'indigo' && "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20",
                         action.color === 'amber' && "bg-amber-500/10 text-amber-400 border border-amber-500/20",
                         action.color === 'emerald' && "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
                         action.color === 'purple' && "bg-purple-500/10 text-purple-400 border border-purple-500/20"
                       )}>
-                        <action.icon size={40} />
+                        <action.icon size={24} />
                       </div>
                       <div>
-                        <p className="font-bold text-gray-900 text-2xl mb-1">{action.label}</p>
-                        <p className="text-sm text-gray-400 font-medium tracking-wide">{action.desc}</p>
+                        <p className="font-bold text-gray-900 text-lg mb-0.5">{action.label}</p>
+                        <p className="text-xs text-gray-400 font-medium tracking-wide">{action.desc}</p>
                       </div>
                     </div>
                   </button>
@@ -309,53 +307,53 @@ export function IssuerDashboardPage() {
             </div>
 
             {/* Immersive Activity Stream */}
-            <div className="space-y-8">
-               <div className="flex items-center justify-between px-6">
-                  <h2 className="text-3xl font-bold text-gray-900 flex items-center gap-4">
-                    <Terminal className="w-8 h-8 text-indigo-400" />
+            <div className="space-y-6">
+               <div className="flex items-center justify-between px-2">
+                  <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                    <Terminal className="w-6 h-6 text-indigo-400" />
                     Forensic Stream
                   </h2>
                   <Button 
                     variant="ghost" 
-                    className="h-12 px-6 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 rounded-2xl font-bold"
+                    className="h-10 px-4 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 rounded-xl font-bold text-sm"
                   >
-                    Resolve Full Stream <ArrowRight className="w-4 h-4 ml-2" />
+                    Resolve Full Stream <ArrowRight className="w-4 h-4 ml-1.5" />
                   </Button>
                </div>
                
-               <div className="bg-white border border-gray-100 rounded-[56px] p-10 space-y-6 backdrop-blur-3xl shadow-3xl relative overflow-hidden">
-                  <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
-                     <History size={200} className="text-gray-400" />
+               <div className="bg-white border border-gray-100 rounded-2xl p-6 space-y-4 backdrop-blur-3xl shadow-lg relative overflow-hidden">
+                  <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
+                     <History size={120} className="text-gray-400" />
                   </div>
                   {stats.recentActivity && stats.recentActivity.length > 0 ? (
                     stats.recentActivity.slice(0, 5).map((activity: any, i: number) => (
-                      <div key={i} className="relative group flex items-start gap-8 p-8 rounded-[40px] hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
+                       <div key={i} className="relative group flex items-start gap-4 p-4 rounded-xl hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
                         <div className={cn(
-                          "h-16 w-16 rounded-[24px] flex items-center justify-center shadow-2xl transition-transform group-hover:scale-110",
+                          "h-12 w-12 rounded-xl flex items-center justify-center shadow-md transition-transform group-hover:scale-110",
                           activity.type === 'issued' ? 'bg-emerald-500/10 text-emerald-400' :
                           activity.type === 'revoked' ? 'bg-rose-500/10 text-rose-400' :
                           activity.type === 'request_approved' ? 'bg-indigo-500/10 text-indigo-400' :
                           'bg-amber-500/10 text-amber-400'
                         )}>
-                          {activity.type === 'issued' && <CheckCircle size={32} />}
-                          {activity.type === 'revoked' && <XCircle size={32} />}
-                          {activity.type === 'request_approved' && <FileCheck size={32} />}
-                          {activity.type === 'request_rejected' && <AlertCircle size={32} />}
+                          {activity.type === 'issued' && <CheckCircle size={24} />}
+                          {activity.type === 'revoked' && <XCircle size={24} />}
+                          {activity.type === 'request_approved' && <FileCheck size={24} />}
+                          {activity.type === 'request_rejected' && <AlertCircle size={24} />}
                         </div>
-                        <div className="flex-1 min-w-0 space-y-2">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <p className="text-lg font-bold text-gray-900 group-hover:text-indigo-300 transition-colors leading-snug">{activity.description}</p>
-                            <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest bg-gray-50 px-3 py-1 rounded-full border border-gray-100">{activity.timestamp}</span>
+                        <div className="flex-1 min-w-0 space-y-1.5">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                            <p className="text-base font-bold text-gray-900 group-hover:text-indigo-400 transition-colors leading-snug">{activity.description}</p>
+                            <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest bg-gray-50 px-2 py-0.5 rounded-full border border-gray-100">{activity.timestamp}</span>
                           </div>
-                          <div className="flex items-center gap-4">
+                          <div className="flex items-center gap-3">
                              {activity.user && (
-                               <div className="flex items-center gap-2">
-                                  <div className="h-2 w-2 rounded-full bg-indigo-500" />
-                                  <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">Op: {activity.user}</p>
+                               <div className="flex items-center gap-1.5">
+                                  <div className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
+                                  <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Op: {activity.user}</p>
                                </div>
                              )}
-                             <div className="flex items-center gap-2 text-[10px] font-black text-emerald-400/60 uppercase tracking-widest">
-                                <Lock size={12} />
+                             <div className="flex items-center gap-1.5 text-[10px] font-black text-emerald-500/60 uppercase tracking-widest">
+                                <Lock size={10} />
                                 Cryptographically Signed
                              </div>
                           </div>
@@ -363,11 +361,11 @@ export function IssuerDashboardPage() {
                       </div>
                     ))
                   ) : (
-                    <div className="py-32 text-center space-y-6">
-                      <div className="h-24 w-24 rounded-[32px] bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto text-indigo-400 shadow-inner">
-                         <History size={48} />
+                    <div className="py-20 text-center space-y-4">
+                      <div className="h-16 w-16 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto text-indigo-400 shadow-inner">
+                         <History size={32} />
                       </div>
-                      <p className="text-sm font-black text-slate-600 uppercase tracking-widest">Forensic logs empty for current cycle</p>
+                      <p className="text-xs font-black text-slate-600 uppercase tracking-widest">Forensic logs empty for current cycle</p>
                     </div>
                   )}
                </div>
@@ -375,44 +373,44 @@ export function IssuerDashboardPage() {
           </div>
 
           {/* Right: Identity & Context */}
-          <div className="lg:col-span-4 space-y-12">
+          <div className="lg:col-span-4 space-y-8">
             
             {/* Holographic Notifications */}
             <div className="relative group">
-               <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-[56px] blur opacity-50 transition-opacity" />
-               <div className="relative rounded-[56px] overflow-hidden border border-gray-200 bg-white/40 backdrop-blur-3xl shadow-3xl min-h-[400px]">
+               <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-2xl blur opacity-50 transition-opacity" />
+               <div className="relative rounded-2xl overflow-hidden border border-gray-200 bg-white/40 backdrop-blur-3xl shadow-lg min-h-[360px]">
                   <NotificationCenter />
                </div>
             </div>
 
             {/* Authority Profile HUD */}
-            <Card className="bg-white border border-gray-100 rounded-[56px] overflow-hidden shadow-3xl backdrop-blur-xl group">
-              <CardHeader className="p-10 border-b border-gray-100 bg-gray-50">
-                <CardTitle className="text-xl font-bold text-gray-900 flex items-center gap-4">
-                  <Shield className="w-6 h-6 text-indigo-400" />
+            <Card className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-lg backdrop-blur-xl group">
+              <CardHeader className="p-6 border-b border-gray-100 bg-gray-50">
+                <CardTitle className="text-lg font-bold text-gray-900 flex items-center gap-3">
+                  <Shield className="w-5 h-5 text-indigo-400" />
                   Authority Identity
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-10 space-y-10">
-                <div className="flex items-center gap-6">
-                   <div className="h-20 w-20 rounded-[28px] bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shadow-inner transition-transform group-hover:scale-105 group-hover:rotate-3">
-                      <Globe size={40} />
+              <CardContent className="p-6 space-y-6">
+                <div className="flex items-center gap-4">
+                   <div className="h-14 w-14 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shadow-inner transition-transform group-hover:scale-105 group-hover:rotate-3">
+                      <Globe size={28} />
                    </div>
-                   <div className="space-y-1 min-w-0">
-                      <p className="text-2xl font-bold text-gray-900 leading-tight truncate">{user?.organization?.name || 'Authorized Entity'}</p>
-                      <Badge className="bg-gray-50 text-gray-400 border-0 text-[10px] font-black uppercase tracking-widest px-3 py-1">{user?.role || 'Authority Operator'}</Badge>
+                   <div className="space-y-0.5 min-w-0">
+                      <p className="text-xl font-bold text-gray-900 leading-tight truncate">{user?.organization?.name || 'Authorized Entity'}</p>
+                      <Badge className="bg-gray-50 text-gray-400 border-0 text-[10px] font-black uppercase tracking-widest px-2 py-0.5">{user?.role || 'Authority Operator'}</Badge>
                    </div>
                 </div>
 
-                <div className="space-y-3 pt-2">
+                <div className="space-y-2 pt-1">
                   {[
                     { label: 'Registry State', val: 'Verified Node', icon: ShieldCheck, color: 'emerald' },
                     { label: 'Blockchain Anchor', val: '0x...8a21', icon: Fingerprint, color: 'indigo' },
                     { label: 'Active Signers', val: signatories?.length || 0, icon: Users, color: 'amber' },
                   ].map((info, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-5 rounded-[24px] bg-gray-50 border border-gray-100 group/info">
-                      <div className="flex items-center gap-3">
-                        <info.icon size={16} className={cn(
+                    <div key={idx} className="flex items-center justify-between p-4 rounded-xl bg-gray-50 border border-gray-100 group/info">
+                      <div className="flex items-center gap-2">
+                        <info.icon size={14} className={cn(
                           "transition-colors",
                           info.color === 'emerald' ? 'text-emerald-400' : info.color === 'indigo' ? 'text-indigo-400' : 'text-amber-400'
                         )} />
@@ -425,7 +423,7 @@ export function IssuerDashboardPage() {
 
                 <Button 
                   onClick={() => navigate('/issuer/settings')}
-                  className="w-full h-16 rounded-[24px] bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold transition-all border border-gray-200 shadow-lg"
+                  className="w-full h-12 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold transition-all border border-gray-200 shadow-sm"
                 >
                   Configure Authority
                 </Button>
@@ -433,30 +431,30 @@ export function IssuerDashboardPage() {
             </Card>
 
             {/* Framework Trust Badge */}
-            <div className="relative overflow-hidden rounded-[56px] bg-gradient-to-br from-indigo-600 to-indigo-800 p-12 text-gray-900 shadow-3xl">
-              <div className="absolute top-0 right-0 p-12 opacity-10 rotate-12 pointer-events-none">
-                <ShieldCheck size={200} />
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-800 p-8 text-gray-900 shadow-lg">
+              <div className="absolute top-0 right-0 p-8 opacity-10 rotate-12 pointer-events-none">
+                <ShieldCheck size={140} />
               </div>
-              <div className="relative z-10 space-y-8">
-                <div className="h-16 w-16 rounded-3xl bg-white/20 backdrop-blur-xl flex items-center justify-center shadow-xl">
-                   <Award className="text-gray-900" size={32} />
+              <div className="relative z-10 space-y-6">
+                <div className="h-12 w-12 rounded-xl bg-white/20 backdrop-blur-xl flex items-center justify-center shadow-md">
+                   <Award className="text-gray-900" size={24} />
                 </div>
-                <div className="space-y-4">
-                  <h3 className="text-3xl font-bold font-poppins tracking-tight leading-none">Institutional Trust</h3>
-                  <p className="text-indigo-100/80 text-sm font-medium leading-relaxed">
+                <div className="space-y-2">
+                  <h3 className="text-xl font-bold font-poppins tracking-tight leading-none">Institutional Trust</h3>
+                  <p className="text-indigo-100/80 text-xs font-medium leading-relaxed">
                     Operating under the National Trust Registry. All issuance operations are governed by 
                     the decentralized identity legal framework.
                   </p>
                 </div>
-                <div className="flex items-center gap-4 pt-4 border-t border-gray-200">
-                   <div className="flex -space-x-3">
+                <div className="flex items-center gap-3 pt-3 border-t border-indigo-500/30">
+                   <div className="flex -space-x-2">
                       {[1, 2, 3, 4].map(i => (
-                        <div key={i} className="h-10 w-10 rounded-full border-4 border-indigo-700 bg-indigo-500 flex items-center justify-center text-[10px] font-black">
+                        <div key={i} className="h-7 w-7 rounded-full border-2 border-indigo-700 bg-indigo-500 flex items-center justify-center text-[8px] font-black">
                            {i}
                         </div>
                       ))}
                    </div>
-                   <p className="text-[10px] font-black uppercase tracking-widest text-indigo-200">Trusted Authority Network</p>
+                   <p className="text-[9px] font-black uppercase tracking-widest text-indigo-200">Trusted Authority Network</p>
                 </div>
               </div>
             </div>
@@ -465,7 +463,6 @@ export function IssuerDashboardPage() {
         </div>
       </div>
 
-      <IssueCredentialModal open={isIssueModalOpen} onOpenChange={setIsIssueModalOpen} />
       <AddSignatoryDialog open={isAddSignatoryOpen} onOpenChange={setIsAddSignatoryOpen} />
     </div>
   );

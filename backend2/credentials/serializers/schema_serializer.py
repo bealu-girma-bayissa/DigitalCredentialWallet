@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+# pyrefly: ignore [missing-import]
 from rest_framework import serializers
 from ..models.types import CredentialType, CredentialSchema, CredentialClaim, CredentialOption
 
@@ -87,6 +88,9 @@ class CredentialTypeUpdateSerializer(serializers.Serializer):
 
 class CredentialSchemaSerializer(serializers.ModelSerializer):
     """API serializer for credential schema versions."""
+    name = serializers.CharField(source="credential_type.name", read_only=True)
+    description = serializers.CharField(source="credential_type.description", read_only=True)
+    fields = serializers.SerializerMethodField(method_name="get_schema_fields")
 
     class Meta:
         model = CredentialSchema
@@ -98,8 +102,40 @@ class CredentialSchemaSerializer(serializers.ModelSerializer):
             "version",
             "is_active",
             "created_at",
+            "name",
+            "description",
+            "fields",
         ]
         read_only_fields = ["id", "is_active", "created_at"]
+
+    def get_schema_fields(self, obj):
+        claims = obj.claims.all()
+        fields_list = []
+        if not claims.exists() and obj.schema_json and 'properties' in obj.schema_json:
+            for field_name, field_config in obj.schema_json['properties'].items():
+                raw_type = field_config.get('type', 'text')
+                field_type = 'text' if raw_type in ['text', 'string'] else ('number' if raw_type in ['number', 'integer'] else raw_type)
+                fields_list.append({
+                    'id': field_name,
+                    'field_name': field_name,
+                    'label': field_config.get('title', field_name),
+                    'field_type': field_type,
+                    'is_required': field_name in obj.schema_json.get('required', []),
+                    'default_value': field_config.get('default', ''),
+                })
+        else:
+            for claim in claims:
+                raw_type = claim.type
+                field_type = 'text' if raw_type in ['text', 'string'] else ('number' if raw_type in ['number', 'integer'] else raw_type)
+                fields_list.append({
+                    'id': str(claim.id),
+                    'field_name': claim.field_name,
+                    'label': claim.label or claim.field_name,
+                    'field_type': field_type,
+                    'is_required': claim.is_required,
+                    'default_value': '',
+                })
+        return fields_list
 
 
 class CredentialClaimSerializer(serializers.ModelSerializer):
