@@ -1,7 +1,7 @@
 """
 URL configuration for organizations app.
 """
-from django.urls import path, re_path
+from django.urls import path
 from . import views
 from .views import admin_org_views, registration_views, issuer_profile_views, issuer_settings_views, issuer_notification_views, verifier_views
 

@@ -46,7 +46,7 @@ CORS_ALLOWED_ORIGINS = _valid_origins or [
     'http://192.168.137.101:5173',
     'http://192.168.137.101:8081',
     'http://192.168.137.101:3000',
-    'http://10.28.98.158:5173/'
+    'http://10.28.98.158:5173'
     
 ]
 CSRF_TRUSTED_ORIGINS = _get_list('CSRF_TRUSTED_ORIGINS')

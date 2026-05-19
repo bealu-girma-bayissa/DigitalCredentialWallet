@@ -10,12 +10,10 @@ class VerificationRequestSerializer(serializers.ModelSerializer):
     """
 
     verifier_org_name = serializers.CharField(source="verifier_org.name", read_only=True)
-    credential_blueprint_name = serializers.CharField(
-        source="credential_blueprint.name", read_only=True
+    credential_type_name = serializers.CharField(
+        source="credential_type.name", read_only=True
     )
-    # Compatibility with older frontend/views expectations
-    credential_type = serializers.SerializerMethodField()
-    required_claims = serializers.JSONField(source="requested_claims", read_only=True)
+    required_claims = serializers.JSONField(source="request_data.required_claims", read_only=True)
 
     class Meta:
         model = VerificationRequest
@@ -23,23 +21,14 @@ class VerificationRequestSerializer(serializers.ModelSerializer):
             "id",
             "verifier_org",
             "verifier_org_name",
-            "credential_blueprint",
-            "credential_blueprint_name",
             "credential_type",
+            "credential_type_name",
             "purpose",
-            "requested_claims",
+            "request_data",
             "required_claims",
-            "nonce",
-            "status",
+            "request_code",
+            "is_fulfilled",
             "expires_at",
             "created_at",
         ]
-        read_only_fields = ["id", "status", "created_at"]
-
-    def get_credential_type(self, obj):
-        if obj.credential_blueprint:
-            return {
-                "id": str(obj.credential_blueprint.id),
-                "name": obj.credential_blueprint.name,
-            }
-        return None
+        read_only_fields = ["id", "request_code", "created_at"]

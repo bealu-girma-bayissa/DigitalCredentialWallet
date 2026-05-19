@@ -110,9 +110,7 @@ export function AdminAuditLogsPage() {
               <Terminal className="w-8 h-8 text-indigo-400 animate-pulse" />
             </div>
           </div>
-          <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
-            Reconstructing Forensic Stream...
-          </p>
+          <p className="text-gray-500 font-semibold text-sm">Loading audit logs...</p>
         </div>
       </div>
     );

@@ -117,7 +117,7 @@ export function OrganizationsManagementPage() {
           <div>
             <h1 className="text-xl font-bold text-gray-900">Organizations</h1>
             <p className="text-sm text-gray-500 mt-1">
-              Full management — view, verify, suspend, reject, reactivate
+              View, approve, suspend, and manage organizations
             </p>
           </div>
           <Button

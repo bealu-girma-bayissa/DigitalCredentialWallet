@@ -215,8 +215,8 @@ class UserNotificationRecipientSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'delivered_at', 'read_at']
 
 
-class OrganizationTypeSerializer(serializers.ModelSerializer):
-    """Serializer for organization types management"""
+class AdminOrganizationTypeSerializer(serializers.ModelSerializer):
+    """Serializer for organization types management in admin portal"""
     
     org_count = serializers.SerializerMethodField()
     

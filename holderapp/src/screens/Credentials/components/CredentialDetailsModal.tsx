@@ -168,20 +168,20 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
 
                         {activeTab === 'document' && (
                             <View style={localStyles.tabContent}>
-                                <View style={styles.detailSummaryCard}>
-                                    <View style={styles.detailSummaryTopRow}>
-                                        <Text style={styles.detailSummaryLabel}>Official Document</Text>
-                                        <View style={[styles.detailSummaryPill, { backgroundColor: appTheme.colors.primarySoft }]}>
-                                            <Text style={styles.detailSummaryPillText}>{templateType.replace(/_/g, ' ')}</Text>
+                                <View style={localStyles.detailSummaryCard}>
+                                    <View style={localStyles.detailSummaryTopRow}>
+                                        <Text style={localStyles.detailSummaryLabel}>Official Document</Text>
+                                        <View style={[localStyles.detailSummaryPill, { backgroundColor: appTheme.colors.primarySoft }]}>
+                                            <Text style={localStyles.detailSummaryPillText}>{templateType.replace(/_/g, ' ')}</Text>
                                         </View>
                                     </View>
-                                    <Text style={styles.detailSummaryTitle} numberOfLines={2}>{typeLabel}</Text>
-                                    <View style={styles.detailSummaryMetaRow}>
-                                        <View style={[styles.detailSummaryPill, { backgroundColor: getStatusColor(status) + '15' }]}>
-                                            <Text style={[styles.detailSummaryPillText, { color: getStatusColor(status) }]}>{status.toUpperCase()}</Text>
+                                    <Text style={localStyles.detailSummaryTitle} numberOfLines={2}>{typeLabel}</Text>
+                                    <View style={localStyles.detailSummaryMetaRow}>
+                                        <View style={[localStyles.detailSummaryPill, { backgroundColor: getStatusColor(status) + '15' }]}>
+                                            <Text style={[localStyles.detailSummaryPillText, { color: getStatusColor(status) }]}>{status.toUpperCase()}</Text>
                                         </View>
-                                        <View style={[styles.detailSummaryPill, { backgroundColor: appTheme.colors.surfaceSubtle }]}>
-                                            <Text style={styles.detailSummaryPillText}>Hardware Secured</Text>
+                                        <View style={[localStyles.detailSummaryPill, { backgroundColor: appTheme.colors.surfaceSubtle }]}>
+                                            <Text style={localStyles.detailSummaryPillText}>Hardware Secured</Text>
                                         </View>
                                     </View>
                                 </View>
@@ -233,14 +233,13 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                                         <View style={localStyles.issuerCard}>
                                             <View style={localStyles.issuerMeta}>
                                                 <Text style={localStyles.issuerTitle}>
-                                                    {(activeCredential as Credential).organization_name ?? 'National Registry Authority'}
+                                                    {('organization_name' in activeCredential) ? activeCredential.organization_name : 'National Registry Authority'}
                                                 </Text>
-                                                <Text style={localStyles.issuerSub}>
-                                                    Status: Active Sovereign Signatory
-                                                </Text>
-                                                <Text style={localStyles.issuerSub}>
-                                                    Issued: {activeCredential.issued_at ? new Date(activeCredential.issued_at).toLocaleDateString() : 'N/A'}
-                                                </Text>
+                                                {'issued_at' in activeCredential && (
+                                                    <Text style={localStyles.issuerSub}>
+                                                        Issued: {activeCredential.issued_at ? new Date(activeCredential.issued_at).toLocaleDateString() : 'N/A'}
+                                                    </Text>
+                                                )}
                                             </View>
                                             <View style={localStyles.sealIcon}>
                                                 <Ionicons name="ribbon" size={26} color={appTheme.colors.success} />
@@ -253,18 +252,18 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
 
                         {activeTab === 'data' && (
                             <View style={localStyles.tabContent}>
-                                <View style={styles.detailSection}>
+                                <View style={localStyles.detailSection}>
                                     <Text style={styles.sectionLabel}>Verified Claims</Text>
                                     {getCredentialClaimSections(activeCredential).map((section) => (
-                                        <View key={section.key} style={[styles.claimsCard, { marginBottom: 16, backgroundColor: appTheme.colors.surface }]}> 
+                                        <View key={section.key} style={[localStyles.claimsCard, { marginBottom: 16, backgroundColor: appTheme.colors.surface }]}> 
                                             <Text style={[styles.sectionLabel, { marginBottom: 12, fontSize: 13, color: appTheme.colors.primary }]}>
                                                 {section.title.toUpperCase()}
                                             </Text>
                                             {Object.entries(section.claims).map(([key, value], idx, arr) => (
-                                                <View key={`${section.key}-${key}`} style={[styles.claimRow, idx === arr.length - 1 && { borderBottomWidth: 0 }]}> 
+                                                <View key={`${section.key}-${key}`} style={[localStyles.claimRow, idx === arr.length - 1 && { borderBottomWidth: 0 }]}> 
                                                     <View style={{ flex: 1 }}>
-                                                        <Text style={styles.claimKey}>{humanizeKey(key)}</Text>
-                                                        <Text style={styles.claimValue}>{formatClaimValue(value)}</Text>
+                                                        <Text style={localStyles.claimKey}>{humanizeKey(key)}</Text>
+                                                        <Text style={localStyles.claimValue}>{formatClaimValue(value)}</Text>
                                                     </View>
                                                     <Ionicons name="checkmark-circle" size={16} color={appTheme.colors.success + '80'} />
                                                 </View>
@@ -279,23 +278,23 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                             <View style={localStyles.tabContent}>
                                 {/* Wallet Binding Info */}
                                 {walletInfo && (
-                                    <View style={styles.detailSection}>
+                                    <View style={localStyles.detailSection}>
                                         <Text style={styles.sectionLabel}>Cryptography & Hardware</Text>
-                                        <View style={[styles.claimsCard, { backgroundColor: appTheme.colors.surface }]}>
-                                            <View style={styles.claimRow}>
+                                        <View style={[localStyles.claimsCard, { backgroundColor: appTheme.colors.surface }]}>
+                                            <View style={localStyles.claimRow}>
                                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                                                     <Ionicons name="hardware-chip" size={16} color={appTheme.colors.primary} />
-                                                    <Text style={styles.claimKey}>Secure Element Binding</Text>
+                                                    <Text style={localStyles.claimKey}>Secure Element Binding</Text>
                                                 </View>
                                                 <Ionicons name="checkmark-circle" size={16} color={appTheme.colors.success} />
                                             </View>
-                                            <View style={styles.claimRow}>
-                                                <Text style={styles.claimKey}>Wallet Instance ID</Text>
-                                                <Text style={[styles.claimValue, { fontSize: 10 }]}>{walletInfo.wallet_id?.slice(0, 24)}...</Text>
+                                            <View style={localStyles.claimRow}>
+                                                <Text style={localStyles.claimKey}>Wallet Instance ID</Text>
+                                                <Text style={[localStyles.claimValue, { fontSize: 10 }]}>{walletInfo.wallet_id?.slice(0, 24)}...</Text>
                                             </View>
-                                            <View style={[styles.claimRow, { borderBottomWidth: 0 }]}>
-                                                <Text style={styles.claimKey}>Bound At</Text>
-                                                <Text style={styles.claimValue}>
+                                            <View style={[localStyles.claimRow, { borderBottomWidth: 0 }]}>
+                                                <Text style={localStyles.claimKey}>Bound At</Text>
+                                                <Text style={localStyles.claimValue}>
                                                     {walletInfo.bound_at ? new Date(walletInfo.bound_at).toLocaleString() : 'Unknown'}
                                                 </Text>
                                             </View>
@@ -305,30 +304,30 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
 
                                 {/* Verification Status */}
                                 {verificationStatus && (
-                                    <View style={styles.detailSection}>
+                                    <View style={localStyles.detailSection}>
                                         <Text style={styles.sectionLabel}>Digital Signatures</Text>
-                                        <View style={[styles.claimsCard, { backgroundColor: appTheme.colors.surface }]}>
-                                            <View style={styles.claimRow}>
+                                        <View style={[localStyles.claimsCard, { backgroundColor: appTheme.colors.surface }]}>
+                                            <View style={localStyles.claimRow}>
                                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                                                     <Ionicons 
                                                         name={verificationStatus.is_valid ? 'shield-checkmark' : 'close-circle'} 
                                                         size={16} 
                                                         color={verificationStatus.is_valid ? appTheme.colors.success : appTheme.colors.danger} 
                                                     />
-                                                    <Text style={styles.claimKey}>Issuer Signature</Text>
+                                                    <Text style={localStyles.claimKey}>Issuer Signature</Text>
                                                 </View>
-                                                <Text style={[styles.claimValue, { color: verificationStatus.is_valid ? appTheme.colors.success : appTheme.colors.danger }]}>
+                                                <Text style={[localStyles.claimValue, { color: verificationStatus.is_valid ? appTheme.colors.success : appTheme.colors.danger }]}>
                                                     {verificationStatus.is_valid ? 'VALIDATED' : 'INVALID'}
                                                 </Text>
                                             </View>
-                                            <View style={styles.claimRow}>
-                                                <Text style={styles.claimKey}>Revocation Status</Text>
-                                                <Text style={[styles.claimValue, { color: appTheme.colors.success }]}>NOT REVOKED</Text>
+                                            <View style={localStyles.claimRow}>
+                                                <Text style={localStyles.claimKey}>Revocation Status</Text>
+                                                <Text style={[localStyles.claimValue, { color: appTheme.colors.success }]}>NOT REVOKED</Text>
                                             </View>
                                             {verificationStatus.verified_at && (
-                                                <View style={[styles.claimRow, { borderBottomWidth: 0 }]}>
-                                                    <Text style={styles.claimKey}>Last Verified</Text>
-                                                    <Text style={styles.claimValue}>
+                                                <View style={[localStyles.claimRow, { borderBottomWidth: 0 }]}>
+                                                    <Text style={localStyles.claimKey}>Last Verified</Text>
+                                                    <Text style={localStyles.claimValue}>
                                                         {new Date(verificationStatus.verified_at).toLocaleDateString()}
                                                     </Text>
                                                 </View>
@@ -337,9 +336,9 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                                     </View>
                                 )}
 
-                                <View style={styles.detailSection}>
+                                <View style={localStyles.detailSection}>
                                     <Text style={styles.sectionLabel}>Sovereign Data Proof</Text>
-                                    <View style={[styles.claimsCard, { backgroundColor: appTheme.colors.surfaceSubtle }]}>
+                                        <View style={[localStyles.claimsCard, { backgroundColor: appTheme.colors.surfaceSubtle }]}>
                                         <Text style={{ fontSize: 10, color: appTheme.colors.textMuted, fontFamily: 'monospace' }}>
                                             {JSON.stringify({
                                                 did: activeCredential.id,
@@ -352,7 +351,7 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
                                 </View>
                             </View>
                         )}
-                        <View style={styles.modalActions}>
+                        <View style={localStyles.modalActions}>
                             <Button
                                 title="Share Credential"
                                 onPress={() => { setShareModalVisible(true); onShare(activeCredential); }}
@@ -381,6 +380,7 @@ export function CredentialDetailsModal({ visible, credential, onClose, onShare }
 }
 
 const localStyles = StyleSheet.create({
+    // Tab styles
     tabBar: {
         flexDirection: 'row',
         paddingHorizontal: 24,
@@ -400,6 +400,53 @@ const localStyles = StyleSheet.create({
     tabContent: {
         paddingBottom: 24,
     },
+
+    // Detail summary card
+    detailSummaryCard: {
+        marginHorizontal: 16,
+        marginBottom: 16,
+        backgroundColor: appTheme.colors.surfaceSubtle,
+        borderRadius: 20,
+        padding: 20,
+        borderWidth: 1,
+        borderColor: appTheme.colors.border,
+    },
+    detailSummaryTopRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    detailSummaryLabel: {
+        fontSize: 11,
+        fontWeight: '700',
+        color: appTheme.colors.textSubtle,
+        letterSpacing: 1,
+    },
+    detailSummaryPill: {
+        paddingHorizontal: 12,
+        paddingVertical: 4,
+        borderRadius: 99,
+    },
+    detailSummaryPillText: {
+        fontSize: 10,
+        fontWeight: '800',
+        letterSpacing: 0.3,
+    },
+    detailSummaryTitle: {
+        fontSize: 22,
+        fontWeight: '800',
+        color: '#0F172A',
+        marginTop: 10,
+        marginBottom: 12,
+        lineHeight: 28,
+    },
+    detailSummaryMetaRow: {
+        flexDirection: 'row',
+        gap: 8,
+        marginTop: 4,
+    },
+
+    // SVG container
     svgContainer: {
         padding: 12,
         backgroundColor: '#fff',
@@ -530,5 +577,45 @@ const localStyles = StyleSheet.create({
         backgroundColor: '#DCFCE7',
         alignItems: 'center',
         justifyContent: 'center',
+    },
+
+    // Claims card / row styles
+    claimsCard: {
+        borderRadius: 16,
+        padding: 16,
+        borderWidth: 1,
+        borderColor: appTheme.colors.border,
+    },
+    claimRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingVertical: 12,
+        borderBottomWidth: 1,
+        borderBottomColor: appTheme.colors.border,
+    },
+    claimKey: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: appTheme.colors.text,
+    },
+    claimValue: {
+        fontSize: 12,
+        color: appTheme.colors.textSubtle,
+        marginTop: 2,
+    },
+
+    // Modal actions
+    modalActions: {
+        padding: 16,
+        paddingHorizontal: 24,
+        borderTopWidth: 1,
+        borderTopColor: appTheme.colors.border,
+    },
+
+    // Section container
+    detailSection: {
+        marginHorizontal: 16,
+        marginBottom: 16,
     },
 });

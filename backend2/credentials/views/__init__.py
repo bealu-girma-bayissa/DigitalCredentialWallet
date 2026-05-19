@@ -35,7 +35,7 @@ from .credential_views import (
     HolderCredentialListView,
     HolderCredentialDetailView,
     HolderCredentialRenderView,
-    IssuerCredentialStatsView,
+    LegacyIssuerCredentialStatsView as IssuerCredentialStatsView,
 )
 from .issuance_views import (
     CredentialIssueView,

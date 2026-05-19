@@ -98,12 +98,21 @@ class CredentialListView(_CredentialAccessMixin, generics.ListAPIView):
         # Filter by credential type
         credential_type_id = request.query_params.get("credential_type_id")
         if credential_type_id:
-            queryset = queryset.filter(credential_type_id=credential_type_id)
+
+
+
+
+            try:
+                queryset = queryset.filter(credential_type_id=credential_type_id)
+            except Exception:
+                pass
 
         page = self.paginate_queryset(queryset)
-        serializer = self.get_serializer(page if page is not None else queryset, many=True)
         if page is not None:
+            serializer = self.get_serializer(page, many=True)
             return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
 
 
@@ -111,64 +120,49 @@ class CredentialDetailView(_CredentialAccessMixin, generics.RetrieveAPIView):
     """
     GET /api/credentials/<pk>/
 
-    Retrieve the full details of a single credential.
-    Object-level access control is inherited from `get_queryset`.
+    Returns one credential visible to the caller.
     """
     serializer_class = CredentialSerializer
     permission_classes = [IsAuthenticated]
 
-    pass
 
+class _HolderCredentialResponseMixin:
+    """Shared helper for holder credential list/detail/render views."""
 
-class IssuerCredentialListView(CredentialListView):
-    """Issuer-only list view for /api/v1/issuer/credentials."""
+    def _extract_claims(self, credential):
+        """Extract claims from credential JWT or structured claims."""
+        from credentials.models.types import CredentialClaim
 
-    permission_classes = [IsAuthenticated, IsIssuer]
+        raw_claims = getattr(credential, "claims", None) or {}
+        if raw_claims and isinstance(raw_claims, dict):
+            # Prefer structured claims if present
+            for section in ("holder_info", "issuer_info", "credential_data"):
+                if section in raw_claims:
+                    return raw_claims
+            return raw_claims
 
+        claim_values = credential.claim_values.all()
+        if claim_values:
+            return {cv.claim_path: cv.value for cv in claim_values}
 
-class IssuerCredentialDetailView(CredentialDetailView):
-    """Issuer-only detail view for /api/v1/issuer/credentials/<id>."""
+        template = credential.credential_type
+        if template:
+            claims = CredentialClaim.objects.filter(schema=template)
+            if claims:
+                return {c.name: c.default_value for c in claims}
 
-    permission_classes = [IsAuthenticated, IsIssuer]
+        return credential.claims or {}
 
-
-class _HolderCredentialResponseMixin(_CredentialAccessMixin):
-    """Build clean holder response shapes."""
-
-    def _extract_claims(self, credential: Credential) -> dict:
-        import json
-
-        try:
-            token = json.loads(credential.credential_jwt or "{}")
-            payload = token.get("payload", {})
-            subject = payload.get("credentialSubject", {})
-            if isinstance(subject, dict):
-                claims = {k: v for k, v in subject.items() if k != "id"}
-                holder_info = claims.get("holder_info") if isinstance(claims.get("holder_info"), dict) else {}
-                credential_data = claims.get("credential_data") if isinstance(claims.get("credential_data"), dict) else {}
-                national_id = claims.get("national_id") or holder_info.get("national_id") or credential_data.get("national_id")
-                if national_id:
-                    claims["national_id"] = national_id
-                return claims
-        except (TypeError, json.JSONDecodeError):
-            pass
-        return {row.claim_path: row.value for row in credential.claim_values.all()}
-
-    def _template_used(self, credential: Credential) -> dict:
-        schema = CredentialSchema.objects.filter(
-            credential_type=credential.credential_type,
-            version=credential.schema_version,
-        ).select_related("credential_option").first()
-
-        option_name = None
-        if schema and schema.credential_option:
-            option_name = schema.credential_option.name
-
-        return {
-            "type": credential.credential_type.name,
-            "option": option_name,
-            "version": f"v{credential.schema_version}",
-        }
+    def _template_used(self, credential):
+        """Extract template metadata."""
+        ct = credential.credential_type
+        if ct:
+            return {
+                "type": ct.name,
+                "option": getattr(ct, "option_name", None),
+                "version": getattr(ct, "version", "1.0"),
+            }
+        return None
 
 
 class HolderCredentialListView(_HolderCredentialResponseMixin, generics.ListAPIView):
@@ -177,27 +171,19 @@ class HolderCredentialListView(_HolderCredentialResponseMixin, generics.ListAPIV
     permission_classes = [IsAuthenticated, IsHolder]
     serializer_class = CredentialSerializer
 
+    def get_queryset(self):
+        return Credential.objects.filter(holder_did__wallet__user=self.request.user)
+
     def list(self, request, *args, **kwargs):
-        queryset = self.get_queryset()
-        
-        # Support wallet_id filtering for wallet-scoped queries
-        wallet_id = request.query_params.get("wallet_id")
-        if wallet_id:
-            queryset = queryset.filter(wallet_id=wallet_id)
-        
-        # Support status filtering
-        status = request.query_params.get("status")
-        if status:
-            queryset = queryset.filter(status=status)
-        
+        queryset = self.filter_queryset(self.get_queryset())
         data = []
         for credential in queryset:
             template_used = self._template_used(credential)
             data.append(
                 {
                     "credential_id": str(credential.id),
-                    "type": template_used["type"],
-                    "option": template_used["option"],
+                    "type": template_used["type"] if template_used else "Credential",
+                    "option": template_used["option"] if template_used else None,
                     "issued_at": credential.issued_at,
                     "status": credential.status,
                 }
@@ -241,11 +227,41 @@ class HolderCredentialRenderView(_HolderCredentialResponseMixin, generics.Retrie
         )
 
 
-class IssuerCredentialStatsView(generics.GenericAPIView):
+class IssuerCredentialListView(_CredentialAccessMixin, generics.ListAPIView):
+    """
+    GET /api/issuer/credentials/
+
+    Returns credentials issued by the issuer's organization(s).
+    """
+    serializer_class = CredentialSerializer
+    permission_classes = [IsAuthenticated, IsIssuer]
+
+    def get_queryset(self):
+        from organizations.models import OrganizationMember
+        user = self.request.user
+        org_ids = OrganizationMember.objects.filter(
+            user=user, is_active=True
+        ).values_list("organization_id", flat=True)
+        return Credential.objects.filter(organization_id__in=org_ids)
+
+
+class IssuerCredentialDetailView(_CredentialAccessMixin, generics.RetrieveAPIView):
+    """
+    GET /api/issuer/credentials/<pk>/
+
+    Returns one credential issued by the issuer's organization.
+    """
+    serializer_class = CredentialSerializer
+    permission_classes = [IsAuthenticated, IsIssuer]
+
+
+class LegacyIssuerCredentialStatsView(generics.GenericAPIView):
     """
     GET /api/issuer/credentials/stats/
     
     Returns statistics about credentials for the issuer's organization(s).
+    NOTE: This is the legacy version. The service-based version in
+    issuer_template_views.py is preferred.
     """
     permission_classes = [IsAuthenticated, IsIssuer]
     

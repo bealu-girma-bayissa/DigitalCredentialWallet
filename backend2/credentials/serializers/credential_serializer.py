@@ -7,6 +7,9 @@ from ..models.credentials import Credential, Revocation
 class CredentialSerializer(serializers.ModelSerializer):
     """Credential detail/list serializer for internal API use."""
     claims = serializers.SerializerMethodField()
+    organization_name = serializers.CharField(source='organization.name', read_only=True)
+    issued_by_name = serializers.CharField(source='issued_by_user.get_full_name', read_only=True, default='')
+    issued_by_email = serializers.CharField(source='issued_by_user.email', read_only=True, default='')
 
     class Meta:
         model = Credential
@@ -16,7 +19,10 @@ class CredentialSerializer(serializers.ModelSerializer):
             "holder_did",
             "issuer_did",
             "organization",
+            "organization_name",
             "issued_by_user",
+            "issued_by_name",
+            "issued_by_email",
             "credential_type",
             "schema_version",
             "render_metadata",

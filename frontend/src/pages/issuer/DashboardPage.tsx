@@ -27,23 +27,12 @@ import {
   Award,
   AlertCircle,
   ChevronRight,
-  Sparkles,
   Fingerprint,
   ShieldCheck,
-  Search,
-  Settings,
-  MoreHorizontal,
   History,
-  Cpu,
-  Verified,
   Globe,
-  Database,
   Lock,
-  Smartphone,
-  ExternalLink,
-  Terminal,
-  ArrowUpRight,
-  ArrowDownRight
+  Settings,
 } from 'lucide-react';
 import { cn } from '@/shared/utils/cn';
 
@@ -66,34 +55,27 @@ export function IssuerDashboardPage() {
   if (isLoading) return (
     <div className="flex items-center justify-center py-32 min-h-[70vh] bg-gray-50">
       <div className="text-center space-y-6">
-        <div className="relative">
-          <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <Cpu className="w-8 h-8 text-indigo-400 animate-pulse" />
-          </div>
-        </div>
-        <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
-          Initializing Authority Node...
-        </p>
+        <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
+        <p className="text-gray-500 font-semibold text-sm">Loading dashboard...</p>
       </div>
     </div>
   );
 
   if (error) return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-       <div className="max-w-md w-full bg-white border border-gray-100 rounded-[48px] p-12 text-center space-y-8 shadow-3xl backdrop-blur-xl">
-          <div className="h-24 w-24 rounded-[32px] bg-rose-500/10 flex items-center justify-center mx-auto text-rose-500 border border-rose-500/20 shadow-inner">
-            <AlertCircle size={48} />
+       <div className="max-w-md w-full bg-white border border-gray-100 rounded-2xl p-8 text-center space-y-6 shadow-lg">
+          <div className="h-20 w-20 rounded-2xl bg-rose-50 flex items-center justify-center mx-auto text-rose-500">
+            <AlertCircle size={40} />
           </div>
-          <div className="space-y-3">
-            <h2 className="text-3xl font-bold text-gray-900 font-poppins tracking-tight">Sync Failure</h2>
-            <p className="text-gray-400 text-sm font-medium leading-relaxed">{error}</p>
+          <div className="space-y-2">
+            <h2 className="text-xl font-bold text-gray-900">Unable to Load Dashboard</h2>
+            <p className="text-gray-400 text-sm">{error}</p>
           </div>
           <Button 
             onClick={() => window.location.reload()}
-            className="w-full h-16 bg-indigo-600 hover:bg-indigo-500 text-gray-900 rounded-[24px] font-bold text-lg shadow-xl shadow-indigo-600/20 transition-all active:scale-95"
+            className="w-full h-12 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-semibold"
           >
-            Retry Handshake
+            Try Again
           </Button>
        </div>
     </div>
@@ -102,363 +84,174 @@ export function IssuerDashboardPage() {
   if (!stats) return null;
 
   return (
-    <div className="min-h-screen bg-gray-50 font-poppins  pb-32 space-y-16">
+    <div className="min-h-screen bg-gray-50 pb-32">
       
-      {/* Authority Command Center HUD */}
-      <div className="relative group">
-        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
-        
-        <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-gray-200 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
-          <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
-            <Globe size={400} className="text-indigo-400" />
-          </div>
-          
-          <div className="max-w-[1500px] mx-auto relative z-10 flex flex-col xl:flex-row xl:items-end justify-between gap-16">
-            <div className="space-y-10 flex-1">
-              <div className="flex flex-wrap items-center gap-4">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
-                  <ShieldCheck className="w-4 h-4 text-indigo-400" />
-                  <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Authority Node Active</span>
-                </div>
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-                  <Verified className="w-4 h-4 text-emerald-400" />
-                  <span className="text-[10px] font-black text-emerald-300 uppercase tracking-widest">Registry Sync OK</span>
-                </div>
+      {/* Header Area */}
+      <div className="bg-white border-b border-gray-200 pt-8 pb-10 px-6 lg:px-10">
+        <div className="max-w-[1280px] mx-auto">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <span className="px-3 py-1 bg-indigo-50 text-indigo-600 text-xs font-semibold rounded-full border border-indigo-100">
+                  <ShieldCheck className="w-3.5 h-3.5 mr-1 inline" /> Authorized Issuer
+                </span>
+                <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-xs font-semibold rounded-full border border-emerald-100">
+                  System Online
+                </span>
               </div>
-
-              <div className="space-y-4">
-                <h1 className="text-3xl lg:text-5xl font-bold text-gray-900 tracking-tight">
-                  {greeting}, <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-indigo-400 to-purple-600">{user?.organization?.name || 'Authority'}.</span>
+              <div>
+                <h1 className="text-2xl lg:text-3xl font-bold text-gray-900">
+                  {greeting}, {user?.organization?.name || 'Issuer'}
                 </h1>
-                <p className="text-gray-500 text-base lg:text-lg leading-relaxed max-w-2xl">
-                  Unified command interface for credential orchestration. Manage authority signatures, 
-                  asynchronous issuance queues, and institutional trust metrics.
-                </p>
+                <p className="text-gray-500 mt-1">Manage your credentials, templates, and requests</p>
               </div>
-
-              <div className="flex flex-wrap gap-4 pt-2">
+              <div className="flex gap-3 pt-2">
                 <Button 
                   onClick={() => navigate('/issuer/issue')}
-                  className="h-14 px-8 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold text-base shadow-lg shadow-indigo-600/20 transition-all hover:scale-[1.02] active:scale-95 group"
+                  className="h-11 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-md"
                 >
-                  <Plus className="w-5 h-5 mr-2.5 group-hover:rotate-90 transition-transform duration-300" />
-                  Initiate Issuance
+                  <Plus className="w-4 h-4 mr-2" />
+                  Issue New Credential
                 </Button>
                 <Button 
                   variant="outline"
                   onClick={() => navigate('/issuer/requests')}
-                  className="h-14 px-8 rounded-2xl border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold text-base backdrop-blur-xl transition-all"
+                  className="h-11 px-6 rounded-xl border-gray-200 bg-white text-gray-700 font-semibold"
                 >
-                  <Clock className="w-5 h-5 mr-2.5" />
-                  Queue: {stats.pendingRequests || 0}
+                  <Clock className="w-4 h-4 mr-2" />
+                  Pending Requests: {stats.pendingRequests || 0}
                 </Button>
               </div>
-            </div>
-
-            {/* Immersive Performance HUD */}
-            <div className="flex-shrink-0 relative hidden lg:block">
-               <div className="absolute -inset-8 bg-indigo-500/10 rounded-full blur-3xl" />
-               <div className="relative flex flex-col items-center gap-6 bg-gray-50/40 p-8 rounded-3xl border border-gray-200 backdrop-blur-3xl shadow-inner min-w-[280px]">
-                  <div className="relative h-36 w-36">
-                    <svg className="h-full w-full transform -rotate-90">
-                      <circle cx="72" cy="72" r="64" className="stroke-white/5 fill-none" strokeWidth="10" />
-                      <circle
-                        cx="72" cy="72" r="64"
-                        className="stroke-indigo-500 fill-none transition-all duration-[2000ms] ease-in-out"
-                        strokeWidth="10"
-                        strokeDasharray="402"
-                        strokeDashoffset={402 - (402 * 94) / 100}
-                        strokeLinecap="round"
-                        style={{ filter: 'drop-shadow(0 0 10px rgba(99, 102, 241, 0.5))' }}
-                      />
-                    </svg>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="text-3xl font-black text-gray-900">94%</span>
-                      <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-0.5">Health Index</span>
-                    </div>
-                  </div>
-                  <div className="text-center space-y-2 w-full">
-                    <div className="flex items-center justify-between px-2">
-                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Core Status</p>
-                       <p className="text-[10px] font-black text-emerald-500 uppercase tracking-widest flex items-center gap-1.5">
-                          <Activity size={10} className="animate-pulse" />
-                          Optimal
-                       </p>
-                    </div>
-                    <div className="h-1.5 w-full bg-gray-50 rounded-full overflow-hidden">
-                       <div className="h-full w-[94%] bg-gradient-to-r from-indigo-600 to-indigo-400" />
-                    </div>
-                  </div>
-               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-[1500px] mx-auto px-10 lg:px-16 space-y-16">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 space-y-8 pt-8">
         
-        {/* Holographic Stats Ribbon */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: 'Issued Assets', val: stats.totalCredentials || 0, icon: FileText, color: 'indigo', trend: 'up', growth: '12%' },
-            { label: 'Active Registry', val: stats.activeCredentials || 0, icon: CheckCircle, color: 'emerald', trend: 'up', growth: '08%' },
-            { label: 'Revoked Nodes', val: stats.revokedCredentials || 0, icon: XCircle, color: 'rose', trend: 'down', growth: '02%' },
-            { label: 'Pipeline Queue', val: stats.pendingRequests || 0, icon: Clock, color: 'amber', trend: 'up', growth: '05%' },
+            { label: 'Total Issued', value: stats.totalCredentials || 0, icon: FileText },
+            { label: 'Active', value: stats.activeCredentials || 0, icon: CheckCircle },
+            { label: 'Revoked', value: stats.revokedCredentials || 0, icon: XCircle },
+            { label: 'Pending Requests', value: stats.pendingRequests || 0, icon: Clock },
           ].map((item, idx) => (
-            <div key={idx} className="group relative">
-              <div className="absolute -inset-0.5 bg-gradient-to-r from-white/10 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="relative h-full bg-white/80 border border-gray-100 rounded-2xl p-6 hover:bg-gray-50 transition-all shadow-lg backdrop-blur-xl">
-                <div className="flex items-start justify-between">
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">{item.label}</p>
-                       <div className={cn(
-                         "flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black tracking-widest",
-                         item.trend === 'up' ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
-                       )}>
-                          {item.trend === 'up' ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}
-                          {item.growth}
-                       </div>
-                    </div>
-                    <p className="text-3xl font-bold text-gray-900 tracking-tighter">{item.val}</p>
-                    <div className="flex items-center gap-2">
-                       <div className="h-1 w-12 bg-gray-50 rounded-full overflow-hidden">
-                          <div className={cn("h-full w-2/3", 
-                            item.color === 'indigo' ? "bg-indigo-500" :
-                            item.color === 'emerald' ? "bg-emerald-500" :
-                            item.color === 'rose' ? "bg-rose-500" : "bg-amber-500"
-                          )} />
-                       </div>
-                       <p className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Node Load</p>
-                    </div>
-                  </div>
-                  <div className={cn(
-                    "h-12 w-12 rounded-xl flex items-center justify-center transition-all group-hover:scale-110 group-hover:rotate-3 shadow-inner",
-                    item.color === 'indigo' && "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20",
-                    item.color === 'emerald' && "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
-                    item.color === 'rose' && "bg-rose-500/10 text-rose-400 border border-rose-500/20",
-                    item.color === 'amber' && "bg-amber-500/10 text-amber-400 border border-amber-500/20"
-                  )}>
-                    <item.icon size={22} />
-                  </div>
+            <div key={idx} className="bg-white border border-gray-100 rounded-xl p-5 hover:shadow-sm transition-all">
+              <div className="flex items-start justify-between mb-3">
+                <div className="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center">
+                  <item.icon size={20} />
                 </div>
               </div>
+              <p className="text-2xl font-bold text-gray-900">{item.value}</p>
+              <p className="text-xs text-gray-500 mt-0.5">{item.label}</p>
             </div>
           ))}
         </div>
 
-        {/* Authority Operations Workspace */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           
-          {/* Left: Operational HUB */}
-          <div className="lg:col-span-8 space-y-10">
+          {/* Left: Operations */}
+          <div className="lg:col-span-2 space-y-6">
             
-            {/* Quick Control Matrix */}
-            <div className="space-y-6">
-              <div className="flex items-center justify-between px-2">
-                <div className="space-y-1">
-                  <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-                    <Zap className="w-6 h-6 text-amber-400" />
-                    Protocol Matrix
-                  </h2>
-                  <p className="text-xs text-gray-400 font-medium">Institutional operation direct-access endpoints</p>
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {/* Quick Actions */}
+            <div>
+              <h2 className="text-sm font-bold text-gray-800 mb-4">Quick Actions</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[
-                  { label: 'Issuance Core', desc: 'Secure asset generation', icon: Plus, path: '/issuer/issue', color: 'indigo' },
-                  { label: 'Asynchronous Queue', desc: `${stats.pendingRequests || 0} items processing`, icon: Clock, path: '/issuer/requests', color: 'amber' },
-                  { label: 'Institutional Registry', desc: 'Global asset directory', icon: FileText, path: '/issuer/credentials', color: 'emerald' },
-                  { label: 'Intelligence Reports', desc: 'Throughput & Audit metrics', icon: BarChart3, path: '/issuer/reports', color: 'purple' },
+                  { label: 'Issue Credentials', desc: 'Create and issue new credentials', icon: Plus, path: '/issuer/issue' },
+                  { label: 'View Requests', desc: `${stats.pendingRequests || 0} requests pending`, icon: Clock, path: '/issuer/requests' },
+                  { label: 'Credentials List', desc: 'View all issued credentials', icon: FileText, path: '/issuer/credentials' },
+                  { label: 'Templates', desc: 'Manage credential templates', icon: Layers, path: '/issuer/templates' },
                 ].map((action, i) => (
                   <button
                     key={i}
                     onClick={() => navigate(action.path)}
-                    className="group relative bg-white/80 border border-gray-100 rounded-2xl p-6 text-left hover:bg-gray-50 transition-all hover:scale-[1.02] active:scale-95 shadow-md backdrop-blur-3xl overflow-hidden"
+                    className="bg-white border border-gray-100 rounded-xl p-5 text-left hover:border-gray-200 hover:shadow-sm transition-all"
                   >
-                    <div className={cn(
-                      "absolute top-0 right-0 p-8 opacity-5 pointer-events-none translate-x-4 translate-y-[-4px]",
-                      action.color === 'indigo' && "text-indigo-400",
-                      action.color === 'amber' && "text-amber-400",
-                      action.color === 'emerald' && "text-emerald-400",
-                      action.color === 'purple' && "text-purple-400"
-                    )}>
-                      <action.icon size={100} />
+                    <div className="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center mb-3">
+                      <action.icon size={20} />
                     </div>
-                    <div className="relative z-10 space-y-4">
-                      <div className={cn(
-                        "h-12 w-12 rounded-xl flex items-center justify-center shadow-md transition-transform group-hover:scale-110 group-hover:rotate-6",
-                        action.color === 'indigo' && "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20",
-                        action.color === 'amber' && "bg-amber-500/10 text-amber-400 border border-amber-500/20",
-                        action.color === 'emerald' && "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
-                        action.color === 'purple' && "bg-purple-500/10 text-purple-400 border border-purple-500/20"
-                      )}>
-                        <action.icon size={24} />
-                      </div>
-                      <div>
-                        <p className="font-bold text-gray-900 text-lg mb-0.5">{action.label}</p>
-                        <p className="text-xs text-gray-400 font-medium tracking-wide">{action.desc}</p>
-                      </div>
-                    </div>
+                    <p className="text-sm font-semibold text-gray-900">{action.label}</p>
+                    <p className="text-xs text-gray-400 mt-1">{action.desc}</p>
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Immersive Activity Stream */}
-            <div className="space-y-6">
-               <div className="flex items-center justify-between px-2">
-                  <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-                    <Terminal className="w-6 h-6 text-indigo-400" />
-                    Forensic Stream
-                  </h2>
-                  <Button 
-                    variant="ghost" 
-                    className="h-10 px-4 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 rounded-xl font-bold text-sm"
-                  >
-                    Resolve Full Stream <ArrowRight className="w-4 h-4 ml-1.5" />
-                  </Button>
-               </div>
-               
-               <div className="bg-white border border-gray-100 rounded-2xl p-6 space-y-4 backdrop-blur-3xl shadow-lg relative overflow-hidden">
-                  <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
-                     <History size={120} className="text-gray-400" />
-                  </div>
-                  {stats.recentActivity && stats.recentActivity.length > 0 ? (
-                    stats.recentActivity.slice(0, 5).map((activity: any, i: number) => (
-                       <div key={i} className="relative group flex items-start gap-4 p-4 rounded-xl hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all">
-                        <div className={cn(
-                          "h-12 w-12 rounded-xl flex items-center justify-center shadow-md transition-transform group-hover:scale-110",
-                          activity.type === 'issued' ? 'bg-emerald-500/10 text-emerald-400' :
-                          activity.type === 'revoked' ? 'bg-rose-500/10 text-rose-400' :
-                          activity.type === 'request_approved' ? 'bg-indigo-500/10 text-indigo-400' :
-                          'bg-amber-500/10 text-amber-400'
-                        )}>
-                          {activity.type === 'issued' && <CheckCircle size={24} />}
-                          {activity.type === 'revoked' && <XCircle size={24} />}
-                          {activity.type === 'request_approved' && <FileCheck size={24} />}
-                          {activity.type === 'request_rejected' && <AlertCircle size={24} />}
-                        </div>
-                        <div className="flex-1 min-w-0 space-y-1.5">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                            <p className="text-base font-bold text-gray-900 group-hover:text-indigo-400 transition-colors leading-snug">{activity.description}</p>
-                            <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest bg-gray-50 px-2 py-0.5 rounded-full border border-gray-100">{activity.timestamp}</span>
-                          </div>
-                          <div className="flex items-center gap-3">
-                             {activity.user && (
-                               <div className="flex items-center gap-1.5">
-                                  <div className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
-                                  <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Op: {activity.user}</p>
-                               </div>
-                             )}
-                             <div className="flex items-center gap-1.5 text-[10px] font-black text-emerald-500/60 uppercase tracking-widest">
-                                <Lock size={10} />
-                                Cryptographically Signed
-                             </div>
-                          </div>
-                        </div>
+            {/* Recent Activity */}
+            <div>
+              <h2 className="text-sm font-bold text-gray-800 mb-4">Recent Activity</h2>
+              <div className="bg-white border border-gray-100 rounded-xl p-5">
+                {stats.recentActivity && stats.recentActivity.length > 0 ? (
+                  stats.recentActivity.slice(0, 5).map((activity: any, i: number) => (
+                    <div key={i} className="flex items-start gap-3 py-3 border-b border-gray-50 last:border-b-0">
+                      <div className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center">
+                        {activity.type === 'issued' && <CheckCircle size={16} className="text-emerald-500" />}
+                        {activity.type === 'revoked' && <XCircle size={16} className="text-red-500" />}
+                        {activity.type === 'request_approved' && <FileCheck size={16} className="text-indigo-500" />}
                       </div>
-                    ))
-                  ) : (
-                    <div className="py-20 text-center space-y-4">
-                      <div className="h-16 w-16 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto text-indigo-400 shadow-inner">
-                         <History size={32} />
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-gray-900">{activity.description}</p>
+                        <p className="text-xs text-gray-400 mt-0.5">{activity.timestamp}</p>
                       </div>
-                      <p className="text-xs font-black text-slate-600 uppercase tracking-widest">Forensic logs empty for current cycle</p>
                     </div>
-                  )}
-               </div>
+                  ))
+                ) : (
+                  <p className="text-sm text-gray-400 text-center py-6">No recent activity</p>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Right: Identity & Context */}
-          <div className="lg:col-span-4 space-y-8">
+          {/* Right: Profile & Info */}
+          <div className="space-y-6">
             
-            {/* Holographic Notifications */}
-            <div className="relative group">
-               <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-2xl blur opacity-50 transition-opacity" />
-               <div className="relative rounded-2xl overflow-hidden border border-gray-200 bg-white/40 backdrop-blur-3xl shadow-lg min-h-[360px]">
-                  <NotificationCenter />
-               </div>
+            {/* Notifications */}
+            <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
+              <NotificationCenter />
             </div>
 
-            {/* Authority Profile HUD */}
-            <Card className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-lg backdrop-blur-xl group">
-              <CardHeader className="p-6 border-b border-gray-100 bg-gray-50">
-                <CardTitle className="text-lg font-bold text-gray-900 flex items-center gap-3">
-                  <Shield className="w-5 h-5 text-indigo-400" />
-                  Authority Identity
+            {/* Organization Info */}
+            <Card className="bg-white border border-gray-100 rounded-xl">
+              <CardHeader className="p-5 border-b border-gray-100">
+                <CardTitle className="text-sm font-bold text-gray-800 flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-indigo-500" />
+                  Organization
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-6 space-y-6">
-                <div className="flex items-center gap-4">
-                   <div className="h-14 w-14 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shadow-inner transition-transform group-hover:scale-105 group-hover:rotate-3">
-                      <Globe size={28} />
-                   </div>
-                   <div className="space-y-0.5 min-w-0">
-                      <p className="text-xl font-bold text-gray-900 leading-tight truncate">{user?.organization?.name || 'Authorized Entity'}</p>
-                      <Badge className="bg-gray-50 text-gray-400 border-0 text-[10px] font-black uppercase tracking-widest px-2 py-0.5">{user?.role || 'Authority Operator'}</Badge>
-                   </div>
+              <CardContent className="p-5 space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-500">
+                    <Globe size={20} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">{user?.organization?.name || 'Your Organization'}</p>
+                    <Badge className="bg-gray-50 text-gray-500 border-0 text-[10px] font-semibold px-2 py-0.5">{user?.role || 'Issuer'}</Badge>
+                  </div>
                 </div>
-
-                <div className="space-y-2 pt-1">
+                <div className="space-y-2 pt-2 border-t border-gray-50">
                   {[
-                    { label: 'Registry State', val: 'Verified Node', icon: ShieldCheck, color: 'emerald' },
-                    { label: 'Blockchain Anchor', val: '0x...8a21', icon: Fingerprint, color: 'indigo' },
-                    { label: 'Active Signers', val: signatories?.length || 0, icon: Users, color: 'amber' },
+                    { label: 'Status', value: 'Active', icon: ShieldCheck },
+                    { label: 'Signatories', value: signatories?.length || 0, icon: Users },
                   ].map((info, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-4 rounded-xl bg-gray-50 border border-gray-100 group/info">
-                      <div className="flex items-center gap-2">
-                        <info.icon size={14} className={cn(
-                          "transition-colors",
-                          info.color === 'emerald' ? 'text-emerald-400' : info.color === 'indigo' ? 'text-indigo-400' : 'text-amber-400'
-                        )} />
-                        <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{info.label}</span>
-                      </div>
-                      <span className="text-xs font-black text-gray-900">{info.val}</span>
+                    <div key={idx} className="flex items-center justify-between text-sm">
+                      <span className="text-gray-500">{info.label}</span>
+                      <span className="font-semibold text-gray-900">{info.value}</span>
                     </div>
                   ))}
                 </div>
-
                 <Button 
                   onClick={() => navigate('/issuer/settings')}
-                  className="w-full h-12 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold transition-all border border-gray-200 shadow-sm"
+                  variant="outline"
+                  className="w-full h-10 rounded-lg border-gray-200 text-gray-600 font-medium text-sm"
                 >
-                  Configure Authority
+                  <Settings className="w-4 h-4 mr-2" />
+                  Settings
                 </Button>
               </CardContent>
             </Card>
-
-            {/* Framework Trust Badge */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-800 p-8 text-gray-900 shadow-lg">
-              <div className="absolute top-0 right-0 p-8 opacity-10 rotate-12 pointer-events-none">
-                <ShieldCheck size={140} />
-              </div>
-              <div className="relative z-10 space-y-6">
-                <div className="h-12 w-12 rounded-xl bg-white/20 backdrop-blur-xl flex items-center justify-center shadow-md">
-                   <Award className="text-gray-900" size={24} />
-                </div>
-                <div className="space-y-2">
-                  <h3 className="text-xl font-bold font-poppins tracking-tight leading-none">Institutional Trust</h3>
-                  <p className="text-indigo-100/80 text-xs font-medium leading-relaxed">
-                    Operating under the National Trust Registry. All issuance operations are governed by 
-                    the decentralized identity legal framework.
-                  </p>
-                </div>
-                <div className="flex items-center gap-3 pt-3 border-t border-indigo-500/30">
-                   <div className="flex -space-x-2">
-                      {[1, 2, 3, 4].map(i => (
-                        <div key={i} className="h-7 w-7 rounded-full border-2 border-indigo-700 bg-indigo-500 flex items-center justify-center text-[8px] font-black">
-                           {i}
-                        </div>
-                      ))}
-                   </div>
-                   <p className="text-[9px] font-black uppercase tracking-widest text-indigo-200">Trusted Authority Network</p>
-                </div>
-              </div>
-            </div>
-
           </div>
         </div>
       </div>

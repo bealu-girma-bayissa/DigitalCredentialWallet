@@ -19,7 +19,7 @@ from .serializers import (
     AdminNotificationSerializer, AdminAuditLogSerializer,
     PlatformStatisticsSerializer, IssuerApplicationSerializer,
     IssuerDetailSerializer, CredentialOverviewSerializer,
-    VerificationLogSerializer, OrganizationTypeSerializer
+    VerificationLogSerializer, AdminOrganizationTypeSerializer as OrganizationTypeSerializer
 )
 from .services import (
     AdminIssuerService, AdminCredentialService,
