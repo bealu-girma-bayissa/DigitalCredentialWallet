@@ -4,7 +4,7 @@
  */
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View, Image, Dimensions } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
@@ -19,7 +19,7 @@ const PIN_LENGTH = 6;
 export default function PINSetupScreen() {
   const router = useRouter();
   const theme = useAppTheme();
-  const { setupLocalAuth } = useAuth();
+  const { setupLocalAuth, biometricAvailable, biometricType } = useAuth();
   
   const [step, setStep] = useState<'create' | 'confirm'>('create');
   const [pin, setPin] = useState('');
@@ -27,17 +27,6 @@ export default function PINSetupScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [showBiometricSetup, setShowBiometricSetup] = useState(false);
-  const [isBiometricAvailable, setIsBiometricAvailable] = useState(false);
-  const [biometricType, setBiometricType] = useState<string | null>(null);
-
-  useEffect(() => {
-    const checkBiometrics = async () => {
-      const { biometricAvailable, biometricType } = useAuth(); // This might not work if I don't destructure properly
-    };
-    // Use values from context
-  }, []);
-
-  const { biometricAvailable, biometricType: type } = useAuth();
 
   const currentPin = step === 'create' ? pin : confirmPin;
   const setCurrentPin = step === 'create' ? setPin : setConfirmPin;

@@ -30,7 +30,7 @@ export const TemplateIssuancePage: React.FC<TemplateIssuancePageProps> = ({
     actions.listIssuedCredentials(template.id);
     actions.fetchTemplateStats(template.id);
     actions.fetchOrganizationStats();
-  }, [template.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [template.id]);
 
   const handleSingleIssue = useCallback(
     async (data: IssuanceFormData) => {

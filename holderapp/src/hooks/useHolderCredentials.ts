@@ -13,7 +13,7 @@ import {
   CredentialStats,
   VerificationActivity,
   VerificationSummary,
-} from '@/services/credentials/holderCredentialApi';
+} from '@/src/services/credentials/holderCredentialApi';
 
 export interface UseHolderCredentialsState {
   credentials: HolderCredential[];
