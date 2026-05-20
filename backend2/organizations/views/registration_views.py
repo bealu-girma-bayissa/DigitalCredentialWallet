@@ -1,0 +1,8 @@
+from .registration.landing import IssuerLandingView, VerifierLandingView
+from .registration.email import RequestEmailVerificationView, VerifyEmailView
+from .registration.account import AccountCreationView
+from .registration.organization import OrganizationDetailsView, OrganizationTypesPublicView
+from .registration.use_case import UseCaseDefinitionView
+from .registration.authorization import AuthorizationConfirmationView
+from .registration.document import DocumentUploadView
+from .registration.submission import ApplicationSubmissionView, RegistrationStatusView
