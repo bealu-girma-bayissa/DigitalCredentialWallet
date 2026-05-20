@@ -1,4 +1,4 @@
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { DecentralizedCredential } from '@/src/types/credential';
 import type { Credential } from '../api/types';

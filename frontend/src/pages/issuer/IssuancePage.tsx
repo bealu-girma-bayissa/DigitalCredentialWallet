@@ -87,7 +87,7 @@ export function IssuerIssuancePage() {
   useEffect(() => {
     actions.fetchOrganizationStats();
     actions.fetchPerformanceMetrics();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSingleIssue = async (data: IssuanceFormData) => {
     if (!selectedTemplate) {
