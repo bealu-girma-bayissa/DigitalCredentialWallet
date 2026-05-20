@@ -1,3 +1,4 @@
+
 import { appTheme } from '@/src/constants/design';
 import type { DecentralizedCredential } from '@/src/types/credential';
 import { Ionicons } from '@expo/vector-icons';
