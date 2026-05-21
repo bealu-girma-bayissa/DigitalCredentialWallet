@@ -96,6 +96,22 @@ export interface HolderCredentialListResponse {
   results: HolderCredentialListItem[];
 }
 
+export interface OpenIdCredentialIssuerMetadata {
+  credential_issuer: string;
+  credential_endpoint?: string;
+  token_endpoint?: string;
+  jwks_uri?: string;
+  [key: string]: any;
+}
+
+export interface OpenIdConfiguration {
+  issuer: string;
+  authorization_endpoint?: string;
+  token_endpoint?: string;
+  jwks_uri?: string;
+  [key: string]: any;
+}
+
 class HolderCredentialsApi {
   /**
    * Get holder's credential statistics
@@ -220,6 +236,22 @@ class HolderCredentialsApi {
       }
     }
     return data;
+  }
+
+  /**
+   * OID4VCI metadata discovery for holder interoperability.
+   */
+  async getCredentialIssuerMetadata(): Promise<OpenIdCredentialIssuerMetadata> {
+    const response = await apiClient.get('/credentials/oid4vci/.well-known/openid-credential-issuer');
+    return response.data;
+  }
+
+  /**
+   * Standard OIDC discovery endpoint.
+   */
+  async getOpenIdConfiguration(): Promise<OpenIdConfiguration> {
+    const response = await apiClient.get('/.well-known/openid-configuration');
+    return response.data;
   }
 }
 

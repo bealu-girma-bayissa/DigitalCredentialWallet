@@ -91,12 +91,33 @@ export interface HolderRequestCatalogResponse {
     credential_types: HolderRequestCatalogCredentialType[];
 }
 
+export interface OpenIdCredentialIssuerMetadata {
+    credential_issuer: string;
+    credential_endpoint?: string;
+    token_endpoint?: string;
+    jwks_uri?: string;
+    [key: string]: unknown;
+}
+
+export interface OpenIdConfiguration {
+    issuer: string;
+    authorization_endpoint?: string;
+    token_endpoint?: string;
+    jwks_uri?: string;
+    [key: string]: unknown;
+}
+
 class CredentialApi {
     private apiClient: ApiClient;
 
     constructor() {
         const config = getApiConfig();
         this.apiClient = new ApiClient(config);
+    }
+
+    private getApiOrigin(): string {
+        const config = this.apiClient.getConfig();
+        return new URL(config.baseUrl).origin;
     }
 
     async listCredentials(status?: CredentialStatus, page: number = 1, pageSize: number = 50, walletId?: string): Promise<{ credentials: any[]; hasMore: boolean; total?: number }> {
@@ -740,6 +761,49 @@ class CredentialApi {
             const friendly = ErrorService.toUserFriendlyError(error, `getHolderCredentialDetail ${credentialId}`);
             if (friendly.type !== 'offline' && friendly.type !== 'network') {
                 console.warn(`[CredentialApi] Failed to fetch credential detail:`, friendly.message);
+            }
+            return null;
+        }
+    }
+
+    /**
+     * OID4VCI metadata discovery for holder interoperability.
+     * GET /credentials/oid4vci/.well-known/openid-credential-issuer
+     */
+    async getCredentialIssuerMetadata(): Promise<OpenIdCredentialIssuerMetadata | null> {
+        try {
+            return await this.apiClient.get<OpenIdCredentialIssuerMetadata>(
+                '/credentials/oid4vci/.well-known/openid-credential-issuer'
+            );
+        } catch (error) {
+            const friendly = ErrorService.toUserFriendlyError(error, 'getCredentialIssuerMetadata');
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn('[CredentialApi] Failed to fetch OID4VCI metadata:', friendly.message);
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Standard OIDC discovery endpoint.
+     * GET /.well-known/openid-configuration
+     */
+    async getOpenIdConfiguration(): Promise<OpenIdConfiguration | null> {
+        try {
+            const response = await fetch(`${this.getApiOrigin()}/.well-known/openid-configuration`, {
+                method: 'GET',
+                headers: {
+                    Accept: 'application/json',
+                },
+            });
+            if (!response.ok) {
+                throw new Error(`OIDC discovery failed with status ${response.status}`);
+            }
+            return await response.json();
+        } catch (error) {
+            const friendly = ErrorService.toUserFriendlyError(error, 'getOpenIdConfiguration');
+            if (friendly.type !== 'offline' && friendly.type !== 'network') {
+                console.warn('[CredentialApi] Failed to fetch OIDC discovery metadata:', friendly.message);
             }
             return null;
         }

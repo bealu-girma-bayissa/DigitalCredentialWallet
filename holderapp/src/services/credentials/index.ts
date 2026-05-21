@@ -5,7 +5,7 @@ import { credentialApi, HolderCredentialDetail, HolderCredentialSummary, HolderR
 import { CredentialParser } from './credentialParser';
 import { CredentialStorage } from './credentialStorage';
 import { downloadService } from './downloadService';
-import { ICredentialParser, ICredentialStorage } from './types';
+import { AcceptedCredentialResponse, ICredentialParser, ICredentialStorage } from './types';
 
 export { downloadService } from './downloadService';
 
@@ -107,6 +107,25 @@ class CredentialService {
         } catch {
             return String(value);
         }
+    }
+
+    private isAcceptedCredentialResponse(response: unknown): response is AcceptedCredentialResponse {
+        if (!response || typeof response !== 'object') return false;
+        const candidate = response as Partial<AcceptedCredentialResponse>;
+        return (
+            typeof candidate.id === 'string' &&
+            typeof candidate.credential_jwt === 'string' &&
+            candidate.credential_jwt.trim().length > 0
+        );
+    }
+
+    private pickLatestCredential(credentials: DecentralizedCredential[]): DecentralizedCredential | null {
+        if (!credentials.length) return null;
+        return [...credentials].sort((a, b) => {
+            const aTime = new Date(a.received_at).getTime() || 0;
+            const bTime = new Date(b.received_at).getTime() || 0;
+            return bTime - aTime;
+        })[0] || null;
     }
 
     private claimsToFields(claims: Record<string, unknown>): CredentialField[] {
@@ -280,27 +299,48 @@ class CredentialService {
         try {
             const response = await credentialApi.acceptOffer(offerId, holderDid);
 
-            // Local Validation (Decentralized security check)
-            const isValid = await this.parser.validate(response.credential_jwt);
-            if (!isValid) throw new Error('Security Error: Could not verify issuer signature.');
+            if (this.isAcceptedCredentialResponse(response)) {
+                // Local Validation (Decentralized security check)
+                const isValid = await this.parser.validate(response.credential_jwt);
+                if (!isValid) throw new Error('Security Error: Could not verify issuer signature.');
 
-            const credential = this.parser.parse(response, holderDid);
+                const credential = this.parser.parse(response, holderDid);
 
-            // Set advanced local metadata
-            credential.local_metadata = {
-                sync_status: 'SYNCHRONIZED',
-                last_sync_at: new Date().toISOString(),
-                is_biometric_required: true, // Default to secure
-            };
+                // Set advanced local metadata
+                credential.local_metadata = {
+                    sync_status: 'SYNCHRONIZED',
+                    last_sync_at: new Date().toISOString(),
+                    is_biometric_required: true, // Default to secure
+                };
 
-            await this.storage.saveCredential(credential);
+                await this.storage.saveCredential(credential);
 
-            // Notify user of new credential receipt
-            const issuerName = credential.render_metadata?.issuer_name || 'Issuer';
-            const title = credential.render_metadata?.title || credential.type || 'Credential';
-            notificationService.notifyCredentialReceived(title, issuerName).catch(() => {});
+                // Notify user of new credential receipt
+                const issuerName = credential.render_metadata?.issuer_name || 'Issuer';
+                const title = credential.render_metadata?.title || credential.type || 'Credential';
+                notificationService.notifyCredentialReceived(title, issuerName).catch(() => {});
 
-            return credential;
+                return credential;
+            }
+
+            // Async issuance compatibility: accept call may only acknowledge and return refreshed list.
+            await this.syncAllFromCloud();
+            const localCredentials = await this.storage.getCredentials();
+            const localById = new Map(localCredentials.map((item) => [item.id, item]));
+            const hintedIds = Array.isArray((response as any)?.credentials)
+                ? (response as any).credentials
+                    .map((item: any) => item?.id || item?.credential_id)
+                    .filter((item: unknown): item is string => typeof item === 'string' && item.length > 0)
+                : [];
+            for (const hintedId of hintedIds) {
+                const matched = localById.get(hintedId);
+                if (matched) return matched;
+            }
+
+            const latestCredential = this.pickLatestCredential(localCredentials);
+            if (latestCredential) return latestCredential;
+
+            throw new Error('Credential acceptance acknowledged, but no issued credential is available yet.');
         } catch (error) {
             // Throw error for caller to handle with error context
             throw error;
@@ -654,7 +694,7 @@ class CredentialService {
                 { key: 'nid', label: 'Verified ID', value: `ETH-${Math.floor(100000 + Math.random() * 900000)}`, is_protected: false, type: 'text' },
                 { key: 'sec_code', label: 'Security Code', value: '88-99-ZZ', is_protected: true, type: 'text' },
             ],
-            credential_jwt: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.sample_payload',
+            credential_jwt: 'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJkaWQ6a2V5OmhvbGRlci1zYW1wbGUiLCJ2YyI6eyJ0eXBlIjpbIlZlcmlmaWFibGVDcmVkZW50aWFsIl19fQ.c2lnbmF0dXJl',
             holder_did: 'did:key:holder-sample',
             local_metadata: {
                 sync_status: 'SYNCHRONIZED',
