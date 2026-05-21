@@ -627,6 +627,11 @@ class CredentialApi {
         }
     }
 
+    /** Frontend-aligned alias */
+    async getCredentialStats(): Promise<any> {
+        return await this.getHolderCredentialStats();
+    }
+
     /**
      * Get verification activity for a specific credential
      * GET /holder/my-credentials/{credentialId}/verification-activity/
@@ -672,6 +677,11 @@ class CredentialApi {
             }
             return null;
         }
+    }
+
+    /** Frontend-aligned alias */
+    async getVerificationSummary(): Promise<any> {
+        return await this.getHolderVerificationSummary();
     }
 
     /**
@@ -741,6 +751,16 @@ class CredentialApi {
         }
     }
 
+    /** Frontend-aligned alias */
+    async listCredentialsWithFilters(filters?: {
+        status?: 'active' | 'revoked' | 'expired';
+        template_id?: string;
+        start_date?: string;
+        end_date?: string;
+    }): Promise<any> {
+        return await this.listHolderCredentialsWithFilters(filters);
+    }
+
     /**
      * Get detailed information about a specific credential
      * GET /holder/my-credentials/{credentialId}/
@@ -764,6 +784,11 @@ class CredentialApi {
             }
             return null;
         }
+    }
+
+    /** Frontend-aligned alias */
+    async getCredentialDetail(credentialId: string): Promise<any> {
+        return await this.getHolderCredentialDetail(credentialId);
     }
 
     /**
