@@ -3,10 +3,10 @@
  * Integrates with the issuer portal backend for credential requests and issuance
  */
 import { ApiClient, ApiError } from '../api/client';
-import { apiConfig } from '../api/config';
+import { getApiConfig } from '../api/config';
 import { authService } from '../auth';
 
-const apiClient = new ApiClient(apiConfig);
+const apiClient = new ApiClient(getApiConfig());
 
 export interface IssuerCredentialOffer {
   id: string;

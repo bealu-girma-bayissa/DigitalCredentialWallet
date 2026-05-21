@@ -1,82 +1,48 @@
-import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 export interface ApiConfig {
   baseUrl: string;
+  errorLogUrl?: string;
 }
-
-const DEFAULT_PORT = '8000';
 
 /**
- * Resolves the API base URL dynamically.
- * Priority:
- *  1. EXPO_PUBLIC_API_BASE_URL env var (set in .env)
- *  2. Expo debugger host (LAN IP automatically)
- *  3. Default fallback for local dev
- * 
- * Security: Enforces HTTPS in production builds.
+ * Resolves the API base URL strictly from the .env file.
+ * No automatic detection or fallback logic - must be explicitly configured.
  */
 function resolveBaseUrl(): string {
-  const isDevelopment = __DEV__;
-  
-  // 1. Web always uses localhost for development to avoid CORS issues
-  if (Platform.OS === 'web') {
-    return isDevelopment 
-      ? `http://localhost:${DEFAULT_PORT}/api`
-      : process.env.EXPO_PUBLIC_API_BASE_URL || `https://api.example.com/api`;
-  }
-
-  // 2. Mobile first tries environment variable (for physical devices)
   const configuredUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
-  if (configuredUrl && configuredUrl.trim().length > 0) {
-    const url = configuredUrl.trim();
-    
-    // SECURITY: Enforce HTTPS in production
-    if (!isDevelopment && !url.startsWith('https://')) {
-      throw new Error(
-        'Production builds require HTTPS. Please update EXPO_PUBLIC_API_BASE_URL to use https://'
-      );
-    }
-    
-    return url;
+  
+  if (!configuredUrl || !configuredUrl.trim()) {
+    const platform = Platform.OS;
+    throw new Error(
+      `EXPO_PUBLIC_API_BASE_URL is not set in .env file.\n` +
+      `Please create a holderapp/.env file and add:\n` +
+      `EXPO_PUBLIC_API_BASE_URL=http://<your-server-ip>:8000/api\n` +
+      `(Detected platform: ${platform})`
+    );
   }
 
-  // 3. Mobile fails to find env, try automatic LAN detection (dev only)
-  if (isDevelopment) {
-    const hostUri = Constants.expoConfig?.hostUri;
-    if (hostUri) {
-      const lanIp = hostUri.split(':').shift();
-      if (lanIp) {
-        return `http://${lanIp}:${DEFAULT_PORT}/api`;
-      }
-    }
+  const url = configuredUrl.trim();
+
+  const isDevelopment = __DEV__;
+  if (!isDevelopment && !url.startsWith('https://')) {
+    throw new Error(
+      'Production builds require HTTPS. Please update EXPO_PUBLIC_API_BASE_URL to use https://'
+    );
   }
 
-  // 4. Final fallbacks (dev only)
-  if (isDevelopment) {
-    if (Platform.OS === 'android') {
-      return `http://10.0.2.2:${DEFAULT_PORT}/api`; // Android Emulator
-    }
-    return `http://localhost:${DEFAULT_PORT}/api`;
-  }
-
-  // Production without configured URL
-  throw new Error(
-    'EXPO_PUBLIC_API_BASE_URL must be set for production builds. Please configure your API endpoint.'
-  );
-}
-
-function validateUrl(url: string): void {
   if (!url.startsWith('http://') && !url.startsWith('https://')) {
     throw new Error(
       `Invalid API base URL: "${url}". URL must start with http:// or https://`
     );
   }
+
+  return url;
 }
 
 export function getApiConfig(): ApiConfig {
   const baseUrl = resolveBaseUrl();
-  validateUrl(baseUrl);
-  console.log(`[API Config] Resolved URL: ${baseUrl}`);
-  return { baseUrl };
+  console.log(`[API Config] Using .env URL: ${baseUrl}`);
+  const errorLogUrl = process.env.EXPO_PUBLIC_ERROR_LOG_URL?.trim();
+  return { baseUrl, errorLogUrl: errorLogUrl || undefined };
 }

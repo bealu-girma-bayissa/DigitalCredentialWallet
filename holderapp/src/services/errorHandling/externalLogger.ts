@@ -1,4 +1,6 @@
-const EXTERNAL_LOG_URL = process.env.EXPO_PUBLIC_ERROR_LOG_URL;
+import { getApiConfig } from '../api/config';
+
+const EXTERNAL_LOG_URL = getApiConfig().errorLogUrl;
 
 export interface SanitizedLogPayload {
   source: 'error-context' | 'background-sync';
