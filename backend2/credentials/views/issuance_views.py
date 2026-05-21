@@ -12,13 +12,14 @@ Why POST /issue/ instead of POST /?
 """
 from rest_framework import status
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.views import APIView
 from rest_framework.decorators import api_view, permission_classes
 from drf_spectacular.utils import extend_schema, OpenApiResponse
 from uuid import UUID
 
 from credentials.models.types import CredentialType
+from credentials.models.credentials import Credential
 from credentials.serializers import (
     CredentialSerializer,
     CredentialIssueSerializer,
@@ -358,12 +359,67 @@ class CredentialIssueView(APIView):
 class OID4VCIMetadataView(APIView):
     """GET /api/credentials/oid4vci/.well-known/openid-credential-issuer"""
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]
 
     def get(self, request):
         service = OID4VCIService()
         metadata = service.get_issuer_metadata(base_url=request.build_absolute_uri("/").rstrip("/"))
         return Response(metadata, status=status.HTTP_200_OK)
+
+
+class OID4VCICredentialView(APIView):
+    """POST /api/credentials/oid4vci/credential"""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        credential_id = request.data.get("credential_id")
+        if not credential_id:
+            return Response(
+                {"error": "credential_id is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        credential = Credential.objects.filter(
+            id=credential_id,
+            wallet__user=request.user,
+            status=Credential.Status.ACTIVE,
+        ).first()
+        if credential is None:
+            return Response(
+                {"error": "Credential not found for authenticated holder."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        return Response(
+            {
+                "format": "jwt_vc_json",
+                "credential": credential.credential_jwt,
+                "c_nonce": None,
+                "c_nonce_expires_in": None,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class OIDCDiscoveryView(APIView):
+    """GET /.well-known/openid-configuration"""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        service = OID4VCIService()
+        metadata = service.get_openid_configuration(base_url=request.build_absolute_uri("/").rstrip("/"))
+        return Response(metadata, status=status.HTTP_200_OK)
+
+
+class OID4VCIJWKSView(APIView):
+    """GET /api/credentials/oid4vci/jwks"""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response({"keys": []}, status=status.HTTP_200_OK)
 
 
 @extend_schema(

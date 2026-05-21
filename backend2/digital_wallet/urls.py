@@ -11,6 +11,7 @@ from drf_spectacular.views import (
     SpectacularRedocView
 )
 from rest_framework_simplejwt.views import TokenRefreshView
+from credentials.views import OIDCDiscoveryView
 
 urlpatterns = [
     # Admin
@@ -33,6 +34,9 @@ urlpatterns = [
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
+
+    # OIDC Discovery
+    path('.well-known/openid-configuration', OIDCDiscoveryView.as_view(), name='openid-configuration'),
 ]
 
 # Serve media files in development

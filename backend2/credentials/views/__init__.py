@@ -40,6 +40,9 @@ from .credential_views import (
 from .issuance_views import (
     CredentialIssueView,
     OID4VCIMetadataView,
+    OID4VCICredentialView,
+    OID4VCIJWKSView,
+    OIDCDiscoveryView,
     revoke_credential_view,
 )
 from .display_views import (
@@ -98,6 +101,9 @@ __all__ = [
     # Issuance & revocation
     "CredentialIssueView",
     "OID4VCIMetadataView",
+    "OID4VCICredentialView",
+    "OID4VCIJWKSView",
+    "OIDCDiscoveryView",
     "revoke_credential_view",
     # Holder display
     "CredentialDisplayView",

@@ -30,7 +30,8 @@ class JWTService:
         private_key_pem: str,
         issuer_did: str,
         key_id: str = None,
-        expires_in_days: int = 365
+        expires_in_days: int = 365,
+        expires_at: datetime | None = None,
     ) -> str:
         """
         Create a signed credential JWT.
@@ -62,7 +63,7 @@ class JWTService:
         """
         try:
             now = datetime.utcnow()
-            exp = now + timedelta(days=expires_in_days)
+            exp = expires_at or (now + timedelta(days=expires_in_days))
             
             # Build JWT payload
             jwt_payload = {

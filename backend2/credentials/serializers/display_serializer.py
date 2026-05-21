@@ -4,6 +4,7 @@ import json
 from rest_framework import serializers
 from credentials.models.credentials import Credential
 from credentials.models.types import CredentialClaim, CredentialSchema
+from common.credential_parser import extract_credential_payload, extract_credential_subject
 
 
 class FriendlyCredentialDisplaySerializer(serializers.Serializer):
@@ -45,9 +46,8 @@ class FriendlyCredentialDisplaySerializer(serializers.Serializer):
     def _extract_claims(self, obj: Credential) -> dict:
         """Read claims from JWT payload or indexed claim values fallback."""
         try:
-            token = json.loads(obj.credential_jwt or "{}")
-            payload = token.get("payload", {})
-            subject = payload.get("credentialSubject", {})
+            payload = extract_credential_payload(obj.credential_jwt)
+            subject = extract_credential_subject(payload)
             if isinstance(subject, dict):
                 claims = dict(subject)
                 holder_info = claims.get("holder_info") if isinstance(claims.get("holder_info"), dict) else {}

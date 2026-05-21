@@ -2,6 +2,7 @@ from __future__ import annotations
 import json
 from rest_framework import serializers
 from ..models.credentials import Credential, Revocation
+from common.credential_parser import extract_credential_payload, extract_credential_subject
 
 
 class CredentialSerializer(serializers.ModelSerializer):
@@ -43,9 +44,8 @@ class CredentialSerializer(serializers.ModelSerializer):
 
     def _extract_claims_from_jwt(self, obj: Credential) -> dict | None:
         try:
-            signed_vc = json.loads(obj.credential_jwt or "{}")
-            payload = signed_vc.get("payload", {})
-            subject = payload.get("credentialSubject", {})
+            payload = extract_credential_payload(obj.credential_jwt)
+            subject = extract_credential_subject(payload)
             if not isinstance(subject, dict):
                 return None
             claims = {k: v for k, v in subject.items() if k != "id"}

@@ -72,7 +72,7 @@ class HolderCredentialApi {
     startDate?: string,
     endDate?: string
   ): Promise<{ count: number; results: HolderCredential[] }> {
-    const response = await credentialApi.listHolderCredentials({
+    const response = await credentialApi.listHolderCredentialsWithFilters({
       status: status as 'active' | 'revoked' | 'expired' | undefined,
       template_id: templateId,
       start_date: startDate,
