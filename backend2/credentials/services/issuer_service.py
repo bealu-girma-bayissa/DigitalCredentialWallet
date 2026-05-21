@@ -9,6 +9,7 @@ import logging
 import uuid
 import io
 import secrets
+import math
 from io import StringIO
 from typing import Dict, List, Any, Optional, Tuple
 from datetime import datetime, timedelta
@@ -31,7 +32,8 @@ from credentials.services.schema_service import SchemaService
 from credentials.services.status_list_service import StatusListService
 from credentials.services.sharing_service import CredentialSharingService
 from credentials.services.trust_checks import assert_issuer_may_issue
-from common.crypto_utils import decrypt_private_key, sign_data
+from common.crypto_utils import decrypt_private_key
+from common.jwt_service import JWTService
 from organizations.models import Organization, Signatory
 from identity.models import User, HolderIdentity, Wallet, DID, DIDKey
 
@@ -564,21 +566,36 @@ class IssuanceService:
         expires_at,
         private_key: str,
     ) -> str:
-        """Create a simple signed JWT-like payload supporting JWT-VC and SD-JWT modes."""
+        """Create a standards-aligned JWT VC token."""
+        now = timezone.now()
+        effective_expiry = expires_at or (now + timedelta(days=365))
+        seconds_until_expiry = max((effective_expiry - now).total_seconds(), 1.0)
+        expires_in_days = max(1, math.ceil(seconds_until_expiry / 86400))
+
         payload = {
-            "id": f"urn:uuid:{uuid.uuid4()}",
-            "issuer": issuer_did,
-            "type": ["VerifiableCredential", credential_type.name],
-            "format": credential_type.format,
-            "issuanceDate": timezone.now().isoformat(),
-            "expirationDate": expires_at.isoformat() if expires_at else None,
-            "credentialSubject": {"id": holder_did, **credential_data},
+            "sub": holder_did,
+            "jti": f"urn:uuid:{uuid.uuid4()}",
+            "nbf": int(now.timestamp()),
+            "vc": {
+                "@context": ["https://www.w3.org/2018/credentials/v1"],
+                "type": ["VerifiableCredential", credential_type.name],
+                "issuer": issuer_did,
+                "issuanceDate": now.isoformat(),
+                "expirationDate": effective_expiry.isoformat() if effective_expiry else None,
+                "credentialSubject": {"id": holder_did, **credential_data},
+            },
         }
         if credential_type.format == credential_type.Format.SD_JWT:
-            payload["selectiveDisclosure"] = True
+            payload["vc"]["selectiveDisclosure"] = True
 
-        signature = sign_data(payload, decrypt_private_key(private_key))
-        return json.dumps({"payload": payload, "signature": signature})
+        return JWTService.create_credential_jwt(
+            payload=payload,
+            private_key_pem=decrypt_private_key(private_key),
+            issuer_did=issuer_did,
+            key_id=f"{issuer_did}#keys-1",
+            expires_in_days=expires_in_days,
+            expires_at=effective_expiry,
+        )
 
     def _select_svg_template(self, *, credential_type, schema, organization, credential_option) -> str:
         """Resolve SVG template from schema first, then credential type metadata, then fallback."""

@@ -6,6 +6,11 @@ from typing import TYPE_CHECKING, Any
 
 from django.utils import timezone
 from credentials.models import Revocation
+from common.credential_parser import (
+    extract_credential_payload,
+    extract_credential_issuer,
+)
+from common.jwt_service import JWTService
 
 if TYPE_CHECKING:
     from credentials.models import Credential
@@ -48,11 +53,8 @@ class DIDValidationRule(BaseVerificationRule):
 
     def evaluate(self, credential: Credential, context: dict[str, Any]) -> VerificationStepResult:
         try:
-            vc_data = json.loads(credential.credential_jwt)
-            # Handle both nested structure {"payload": {...}, "signature": "..."} 
-            # and flat structure
-            payload = vc_data.get("payload", vc_data)
-            issuer_did = payload.get("issuer", "")
+            payload = extract_credential_payload(credential.credential_jwt)
+            issuer_did = extract_credential_issuer(payload)
             org_did = credential.organization.organization_did
             
             if not issuer_did:
@@ -88,53 +90,48 @@ class SignatureVerificationRule(BaseVerificationRule):
 
     def evaluate(self, credential: Credential, context: dict[str, Any]) -> VerificationStepResult:
         try:
-            vc_data = json.loads(credential.credential_jwt)
-            
-            # Extract signature and payload from the nested structure
+            token = (credential.credential_jwt or "").strip()
+            if token.count(".") == 2:
+                is_valid, _payload = JWTService.verify_credential_jwt(
+                    token=token,
+                    issuer_public_key_pem=credential.organization.public_key,
+                    issuer_did=credential.organization.organization_did,
+                )
+                if is_valid:
+                    return VerificationStepResult(
+                        self.name,
+                        True,
+                        "JWT signature is valid.",
+                    )
+                return VerificationStepResult(
+                    self.name,
+                    False,
+                    "JWT signature verification failed.",
+                )
+
+            vc_data = json.loads(token or "{}")
             stored_signature = vc_data.get("signature", "")
             payload = vc_data.get("payload", {})
-
-            if not stored_signature:
+            if not stored_signature or not isinstance(payload, dict):
                 return VerificationStepResult(
-                    self.name, 
-                    False, 
-                    "No signature found in credential."
-                )
-            
-            if not payload:
-                return VerificationStepResult(
-                    self.name, 
-                    False, 
-                    "No payload found in credential."
+                    self.name,
+                    False,
+                    "Invalid legacy signed credential format.",
                 )
 
-            # Re-derive using the organization's private key
-            from common.crypto_utils import decrypt_private_key, sign_data
-            
-            try:
-                private_key = decrypt_private_key(credential.organization.private_key_encrypted)
-            except Exception as e:
+            from common.crypto_utils import verify_signature
+            is_valid = verify_signature(payload, stored_signature, credential.organization.public_key)
+            if is_valid:
                 return VerificationStepResult(
-                    self.name, 
-                    False, 
-                    f"Failed to decrypt organization private key: {str(e)}"
+                    self.name,
+                    True,
+                    "Legacy signature is valid.",
                 )
-            
-            # Re-sign the payload to verify
-            expected_signature = sign_data(payload, private_key)
-
-            if stored_signature == expected_signature:
-                return VerificationStepResult(
-                    self.name, 
-                    True, 
-                    "Cryptographic signature is valid."
-                )
-            else:
-                return VerificationStepResult(
-                    self.name, 
-                    False, 
-                    "Signature verification failed — credential may have been tampered with."
-                )
+            return VerificationStepResult(
+                self.name,
+                False,
+                "Legacy signature verification failed — credential may have been tampered with.",
+            )
         except Exception as e:
             return VerificationStepResult(
                 self.name, 

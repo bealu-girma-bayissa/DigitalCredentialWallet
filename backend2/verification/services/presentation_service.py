@@ -30,6 +30,7 @@ from verification.models import (
     VerificationResult,
     VerificationRequest,
 )
+from common.credential_parser import extract_credential_payload, extract_credential_subject
 
 from credentials.models import Credential
 
@@ -240,9 +241,8 @@ class PresentationService:
         """Return a flat claim map from JWT payload, with indexed claim fallback."""
         claims: dict = {}
         try:
-            token = json.loads(credential.credential_jwt or "{}")
-            payload = token.get("payload", {})
-            subject = payload.get("credentialSubject", {})
+            payload = extract_credential_payload(credential.credential_jwt)
+            subject = extract_credential_subject(payload)
             if isinstance(subject, dict):
                 claims.update({k: v for k, v in subject.items() if k != "id"})
 

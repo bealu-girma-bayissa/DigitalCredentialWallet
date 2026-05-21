@@ -17,6 +17,9 @@ from credentials.views import (
     IssuerCredentialListView,
     IssuerCredentialDetailView,
     IssuerCredentialStatsView,
+    OID4VCIMetadataView,
+    OID4VCICredentialView,
+    OID4VCIJWKSView,
     revoke_credential_view,
     HolderCredentialListView,
     HolderCredentialDetailView,
@@ -67,6 +70,9 @@ urlpatterns = [
     
     # Public API: /api/credentials/...
     path('types/', CredentialTypeListCreateView.as_view(), name='credential-type-list-public'),
+    path('credentials/oid4vci/.well-known/openid-credential-issuer', OID4VCIMetadataView.as_view(), name='oid4vci-metadata'),
+    path('credentials/oid4vci/credential', OID4VCICredentialView.as_view(), name='oid4vci-credential'),
+    path('credentials/oid4vci/jwks', OID4VCIJWKSView.as_view(), name='oid4vci-jwks'),
 
     # Holder-friendly display (no raw JWT in response)
     path('display/<uuid:pk>/', CredentialDisplayView.as_view(), name='credential-display'),
