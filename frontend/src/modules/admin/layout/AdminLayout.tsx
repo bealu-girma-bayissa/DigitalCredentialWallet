@@ -8,17 +8,26 @@ import {
   BarChart3, 
   Settings,
   Bell,
-  LifeBuoy,
   LogOut,
   Menu,
   X,
   ChevronLeft,
-  ShieldCheck
+  ShieldCheck,
+  User,
+  ChevronDown,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { cn } from '@/shared/utils/cn';
 import { Breadcrumbs } from '@/shared/components/Breadcrumbs';
+
+const navItems = [
+  { path: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { path: '/admin/organizations', icon: Building2, label: 'Organizations' },
+  { path: '/admin/users', icon: Users, label: 'Users' },
+  { path: '/admin/audit', icon: FileText, label: 'Audit Logs' },
+  { path: '/admin/reports', icon: BarChart3, label: 'Reports' },
+];
 
 export const AdminLayout: React.FC = () => {
   const location = useLocation();
@@ -26,24 +35,15 @@ export const AdminLayout: React.FC = () => {
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const [sidebarExpanded, setSidebarExpanded] = React.useState(true);
+  const [profileOpen, setProfileOpen] = React.useState(false);
 
   const handleLogout = async () => {
     await logout();
     navigate('/');
   };
 
-  const navItems = [
-    { path: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { path: '/admin/organizations', icon: Building2, label: 'Organizations' },
-    { path: '/admin/users', icon: Users, label: 'Users' },
-    { path: '/admin/audit', icon: FileText, label: 'Audit Logs' },
-    { path: '/admin/reports', icon: BarChart3, label: 'Reports' },
-    { path: '/admin/settings', icon: Settings, label: 'Settings' },
-    { path: '/admin/send-notification', icon: Bell, label: 'Notifications' },
-    { path: '/admin/support', icon: LifeBuoy, label: 'Support' },
-  ];
-
   const closeSidebar = () => setSidebarOpen(false);
+  const displayName = user?.name || user?.email?.split('@')[0] || 'Admin';
 
   return (
     <div className="min-h-screen bg-[#F7F5F0] flex">
@@ -55,7 +55,7 @@ export const AdminLayout: React.FC = () => {
         />
       )}
 
-      {/* Sidebar — Dark Green matching Issuer/Verifier */}
+      {/* Sidebar — Dark Green */}
       <aside className={cn(
         "fixed lg:sticky lg:top-0 z-50 bg-gradient-to-b from-[#1A3A2A] to-[#234A38] transition-all duration-300 flex flex-col border-r border-[#D4A953]/15",
         "h-screen overflow-y-auto",
@@ -67,14 +67,14 @@ export const AdminLayout: React.FC = () => {
           {sidebarExpanded ? (
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 bg-[#D4A953]/15 rounded-lg flex items-center justify-center border border-[#D4A953]/30 shadow-sm">
+                <div className="h-10 w-10 bg-[#D4A953]/15 rounded-full flex items-center justify-center border border-[#D4A953]/30 shadow-sm">
                   <ShieldCheck size={22} className="text-[#D4A953]" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h1 className="text-base font-extrabold text-white">Admin</h1>
+                    <h1 className="text-base font-extrabold text-white whitespace-nowrap">Admin Portal</h1>
                     <span className="px-1.5 py-0.5 bg-[#D4A953]/15 text-[#D4A953] text-[9px] font-bold rounded border border-[#D4A953]/30">
-                      PORTAL
+                      ADMIN
                     </span>
                   </div>
                   <p className="text-[10px] font-medium text-white/50 truncate">{user?.email}</p>
@@ -83,7 +83,7 @@ export const AdminLayout: React.FC = () => {
             </div>
           ) : (
             <div className="flex items-center justify-center w-full">
-              <div className="h-10 w-10 bg-[#D4A953]/15 rounded-lg flex items-center justify-center border border-[#D4A953]/30 shadow-sm">
+              <div className="h-10 w-10 bg-[#D4A953]/15 rounded-full flex items-center justify-center border border-[#D4A953]/30 shadow-sm">
                 <ShieldCheck size={20} className="text-[#D4A953]" />
               </div>
             </div>
@@ -108,7 +108,7 @@ export const AdminLayout: React.FC = () => {
           </div>
         </div>
 
-        {/* Navigation */}
+        {/* Navigation — core items, NO logout */}
         <nav className="flex-1 p-3 xs:p-4 space-y-1.5 xs:space-y-1.5 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -130,29 +130,84 @@ export const AdminLayout: React.FC = () => {
               >
                 <Icon size={18} className={cn("flex-shrink-0", isActive ? "text-[#D4A953]" : "text-white/50")} />
                 {sidebarExpanded && <span className="text-sm font-bold tracking-tight truncate">{item.label}</span>}
+                {isActive && sidebarExpanded && (
+                  <span className="ml-auto h-2 w-2 rounded-full bg-[#D4A953] animate-pulse" />
+                )}
               </Link>
             );
           })}
         </nav>
-
-        {/* Footer */}
-        <div className="p-4 border-t border-[#D4A953]/15 space-y-1.5 flex-shrink-0">
-          <button
-            onClick={handleLogout}
-            className={cn(
-              "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all duration-200",
-              !sidebarExpanded && "lg:justify-center lg:px-2"
-            )}
-            title={!sidebarExpanded ? "Logout" : undefined}
-          >
-            <LogOut size={18} className="flex-shrink-0" />
-            {sidebarExpanded && <span className="text-sm font-bold tracking-tight">Logout</span>}
-          </button>
-        </div>
+        {/* No footer — no logout in sidebar */}
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto bg-[#F7F5F0] admin-content">
+      <main className="flex-1 flex flex-col overflow-auto bg-[#F7F5F0] min-h-screen">
+        {/* Desktop Top Bar — profile, logout, notifications top-right */}
+        <div className="hidden lg:flex items-center justify-end gap-4 px-8 py-3 bg-white/80 backdrop-blur-sm border-b border-[#E2DDD4] sticky top-0 z-30">
+          <div className="flex items-center gap-2 text-[#7A8580] text-xs font-medium">
+            <ShieldCheck size={14} className="text-[#1A3A2A]" />
+            <span>Admin Console</span>
+          </div>
+          <div className="h-4 w-px bg-[#E2DDD4]" />
+          
+          {/* Notification Bell */}
+          <button
+            onClick={() => navigate('/admin/send-notification')}
+            className="relative p-2 rounded-lg hover:bg-[#FAFAF7] transition-colors"
+            title="Notifications"
+          >
+            <Bell size={18} className="text-[#7A8580] hover:text-[#1A2820]" />
+          </button>
+          
+          <div className="h-4 w-px bg-[#E2DDD4]" />
+          
+          {/* Profile Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setProfileOpen(!profileOpen)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-[#FAFAF7] transition-colors group"
+            >
+              <div className="h-7 w-7 rounded-full bg-[#D4A953]/20 flex items-center justify-center border border-[#D4A953]/30">
+                <User size={14} className="text-[#D4A953]" />
+              </div>
+              <span className="text-sm font-bold text-[#1A2820] truncate max-w-[120px]">{displayName}</span>
+              <ChevronDown size={14} className="text-[#7A8580] group-hover:text-[#1A2820] transition-colors" />
+            </button>
+            
+            {profileOpen && (
+              <>
+                <div className="fixed inset-0 z-10" onClick={() => setProfileOpen(false)} />
+                <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-[#E2DDD4] rounded-2xl shadow-xl z-20 overflow-hidden">
+                  <div className="p-5 border-b border-[#E2DDD4] bg-[#FAFAF7]">
+                    <p className="text-sm font-bold text-[#1A2820]">{displayName}</p>
+                    <p className="text-xs text-[#7A8580] mt-0.5 truncate">{user?.email}</p>
+                    <div className="flex items-center gap-1.5 mt-2">
+                      <span className="px-2 py-0.5 bg-[#D4A953]/15 text-[#D4A953] text-[9px] font-bold rounded border border-[#D4A953]/30">ADMIN</span>
+                      <span className="px-2 py-0.5 bg-[#1A3A2A]/10 text-[#1A3A2A] text-[9px] font-bold rounded border border-[#1A3A2A]/20">ACTIVE</span>
+                    </div>
+                  </div>
+                  <div className="p-2 space-y-1">
+                    <button
+                      onClick={() => { navigate('/admin/settings'); setProfileOpen(false); }}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-[#1A2820] hover:bg-[#FAFAF7] transition-colors"
+                    >
+                      <Settings size={16} className="text-[#D4A953]" />
+                      Settings
+                    </button>
+                    <button
+                      onClick={() => { handleLogout(); setProfileOpen(false); }}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-red-500 hover:bg-red-50 transition-colors"
+                    >
+                      <LogOut size={16} />
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
         {/* Mobile Header */}
         <div className="lg:hidden bg-gradient-to-r from-[#1A3A2A] to-[#234A38] border-b border-[#D4A953]/15 px-3 xs:px-4 py-2.5 xs:py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-sm">
           <Button
@@ -164,12 +219,48 @@ export const AdminLayout: React.FC = () => {
             <Menu className="w-5 h-5 xs:w-6 xs:h-6" />
           </Button>
           <div className="flex items-center gap-2">
-            <h1 className="text-sm xs:text-base sm:text-base font-semibold text-white">Admin Portal</h1>
+            <ShieldCheck size={16} className="text-[#D4A953]" />
+            <h1 className="text-sm xs:text-base font-semibold text-white">Admin Portal</h1>
             <span className="px-2 py-0.5 bg-[#D4A953]/15 text-[#D4A953] text-xs font-semibold rounded border border-[#D4A953]/30">
               ADMIN
             </span>
           </div>
-          <div className="w-9 xs:w-10" />
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => navigate('/admin/send-notification')}
+              className="text-white/70 hover:text-white/90 transition-colors"
+              title="Notifications"
+            >
+              <Bell size={18} />
+            </button>
+            <div className="relative">
+              <button
+                onClick={() => setProfileOpen(!profileOpen)}
+                className="text-white/70 hover:text-white/90 transition-colors"
+                title="Profile"
+              >
+                <User size={20} />
+              </button>
+              {profileOpen && (
+                <div className="absolute right-0 top-full mt-2 w-56 bg-white border border-[#E2DDD4] rounded-2xl shadow-xl z-20 overflow-hidden">
+                  <div className="p-4 border-b border-[#E2DDD4] bg-[#FAFAF7]">
+                    <p className="text-sm font-bold text-[#1A2820]">{displayName}</p>
+                    <p className="text-xs text-[#7A8580] mt-0.5 truncate">{user?.email}</p>
+                  </div>
+                  <div className="p-2 space-y-1">
+                    <button onClick={() => { navigate('/admin/settings'); setProfileOpen(false); }} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-[#1A2820] hover:bg-[#FAFAF7] transition-colors">
+                      <Settings size={16} className="text-[#D4A953]" />
+                      Settings
+                    </button>
+                    <button onClick={() => { handleLogout(); setProfileOpen(false); }} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-red-500 hover:bg-red-50 transition-colors">
+                      <LogOut size={16} />
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
         <Breadcrumbs />
         <Outlet />
