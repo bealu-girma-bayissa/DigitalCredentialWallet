@@ -72,7 +72,7 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
     }
     setIsLookingUp(true);
     try {
-      const response = await baseClient.get(`/credentials/issuer/holder-lookup/?national_id=${encodeURIComponent(fin)}`);
+      const response = await baseClient.get(`/issuer/holder-lookup/?national_id=${encodeURIComponent(fin)}`);
       const data = response.data;
       if (!data || data.error) {
         toast.error('Holder not found for this National ID');

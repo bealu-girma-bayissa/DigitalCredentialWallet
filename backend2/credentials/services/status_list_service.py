@@ -11,6 +11,7 @@ from typing import Optional, List
 from django.db import transaction
 from django.utils import timezone
 from django.core.exceptions import ValidationError
+from django.conf import settings
 
 from credentials.models import (
     StatusList,
@@ -36,6 +37,108 @@ class StatusListService:
     
     # Maximum credentials per status list (16KB = 131,072 bits)
     MAX_CREDENTIALS_PER_LIST = 131072
+
+    @staticmethod
+    def get_public_url(status_list: StatusList) -> str:
+        """Canonical URL for the status list credential referenced in issued VCs."""
+        if status_list.published_url:
+            return status_list.published_url
+        base = getattr(settings, 'API_PUBLIC_BASE_URL', 'http://localhost:8000/api').rstrip('/')
+        return f"{base}/status-lists/{status_list.id}/"
+
+    @staticmethod
+    def build_credential_status(status_list: StatusList, index: int) -> dict:
+        """W3C StatusList2021 entry for embedding in ``vc.credentialStatus``."""
+        status_url = StatusListService.get_public_url(status_list)
+        return {
+            "id": f"{status_url}#{index}",
+            "type": "StatusList2021Entry",
+            "statusPurpose": "revocation",
+            "statusListIndex": str(index),
+            "statusListCredential": status_url,
+        }
+
+    @staticmethod
+    def reserve_index(
+        issuer_did: str,
+        credential_type: CredentialType,
+    ) -> tuple[StatusList, int]:
+        """
+        Reserve the next bit index before signing a credential JWT.
+
+        The caller must attach the credential with ``attach_entry`` after save.
+        """
+        status_list = StatusListService.get_active_status_list(issuer_did, credential_type)
+        if status_list is None:
+            status_list = StatusListService.create_status_list(
+                issuer_did=issuer_did,
+                credential_type=credential_type,
+            )
+
+        if status_list.is_full():
+            status_list = StatusListService._create_next_version(status_list)
+
+        used_indices = set(
+            StatusListEntry.objects.filter(status_list=status_list).values_list('index', flat=True)
+        )
+        index = 0
+        while index in used_indices:
+            index += 1
+
+        if index >= status_list.length:
+            raise ValidationError("No space available in status list")
+
+        public_url = StatusListService.get_public_url(status_list)
+        if status_list.published_url != public_url:
+            status_list.published_url = public_url
+            status_list.save(update_fields=['published_url', 'updated_at'])
+
+        return status_list, index
+
+    @staticmethod
+    @transaction.atomic
+    def attach_entry(
+        credential: Credential,
+        status_list: StatusList,
+        index: int,
+    ) -> StatusListEntry:
+        """Bind a reserved status-list index to a persisted credential."""
+        if StatusListEntry.objects.filter(status_list=status_list, index=index).exists():
+            raise ValidationError(f"Status list index {index} is already allocated")
+
+        entry = StatusListEntry.objects.create(
+            credential=credential,
+            status_list=status_list,
+            index=index,
+        )
+        status_list.allocated_count += 1
+        status_list.save(update_fields=['allocated_count', 'updated_at'])
+        logger.info(
+            "Attached credential %s to status list index %s",
+            credential.id,
+            index,
+        )
+        return entry
+
+    @staticmethod
+    def as_status_list_credential(status_list: StatusList) -> dict:
+        """Serialize a status list as a W3C BitstringStatusListCredential."""
+        return {
+            "@context": [
+                "https://www.w3.org/ns/credentials/v2",
+                "https://www.w3.org/ns/credentials/statuslist/v1",
+            ],
+            "id": StatusListService.get_public_url(status_list),
+            "type": ["VerifiableCredential", "BitstringStatusListCredential"],
+            "issuer": status_list.issuer_did,
+            "validFrom": status_list.published_at.isoformat(),
+            "credentialSubject": {
+                "id": f"{StatusListService.get_public_url(status_list)}#list",
+                "type": "BitstringStatusList",
+                "statusPurpose": "revocation",
+                "encodedList": status_list.bitstring,
+            },
+        }
     
     @staticmethod
     def create_status_list(

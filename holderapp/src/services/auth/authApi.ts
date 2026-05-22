@@ -361,7 +361,7 @@ class AuthApi {
 
   /**
    * Get DIDs
-   * GET /api/dids/
+   * GET /api/wallet/dids/
    * 
    * Fetches all DIDs for the authenticated user
    * 
@@ -385,7 +385,7 @@ class AuthApi {
       created_at: string;
     }>;
   }>> {
-    return this.wrap(() => this.client.get('/dids/', accessToken));
+    return this.wrap(() => this.client.get('/wallet/dids/', accessToken));
   }
 }
 

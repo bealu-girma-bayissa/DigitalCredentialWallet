@@ -108,10 +108,10 @@ class WalletCreateView(generics.CreateAPIView):
 
         wallet = Wallet.objects.create(user=request.user, wallet_name=wallet_name, device_id=device_id)
 
-        did_string = generate_did(user_id=str(request.user.id))
+        private_key, public_key = generate_key_pair()
+        did_string = generate_did(public_key_pem=public_key)
         did = DID.objects.create(wallet=wallet, did=did_string, method="key", is_primary=True)
 
-        private_key, public_key = generate_key_pair()
         DIDKey.objects.create(
             did=did,
             public_key=public_key,

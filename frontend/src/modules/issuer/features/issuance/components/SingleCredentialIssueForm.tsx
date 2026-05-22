@@ -175,7 +175,7 @@ export const SingleCredentialIssueForm: React.FC<SingleCredentialIssueFormProps>
     setIsLookingUp(true);
     try {
       const response = await baseClient.get(
-        `/credentials/issuer/holder-lookup/?national_id=${encodeURIComponent(fin)}`
+        `/issuer/holder-lookup/?national_id=${encodeURIComponent(fin)}`
       );
       const data = response.data;
 

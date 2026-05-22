@@ -2,7 +2,7 @@
  * Dashboard API Service
  * 
  * Integrated with Mobile API Documentation
- * Endpoints: GET /users/profile/, GET /wallets/, GET /dids/
+ * Endpoints: GET /users/profile/, GET /wallets/, GET /wallet/dids/
  */
 
 import { baseClient } from '@/core/api';
@@ -36,10 +36,10 @@ export const dashboardApi = {
 
   /**
    * Get DIDs (Decentralized Identifiers)
-   * Endpoint: GET /dids/
+   * Endpoint: GET /wallet/dids/
    */
   async getDIDs() {
-    const response = await baseClient.get(`/dids/`);
+    const response = await baseClient.get(`/wallet/dids/`);
     return response.data;
   },
 

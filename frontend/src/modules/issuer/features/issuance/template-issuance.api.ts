@@ -157,7 +157,7 @@ class TemplateIssuanceApi {
     payload: SingleCredentialIssuePayload
   ): Promise<IssuedCredential> {
     const response = await baseClient.post<IssuedCredential>(
-      `/credentials/issuer/templates/${templateId}/issue/`,
+      `/issuer/templates/${templateId}/issue/`,
       payload
     );
     return response.data;
@@ -174,7 +174,7 @@ class TemplateIssuanceApi {
     formData.append('csv_file', csvFile);
 
     const response = await baseClient.post<BulkValidationResult>(
-      `/credentials/issuer/templates/${templateId}/bulk-validate/`,
+      `/issuer/templates/${templateId}/bulk-validate/`,
       formData,
       {
         headers: {
@@ -199,7 +199,7 @@ class TemplateIssuanceApi {
     }
 
     const response = await baseClient.post<BulkIssuanceResponse>(
-      `/credentials/issuer/templates/${templateId}/bulk-issue/`,
+      `/issuer/templates/${templateId}/bulk-issue/`,
       formData,
       {
         headers: {
@@ -226,7 +226,7 @@ class TemplateIssuanceApi {
     if (endDate) params.append('end_date', endDate);
 
     const response = await baseClient.get<IssuedCredential[]>(
-      `/credentials/issuer/issuance/credentials/?${params.toString()}`
+      `/issuer/issuance/credentials/?${params.toString()}`
     );
     return response.data;
   }
@@ -236,7 +236,7 @@ class TemplateIssuanceApi {
    */
   async getIssuedCredential(credentialId: string): Promise<IssuedCredential> {
     const response = await baseClient.get<IssuedCredential>(
-      `/credentials/issuer/issuance/credentials/${credentialId}/`
+      `/issuer/issuance/credentials/${credentialId}/`
     );
     return response.data;
   }
@@ -249,7 +249,7 @@ class TemplateIssuanceApi {
     reason?: string
   ): Promise<IssuedCredential> {
     const response = await baseClient.post<IssuedCredential>(
-      `/credentials/issuer/issuance/credentials/${credentialId}/revoke/`,
+      `/issuer/issuance/credentials/${credentialId}/revoke/`,
       { reason }
     );
     return response.data;
@@ -263,7 +263,7 @@ class TemplateIssuanceApi {
     reason?: string
   ): Promise<IssuedCredential> {
     const response = await baseClient.post<IssuedCredential>(
-      `/credentials/issuer/issuance/credentials/${credentialId}/expire/`,
+      `/issuer/issuance/credentials/${credentialId}/expire/`,
       { reason }
     );
     return response.data;
@@ -277,7 +277,7 @@ class TemplateIssuanceApi {
     expiryDays: number
   ): Promise<IssuedCredential> {
     const response = await baseClient.post<IssuedCredential>(
-      `/credentials/issuer/issuance/credentials/${credentialId}/set-expiry/`,
+      `/issuer/issuance/credentials/${credentialId}/set-expiry/`,
       { expiry_days: expiryDays }
     );
     return response.data;
@@ -288,7 +288,7 @@ class TemplateIssuanceApi {
    */
   async getOrganizationStats(): Promise<IssuanceStats> {
     const response = await baseClient.get<IssuanceStats>(
-      '/credentials/issuer/stats/organization/'
+      '/issuer/stats/organization/'
     );
     return response.data;
   }
@@ -298,7 +298,7 @@ class TemplateIssuanceApi {
    */
   async getTemplateStats(templateId: string): Promise<TemplateStats> {
     const response = await baseClient.get<TemplateStats>(
-      `/credentials/issuer/stats/templates/${templateId}/`
+      `/issuer/stats/templates/${templateId}/`
     );
     return response.data;
   }
@@ -308,7 +308,7 @@ class TemplateIssuanceApi {
    */
   async getHolderStats(): Promise<HolderStats> {
     const response = await baseClient.get<HolderStats>(
-      '/credentials/issuer/stats/holders/'
+      '/issuer/stats/holders/'
     );
     return response.data;
   }
@@ -318,7 +318,7 @@ class TemplateIssuanceApi {
    */
   async getRevocationStats(): Promise<RevocationStats> {
     const response = await baseClient.get<RevocationStats>(
-      '/credentials/issuer/stats/revocations/'
+      '/issuer/stats/revocations/'
     );
     return response.data;
   }
@@ -328,7 +328,7 @@ class TemplateIssuanceApi {
    */
   async getPerformanceMetrics(): Promise<PerformanceMetrics> {
     const response = await baseClient.get<PerformanceMetrics>(
-      '/credentials/issuer/stats/performance/'
+      '/issuer/stats/performance/'
     );
     return response.data;
   }

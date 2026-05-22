@@ -63,6 +63,7 @@ from credentials.views.display_views import (
     CredentialDisplayView,
     CredentialDownloadView,
 )
+from credentials.views.status_list_views import public_status_list
 
 urlpatterns = [
     # Issuer Holder Lookup
@@ -77,6 +78,9 @@ urlpatterns = [
     # Holder-friendly display (no raw JWT in response)
     path('display/<uuid:pk>/', CredentialDisplayView.as_view(), name='credential-display'),
     path('download/<uuid:pk>/', CredentialDownloadView.as_view(), name='credential-download'),
+
+    # Public status list (W3C BitstringStatusListCredential)
+    path('status-lists/<uuid:pk>/', public_status_list, name='public-status-list'),
 
     # Public Sharing APIs (no authentication required)
     path('share/<str:share_token>/', get_shared_credential, name='public-shared-credential'),

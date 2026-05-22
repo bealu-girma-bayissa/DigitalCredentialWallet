@@ -38,6 +38,8 @@ urlpatterns = [
     path('wallets/', views.WalletListView.as_view(), name='wallet-list'),
     path('wallets/create/', views.WalletCreateView.as_view(), name='wallet-create'),
     path('wallets/<uuid:pk>/', views.WalletDetailView.as_view(), name='wallet-detail'),
+    path('wallet/dids/', views.DIDListView.as_view(), name='wallet-did-list'),
+    # Deprecated alias — registry DIDs live at /api/dids/
     path('dids/', views.DIDListView.as_view(), name='did-list'),
 
     # --- REGISTRATION STEPS ---

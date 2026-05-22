@@ -7,6 +7,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
 from datetime import timedelta
+from django.conf import settings
 
 from ..serializers import MobileHolderRegistrationSerializer
 from ..serializers import HolderIdentitySerializer
@@ -50,14 +51,15 @@ def request_otp_view(request):
         # Check if account already exists
         from ..models import User
         existing_user = User.objects.filter(national_id=national_id).first()
-        print( "otp_for_testing:",result.get('otp_for_testing'))
-        return Response({
+        payload = {
             "status": "otp_sent",
             "masked_phone": result['masked_phone'],
             "account_exists": existing_user is not None,
             "message": "Account found. Please provide your phone number for verification." if existing_user else "OTP sent to your registered phone number.",
-            "otp_for_testing": result.get('otp_for_testing')  # Remove in production
-        })
+        }
+        if settings.DEBUG:
+            payload["otp_for_testing"] = result.get('otp_for_testing')
+        return Response(payload)
     except NationalIDServiceError as e:
         return Response({
             "error": str(e),

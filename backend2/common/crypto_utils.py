@@ -584,25 +584,28 @@ class SignatureService:
 # These functions provide backward compatibility with existing code
 # ============================================================================
 
-def generate_did(user_id: str = None, org_id: str = None) -> str:
+def generate_did(
+    user_id: str = None,
+    org_id: str = None,
+    public_key_pem: str = None,
+) -> str:
     """
-    Legacy function: Generate a DID string.
-    
-    This is a compatibility wrapper. Use DIDGenerationService instead.
-    
-    Args:
-        user_id: User ID for holder DIDs
-        org_id: Organization ID for issuer DIDs
-        
-    Returns:
-        str: DID string
+    Generate a DID string.
+
+    For holders, pass ``public_key_pem`` to produce a W3C-compliant ``did:key``.
+    For issuers, ``org_id`` yields a ``did:web`` placeholder (override at org setup).
     """
+    from common.did_key import generate_did_key_from_public_key_pem
+
+    if public_key_pem:
+        return generate_did_key_from_public_key_pem(public_key_pem)
     if org_id:
         return f"did:web:example.com:issuer:{org_id}"
-    elif user_id:
-        return f"did:key:z6Mk{user_id}"
-    else:
-        raise ValueError("Either user_id or org_id must be provided")
+    if user_id:
+        raise ValueError(
+            "Holder did:key requires public_key_pem; generate a keypair first."
+        )
+    raise ValueError("Either user_id, org_id, or public_key_pem must be provided")
 
 
 def generate_key_pair() -> Tuple[str, str]:

@@ -10,6 +10,7 @@ from datetime import timedelta
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.core.cache import cache
+from django.conf import settings
 import uuid as _uuid
 
 from common.crypto_utils import generate_did, generate_key_pair, encrypt_private_key
@@ -128,11 +129,13 @@ class HolderService:
         # In production: Send SMS via SMS gateway
         # send_sms(phone_number, f"Your verification code is: {otp_code}")
         
-        return {
+        result = {
             'phone_number': phone_number,
             'masked_phone': f"{'*' * (len(phone_number) - 4)}{phone_number[-4:]}",
-            'otp_for_testing': otp_code  # Remove in production
         }
+        if settings.DEBUG:
+            result['otp_for_testing'] = otp_code
+        return result
     
     @transaction.atomic
     def register_holder(self, national_id, otp, device_id, device_public_key, phone_number=None):
@@ -213,9 +216,8 @@ class HolderService:
             else:
                 did_obj = wallet.dids.filter(is_primary=True).first()
                 if not did_obj:
-                    # Create DID for existing wallet if primary is missing
-                    did_string = generate_did(user_id=str(user.id))
-                    # Avoid unique DID conflict
+                    private_key, public_key = generate_key_pair()
+                    did_string = generate_did(public_key_pem=public_key)
                     did_obj = DID.objects.filter(did=did_string).first()
                     if not did_obj:
                         did_obj = DID.objects.create(
@@ -223,6 +225,13 @@ class HolderService:
                             did=did_string,
                             method=DID.DID_KEY,
                             is_primary=True,
+                        )
+                        DIDKey.objects.create(
+                            did=did_obj,
+                            public_key=public_key,
+                            private_key_encrypted=encrypt_private_key(private_key),
+                            algorithm=DIDKey.ED25519,
+                            key_id=str(_uuid.uuid4()),
                         )
             
             # Register/update device
@@ -537,7 +546,8 @@ class HolderService:
             device_id="default_device",
         )
 
-        did_string = generate_did(user_id=str(user.id))
+        private_key, public_key = generate_key_pair()
+        did_string = generate_did(public_key_pem=public_key)
         did = DID.objects.create(
             wallet=wallet,
             did=did_string,
@@ -545,7 +555,6 @@ class HolderService:
             is_primary=True,
         )
 
-        private_key, public_key = generate_key_pair()
         DIDKey.objects.create(
             did=did,
             public_key=public_key,
