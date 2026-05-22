@@ -98,6 +98,16 @@
     to { stroke-dashoffset: -10; }
   }
 
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes ping-soft {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.3); opacity: 0.2; }
+  }
+
   .animate-float {
     animation: float 6s ease-in-out infinite;
   }
@@ -120,6 +130,14 @@
 
   .animate-dashflow {
     animation: dashflow 20s linear infinite;
+  }
+
+  .animate-spin-slow {
+    animation: spin-slow 4s linear infinite;
+  }
+
+  .animate-ping-soft {
+    animation: ping-soft 3s ease-in-out infinite;
   }
 
   /* Respect user preference for reduced motion */

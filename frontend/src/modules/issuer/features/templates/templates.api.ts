@@ -17,7 +17,7 @@ class TemplatesApi {
    */
   async listTemplates(page = 1): Promise<PaginatedResponse<CredentialTemplate>> {
     const response = await baseClient.get<PaginatedResponse<CredentialTemplate>>(
-      '/credentials/issuer/templates-legacy/',
+      '/issuer/templates-legacy/',
       { params: { page } }
     );
     return response.data;
@@ -54,7 +54,7 @@ class TemplatesApi {
    * Get template detail
    */
   async getTemplate(templateId: string): Promise<CredentialTemplate> {
-    const response = await baseClient.get<CredentialTemplate>(`/credentials/issuer/templates-legacy/${templateId}/`);
+    const response = await baseClient.get<CredentialTemplate>(`/issuer/templates-legacy/${templateId}/`);
     return response.data;
   }
 

@@ -6,11 +6,12 @@ import {
   History,
   Bell,
   Settings,
-  LifeBuoy,
   LogOut,
   Menu,
   X,
-  ChevronLeft
+  ChevronLeft,
+  User,
+  ChevronDown,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/app/providers/AuthProvider';
@@ -20,9 +21,6 @@ const navItems = [
   { path: '/verifier/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { path: '/verifier/verify', icon: ShieldCheck, label: 'Verify Credential' },
   { path: '/verifier/history', icon: History, label: 'History' },
-  { path: '/verifier/notifications', icon: Bell, label: 'Notifications' },
-  { path: '/verifier/settings', icon: Settings, label: 'Settings' },
-  { path: '/verifier/support', icon: LifeBuoy, label: 'Support' },
 ];
 
 export const VerifierLayout: React.FC = () => {
@@ -31,6 +29,7 @@ export const VerifierLayout: React.FC = () => {
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const [sidebarExpanded, setSidebarExpanded] = React.useState(true);
+  const [profileOpen, setProfileOpen] = React.useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -38,47 +37,48 @@ export const VerifierLayout: React.FC = () => {
   };
 
   const closeSidebar = () => setSidebarOpen(false);
+  const displayName = user?.name || user?.email?.split('@')[0] || 'Verifier';
 
   return (
-    <div className="min-h-screen bg-gray-100 flex">
+    <div className="min-h-screen bg-[#F7F5F0] flex">
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <div 
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          className="fixed inset-0 bg-black/60 z-40 lg:hidden backdrop-blur-sm transition-opacity"
           onClick={closeSidebar}
         />
       )}
 
-      {/* Sidebar */}
+      {/* Sidebar — Dark Green */}
       <aside className={cn(
-        "fixed lg:sticky lg:top-0 z-50 bg-white transition-all duration-300 flex flex-col border-r border-[#E2E6EA]",
-        "w-64 h-screen overflow-y-auto",
-        sidebarExpanded ? 'lg:w-64' : 'lg:w-20',
+        "fixed lg:sticky lg:top-0 z-50 bg-gradient-to-b from-[#1A3A2A] to-[#234A38] transition-all duration-300 flex flex-col border-r border-[#D4A953]/15",
+        "h-screen overflow-y-auto",
+        sidebarExpanded ? 'w-64 lg:w-72' : 'w-64 lg:w-20',
         sidebarOpen ? 'translate-x-0' : "-translate-x-full lg:translate-x-0"
       )}>
         {/* Header */}
-        <div className="p-6 border-b border-[#F0F2F5] flex items-center justify-between flex-shrink-0">
+        <div className="p-4 xs:p-5 sm:p-6 border-b border-[#D4A953]/15 flex items-center justify-between flex-shrink-0">
           {sidebarExpanded ? (
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 bg-[#E5F0FF] rounded-lg flex items-center justify-center border border-[#B3D4FF] shadow-sm">
-                  <ShieldCheck size={22} className="text-[#0056D2]" />
+                <div className="h-10 w-10 bg-[#D4A953]/15 rounded-full flex items-center justify-center border border-[#D4A953]/30 shadow-sm">
+                  <ShieldCheck size={22} className="text-[#D4A953]" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h1 className="text-base font-extrabold text-[#121A21]">Verifier</h1>
-                    <span className="px-1.5 py-0.5 bg-[#E6F6EC] text-[#389E0D] text-[9px] font-bold rounded border border-[#B7EB8F]">
-                      PORTAL
+                    <h1 className="text-base font-extrabold text-white whitespace-nowrap">Verifier Portal</h1>
+                    <span className="px-1.5 py-0.5 bg-[#D4A953]/15 text-[#D4A953] text-[9px] font-bold rounded border border-[#D4A953]/30">
+                      VERIFIER
                     </span>
                   </div>
-                  <p className="text-[10px] font-medium text-[#5C6F84] truncate">{user?.email}</p>
+                  <p className="text-[10px] font-medium text-white/50 truncate">{user?.email}</p>
                 </div>
               </div>
             </div>
           ) : (
             <div className="flex items-center justify-center w-full">
-              <div className="h-10 w-10 bg-[#E5F0FF] rounded-lg flex items-center justify-center border border-[#B3D4FF] shadow-sm">
-                <ShieldCheck size={20} className="text-[#0056D2]" />
+              <div className="h-10 w-10 bg-[#D4A953]/15 rounded-full flex items-center justify-center border border-[#D4A953]/30 shadow-sm">
+                <ShieldCheck size={20} className="text-[#D4A953]" />
               </div>
             </div>
           )}
@@ -87,7 +87,7 @@ export const VerifierLayout: React.FC = () => {
               variant="ghost"
               size="icon"
               onClick={() => setSidebarExpanded(!sidebarExpanded)}
-              className="text-[#5C6F84] hover:text-[#121A21] hover:bg-[#F7F9FA] hidden lg:flex h-8 w-8"
+              className="text-white/50 hover:text-[#D4A953] hover:bg-white/5 hidden lg:flex h-8 w-8"
             >
               <ChevronLeft size={18} className={cn("transition-transform", !sidebarExpanded && "rotate-180")} />
             </Button>
@@ -95,15 +95,15 @@ export const VerifierLayout: React.FC = () => {
               variant="ghost"
               size="icon"
               onClick={closeSidebar}
-              className="text-[#5C6F84] hover:text-[#121A21] hover:bg-[#F7F9FA] lg:hidden h-8 w-8"
+              className="text-white/50 hover:text-[#D4A953] hover:bg-white/5 lg:hidden h-8 w-8"
             >
               <X size={18} />
             </Button>
           </div>
         </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+        {/* Navigation — core items, NO logout */}
+        <nav className="flex-1 p-3 xs:p-4 space-y-1.5 xs:space-y-1.5 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -116,49 +116,145 @@ export const VerifierLayout: React.FC = () => {
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 relative group",
                   isActive
-                    ? 'bg-[#E5F0FF] text-[#0056D2] shadow-sm'
-                    : 'text-[#5C6F84] hover:bg-[#F7F9FA] hover:text-[#121A21]',
+                    ? 'bg-[#D4A953]/15 text-[#D4A953] shadow-sm border border-[#D4A953]/20'
+                    : 'text-white/60 hover:bg-white/5 hover:text-white',
                   !sidebarExpanded && "lg:justify-center lg:px-2"
                 )}
                 title={!sidebarExpanded ? item.label : undefined}
               >
-                <Icon size={18} className={cn("flex-shrink-0", isActive ? "text-[#0056D2]" : "text-[#5C6F84]")} />
+                <Icon size={18} className={cn("flex-shrink-0", isActive ? "text-[#D4A953]" : "text-white/50")} />
                 {sidebarExpanded && <span className="text-sm font-bold tracking-tight truncate">{item.label}</span>}
+                {isActive && sidebarExpanded && (
+                  <span className="ml-auto h-2 w-2 rounded-full bg-[#D4A953] animate-pulse" />
+                )}
               </Link>
             );
           })}
         </nav>
-
-        {/* Footer */}
-        <div className="p-4 border-t border-[#F0F2F5] space-y-1.5 flex-shrink-0">
-          <button
-            onClick={handleLogout}
-            className={cn(
-              "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#F5222D] hover:bg-[#FFF1F0] hover:text-[#CF1322] transition-all duration-200",
-              !sidebarExpanded && "lg:justify-center lg:px-2"
-            )}
-            title={!sidebarExpanded ? "Logout" : undefined}
-          >
-            <LogOut size={18} className="flex-shrink-0" />
-            {sidebarExpanded && <span className="text-sm font-bold tracking-tight">Logout</span>}
-          </button>
-        </div>
+        {/* No footer — no logout in sidebar */}
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto bg-[#F7F9FA]">
+      <main className="flex-1 flex flex-col overflow-auto bg-[#F7F5F0] min-h-screen">
+        {/* Desktop Top Bar — profile, logout, notifications top-right */}
+        <div className="hidden lg:flex items-center justify-end gap-4 px-8 py-3 bg-white/80 backdrop-blur-sm border-b border-[#E2DDD4] sticky top-0 z-30">
+          <div className="flex items-center gap-2 text-[#7A8580] text-xs font-medium">
+            <ShieldCheck size={14} className="text-[#1A3A2A]" />
+            <span>Verification Node</span>
+          </div>
+          <div className="h-4 w-px bg-[#E2DDD4]" />
+          
+          {/* Notification Bell */}
+          <button
+            onClick={() => navigate('/verifier/notifications')}
+            className="relative p-2 rounded-lg hover:bg-[#FAFAF7] transition-colors"
+            title="Notifications"
+          >
+            <Bell size={18} className="text-[#7A8580] hover:text-[#1A2820]" />
+          </button>
+          
+          <div className="h-4 w-px bg-[#E2DDD4]" />
+          
+          {/* Profile Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setProfileOpen(!profileOpen)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-[#FAFAF7] transition-colors group"
+            >
+              <div className="h-7 w-7 rounded-full bg-[#D4A953]/20 flex items-center justify-center border border-[#D4A953]/30">
+                <User size={14} className="text-[#D4A953]" />
+              </div>
+              <span className="text-sm font-bold text-[#1A2820] truncate max-w-[120px]">{displayName}</span>
+              <ChevronDown size={14} className="text-[#7A8580] group-hover:text-[#1A2820] transition-colors" />
+            </button>
+            
+            {profileOpen && (
+              <>
+                <div className="fixed inset-0 z-10" onClick={() => setProfileOpen(false)} />
+                <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-[#E2DDD4] rounded-2xl shadow-xl z-20 overflow-hidden">
+                  <div className="p-5 border-b border-[#E2DDD4] bg-[#FAFAF7]">
+                    <p className="text-sm font-bold text-[#1A2820]">{displayName}</p>
+                    <p className="text-xs text-[#7A8580] mt-0.5 truncate">{user?.email}</p>
+                    <div className="flex items-center gap-1.5 mt-2">
+                      <span className="px-2 py-0.5 bg-[#D4A953]/15 text-[#D4A953] text-[9px] font-bold rounded border border-[#D4A953]/30">VERIFIER</span>
+                      <span className="px-2 py-0.5 bg-[#1A3A2A]/10 text-[#1A3A2A] text-[9px] font-bold rounded border border-[#1A3A2A]/20">ACTIVE</span>
+                    </div>
+                  </div>
+                  <div className="p-2 space-y-1">
+                    <button
+                      onClick={() => { navigate('/verifier/settings'); setProfileOpen(false); }}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-[#1A2820] hover:bg-[#FAFAF7] transition-colors"
+                    >
+                      <Settings size={16} className="text-[#D4A953]" />
+                      Settings
+                    </button>
+                    <button
+                      onClick={() => { handleLogout(); setProfileOpen(false); }}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-red-500 hover:bg-red-50 transition-colors"
+                    >
+                      <LogOut size={16} />
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
         {/* Mobile Header */}
-        <div className="lg:hidden bg-white border-b px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+        <div className="lg:hidden bg-gradient-to-r from-[#1A3A2A] to-[#234A38] border-b border-[#D4A953]/15 px-3 xs:px-4 py-2.5 xs:py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-sm">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setSidebarOpen(true)}
-            className="text-gray-700"
+            className="text-white/70 hover:bg-white/10 h-9 w-9 xs:h-10 xs:w-10"
           >
-            <Menu size={24} />
+            <Menu className="w-5 h-5 xs:w-6 xs:h-6" />
           </Button>
-          <h1 className="text-lg font-semibold text-gray-900">Verifier Portal</h1>
-          <div className="w-10" />
+          <div className="flex items-center gap-2">
+            <ShieldCheck size={16} className="text-[#D4A953]" />
+            <h1 className="text-sm xs:text-base font-semibold text-white">Verifier Portal</h1>
+            <span className="px-2 py-0.5 bg-[#D4A953]/15 text-[#D4A953] text-xs font-semibold rounded border border-[#D4A953]/30">
+              VERIFIER
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => navigate('/verifier/notifications')}
+              className="text-white/70 hover:text-white/90 transition-colors"
+              title="Notifications"
+            >
+              <Bell size={18} />
+            </button>
+            <div className="relative">
+              <button
+                onClick={() => setProfileOpen(!profileOpen)}
+                className="text-white/70 hover:text-white/90 transition-colors"
+                title="Profile"
+              >
+                <User size={20} />
+              </button>
+              {profileOpen && (
+                <div className="absolute right-0 top-full mt-2 w-56 bg-white border border-[#E2DDD4] rounded-2xl shadow-xl z-20 overflow-hidden">
+                  <div className="p-4 border-b border-[#E2DDD4] bg-[#FAFAF7]">
+                    <p className="text-sm font-bold text-[#1A2820]">{displayName}</p>
+                    <p className="text-xs text-[#7A8580] mt-0.5 truncate">{user?.email}</p>
+                  </div>
+                  <div className="p-2 space-y-1">
+                    <button onClick={() => { navigate('/verifier/settings'); setProfileOpen(false); }} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-[#1A2820] hover:bg-[#FAFAF7] transition-colors">
+                      <Settings size={16} className="text-[#D4A953]" />
+                      Settings
+                    </button>
+                    <button onClick={() => { handleLogout(); setProfileOpen(false); }} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-red-500 hover:bg-red-50 transition-colors">
+                      <LogOut size={16} />
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
         <Outlet />
       </main>

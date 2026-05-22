@@ -63,20 +63,24 @@ const features = [
 
 export function Features() {
   return (
-    <section id="features" className="relative py-16 sm:py-20 md:py-24 lg:py-28 bg-[#F8F9FA] overflow-hidden">
+    <section id="features" className="relative py-16 sm:py-20 md:py-24 lg:py-28 bg-gradient-to-br from-[#2A2F] via-[#3B3F] to-[#C4A4E] border-t border-[#D4A953]/20 overflow-hidden">
+      {/* Decorative warm glows */}
+      <div className="absolute top-1/2 left-0 w-72 h-72 bg-[#D4A953]/10 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute top-1/3 right-0 w-96 h-96 bg-[#02B3E4]/5 rounded-full blur-[120px] pointer-events-none" />
+
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <span className="text-xs sm:text-sm font-bold text-[#0056D2] uppercase tracking-widest inline-block mb-4">
+          <span className="text-xs sm:text-sm font-bold text-[#D4A953] uppercase tracking-widest inline-block mb-4 font-sans">
             Why Choose Us
           </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#333333] mb-5 leading-tight tracking-tight">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#F0EDE5] mb-5 leading-tight tracking-tight font-sans">
             Secure, accessible, and{" "}
-            <span className="text-[#0056D2]">
+            <span className="bg-gradient-to-r from-[#D4A953] to-[#E8C97A] bg-clip-text text-transparent">
               future-ready
             </span>
           </h2>
-          <p className="text-[#666666] text-sm sm:text-base leading-relaxed font-medium max-w-2xl mx-auto">
+          <p className="text-[#A1B0AA] text-sm sm:text-base leading-relaxed font-medium max-w-2xl mx-auto font-sans">
             Experience the same level of trust and convenience as government digital platforms, 
             with modern security standards that protect your digital identity.
           </p>
@@ -87,13 +91,13 @@ export function Features() {
           {features.map((feature, idx) => (
             <div
               key={idx}
-              className="group bg-white rounded-2xl p-5 sm:p-6 md:p-7 border border-gray-200 hover:border-[#0056D2]/30 hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
+              className="group bg-[#1C2522] rounded-2xl p-5 sm:p-6 md:p-7 border border-[#D4A953]/20 hover:border-[#D4A953]/50 hover:shadow-[0_8px_30px_rgb(212,169,83,0.1)] transition-all duration-300 hover:-translate-y-1 shadow-sm"
             >
-              <div className="h-12 w-12 rounded-xl bg-[#F8F9FA] flex items-center justify-center mb-4 group-hover:bg-[#0056D2] transition-all duration-300">
-                <feature.icon className="w-6 h-6 text-[#0056D2] group-hover:text-white transition-colors duration-300" />
+              <div className="h-12 w-12 rounded-xl bg-[#131917] border border-[#D4A953]/30 flex items-center justify-center mb-4 group-hover:bg-[#D4A953] transition-all duration-300">
+                <feature.icon className="w-6 h-6 text-[#D4A953] group-hover:text-[#131917] transition-colors duration-300" />
               </div>
-              <h3 className="text-base sm:text-lg font-bold text-[#333333] mb-3 leading-tight">{feature.title}</h3>
-              <p className="text-xs sm:text-sm text-[#666666] leading-relaxed">{feature.description}</p>
+              <h3 className="text-base sm:text-lg font-bold text-[#F0EDE5] mb-3 leading-tight font-sans">{feature.title}</h3>
+              <p className="text-xs sm:text-sm text-[#A1B0AA] leading-relaxed font-sans">{feature.description}</p>
             </div>
           ))}
         </div>

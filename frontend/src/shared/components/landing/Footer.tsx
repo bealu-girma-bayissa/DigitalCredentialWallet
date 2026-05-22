@@ -30,8 +30,8 @@ export function Footer() {
   return (
     <footer id="contact" className="bg-[#0B1120] text-gray-400">
       {/* CTA Banner - Premium Gradient Overlay */}
-      <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-[#02B3E4]/10 via-transparent to-[#0050FF]/10 pointer-events-none" />
+      <div className="relative overflow-hidden ">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#2A2F] via-[#3B3F] to-[#C4A4E] pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 xs:py-16 sm:py-20 border-b border-gray-800">
           <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-10">
             <div className="flex-1 text-center lg:text-left max-w-2xl">

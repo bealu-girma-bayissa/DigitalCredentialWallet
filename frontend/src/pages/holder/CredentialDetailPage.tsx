@@ -26,7 +26,7 @@ import {
   Trash2, 
   FileText, 
   Building2, 
-  CheckCircle, 
+  CheckCircle,
   QrCode, 
   Copy, 
   Users, 
@@ -47,7 +47,8 @@ import {
   ShieldAlert,
   Zap,
   MoreVertical,
-  Calendar
+  Calendar,
+  Globe,
 } from 'lucide-react';
 import { cn } from '@/shared/utils/cn';
 
@@ -229,9 +230,16 @@ export const CredentialDetailPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-32 space-y-4">
-        <div className="w-16 h-16 border-t-2 border-indigo-500 rounded-full animate-spin" />
-        <p className="text-gray-500 font-bold text-xs uppercase tracking-widest animate-pulse">Accessing Secure Object...</p>
+      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-[#F7F5F0]">
+        <div className="text-center space-y-6">
+          <div className="relative">
+            <div className="w-20 h-20 border-t-2 border-[#D4A953] rounded-full animate-spin mx-auto" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <ShieldCheck className="w-8 h-8 text-[#D4A953] animate-pulse" />
+            </div>
+          </div>
+          <p className="text-[#7A8580] font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">Accessing Secure Object...</p>
+        </div>
       </div>
     );
   }
