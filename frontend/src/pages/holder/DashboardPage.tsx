@@ -101,9 +101,9 @@ export const DashboardPage: React.FC = () => {
           <Wallet size={180} className="text-[#D4A953]" />
         </div>
 
-        <div className="relative max-w-[1280px] mx-auto px-6 lg:px-10 pt-12 pb-16">
+        <div className="relative max-w-[1280px] mx-auto px-6 lg:px-10 pt-6 pb-10">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
-            <div className="space-y-6 max-w-3xl flex-1">
+              <div className="space-y-3 max-w-3xl flex-1">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4A953]/10 border border-[#D4A953]/20 shadow-inner">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#D4A953]" />
@@ -121,30 +121,30 @@ export const DashboardPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <p className="text-[#D4A953] text-xs font-bold uppercase tracking-widest leading-none">{greeting}</p>
-                <h1 className="text-3xl lg:text-4xl font-extrabold text-[#1A2820] tracking-tight">
+              <div className="space-y-1">
+                <p className="text-[#D4A953] text-[10px] font-bold uppercase tracking-widest leading-none">{greeting}</p>
+                <h1 className="text-2xl lg:text-3xl font-extrabold text-[#1A2820] tracking-tight">
                   {profile?.name || 'Identity Holder'}
                 </h1>
-                <p className="text-[#7A8580] text-sm lg:text-base font-medium leading-relaxed max-w-xl">
+                <p className="text-[#7A8580] text-xs lg:text-sm font-medium leading-relaxed max-w-xl">
                   Manage your verifiable credentials and secure your digital presence with bank-grade cryptographic security.
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-4 pt-1">
+              <div className="flex flex-wrap gap-3 pt-0">
                 <Button 
-                  className="h-11 px-6 rounded-xl bg-[#D4A953] hover:bg-[#C49A45] text-[#1A2820] font-bold text-sm shadow-md transition-all hover:scale-[1.02] active:scale-95 group"
+                  className="h-10 px-5 rounded-xl bg-[#D4A953] hover:bg-[#C49A45] text-[#1A2820] font-bold text-xs shadow-md transition-all hover:scale-[1.02] active:scale-95 group"
                   onClick={() => navigate('/holder/request-credential')}
                 >
-                  <Plus className="w-4 h-4 mr-2 group-hover:rotate-90 transition-transform duration-300" />
+                  <Plus className="w-3.5 h-3.5 mr-2 group-hover:rotate-90 transition-transform duration-300" />
                   Request Credential
                 </Button>
                 <Button 
                   variant="outline"
-                  className="h-11 px-6 rounded-xl border-[#E2DDD4] bg-[#FAFAF7] hover:bg-[#F5F0E8] text-[#1A2820] font-bold text-sm shadow-sm transition-all"
+                  className="h-10 px-5 rounded-xl border-[#E2DDD4] bg-[#FAFAF7] hover:bg-[#F5F0E8] text-[#1A2820] font-bold text-xs shadow-sm transition-all"
                   onClick={() => navigate('/holder/shares')}
                 >
-                  <Share2 className="w-4 h-4 mr-2 text-[#D4A953]" />
+                  <Share2 className="w-3.5 h-3.5 mr-2 text-[#D4A953]" />
                   Share Safely
                 </Button>
               </div>
@@ -188,9 +188,9 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 -mt-6 relative z-10 space-y-8">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 -mt-4 relative z-10 space-y-6">
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { label: 'Total Credentials', val: credentials.length, icon: Wallet, accent: 'bg-[#D4A953]/10 text-[#D4A953] border-[#D4A953]/20' },
             { label: 'Active Shares', val: activeShares.length, icon: Share2, accent: 'bg-[#1A3A2A]/10 text-[#1A3A2A] border-[#1A3A2A]/20' },
@@ -213,7 +213,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* Digital Workspace Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
           {/* Left Component: Asset Gallery Preview */}
           <div className="lg:col-span-8 space-y-8">
