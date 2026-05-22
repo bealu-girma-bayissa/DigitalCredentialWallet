@@ -103,15 +103,15 @@ function SendNotificationPage() {
 
   if (sendNotificationMutation.isPending) {
     return (
-      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-gray-50">
+      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-[#F7F5F0]">
         <div className="text-center space-y-6">
           <div className="relative">
-            <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
+            <div className="w-20 h-20 border-t-2 border-[#D4A953] rounded-full animate-spin mx-auto" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <Radio className="w-8 h-8 text-indigo-400 animate-pulse" />
+              <Radio className="w-8 h-8 text-[#D4A953] animate-pulse" />
             </div>
           </div>
-          <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+          <p className="text-[#7A8580] font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
             Transmitting Broadcast Signal...
           </p>
         </div>
@@ -120,30 +120,41 @@ function SendNotificationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-[#F7F5F0] pb-12 space-y-8 font-poppins">
       
-      {/* Broadcast Header HUD */}
-      <div className="relative group">
-        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
-        
-        <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-gray-200 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
-          <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
-             <Radio size={400} className="text-indigo-400" />
-          </div>
-          
-          <div className="max-w-[1500px] mx-auto relative z-10">
-            <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
-                <Megaphone className="w-4 h-4 text-indigo-400" />
-                <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Global Broadcast Terminal</span>
+      {/* Header */}
+      <div className="relative bg-white border-b border-[#E2DDD4] overflow-hidden">
+        <div className="absolute top-0 right-0 p-8 opacity-[0.02] pointer-events-none rotate-12">
+          <Radio size={280} className="text-[#D4A953]" />
+        </div>
+        <div className="absolute bottom-0 left-10 p-4 opacity-[0.02] pointer-events-none -rotate-12">
+          <Megaphone size={180} className="text-[#D4A953]" />
+        </div>
+
+        <div className="relative max-w-[1500px] mx-auto px-6 lg:px-10 pt-12 pb-16">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
+            <div className="space-y-6 max-w-3xl flex-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4A953]/10 border border-[#D4A953]/20 shadow-inner">
+                  <Megaphone className="w-3.5 h-3.5 text-[#D4A953]" />
+                  <span className="text-[9px] font-black text-[#D4A953] uppercase tracking-wider">Global Broadcast Terminal</span>
+                </div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1A3A2A]/10 border border-[#1A3A2A]/20">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1A3A2A] animate-pulse" />
+                  <span className="text-[9px] font-black text-[#1A3A2A] uppercase tracking-wider">System Online</span>
+                </div>
               </div>
-              <h1 className="text-5xl lg:text-7xl font-bold text-gray-900 tracking-tight leading-[1.1]">
-                Dispatch <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-indigo-400">Hub.</span>
-              </h1>
-              <p className="text-gray-500 text-xl font-medium leading-relaxed max-w-2xl">
-                Deploy critical system alerts, maintenance protocols, or institutional updates across the decentralized network. 
-                Synchronized delivery across all identity nodes.
-              </p>
+
+              <div className="space-y-2">
+                <p className="text-[#D4A953] text-xs font-bold uppercase tracking-widest leading-none">Notifications</p>
+                <h1 className="text-3xl lg:text-4xl font-extrabold text-[#1A2820] tracking-tight">
+                  Dispatch Hub
+                </h1>
+                <p className="text-[#7A8580] text-sm lg:text-base font-medium leading-relaxed max-w-xl">
+                  Deploy critical system alerts, maintenance protocols, or institutional updates across the decentralized network. 
+                  Synchronized delivery across all identity nodes.
+                </p>
+              </div>
             </div>
           </div>
         </div>
