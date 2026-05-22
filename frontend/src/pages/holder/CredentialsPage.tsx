@@ -97,9 +97,9 @@ export const CredentialsPage: React.FC = () => {
         <div className="absolute bottom-0 left-10 p-4 opacity-[0.02] pointer-events-none -rotate-12">
           <FileText size={180} className="text-[#D4A953]" />
         </div>
-        <div className="relative max-w-[1280px] mx-auto px-6 lg:px-10 pt-12 pb-16">
+        <div className="relative max-w-[1280px] mx-auto px-6 lg:px-10 pt-6 pb-10">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
-            <div className="space-y-6 max-w-3xl flex-1">
+            <div className="space-y-3 max-w-3xl flex-1">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4A953]/10 border border-[#D4A953]/20 shadow-inner">
                   <Wallet className="w-3.5 h-3.5 text-[#D4A953]" />
@@ -110,16 +110,16 @@ export const CredentialsPage: React.FC = () => {
                   <span className="text-[9px] font-black text-[#1A3A2A] uppercase tracking-wider">System Online</span>
                 </div>
               </div>
-              <div className="space-y-2">
-                <p className="text-[#D4A953] text-xs font-bold uppercase tracking-widest leading-none">My Assets</p>
-                <h1 className="text-3xl lg:text-4xl font-extrabold text-[#1A2820] tracking-tight">Verified Credentials</h1>
-                <p className="text-[#7A8580] text-sm lg:text-base font-medium leading-relaxed max-w-xl">
+              <div className="space-y-1">
+                <p className="text-[#D4A953] text-[10px] font-bold uppercase tracking-widest leading-none">My Assets</p>
+                <h1 className="text-2xl lg:text-3xl font-extrabold text-[#1A2820] tracking-tight">Verified Credentials</h1>
+                <p className="text-[#7A8580] text-xs lg:text-sm font-medium leading-relaxed max-w-xl">
                   Access and manage your high-trust digital documents. Your portfolio is secured by device-level encryption.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-4 pt-1">
-                <Button className="h-11 px-6 rounded-xl bg-[#D4A953] hover:bg-[#C49A45] text-[#1A2820] font-bold text-sm shadow-md transition-all hover:scale-[1.02] active:scale-95 group" onClick={() => navigate('/holder/request-credential')}>
-                  <Plus className="w-4 h-4 mr-2 group-hover:rotate-90 transition-transform duration-300" />
+              <div className="flex flex-wrap gap-3 pt-0">
+                <Button className="h-10 px-5 rounded-xl bg-[#D4A953] hover:bg-[#C49A45] text-[#1A2820] font-bold text-xs shadow-md transition-all hover:scale-[1.02] active:scale-95 group" onClick={() => navigate('/holder/request-credential')}>
+                  <Plus className="w-3.5 h-3.5 mr-2 group-hover:rotate-90 transition-transform duration-300" />
                   Request New Credential
                 </Button>
               </div>
@@ -128,7 +128,7 @@ export const CredentialsPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 -mt-6 relative z-10 space-y-8">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 -mt-4 relative z-10 space-y-6">
         
         {/* Filter Bar */}
         <div className="bg-white border border-[#E2DDD4] rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row gap-4 items-center">
@@ -174,7 +174,7 @@ export const CredentialsPage: React.FC = () => {
 
         {/* Credentials Grid */}
         {filteredCredentials.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredCredentials.map((credential) => (
               <div key={credential.credential_id || credential.id} className="group relative">
                 <Card className="bg-white border border-[#E2DDD4] rounded-2xl overflow-hidden h-full flex flex-col hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
@@ -188,7 +188,7 @@ export const CredentialsPage: React.FC = () => {
                     </Badge>
                   </div>
 
-                  <CardContent className="p-6 space-y-5 flex-1 flex flex-col">
+                  <CardContent className="p-5 space-y-4 flex-1 flex flex-col">
                     <div className="space-y-1">
                       <h3 className="text-xl font-extrabold text-[#1A2820] font-poppins leading-tight">{credential.type}</h3>
                       <div className="flex items-center gap-2 text-[#7A8580] font-bold text-xs">
@@ -208,18 +208,18 @@ export const CredentialsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="pt-4 space-y-2">
-                      <Button className="w-full h-11 rounded-xl bg-[#D4A953] hover:bg-[#C49A45] text-[#1A2820] font-bold text-sm" onClick={() => navigate(`/holder/credentials/${credential.credential_id || credential.id}`)}>
-                        <Eye className="w-4 h-4 mr-2" />
+                    <div className="pt-3 space-y-2">
+                      <Button className="w-full h-10 rounded-xl bg-[#D4A953] hover:bg-[#C49A45] text-[#1A2820] font-bold text-xs" onClick={() => navigate(`/holder/credentials/${credential.credential_id || credential.id}`)}>
+                        <Eye className="w-3.5 h-3.5 mr-2" />
                         View Document
                       </Button>
                       <div className="grid grid-cols-2 gap-2">
-                        <Button variant="outline" className="h-11 rounded-xl border-[#E2DDD4] text-[#1A2820] font-bold text-sm hover:bg-[#FAFAF7]" onClick={() => handleShareClick(credential)}>
-                          <Share2 className="w-4 h-4 mr-2" />
+                        <Button variant="outline" className="h-10 rounded-xl border-[#E2DDD4] text-[#1A2820] font-bold text-xs hover:bg-[#FAFAF7]" onClick={() => handleShareClick(credential)}>
+                          <Share2 className="w-3.5 h-3.5 mr-2" />
                           Share
                         </Button>
-                        <Button variant="outline" className="h-11 rounded-xl border-[#E2DDD4] text-rose-500 font-bold text-sm hover:bg-rose-500/10" onClick={() => deleteCredential(credential.credential_id || credential.id)}>
-                          <Trash2 className="w-4 h-4" />
+                        <Button variant="outline" className="h-10 rounded-xl border-[#E2DDD4] text-rose-500 font-bold text-xs hover:bg-rose-500/10" onClick={() => deleteCredential(credential.credential_id || credential.id)}>
+                          <Trash2 className="w-3.5 h-3.5" />
                         </Button>
                       </div>
                     </div>
