@@ -52,9 +52,9 @@ export const VerificationHistoryPage: React.FC = () => {
         <div className="absolute bottom-0 left-10 p-4 opacity-[0.02] pointer-events-none -rotate-12">
           <ShieldCheck size={180} className="text-[#D4A953]" />
         </div>
-        <div className="relative max-w-[1280px] mx-auto px-6 lg:px-10 pt-12 pb-16">
+        <div className="relative max-w-[1280px] mx-auto px-6 lg:px-10 pt-6 pb-10">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
-            <div className="space-y-6 max-w-3xl flex-1">
+            <div className="space-y-3 max-w-3xl flex-1">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4A953]/10 border border-[#D4A953]/20 shadow-inner">
                   <History className="w-3.5 h-3.5 text-[#D4A953]" />
@@ -65,10 +65,10 @@ export const VerificationHistoryPage: React.FC = () => {
                   <span className="text-[9px] font-black text-[#1A3A2A] uppercase tracking-wider">System Online</span>
                 </div>
               </div>
-              <div className="space-y-2">
-                <p className="text-[#D4A953] text-xs font-bold uppercase tracking-widest leading-none">Audit Trail</p>
-                <h1 className="text-3xl lg:text-4xl font-extrabold text-[#1A2820] tracking-tight">Verification History</h1>
-                <p className="text-[#7A8580] text-sm lg:text-base font-medium leading-relaxed max-w-xl">
+              <div className="space-y-1">
+                <p className="text-[#D4A953] text-[10px] font-bold uppercase tracking-widest leading-none">Audit Trail</p>
+                <h1 className="text-2xl lg:text-3xl font-extrabold text-[#1A2820] tracking-tight">Verification History</h1>
+                <p className="text-[#7A8580] text-xs lg:text-sm font-medium leading-relaxed max-w-xl">
                   Track all verification requests and access history for your credentials.
                 </p>
               </div>
@@ -77,10 +77,10 @@ export const VerificationHistoryPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 -mt-6 relative z-10 space-y-8">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 -mt-4 relative z-10 space-y-6">
         
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { label: 'Total Requests', val: pendingRequests.length + history.length, icon: Clipboard, accent: 'bg-[#D4A953]/10 text-[#D4A953] border-[#D4A953]/20' },
             { label: 'Verified', val: verifiedCount, icon: CheckCircle2, accent: 'bg-[#1A3A2A]/10 text-[#1A3A2A] border-[#1A3A2A]/20' },
