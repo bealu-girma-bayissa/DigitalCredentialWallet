@@ -107,25 +107,43 @@ export const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-12 pb-20 font-poppins">
+    <div className="space-y-8 pb-16 font-poppins bg-[#F7F5F0] min-h-screen">
       
-      {/* Premium Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-        <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20">
-            <Lock className="w-4 h-4 text-indigo-400" />
-            <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Account Vault</span>
+      {/* Header */}
+      <div className="relative bg-white border-b border-[#E2DDD4] overflow-hidden">
+        <div className="absolute top-0 right-0 p-8 opacity-[0.02] pointer-events-none rotate-12">
+          <Lock size={280} className="text-[#D4A953]" />
+        </div>
+        <div className="absolute bottom-0 left-10 p-4 opacity-[0.02] pointer-events-none -rotate-12">
+          <User size={180} className="text-[#D4A953]" />
+        </div>
+        <div className="relative max-w-[1280px] mx-auto px-6 lg:px-10 pt-12 pb-16">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
+            <div className="space-y-6 max-w-3xl flex-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4A953]/10 border border-[#D4A953]/20 shadow-inner">
+                  <Lock className="w-3.5 h-3.5 text-[#D4A953]" />
+                  <span className="text-[9px] font-black text-[#D4A953] uppercase tracking-wider">Account Vault</span>
+                </div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1A3A2A]/10 border border-[#1A3A2A]/20">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1A3A2A] animate-pulse" />
+                  <span className="text-[9px] font-black text-[#1A3A2A] uppercase tracking-wider">System Online</span>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <p className="text-[#D4A953] text-xs font-bold uppercase tracking-widest leading-none">Configuration</p>
+                <h1 className="text-3xl lg:text-4xl font-extrabold text-[#1A2820] tracking-tight">Vault Settings</h1>
+                <p className="text-[#7A8580] text-sm lg:text-base font-medium leading-relaxed max-w-xl">
+                  Configure your digital identity presence and manage your high-security cryptographic assets.
+                </p>
+              </div>
+            </div>
           </div>
-          <h1 className="text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight">
-            Vault Settings
-          </h1>
-          <p className="text-gray-400 text-lg font-medium max-w-xl">
-            Configure your digital identity presence and manage your high-security cryptographic assets.
-          </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 -mt-6 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         
         {/* Left Sidebar: Identity Spotlight */}
         <div className="lg:col-span-4 space-y-8">
@@ -387,6 +405,7 @@ export const SettingsPage: React.FC = () => {
 
           </Tabs>
         </div>
+      </div>
       </div>
     </div>
   );
