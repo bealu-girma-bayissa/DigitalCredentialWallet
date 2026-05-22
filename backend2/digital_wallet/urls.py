@@ -20,10 +20,10 @@ urlpatterns = [
     # JWT Token endpoints
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     
-    # API endpoints
+    # API endpoints (registry DIDs before identity so /api/dids/ lists the DID registry)
+    path('api/dids/', include('dids.urls')),
     path('api/', include('identity.urls')),
     path('api/organizations/', include('organizations.urls')),
-    path('api/dids/', include('dids.urls')),
     path('api/', include('credentials.urls')),
     path('api/verification/', include('verification.urls')),
     path('api/trust-registry/', include('trust_registry.urls')),

@@ -35,7 +35,7 @@ export class IssuanceApi {
      */
     async createIssuance(payload: CreateIssuancePayload): Promise<IssuanceRequest> {
         try {
-            const response = await baseClient.post<IssuanceRequest>('/credentials/issue/', payload);
+            const response = await baseClient.post<IssuanceRequest>('/issuer/credentials/issue/', payload);
             return response.data;
         } catch (error) {
             console.error('[IssuanceApi] Error creating issuance:', error);
@@ -49,7 +49,7 @@ export class IssuanceApi {
     async listIssuances(page: number = 1, pageSize: number = 50): Promise<{ issuances: IssuanceRequest[]; hasMore: boolean; total?: number }> {
         try {
             const response = await baseClient.get<any>(
-                `/credentials/issued/?page=${page}&page_size=${pageSize}`
+                `/issuer/credentials/?page=${page}&page_size=${pageSize}`
             );
             const data = response.data;
 
@@ -90,7 +90,7 @@ export class IssuanceApi {
      */
     async getIssuance(id: string): Promise<IssuanceRequest> {
         try {
-            const response = await baseClient.get<IssuanceRequest>(`/credentials/issued/${id}/`);
+            const response = await baseClient.get<IssuanceRequest>(`/issuer/credentials/${id}/`);
             return response.data;
         } catch (error) {
             console.error('[IssuanceApi] Error fetching issuance:', error);
@@ -104,7 +104,7 @@ export class IssuanceApi {
     async revokeCredential(payload: RevokeCredentialPayload): Promise<CredentialRevocation> {
         try {
             const response = await baseClient.post<CredentialRevocation>(
-                `/credentials/${payload.credential_id}/revoke/`,
+                `/issuer/credentials/${payload.credential_id}/revoke/`,
                 { reason: payload.reason }
             );
             return response.data;

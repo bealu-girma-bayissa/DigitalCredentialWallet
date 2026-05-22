@@ -85,4 +85,7 @@ AUTH_USER_MODEL = 'identity.User'
 # When True, issuance requires valid IssuerAccreditation (and type auth if configured).
 TRUST_REGISTRY_ENFORCE_ISSUANCE = _get_bool('TRUST_REGISTRY_ENFORCE_ISSUANCE', True)
 
+# Public base URL for W3C status list credentials embedded in issued VCs.
+API_PUBLIC_BASE_URL = os.getenv('API_PUBLIC_BASE_URL', 'http://localhost:8000/api').rstrip('/')
+
 _validate_runtime_settings()

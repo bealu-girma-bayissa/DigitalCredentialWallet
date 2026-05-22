@@ -162,9 +162,8 @@ class DIDGenerationService:
             
             # Generate DID string
             if method == DIDGenerationService.METHOD_KEY:
-                # Format: did:key:z6Mk... (multibase encoded public key)
-                # Simplified: use user ID
-                did_string = f"did:key:z6Mk{str(user.id)[:16]}"
+                from common.did_key import generate_did_key_from_public_key_pem
+                did_string = generate_did_key_from_public_key_pem(keypair[0])
             elif method == DIDGenerationService.METHOD_WEB:
                 # Format: did:web:example.com:holder:user-id
                 domain = getattr(settings, 'DID_WEB_DOMAIN', 'example.com')
@@ -589,13 +588,24 @@ class DIDResolutionService:
             - Returns None if not found
         """
         try:
-            # Try local resolution first
+            # Platform issuer organizations (did:web / configured issuer DID)
+            org_document = DIDResolutionService._resolve_organization_issuer(did_string)
+            if org_document:
+                return org_document
+
+            # Registry DID (dids app)
             try:
                 did = DID.objects.get(did_string=did_string)
                 if did.document and did.document.is_published:
                     return did.document.document_json
             except DID.DoesNotExist:
                 pass
+
+            # Wallet-bound holder DIDs (identity app)
+            if did_string.startswith("did:key:"):
+                document = DIDResolutionService._resolve_identity_did_key(did_string)
+                if document:
+                    return document
             
             # Try external resolution for did:web
             if did_string.startswith("did:web:"):
@@ -608,6 +618,57 @@ class DIDResolutionService:
             logger.error(f"Failed to resolve DID: {str(e)}")
             return None
     
+    @staticmethod
+    def _resolve_organization_issuer(did_string: str) -> Optional[Dict[str, Any]]:
+        """Resolve issuer DID documents from organization signing keys."""
+        from organizations.models import Organization
+
+        organization = Organization.objects.filter(
+            organization_did=did_string,
+            is_active=True,
+        ).first()
+        if not organization or not organization.public_key:
+            return None
+
+        verification_id = f"{did_string}#keys-1"
+        return {
+            "@context": ["https://www.w3.org/ns/did/v1"],
+            "id": did_string,
+            "verificationMethod": [
+                {
+                    "id": verification_id,
+                    "type": "Ed25519VerificationKey2020",
+                    "controller": did_string,
+                    "publicKeyPem": organization.public_key,
+                }
+            ],
+            "authentication": [verification_id],
+            "assertionMethod": [verification_id],
+        }
+
+    @staticmethod
+    def _resolve_identity_did_key(did_string: str) -> Optional[Dict[str, Any]]:
+        """Resolve wallet-bound holder did:key records from the identity module."""
+        from identity.models import DID as WalletDID
+        from common.did_key import build_did_key_document, resolve_did_key_locally
+
+        wallet_did = (
+            WalletDID.objects.filter(did=did_string)
+            .prefetch_related("keys")
+            .first()
+        )
+        if not wallet_did:
+            return None
+
+        did_key = wallet_did.keys.first()
+        if not did_key or not did_key.public_key:
+            return None
+
+        return resolve_did_key_locally(did_string, did_key.public_key) or build_did_key_document(
+            did_string,
+            did_key.public_key,
+        )
+
     @staticmethod
     def _resolve_did_web(did_string: str, timeout: int = 5) -> Optional[Dict[str, Any]]:
         """
@@ -658,15 +719,38 @@ class DIDResolutionService:
             - Returns None if not found
         """
         try:
+            from organizations.models import Organization
+
+            organization = Organization.objects.filter(organization_did=did_string).first()
+            if organization and organization.public_key:
+                return organization.public_key
+
+            from identity.models import DID as WalletDID
+
+            wallet_did = (
+                WalletDID.objects.filter(did=did_string)
+                .prefetch_related("keys")
+                .first()
+            )
+            if wallet_did:
+                wallet_key = wallet_did.keys.first()
+                if wallet_key and wallet_key.public_key:
+                    return wallet_key.public_key
+
             document = DIDResolutionService.resolve_did(did_string)
             if not document:
                 return None
-            
-            # Find key
+
+            for key in document.get("verificationMethod", document.get("publicKey", [])):
+                if key_id and key.get("id") != key_id:
+                    continue
+                if key.get("publicKeyPem"):
+                    return key.get("publicKeyPem")
+
             for key in document.get("publicKey", []):
                 if not key_id or key.get("id") == key_id:
                     return key.get("publicKeyPem")
-            
+
             return None
             
         except Exception as e:

@@ -19,7 +19,7 @@ class DIDApi {
 
     async listDIDs(): Promise<DID[]> {
         const token = await this.getToken();
-        return await this.apiClient.get<DID[]>('/dids/', token);
+        return await this.apiClient.get<DID[]>('/wallet/dids/', token);
     }
 
     async getDID(id: string): Promise<DID> {

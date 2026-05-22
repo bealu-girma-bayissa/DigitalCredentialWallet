@@ -420,6 +420,14 @@ class IssuanceService:
 
         holder_did = self._resolve_holder_did(holder)
         issuer_did = organization.organization_did
+        status_list, status_index = StatusListService.reserve_index(
+            issuer_did=issuer_did,
+            credential_type=credential_type,
+        )
+        credential_status = StatusListService.build_credential_status(
+            status_list,
+            status_index,
+        )
         signed_token = self._sign_credential(
             holder_did=holder_did,
             issuer_did=issuer_did,
@@ -427,6 +435,7 @@ class IssuanceService:
             credential_data=structured_claims,
             expires_at=expires_at,
             private_key=organization.private_key_encrypted,
+            credential_status=credential_status,
         )
 
         if template_id:
@@ -492,6 +501,7 @@ class IssuanceService:
             status=Credential.Status.ACTIVE,
             expires_at=expires_at,
         )
+        StatusListService.attach_entry(credential, status_list, status_index)
         self._save_claim_index_rows(credential, full_claims)
         self._mark_request_as_issued(request_id=request_id, credential=credential, reviewer=issuer)
         self._log_audit(issuer, "credential_issued", "Credential", credential.id)
@@ -565,6 +575,7 @@ class IssuanceService:
         credential_data: dict[str, Any],
         expires_at,
         private_key: str,
+        credential_status: dict[str, Any] | None = None,
     ) -> str:
         """Create a standards-aligned JWT VC token."""
         now = timezone.now()
@@ -585,6 +596,8 @@ class IssuanceService:
                 "credentialSubject": {"id": holder_did, **credential_data},
             },
         }
+        if credential_status:
+            payload["vc"]["credentialStatus"] = credential_status
         if credential_type.format == credential_type.Format.SD_JWT:
             payload["vc"]["selectiveDisclosure"] = True
 

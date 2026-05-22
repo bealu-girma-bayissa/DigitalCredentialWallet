@@ -127,7 +127,8 @@ class IdentityService:
             device_id="default_device",
         )
 
-        did_string = generate_did(user_id=str(user.id))
+        private_key, public_key = generate_key_pair()
+        did_string = generate_did(public_key_pem=public_key)
         did = DID.objects.create(
             wallet=wallet,
             did=did_string,
@@ -135,7 +136,6 @@ class IdentityService:
             is_primary=True,
         )
 
-        private_key, public_key = generate_key_pair()
         DIDKey.objects.create(
             did=did,
             public_key=public_key,
