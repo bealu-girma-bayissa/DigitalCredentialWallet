@@ -101,15 +101,15 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-[#C4956A]/5 rounded-full blur-[180px]" />
       </div>
 
-      <div className="pt-16 sm:pt-20 flex flex-col flex-1 relative z-10">
+      <div className="pt-12 sm:pt-14 flex flex-col flex-1 relative z-10">
         {/* Title */}
-        <div className={`px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-4 transition-all duration-1000 ${isVisible ? 'animate-slide-in-up' : 'opacity-0'}`}>
+        <div className={`px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 pb-1 sm:pb-2 transition-all duration-1000 ${isVisible ? 'animate-slide-in-up' : 'opacity-0'}`}>
           <div className="max-w-5xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-4 sm:px-5 py-1.5 sm:py-2 bg-[#1B2A2F]/70 text-[#D4A953] rounded-full border border-[#D4A953]/25 shadow-sm mb-4 backdrop-blur-md">
+            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1 sm:py-1.5 bg-[#1B2A2F]/70 text-[#D4A953] rounded-full border border-[#D4A953]/25 shadow-sm mb-2 sm:mb-3 backdrop-blur-md">
               <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span className="text-[10px] sm:text-xs font-bold tracking-wide">National Digital Credentials Platform</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold leading-[1.1] tracking-tight">
               <span className="bg-gradient-to-r from-[#D4A953] via-[#E8C97A] to-[#D4A953] bg-clip-text text-transparent">
                 Ethiopian Digital
               </span>
@@ -120,16 +120,16 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
         </div>
 
         {/* Carousel + Side Images */}
-        <div className={`flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 pb-4 transition-all duration-1000 delay-200 ${isVisible ? 'animate-slide-in-up' : 'opacity-0'}`}>
+        <div className={`flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 pb-2 transition-all duration-1000 delay-200 ${isVisible ? 'animate-slide-in-up' : 'opacity-0'}`}>
           <div className="relative w-full max-w-6xl">
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-[#D4A953]/5 rounded-full blur-[180px] animate-pulse pointer-events-none" style={{ animationDuration: "4s" }} />
 
             <div className="relative flex items-center justify-center gap-4 sm:gap-6 lg:gap-8">
               {/* LEFT SIDE — card shows previous slide */}
-              <div className="hidden sm:block w-[130px] md:w-[170px] lg:w-[220px] shrink-0 mt-12 sm:mt-16">
+              <div className="hidden sm:block w-[120px] md:w-[160px] lg:w-[200px] shrink-0 mt-8 sm:mt-10">
                 <div className="group relative rounded-2xl sm:rounded-3xl border-2 border-[#D4A953]/15 bg-gradient-to-b from-[#243B3F] to-[#1B2A2F] p-1.5 sm:p-2 shadow-2xl overflow-hidden hover:scale-105 hover:-rotate-2 transition-all duration-500">
                   <div className="rounded-xl sm:rounded-2xl overflow-hidden">
-                    <img src={slides[prevIdx].image} alt={slides[prevIdx].title} className="w-full h-[160px] sm:h-[200px] lg:h-[260px] object-cover hover:scale-110 transition-transform duration-700" />
+                    <img src={slides[prevIdx].image} alt={slides[prevIdx].title} className="w-full h-[140px] sm:h-[170px] lg:h-[220px] object-cover hover:scale-110 transition-transform duration-700" />
                   </div>
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1B2A2F]/60 via-transparent to-transparent pointer-events-none" />
                   <div className="absolute bottom-2 left-2 right-2 flex justify-between items-center pointer-events-none">
@@ -144,7 +144,7 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
                 <div className="group relative rounded-3xl sm:rounded-[40px] border-[3px] border-[#D4A953]/20 bg-gradient-to-b from-[#243B3F] to-[#1B2A2F] p-2 sm:p-3 shadow-2xl shadow-[#D4A953]/10 transition-all duration-500">
                   <div className="absolute -inset-0.5 bg-gradient-to-br from-[#D4A953] via-[#02B3E4] to-[#D4A953] rounded-[36px] sm:rounded-[44px] blur-sm opacity-15 group-hover:opacity-35 transition-opacity duration-500 pointer-events-none" />
                   <div className="rounded-2xl sm:rounded-[32px] overflow-hidden relative">
-                    <img src={slide.image} alt={slide.title} className="w-full h-[280px] sm:h-[360px] md:h-[460px] lg:h-[540px] object-cover rounded-2xl sm:rounded-[32px] transition-all duration-700" style={{ filter: "brightness(0.55)" }} />
+                    <img src={slide.image} alt={slide.title} className="w-full h-[240px] sm:h-[300px] md:h-[380px] lg:h-[460px] object-cover rounded-2xl sm:rounded-[32px] transition-all duration-700" style={{ filter: "brightness(0.55)" }} />
                     <div className="absolute inset-0 bg-gradient-to-tr from-[#D4A953]/8 via-transparent to-transparent pointer-events-none" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#1B2A2F]/80 via-[#1B2A2F]/30 to-transparent pointer-events-none" />
                     {/* Overlay text */}
@@ -199,10 +199,10 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
               </div>
 
               {/* RIGHT SIDE — card shows next slide */}
-              <div className="hidden sm:block w-[130px] md:w-[170px] lg:w-[220px] shrink-0 mb-12 sm:mb-16">
+              <div className="hidden sm:block w-[120px] md:w-[160px] lg:w-[200px] shrink-0 mb-8 sm:mb-10">
                 <div className="group relative rounded-2xl sm:rounded-3xl border-2 border-[#02B3E4]/15 bg-gradient-to-b from-[#243B3F] to-[#1B2A2F] p-1.5 sm:p-2 shadow-2xl overflow-hidden hover:scale-105 hover:rotate-2 transition-all duration-500">
                   <div className="rounded-xl sm:rounded-2xl overflow-hidden">
-                    <img src={slides[nextIdx].image} alt={slides[nextIdx].title} className="w-full h-[160px] sm:h-[200px] lg:h-[260px] object-cover hover:scale-110 transition-transform duration-700" />
+                    <img src={slides[nextIdx].image} alt={slides[nextIdx].title} className="w-full h-[140px] sm:h-[170px] lg:h-[220px] object-cover hover:scale-110 transition-transform duration-700" />
                   </div>
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1B2A2F]/60 via-transparent to-transparent pointer-events-none" />
                   <div className="absolute bottom-2 left-2 right-2 flex justify-between items-center pointer-events-none">
