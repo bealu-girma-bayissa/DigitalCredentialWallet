@@ -2,7 +2,6 @@ import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ProtectedRoute } from '@/core/routing/ProtectedRoute';
 import { Loader } from '@/shared/components/Loader';
-import { GlobalHeader } from '@/shared/components/GlobalHeader';
 import { authStore } from '@/core/auth/authStore';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { getRedirectPath } from '@/core/routing/redirection';
@@ -90,7 +89,6 @@ const HolderLayout = lazy(() => import('@/modules/holder/layout/HolderLayout').t
 const App: React.FC = () => {
   return (
     <BrowserRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
-      <GlobalHeader />
       <Suspense fallback={<Loader fullScreen />}>
         <Routes>
           {/* Public Routes */}

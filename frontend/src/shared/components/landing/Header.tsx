@@ -47,21 +47,22 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled
-          ? "bg-white shadow-md border-b border-gray-100"
-          : "bg-white shadow-sm border-b border-gray-100/80"
+          ? "bg-[#040712]/85 backdrop-blur-md border-b border-cyan-500/10 shadow-lg shadow-cyan-950/20"
+          : "bg-transparent border-b border-white/5"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
         {/* Logo */}
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 sm:h-12 sm:w-12 bg-[#0056D2] flex items-center justify-center rounded-xl shadow-md">
-            <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-white" aria-hidden="true" />
+          <div className="relative h-12 w-12 sm:h-14 sm:w-14 rounded-full overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-[#02B3E4] via-[#0050FF] to-[#02B3E4] animate-spin" />
+            <img src="/ethiologo.png" alt="Ethiopia Logo" className="relative h-10 w-10 sm:h-12 sm:w-12 object-contain m-1 rounded-full bg-white/10" />
           </div>
           <div>
-              <h1 className="text-base sm:text-lg font-bold leading-none tracking-tight text-[#333333] font-sans">
+            <h1 className="text-base sm:text-lg font-bold leading-none tracking-tight text-white font-sans">
               National Digital Wallet
             </h1>
-            <p className="text-xs font-semibold text-[#0056D2] mt-0.5">
+            <p className="text-xs font-semibold text-[#02B3E4] mt-0.5 tracking-wider uppercase">
               Ethiopia
             </p>
           </div>
@@ -73,7 +74,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
             <a
               key={link.label}
               href={link.href}
-              className="text-sm font-medium text-[#666666] hover:text-[#0056D2] transition-colors font-sans"
+              className="text-sm font-medium text-slate-300 hover:text-[#02B3E4] hover:shadow-cyan-400/20 transition-all duration-300 font-sans"
               aria-label={`Navigate to ${link.label}`}
             >
               {link.label}
@@ -86,18 +87,18 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
           <Button
             variant="ghost"
             size="sm"
-            className="h-10 px-3 text-sm font-medium rounded-lg text-[#666666] hover:bg-gray-100 transition-all"
+            className="h-10 px-3 text-sm font-medium rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition-all"
             onClick={handleLanguageToggle}
             title={`Switch to ${language === "EN" ? "Amharic" : "English"}`}
             aria-label={`Switch language to ${language === "EN" ? "Amharic" : "English"}`}
           >
-            <Globe className="w-4 h-4 mr-1.5" aria-hidden="true" />
+            <Globe className="w-4 h-4 mr-1.5 text-[#02B3E4]" aria-hidden="true" />
             {language}
           </Button>
           <Button
             variant="ghost"
             size="sm"
-            className="h-10 px-4 text-sm font-medium rounded-lg text-[#666666] hover:bg-gray-100 transition-all"
+            className="h-10 px-4 text-sm font-medium rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition-all"
             onClick={onLoginClick}
             aria-label="Sign in to your account"
           >
@@ -105,7 +106,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
           </Button>
           <Button
             size="sm"
-            className="h-10 px-6 text-sm font-bold rounded-lg bg-[#0056D2] hover:bg-[#0044A8] text-white shadow-md transition-all hover:shadow-lg font-sans"
+            className="h-10 px-6 text-sm font-bold rounded-lg bg-gradient-to-r from-[#02B3E4] to-[#0050FF] hover:from-[#0050FF] hover:to-[#02B3E4] text-white shadow-md shadow-blue-500/20 hover:shadow-lg transition-all duration-300 font-sans border border-cyan-500/30"
             onClick={onRegisterClick}
             aria-label="Get started with registration"
           >
@@ -115,7 +116,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
 
         {/* Mobile Menu Toggle */}
         <button
-          className="lg:hidden p-2 rounded-lg text-[#333333]"
+          className="lg:hidden p-2 rounded-lg text-white hover:bg-white/5 transition-colors"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
@@ -126,31 +127,35 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
 
       {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="lg:hidden bg-white border-t border-gray-200 shadow-lg px-4 py-4 space-y-3">
+        <div className="lg:hidden bg-[#030712]/95 backdrop-blur-lg border-t border-white/5 shadow-2xl px-4 py-4 space-y-3">
           {navLinks.map((link) => (
             <a
               key={link.label}
               href={link.href}
-              className="block py-2 text-sm font-medium text-[#666666] hover:text-[#0056D2] transition-colors font-sans"
+              className="block py-2 text-sm font-medium text-slate-300 hover:text-[#02B3E4] transition-colors font-sans"
               onClick={() => setMobileOpen(false)}
             >
               {link.label}
             </a>
           ))}
-          <div className="pt-3 border-t border-gray-200 flex flex-col gap-2">
+          <div className="pt-3 border-t border-white/5 flex flex-col gap-2">
             <Button
               variant="outline"
-              className="w-full rounded-lg border-[#0056D2] text-[#0056D2] hover:bg-blue-50 h-10 text-sm"
+              className="w-full rounded-lg border-white/10 text-slate-300 bg-white/5 hover:bg-white/10 h-10 text-sm"
               onClick={handleLanguageToggle}
             >
-              <Globe className="w-4 h-4 mr-2" />
+              <Globe className="w-4 h-4 mr-2 text-[#02B3E4]" />
               {language === "EN" ? "Amharic" : "English"}
             </Button>
-            <Button variant="outline" className="w-full rounded-lg border-[#0056D2] text-[#0056D2] hover:bg-blue-50 h-10 text-sm" onClick={onLoginClick}>
+            <Button
+              variant="outline"
+              className="w-full rounded-lg border-white/10 text-slate-300 bg-white/5 hover:bg-white/10 h-10 text-sm"
+              onClick={onLoginClick}
+            >
               Sign In
             </Button>
             <Button
-              className="w-full rounded-lg bg-[#0056D2] hover:bg-[#0044A8] text-white h-10 text-sm font-semibold font-sans"
+              className="w-full rounded-lg bg-gradient-to-r from-[#02B3E4] to-[#0050FF] hover:from-[#0050FF] hover:to-[#02B3E4] text-white h-10 text-sm font-semibold font-sans border border-cyan-500/20"
               onClick={onRegisterClick}
             >
               Get Started

@@ -95,15 +95,15 @@ export function IssuerRequestsPage() {
   };
 
   if (isLoading) return (
-    <div className="flex items-center justify-center py-32 min-h-[70vh] bg-gray-50">
+    <div className="flex items-center justify-center py-32 min-h-[70vh] bg-[#F7F5F0]">
       <div className="text-center space-y-6">
         <div className="relative">
-          <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
+          <div className="w-20 h-20 border-t-2 border-[#D4A953] rounded-full animate-spin mx-auto" />
           <div className="absolute inset-0 flex items-center justify-center">
-            <Layers className="w-8 h-8 text-indigo-400 animate-pulse" />
+            <Layers className="w-8 h-8 text-[#D4A953] animate-pulse" />
           </div>
         </div>
-        <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+        <p className="text-[#7A8580] font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
           Accessing Issuance Pipeline...
         </p>
       </div>
@@ -111,24 +111,24 @@ export function IssuerRequestsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20 space-y-8 font-poppins text-gray-900">
+    <div className="min-h-screen bg-[#F7F5F0] pb-20 space-y-8 font-poppins text-[#1A2820]">
       
       {/* Issuance Pipeline Header HUD */}
       <div className="relative group">
-        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[40px] blur-3xl opacity-50 pointer-events-none" />
+        <div className="absolute -inset-4 bg-gradient-to-r from-[#D4A953]/10 via-[#D4A953]/5 to-[#D4A953]/10 rounded-[40px] blur-3xl opacity-50 pointer-events-none" />
         
-        <div className="relative overflow-hidden rounded-b-[40px] bg-white border-b border-gray-200 pt-12 pb-16 px-8 lg:px-12 shadow-md">
+        <div className="relative overflow-hidden rounded-b-[40px] bg-white border-b border-[#E2DDD4] pt-12 pb-16 px-8 lg:px-12 shadow-md">
           <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none rotate-12">
-             <Inbox size={240} className="text-indigo-400" />
+             <Inbox size={240} className="text-[#D4A953]" />
           </div>
           
           <div className="max-w-[1500px] mx-auto relative z-10">
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-10">
               <div className="space-y-6 max-w-3xl flex-1">
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 shadow-inner">
-                    <Terminal className="w-3.5 h-3.5 text-indigo-500" />
-                    <span className="text-[9px] font-black text-indigo-600 uppercase tracking-wider">Issuance Node Active</span>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4A953]/10 border border-[#D4A953]/20 shadow-inner">
+                    <Terminal className="w-3.5 h-3.5 text-[#D4A953]" />
+                    <span className="text-[9px] font-black text-[#D4A953] uppercase tracking-wider">Issuance Node Active</span>
                   </div>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-100">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
@@ -137,10 +137,10 @@ export function IssuerRequestsPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 tracking-tight">
-                    Issuance <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-indigo-50 to-purple-600">Pipeline.</span>
+                  <h1 className="text-3xl lg:text-4xl font-bold text-[#1A2820] tracking-tight">
+                    Issuance <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D4A953] via-[#F7F5F0] to-[#D4A953]">Pipeline.</span>
                   </h1>
-                  <p className="text-gray-500 text-sm lg:text-base font-medium leading-relaxed max-w-xl">
+                  <p className="text-[#7A8580] text-sm lg:text-base font-medium leading-relaxed max-w-xl">
                     Asynchronous verification stream for inbound credential claims. 
                     Perform forensic analysis and authorize cryptographic signatures for valid participants.
                   </p>
@@ -157,16 +157,16 @@ export function IssuerRequestsPage() {
                       key={id}
                       onClick={() => setFilter(id)}
                       className={cn(
-                        "relative flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all duration-300 group min-w-[130px] overflow-hidden bg-gray-50 border-gray-100",
+                        "relative flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all duration-300 group min-w-[130px] overflow-hidden bg-[#FAFAF7] border-[#E2DDD4]",
                         isActive 
-                          ? "bg-indigo-600 border-indigo-500 shadow-md scale-[1.02]" 
-                          : "hover:border-gray-200 hover:bg-gray-100"
+                          ? "bg-[#D4A953] border-[#D4A953] shadow-md scale-[1.02]" 
+                          : "hover:border-[#E2DDD4] hover:bg-[#F5F0E8]"
                       )}
                     >
                       <Icon className={cn(
                         "w-5 h-5 transition-transform group-hover:scale-110",
-                        isActive ? "text-gray-900" : cn(
-                          color === 'indigo' && "text-indigo-500",
+                        isActive ? "text-[#1A2820]" : cn(
+                          color === 'indigo' && "text-[#D4A953]",
                           color === 'amber' && "text-amber-500",
                           color === 'emerald' && "text-emerald-500",
                           color === 'cyan' && "text-cyan-500",
@@ -174,8 +174,8 @@ export function IssuerRequestsPage() {
                         )
                       )} />
                       <div className="text-center space-y-0.5">
-                        <p className={cn("text-[8px] font-black uppercase tracking-wider", isActive ? "text-indigo-100" : "text-gray-400")}>{label}</p>
-                        <p className={cn("text-xl font-bold tracking-tight", isActive ? "text-gray-900" : "text-gray-600")}>{count}</p>
+                        <p className={cn("text-[8px] font-black uppercase tracking-wider", isActive ? "text-[#D4A953]/80" : "text-[#7A8580]")}>{label}</p>
+                        <p className={cn("text-xl font-bold tracking-tight", isActive ? "text-[#1A2820]" : "text-[#4A5351]")}>{count}</p>
                       </div>
                     </button>
                   );
@@ -189,23 +189,23 @@ export function IssuerRequestsPage() {
       <div className="max-w-[1500px] mx-auto px-10 lg:px-16 space-y-12">
         
         {/* Signal Search HUD */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-white border border-gray-100 p-5 rounded-2xl shadow-sm">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-white border border-[#E2DDD4] p-5 rounded-2xl shadow-sm">
            <div className="relative flex-1 w-full max-w-xl group">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-500 transition-colors w-4 h-4" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7A8580] group-focus-within:text-[#D4A953] transition-colors w-4 h-4" />
               <Input 
                 placeholder="Search signal stream by holder, type, or node ID..." 
                 value={search} 
                 onChange={(e) => setSearch(e.target.value)} 
-                className="pl-11 h-11 bg-gray-50 border-gray-100 focus:border-indigo-500/40 rounded-xl text-sm font-semibold text-gray-900 transition-all shadow-inner placeholder:text-gray-400" 
+                className="pl-11 h-11 bg-[#FAFAF7] border-[#E2DDD4] focus:border-[#D4A953]/40 rounded-xl text-sm font-semibold text-[#1A2820] transition-all shadow-inner placeholder:text-[#7A8580]" 
               />
            </div>
            <div className="flex items-center gap-6 px-2">
               <div className="text-right">
-                 <p className="text-[8px] font-black text-gray-400 uppercase tracking-widest">Active Resolution</p>
+                 <p className="text-[8px] font-black text-[#7A8580] uppercase tracking-widest">Active Resolution</p>
                  <p className="text-xs font-bold text-gray-950">{filtered.length} SIGS</p>
               </div>
               <div className="h-6 w-px bg-gray-200" />
-              <Button variant="ghost" className="h-9 w-9 rounded-lg p-0 hover:bg-gray-50 text-gray-400 hover:text-gray-900 transition-all">
+              <Button variant="ghost" className="h-9 w-9 rounded-lg p-0 hover:bg-[#FAFAF7] text-[#7A8580] hover:text-[#1A2820] transition-all">
                  <RefreshCw size={16} className="animate-spin-slow" />
               </Button>
            </div>
@@ -214,17 +214,17 @@ export function IssuerRequestsPage() {
         {/* Forensic Request Ledger */}
         <div className="space-y-4">
           {!filtered.length ? (
-            <div className="py-20 rounded-2xl border-2 border-dashed border-gray-100 bg-white flex flex-col items-center justify-center text-center space-y-4">
-              <div className="h-16 w-16 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center text-slate-700 shadow-inner">
+            <div className="py-20 rounded-2xl border-2 border-dashed border-[#E2DDD4] bg-white flex flex-col items-center justify-center text-center space-y-4">
+              <div className="h-16 w-16 rounded-xl bg-[#FAFAF7] border border-[#E2DDD4] flex items-center justify-center text-[#4A5351] shadow-inner">
                  <Inbox size={28} />
               </div>
               <div className="space-y-1">
-                <p className="text-lg font-bold text-gray-900 tracking-tight">Signal Silent</p>
-                <p className="text-gray-400 text-xs font-medium max-w-xs mx-auto leading-relaxed">No pending requests detected in this sequence.</p>
+                <p className="text-lg font-bold text-[#1A2820] tracking-tight">Signal Silent</p>
+                <p className="text-[#7A8580] text-xs font-medium max-w-xs mx-auto leading-relaxed">No pending requests detected in this sequence.</p>
               </div>
               <Button 
                 variant="outline" 
-                className="h-10 px-6 rounded-xl border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold text-xs"
+                className="h-10 px-6 rounded-xl border-[#E2DDD4] bg-[#FAFAF7] hover:bg-[#F5F0E8] text-[#1A2820] font-bold text-xs"
                 onClick={() => { setSearch(''); setFilter('all'); }}
               >
                 Clear HUD Filters
@@ -236,7 +236,7 @@ export function IssuerRequestsPage() {
                 const config = getStatusConfig(r.status);
                 const Icon = config.icon;
                 return (
-                  <div key={r.id} className="relative group bg-white border border-gray-100 rounded-2xl p-6 shadow-sm hover:border-indigo-100 hover:bg-slate-50/20 transition-all">
+                  <div key={r.id} className="relative group bg-white border border-[#E2DDD4] rounded-2xl p-6 shadow-sm hover:border-[#D4A953]/20 hover:bg-slate-50/20 transition-all">
                     <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
                       <div className="flex items-start gap-4 flex-1 min-w-0">
                         <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center border transition-all shadow-sm relative overflow-hidden", config.bg, config.border)}>
@@ -244,33 +244,33 @@ export function IssuerRequestsPage() {
                         </div>
                         <div className="space-y-2 flex-1 min-w-0">
                            <div className="flex flex-wrap items-center gap-3">
-                              <h3 className="text-lg font-bold text-gray-900 group-hover:text-indigo-600 transition-colors tracking-tight">{r.credential_type_name || 'Protocol Unit'}</h3>
+                              <h3 className="text-lg font-bold text-[#1A2820] group-hover:text-[#D4A953] transition-colors tracking-tight">{r.credential_type_name || 'Protocol Unit'}</h3>
                               <Badge className={cn("font-black text-[9px] tracking-wider border-0 px-3 py-0.5 rounded-full shadow-sm", config.bg, config.color)}>
                                  {r.status.toUpperCase()}
                               </Badge>
                            </div>
-                           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-gray-500">
+                           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-[#7A8580]">
                               <p className="flex items-center gap-1.5">
-                                 <UserCheck className="w-4 h-4 text-indigo-400" />
+                                 <UserCheck className="w-4 h-4 text-[#D4A953]" />
                                  Holder: <span className="text-gray-950 font-bold">{r.holder_name || 'Identity Node'}</span>
                               </p>
-                              <div className="flex items-center gap-1.5 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-100 text-[10px]">
-                                 <Lock className="w-3.5 h-3.5 text-slate-500" />
-                                 ID: <span className="text-slate-600 font-mono">{r.id?.slice(0, 12) || 'N/A'}</span>
+                              <div className="flex items-center gap-1.5 bg-[#FAFAF7] px-2.5 py-1 rounded-lg border border-[#E2DDD4] text-[10px]">
+                                 <Lock className="w-3.5 h-3.5 text-[#7A8580]" />
+                                 ID: <span className="text-[#7A8580] font-mono">{r.id?.slice(0, 12) || 'N/A'}</span>
                               </div>
                               <div className="flex items-center gap-1.5">
-                                 <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                                 <Calendar className="w-3.5 h-3.5 text-[#7A8580]" />
                                  {new Date(r.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                               </div>
                            </div>
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 border-t xl:border-t-0 pt-4 xl:pt-0 border-gray-100">
+                      <div className="flex flex-wrap items-center gap-2 border-t xl:border-t-0 pt-4 xl:pt-0 border-[#E2DDD4]">
                         <Button 
                           variant="ghost" 
                           onClick={() => { setSelected(r); setViewOpen(true); }} 
-                          className="h-10 px-4 rounded-xl font-bold text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-all text-xs group/btn"
+                          className="h-10 px-4 rounded-xl font-bold text-[#7A8580] hover:bg-[#F5F0E8] hover:text-[#1A2820] transition-all text-xs group/btn"
                         >
                           <FileSearch className="w-4 h-4 mr-2 transition-transform group-hover/btn:scale-110" />
                           Inspect Node
@@ -279,7 +279,7 @@ export function IssuerRequestsPage() {
                           <div className="flex gap-2">
                             <Button 
                               onClick={() => { setSelected(r); setFulfillOpen(true); }} 
-                              className="h-10 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-gray-900 font-bold shadow-md transition-all active:scale-95 text-xs"
+                              className="h-10 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#1A2820] font-bold shadow-md transition-all active:scale-95 text-xs"
                             >
                               <CheckCircle className="w-4 h-4 mr-2" />
                               Authorize
@@ -287,7 +287,7 @@ export function IssuerRequestsPage() {
                             <Button 
                               variant="destructive" 
                               onClick={() => { setSelected(r); setViewOpen(true); setRejectReason(''); }} 
-                              className="h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-500 text-gray-900 font-bold shadow-md transition-all active:scale-95 text-xs"
+                              className="h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-500 text-[#1A2820] font-bold shadow-md transition-all active:scale-95 text-xs"
                             >
                               <XCircle className="w-4 h-4 mr-2" />
                               Deny
@@ -295,7 +295,7 @@ export function IssuerRequestsPage() {
                           </div>
                         )}
                         {r.status !== 'pending' && (
-                           <div className="h-10 w-10 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center text-slate-700 shadow-inner group-hover:text-indigo-500 group-hover:border-indigo-500/20">
+                           <div className="h-10 w-10 rounded-xl bg-[#FAFAF7] border border-[#E2DDD4] flex items-center justify-center text-[#4A5351] shadow-inner group-hover:text-[#D4A953] group-hover:border-[#D4A953]/20">
                               <ArrowRight size={16} />
                            </div>
                         )}

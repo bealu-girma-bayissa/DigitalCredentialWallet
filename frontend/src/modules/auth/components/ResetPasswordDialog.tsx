@@ -80,21 +80,25 @@ export function ResetPasswordDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md rounded-2xl p-0 border-none bg-white overflow-hidden shadow-2xl">
+      <DialogContent className="max-w-md rounded-2xl p-0 border border-[#E2DDD4] bg-[#F7F5F0] overflow-hidden shadow-2xl">
         {/* Gradient Header */}
-        <div className="bg-gradient-to-r from-teal-500 via-teal-600 to-emerald-600 h-1.5" />
+        <div className="bg-gradient-to-r from-[#D4A953] to-[#009A44] h-1.5" />
         
         <div className="px-6 sm:px-8 py-8 sm:py-10">
           {!resetSuccess ? (
             <>
               {/* Icon and Title */}
               <div className="mb-8 text-center space-y-3">
-                <div className="h-14 w-14 mx-auto bg-gradient-to-br from-teal-100 to-emerald-100 rounded-2xl flex items-center justify-center shadow-md">
-                  <Lock className="h-7 w-7 text-teal-600" />
+                <div className="h-16 w-16 mx-auto bg-white rounded-2xl flex items-center justify-center shadow-md border border-[#E2DDD4] p-2">
+                  <img
+                    src="/ethiologo.png"
+                    alt="Ethiopia Logo"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <div className="space-y-1">
-                  <h2 className="text-2xl font-bold text-slate-900">Create New Password</h2>
-                  <p className="text-sm text-gray-400">Enter the reset code from your email</p>
+                  <h2 className="text-2xl font-bold text-[#1A2820]">Create New Password</h2>
+                  <p className="text-sm text-[#4A5351]">Enter the 6-digit reset code sent to your email</p>
                 </div>
               </div>
 
@@ -106,7 +110,7 @@ export function ResetPasswordDialog({
                     name="code"
                     render={({ field }) => (
                       <FormItem className="space-y-2">
-                        <FormLabel className="text-sm font-semibold text-slate-700">Reset Code</FormLabel>
+                        <FormLabel className="text-sm font-bold text-[#1A2820]">Reset Code</FormLabel>
                         <FormControl>
                           <div className="flex justify-center">
                             <InputOTP
@@ -114,13 +118,13 @@ export function ResetPasswordDialog({
                               {...field}
                               disabled={isLoading}
                             >
-                              <InputOTPGroup>
-                                <InputOTPSlot index={0} className="w-10 h-12 rounded-lg border-slate-200 bg-slate-50 focus:ring-2 focus:ring-teal-500 text-lg font-semibold" />
-                                <InputOTPSlot index={1} className="w-10 h-12 rounded-lg border-slate-200 bg-slate-50 focus:ring-2 focus:ring-teal-500 text-lg font-semibold" />
-                                <InputOTPSlot index={2} className="w-10 h-12 rounded-lg border-slate-200 bg-slate-50 focus:ring-2 focus:ring-teal-500 text-lg font-semibold" />
-                                <InputOTPSlot index={3} className="w-10 h-12 rounded-lg border-slate-200 bg-slate-50 focus:ring-2 focus:ring-teal-500 text-lg font-semibold" />
-                                <InputOTPSlot index={4} className="w-10 h-12 rounded-lg border-slate-200 bg-slate-50 focus:ring-2 focus:ring-teal-500 text-lg font-semibold" />
-                                <InputOTPSlot index={5} className="w-10 h-12 rounded-lg border-slate-200 bg-slate-50 focus:ring-2 focus:ring-teal-500 text-lg font-semibold" />
+                              <InputOTPGroup className="gap-2">
+                                <InputOTPSlot index={0} className="w-10 h-12 rounded-lg border-[#D6CFC4] bg-white focus:ring-2 focus:ring-[#D4A953]/20 focus:border-[#D4A953] text-lg font-bold text-[#1A2820]" />
+                                <InputOTPSlot index={1} className="w-10 h-12 rounded-lg border-[#D6CFC4] bg-white focus:ring-2 focus:ring-[#D4A953]/20 focus:border-[#D4A953] text-lg font-bold text-[#1A2820]" />
+                                <InputOTPSlot index={2} className="w-10 h-12 rounded-lg border-[#D6CFC4] bg-white focus:ring-2 focus:ring-[#D4A953]/20 focus:border-[#D4A953] text-lg font-bold text-[#1A2820]" />
+                                <InputOTPSlot index={3} className="w-10 h-12 rounded-lg border-[#D6CFC4] bg-white focus:ring-2 focus:ring-[#D4A953]/20 focus:border-[#D4A953] text-lg font-bold text-[#1A2820]" />
+                                <InputOTPSlot index={4} className="w-10 h-12 rounded-lg border-[#D6CFC4] bg-white focus:ring-2 focus:ring-[#D4A953]/20 focus:border-[#D4A953] text-lg font-bold text-[#1A2820]" />
+                                <InputOTPSlot index={5} className="w-10 h-12 rounded-lg border-[#D6CFC4] bg-white focus:ring-2 focus:ring-[#D4A953]/20 focus:border-[#D4A953] text-lg font-bold text-[#1A2820]" />
                               </InputOTPGroup>
                             </InputOTP>
                           </div>
@@ -136,21 +140,21 @@ export function ResetPasswordDialog({
                     name="new_password"
                     render={({ field }) => (
                       <FormItem className="space-y-2">
-                        <FormLabel className="text-sm font-semibold text-slate-700">New Password</FormLabel>
+                        <FormLabel className="text-sm font-bold text-[#1A2820]">New Password</FormLabel>
                         <FormControl>
                           <div className="relative group">
-                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500 group-focus-within:text-teal-600 transition-colors" />
+                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#9CA3AF] group-focus-within:text-[#D4A953] transition-colors" />
                             <Input
                               placeholder="At least 8 characters"
                               type={showPassword ? "text" : "password"}
                               disabled={isLoading}
                               {...field}
-                              className="h-12 pl-12 pr-12 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-gray-500 text-slate-900"
+                              className="h-12 pl-12 pr-12 rounded-xl border-[#D6CFC4] bg-white focus:bg-white focus:ring-2 focus:ring-[#D4A953]/20 focus:border-[#D4A953] transition-all placeholder:text-[#9CA3AF] text-[#1A2820]"
                             />
                             <button
                               type="button"
                               onClick={() => setShowPassword(!showPassword)}
-                              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-slate-600 transition-colors disabled:opacity-50"
+                              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#4A5351] transition-colors disabled:opacity-50"
                               disabled={isLoading}
                             >
                               {showPassword ? (
@@ -172,21 +176,21 @@ export function ResetPasswordDialog({
                     name="confirm_password"
                     render={({ field }) => (
                       <FormItem className="space-y-2">
-                        <FormLabel className="text-sm font-semibold text-slate-700">Confirm Password</FormLabel>
+                        <FormLabel className="text-sm font-bold text-[#1A2820]">Confirm Password</FormLabel>
                         <FormControl>
                           <div className="relative group">
-                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500 group-focus-within:text-teal-600 transition-colors" />
+                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#9CA3AF] group-focus-within:text-[#D4A953] transition-colors" />
                             <Input
-                              placeholder="Confirm your password"
+                              placeholder="Confirm your new password"
                               type={showConfirmPassword ? "text" : "password"}
                               disabled={isLoading}
                               {...field}
-                              className="h-12 pl-12 pr-12 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-gray-500 text-slate-900"
+                              className="h-12 pl-12 pr-12 rounded-xl border-[#D6CFC4] bg-white focus:bg-white focus:ring-2 focus:ring-[#D4A953]/20 focus:border-[#D4A953] transition-all placeholder:text-[#9CA3AF] text-[#1A2820]"
                             />
                             <button
                               type="button"
                               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-slate-600 transition-colors disabled:opacity-50"
+                              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#4A5351] transition-colors disabled:opacity-50"
                               disabled={isLoading}
                             >
                               {showConfirmPassword ? (
@@ -203,10 +207,10 @@ export function ResetPasswordDialog({
                   />
 
                   {/* Warning Box */}
-                  <div className="p-4 bg-amber-50 rounded-xl border border-amber-200 flex gap-3">
-                    <AlertCircle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                    <div className="text-sm text-amber-800">
-                      <p>Make sure your password is at least 8 characters and contains a mix of letters and numbers.</p>
+                  <div className="p-4 bg-[#FDF8EE] rounded-xl border border-[#D4A953]/20 flex gap-3">
+                    <AlertCircle className="h-5 w-5 text-[#D4A953] flex-shrink-0 mt-0.5" />
+                    <div className="text-xs text-[#5A4520] leading-relaxed">
+                      <p>For your security, choose a strong password consisting of at least 8 characters with letters, numbers, and symbols.</p>
                     </div>
                   </div>
 
@@ -214,9 +218,9 @@ export function ResetPasswordDialog({
                   <Button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full h-12 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-gray-900 font-semibold rounded-xl transition-all shadow-md hover:shadow-lg active:scale-95"
+                    className="w-full h-12 bg-[#D4A953] hover:bg-[#C49A45] text-white font-bold rounded-xl transition-all shadow-md hover:shadow-lg active:scale-95"
                   >
-                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin text-white" />}
                     {isLoading ? "Resetting..." : "Reset Password"}
                   </Button>
 
@@ -224,7 +228,7 @@ export function ResetPasswordDialog({
                   <Button
                     type="button"
                     variant="ghost"
-                    className="w-full text-teal-600 hover:text-teal-700 hover:bg-teal-50"
+                    className="w-full text-[#4A5351] hover:text-[#1A2820] hover:bg-white/40"
                     onClick={handleClose}
                     disabled={isLoading}
                   >
@@ -238,16 +242,16 @@ export function ResetPasswordDialog({
             <>
               {/* Success Message */}
               <div className="mb-8 text-center space-y-3">
-                <div className="h-14 w-14 mx-auto bg-gradient-to-br from-emerald-100 to-teal-100 rounded-2xl flex items-center justify-center shadow-md animate-pulse">
-                  <CheckCircle2 className="h-7 w-7 text-emerald-600" />
+                <div className="h-16 w-16 mx-auto bg-[#EEF7F1] rounded-2xl flex items-center justify-center shadow-md border border-[#009A44]/20 animate-pulse">
+                  <CheckCircle2 className="h-7 w-7 text-[#009A44]" />
                 </div>
                 <div className="space-y-2">
-                  <h2 className="text-2xl font-bold text-slate-900">Password Reset Complete!</h2>
-                  <p className="text-sm text-gray-400">You can now login with your new password.</p>
+                  <h2 className="text-2xl font-bold text-[#1A2820]">Password Reset Complete!</h2>
+                  <p className="text-sm text-[#4A5351]">You can now securely log in with your new password.</p>
                 </div>
               </div>
 
-              <p className="text-center text-sm text-slate-600 mb-6">Redirecting to login...</p>
+              <p className="text-center text-sm text-[#7A8580] mb-6 animate-pulse">Redirecting to portal...</p>
             </>
           )}
         </div>

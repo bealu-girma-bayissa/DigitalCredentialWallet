@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, ShieldCheck, Globe, Zap, Lock, Smartphone, CheckCircle2, Building2 } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 interface HeroProps {
   onApplyClick: () => void;
@@ -8,156 +8,181 @@ interface HeroProps {
 }
 
 export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
+  const [isVisible, setIsVisible] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="relative min-h-screen bg-[#FFFFFF] text-[#333333] flex items-center overflow-hidden">
-      {/* Background Image - Ethiopia theme */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none"
-        style={{
-          backgroundImage: 'url(/image1.png)',
-          opacity: 0.08
-        }}
-      />
+    <section
+      ref={sectionRef}
+      className="relative w-full min-h-screen bg-gradient-to-br from-[#1B2A2F] via-[#243B3F] to-[#2C4A4E] text-white overflow-hidden flex flex-col"
+    >
+      {/* Background grid overlay */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff04_1px,transparent_1px),linear-gradient(to_bottom,#ffffff04_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none opacity-30" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#D4A953]/5 via-transparent to-transparent pointer-events-none" />
 
-      {/* Gradient overlays for readability */}
-      <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/70 to-white/85 pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0056D2]/5 via-transparent to-transparent pointer-events-none" />
-
-      {/* Decorative accent elements */}
+      {/* Warm accent orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 right-10 w-96 h-96 bg-[#0056D2]/8 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 left-10 w-[500px] h-[500px] bg-[#0056D2]/8 rounded-full blur-3xl" />
-        <div className="absolute top-1/3 left-1/4 w-64 h-64 bg-[#0056D2]/5 rounded-full blur-3xl" />
+        <div className="absolute top-20 right-10 w-96 h-96 bg-[#D4A953]/8 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute bottom-20 left-10 w-[500px] h-[500px] bg-[#02B3E4]/6 rounded-full blur-[150px] animate-pulse" style={{ animationDelay: "1s" }} />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-[#C4956A]/5 rounded-full blur-[180px]" />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 w-full">
-        {/* Main Title Section */}
-        <div className="text-center mb-12 sm:mb-16 max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2.5 px-5 py-2.5 bg-white text-[#0056D2] rounded-full border border-[#0056D2]/20 shadow-sm w-fit mx-auto mb-6 sm:mb-8">
-            <ShieldCheck className="w-5 h-5" />
-            <span className="text-sm font-bold tracking-wide">
-              Ethiopia's Digital Credentials Platform
+      {/* Right Logo with animated border ring - top left */}
+      <div className="absolute top-20 sm:top-24 left-4 sm:left-6 lg:left-8 z-30">
+        <div className="relative w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24">
+          {/* Animated rotating border ring */}
+          <div className="absolute inset-0 rounded-full border-2 border-transparent animate-spin-slow" 
+               style={{ borderImage: "linear-gradient(135deg, #D4A953, #02B3E4, #D4A953) 1" }} 
+          />
+          {/* Pulsing ring */}
+          <div className="absolute -inset-2 rounded-full border border-[#D4A953]/30 animate-ping-soft opacity-40" />
+          {/* Outer glow */}
+          <div className="absolute -inset-3 rounded-full bg-gradient-to-br from-[#D4A953]/10 to-[#02B3E4]/8 blur-sm animate-pulse" style={{ animationDuration: "2s" }} />
+          {/* Logo */}
+          <div className="relative w-full h-full rounded-full overflow-hidden border-2 border-[#D4A953]/30 bg-gradient-to-br from-[#1B2A2F] to-[#243B3F] p-1.5 shadow-2xl shadow-[#D4A953]/20 z-10">
+            <img src="/rightlogo.png" alt="Ethiopia Digital Identity Logo" className="w-full h-full object-contain rounded-full animate-float" style={{ animationDuration: "3s" }} />
+          </div>
+          {/* Hello Register label */}
+          <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap">
+            <span className="text-[8px] sm:text-[10px] font-bold text-[#D4A953] bg-[#1B2A2F]/80 backdrop-blur-sm px-2 py-0.5 rounded-full border border-[#D4A953]/20 animate-pulse" style={{ animationDuration: "2s" }}>
+Ethiopia Digital Identity
             </span>
           </div>
+        </div>
+      </div>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.1] text-[#333333] mb-6 sm:mb-8 tracking-tight">
-            <span className="text-[#0056D2]">
-              Digital Credentials
-            </span>
-            <br />
-            <span>for All Ethiopians</span>
-          </h1>
-          <p className="text-base sm:text-lg md:text-xl text-[#666666] leading-relaxed max-w-3xl mx-auto font-medium">
-            A national platform connecting <span className="text-[#0056D2] font-semibold">Issuers</span>, <span className="text-[#0056D2] font-semibold">Citizens</span>, and <span className="text-[#0056D2] font-semibold">Verifiers</span> with secure, government-grade digital credentials trusted nationwide.
-          </p>
+      {/* Push below fixed header */}
+      <div className="pt-16 sm:pt-20 flex flex-col flex-1">
+        {/* Title section */}
+        <div className={`px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-4 transition-all duration-1000 ${isVisible ? 'animate-slide-in-up' : 'opacity-0'}`}>
+          <div className="max-w-5xl mx-auto text-center">
+            <div className="inline-flex items-center gap-2 px-4 sm:px-5 py-1.5 sm:py-2 bg-[#1B2A2F]/70 text-[#D4A953] rounded-full border border-[#D4A953]/25 shadow-sm mb-4 backdrop-blur-md">
+              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span className="text-[10px] sm:text-xs font-bold tracking-wide">National Digital Credentials Platform</span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
+              <span className="bg-gradient-to-r from-[#D4A953] via-[#E8C97A] to-[#D4A953] bg-clip-text text-transparent">
+                Ethiopian Digital
+              </span>
+              <br />
+              <span className="text-[#F0EDE5]">Credential Wallet System</span>
+            </h1>
+          </div>
         </div>
 
-        {/* Ecosystem Flow Diagram - 3 Column Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mb-8 sm:mb-12 items-center">
-          {/* Left: Issuers */}
-          <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-6 sm:p-7 border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="h-12 w-12 rounded-xl bg-[#0056D2] flex items-center justify-center flex-shrink-0">
-                <Building2 className="w-6 h-6 text-white" />
-              </div>
-              <h3 className="text-lg font-bold text-[#333333]">Issuers</h3>
-            </div>
-            <ul className="space-y-2.5">
-              {["Universities & Colleges", "Government Agencies", "Professional Bodies"].map((item) => (
-                <li key={item} className="flex items-center gap-2.5 text-sm text-[#666666]">
-                  <span className="w-2 h-2 rounded-full bg-[#0056D2] flex-shrink-0" />
-                  <span className="font-medium">{item}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-4 pt-4 border-t border-gray-100">
-              <p className="text-xs font-bold text-[#0056D2] flex items-center gap-2">
-                <span className="inline-block w-2 h-2 rounded-full bg-[#0056D2] animate-pulse" />
-                Issue Verified Credentials
-              </p>
-            </div>
-          </div>
+        {/* Image showcase */}
+        <div className={`flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 pb-4 transition-all duration-1000 delay-200 ${isVisible ? 'animate-slide-in-up' : 'opacity-0'}`}>
+          <div className="relative w-full max-w-6xl">
+            {/* Central glow */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-[#D4A953]/5 rounded-full blur-[180px] animate-pulse pointer-events-none" style={{ animationDuration: "4s" }} />
 
-          {/* Center: Wallet - highlighted card */}
-          <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-6 sm:p-7 border-2 border-[#0056D2]/30 shadow-md relative z-10 hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
-            <div className="text-center mb-5">
-              <div className="h-16 w-16 rounded-2xl bg-[#0056D2] flex items-center justify-center mx-auto shadow-lg">
-                <Smartphone className="w-8 h-8 text-white" />
-              </div>
-              <h3 className="text-lg font-bold text-[#333333] mt-3">Your Digital Wallet</h3>
-              <p className="text-sm text-[#666666] font-medium mt-1">Secure | Encrypted | Always Available</p>
-            </div>
-            <div className="space-y-2.5">
-              {["National ID Card", "Diplomas & Certificates", "Professional Licenses"].map((item) => (
-                <div key={item} className="flex items-center gap-3 text-sm text-[#666666] bg-gray-50 px-4 py-2.5 rounded-lg">
-                  <CheckCircle2 className="w-4 h-4 text-[#0056D2] flex-shrink-0" />
-                  <span className="font-medium">{item}</span>
+            {/* Image grid: main large + 2 side cards */}
+            <div className="relative flex items-center justify-center gap-4 sm:gap-6 lg:gap-8">
+              {/* Left card */}
+              <div className="hidden sm:block w-[160px] md:w-[200px] lg:w-[280px] shrink-0 mt-12 sm:mt-16">
+                <div className="group relative rounded-2xl sm:rounded-3xl border-2 border-[#D4A953]/20 bg-gradient-to-b from-[#243B3F] to-[#1B2A2F] p-1.5 sm:p-2 shadow-2xl overflow-hidden hover:scale-105 hover:-rotate-2 transition-all duration-500">
+                  <div className="rounded-xl sm:rounded-2xl overflow-hidden">
+                    <img
+                      src="/imagecopy3.png"
+                      alt="Digital Documents"
+                      className="w-full h-[180px] sm:h-[220px] lg:h-[300px] object-cover hover:scale-110 transition-transform duration-700"
+                    />
+                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1B2A2F]/60 via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute bottom-2 left-2 right-2 flex justify-between items-center pointer-events-none">
+                    <span className="text-[8px] sm:text-[10px] font-semibold bg-[#1B2A2F]/70 px-2 py-0.5 rounded-full border border-[#D4A953]/20 text-[#F0EDE5]">Documents</span>
+                    <span className="text-[8px] sm:text-[10px] text-[#D4A953] font-bold">✓ Secured</span>
+                  </div>
                 </div>
-              ))}
+              </div>
+
+              {/* Center - main large display */}
+              <div className="w-full max-w-[420px] sm:max-w-[500px] md:max-w-[580px] lg:max-w-[680px]">
+                <div className="group relative rounded-3xl sm:rounded-[40px] border-[3px] border-[#D4A953]/20 bg-gradient-to-b from-[#243B3F] to-[#1B2A2F] p-2 sm:p-3 shadow-2xl shadow-[#D4A953]/10 hover:-translate-y-2 transition-all duration-500">
+                  {/* Glow border */}
+                  <div className="absolute -inset-0.5 bg-gradient-to-br from-[#D4A953] via-[#02B3E4] to-[#D4A953] rounded-[36px] sm:rounded-[44px] blur-sm opacity-15 group-hover:opacity-35 transition-opacity duration-500 pointer-events-none" />
+
+                  <div className="rounded-2xl sm:rounded-[32px] overflow-hidden relative">
+                    <img
+                      src="/image.png"
+                      alt="Digital Credential Platform"
+                      className="w-full h-[280px] sm:h-[360px] md:h-[460px] lg:h-[540px] object-cover rounded-2xl sm:rounded-[32px] group-hover:scale-105 transition-transform duration-700"
+                    />
+                    {/* Gradient depth */}
+                    <div className="absolute inset-0 bg-gradient-to-tr from-[#D4A953]/8 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#1B2A2F]/60 via-transparent to-transparent pointer-events-none" />
+                    {/* Bottom badge */}
+                    <div className="absolute bottom-3 sm:bottom-5 left-3 sm:left-5 right-3 sm:right-5 flex items-center justify-between pointer-events-none">
+                      <span className="text-[10px] sm:text-sm font-semibold bg-[#1B2A2F]/70 backdrop-blur-md px-3 sm:px-5 py-1.5 sm:py-2.5 rounded-full border border-[#D4A953]/15 text-[#F0EDE5]">
+                        Digital Credential Wallet
+                      </span>
+                      <span className="text-[9px] sm:text-xs text-[#D4A953] font-bold bg-[#1B2A2F]/70 backdrop-blur-md px-3 sm:px-5 py-1.5 sm:py-2.5 rounded-full border border-[#D4A953]/20">
+                        Ethiopia
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Thumbnail strip */}
+                <div className="flex items-center justify-center gap-3 sm:gap-4 mt-4 sm:mt-6">
+                  {[
+                    { src: "/image.png", label: "Platform" },
+                    { src: "/imagecopy2.png", label: "Credentials" },
+                    { src: "/imagecopy3.png", label: "Documents" },
+                    { src: "/ethiologo.png", label: "Ethiopia" },
+                  ].map((img, idx) => (
+                    <div key={idx} className="group/thumb relative w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-xl sm:rounded-2xl overflow-hidden border-2 border-[#D4A953]/15 hover:border-[#D4A953]/60 transition-all duration-300 hover:scale-125 hover:-translate-y-2 shadow-lg cursor-pointer flex-shrink-0">
+                      <img src={img.src} alt={img.label} className="w-full h-full object-cover rounded-xl sm:rounded-2xl transition-transform duration-300 group-hover/thumb:scale-110" />
+                      <div className="absolute inset-0 bg-[#1B2A2F]/30 group-hover/thumb:bg-transparent transition-all duration-300" />
+                      {idx === 0 && <div className="absolute -top-1 -right-1 w-2.5 h-2.5 sm:w-3 sm:h-3 bg-[#D4A953] rounded-full border-2 border-[#1B2A2F] shadow-md shadow-[#D4A953]/50" />}
+                    </div>
+                  ))}
+                </div>
+
+                {/* CTA buttons */}
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6 sm:mt-8">
+                  <Button size="lg" className="bg-gradient-to-r from-[#D4A953] to-[#C49A45] hover:from-[#E8C97A] hover:to-[#D4A953] text-[#1B2A2F] h-10 sm:h-12 px-6 sm:px-10 text-xs sm:text-sm lg:text-base font-bold rounded-xl shadow-lg shadow-[#D4A953]/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border border-[#D4A953]/50" onClick={onApplyClick}>
+                    <span className="flex items-center gap-1.5 sm:gap-2">Get Started Now <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" /></span>
+                  </Button>
+                  <Button size="lg" variant="outline" className="border-2 border-[#D4A953]/50 text-[#D4A953] hover:bg-[#D4A953]/10 h-10 sm:h-12 px-6 sm:px-10 text-xs sm:text-sm lg:text-base font-bold rounded-xl transition-all duration-300 hover:-translate-y-1 bg-transparent" onClick={onDownloadForm}>
+                    Learn More
+                  </Button>
+                </div>
+              </div>
+
+              {/* Right card */}
+              <div className="hidden sm:block w-[130px] md:w-[170px] lg:w-[240px] shrink-0 mb-12 sm:mb-16">
+                <div className="group relative rounded-2xl sm:rounded-3xl border-2 border-[#02B3E4]/15 bg-gradient-to-b from-[#243B3F] to-[#1B2A2F] p-1.5 sm:p-2 shadow-2xl overflow-hidden hover:scale-105 hover:rotate-2 transition-all duration-500">
+                  <div className="rounded-xl sm:rounded-2xl overflow-hidden">
+                    <img src="/imagecopy2.png" alt="Secure Credentials" className="w-full h-[160px] sm:h-[200px] lg:h-[260px] object-cover hover:scale-110 transition-transform duration-700" />
+                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1B2A2F]/60 via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute bottom-2 left-2 right-2 flex justify-between items-center pointer-events-none">
+                    <span className="text-[8px] sm:text-[10px] font-semibold bg-[#1B2A2F]/70 px-2 py-0.5 rounded-full border border-[#02B3E4]/20 text-[#F0EDE5]">Credentials</span>
+                    <span className="text-[8px] sm:text-[10px] text-[#02B3E4] font-bold">W3C ✓</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-
-          {/* Right: Verifiers */}
-          <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-6 sm:p-7 border border-gray-200 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="h-12 w-12 rounded-xl bg-[#0056D2] flex items-center justify-center flex-shrink-0">
-                <CheckCircle2 className="w-6 h-6 text-white" />
-              </div>
-              <h3 className="text-lg font-bold text-[#333333]">Verifiers</h3>
-            </div>
-            <ul className="space-y-2.5">
-              {["Employers", "Banks & Financial", "Immigration Services"].map((item) => (
-                <li key={item} className="flex items-center gap-2.5 text-sm text-[#666666]">
-                  <span className="w-2 h-2 rounded-full bg-[#0056D2] flex-shrink-0" />
-                  <span className="font-medium">{item}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-4 pt-4 border-t border-gray-100">
-              <p className="text-xs font-bold text-[#0056D2] flex items-center gap-2">
-                <span className="inline-block w-2 h-2 rounded-full bg-[#0056D2] animate-pulse" />
-                Verify Instantly
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-10 sm:mb-14">
-          <Button
-            size="lg"
-            className="bg-[#0056D2] hover:bg-[#0044A8] text-white h-14 px-10 sm:px-12 text-base sm:text-lg font-bold rounded-xl shadow-lg shadow-[#0056D2]/30 transition-all hover:shadow-xl hover:-translate-y-1"
-            onClick={onApplyClick}
-          >
-            <span className="flex items-center gap-2">
-              Get Started Now
-              <ArrowRight className="w-5 h-5" />
-            </span>
-          </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            className="border-2 border-[#0056D2] text-[#0056D2] hover:bg-blue-50 h-14 px-10 sm:px-12 text-base sm:text-lg font-bold rounded-xl transition-all hover:-translate-y-1"
-            onClick={onDownloadForm}
-          >
-            Learn More
-          </Button>
-        </div>
-
-        {/* Trust Indicators */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-          {[
-            { icon: ShieldCheck, label: "Government Certified" },
-            { icon: Lock, label: "End-to-End Encrypted" },
-            { icon: Smartphone, label: "Mobile Ready" }
-          ].map((item, idx) => (
-            <div key={idx} className="flex items-center gap-3 p-4 bg-white/90 backdrop-blur-sm rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-[#0056D2]/30 transition-all">
-              <div className="h-10 w-10 rounded-lg bg-gray-50 flex items-center justify-center flex-shrink-0">
-                <item.icon className="w-5 h-5 text-[#0056D2]" />
-              </div>
-              <span className="text-sm font-bold text-[#333333]">{item.label}</span>
-            </div>
-          ))}
         </div>
       </div>
     </section>

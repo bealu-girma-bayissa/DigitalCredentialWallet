@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -67,21 +67,25 @@ export function ForgotPasswordDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md rounded-2xl p-0 border-none bg-white overflow-hidden shadow-2xl">
+      <DialogContent className="max-w-md rounded-2xl p-0 border border-[#E2DDD4] bg-[#F7F5F0] overflow-hidden shadow-2xl">
         {/* Gradient Header */}
-        <div className="bg-gradient-to-r from-teal-500 via-teal-600 to-emerald-600 h-1.5" />
+        <div className="bg-gradient-to-r from-[#D4A953] to-[#009A44] h-1.5" />
         
         <div className="px-6 sm:px-8 py-8 sm:py-10">
           {!codeSent ? (
             <>
               {/* Icon and Title */}
               <div className="mb-8 text-center space-y-3">
-                <div className="h-14 w-14 mx-auto bg-gradient-to-br from-teal-100 to-emerald-100 rounded-2xl flex items-center justify-center shadow-md">
-                  <Mail className="h-7 w-7 text-teal-600" />
+                <div className="h-16 w-16 mx-auto bg-white rounded-2xl flex items-center justify-center shadow-md border border-[#E2DDD4] p-2">
+                  <img
+                    src="/ethiologo.png"
+                    alt="Ethiopia Logo"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <div className="space-y-1">
-                  <h2 className="text-2xl font-bold text-slate-900">Reset Password</h2>
-                  <p className="text-sm text-gray-400">Enter your email address and we'll send you a reset code</p>
+                  <h2 className="text-2xl font-bold text-[#1A2820]">Reset Password</h2>
+                  <p className="text-sm text-[#4A5351]">Enter your official email to receive a recovery code</p>
                 </div>
               </div>
 
@@ -93,16 +97,16 @@ export function ForgotPasswordDialog({
                     name="email"
                     render={({ field }) => (
                       <FormItem className="space-y-2">
-                        <FormLabel className="text-sm font-semibold text-slate-700">Email Address</FormLabel>
+                        <FormLabel className="text-sm font-bold text-[#1A2820]">Email Address</FormLabel>
                         <FormControl>
                           <div className="relative group">
-                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500 group-focus-within:text-teal-600 transition-colors" />
+                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#9CA3AF] group-focus-within:text-[#D4A953] transition-colors" />
                             <Input
-                              placeholder="you@institution.edu.et"
+                              placeholder="you@organization.gov.et"
                               type="email"
                               disabled={isLoading}
                               {...field}
-                              className="h-12 pl-12 pr-4 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-gray-500 text-slate-900"
+                              className="h-12 pl-12 pr-4 rounded-xl border-[#D6CFC4] bg-white focus:bg-white focus:ring-2 focus:ring-[#D4A953]/20 focus:border-[#D4A953] transition-all placeholder:text-[#9CA3AF] text-[#1A2820]"
                             />
                           </div>
                         </FormControl>
@@ -115,9 +119,9 @@ export function ForgotPasswordDialog({
                   <Button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full h-12 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-gray-900 font-semibold rounded-xl transition-all shadow-md hover:shadow-lg active:scale-95"
+                    className="w-full h-12 bg-[#D4A953] hover:bg-[#C49A45] text-white font-bold rounded-xl transition-all shadow-md hover:shadow-lg active:scale-95"
                   >
-                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin text-white" />}
                     {isLoading ? "Sending..." : "Send Reset Code"}
                   </Button>
 
@@ -125,7 +129,7 @@ export function ForgotPasswordDialog({
                   <Button
                     type="button"
                     variant="ghost"
-                    className="w-full text-teal-600 hover:text-teal-700 hover:bg-teal-50"
+                    className="w-full text-[#4A5351] hover:text-[#1A2820] hover:bg-white/40"
                     onClick={handleClose}
                     disabled={isLoading}
                   >
@@ -139,23 +143,23 @@ export function ForgotPasswordDialog({
             <>
               {/* Success Message */}
               <div className="mb-8 text-center space-y-3">
-                <div className="h-14 w-14 mx-auto bg-gradient-to-br from-emerald-100 to-teal-100 rounded-2xl flex items-center justify-center shadow-md">
-                  <CheckCircle2 className="h-7 w-7 text-emerald-600" />
+                <div className="h-14 w-14 mx-auto bg-[#EEF7F1] rounded-2xl flex items-center justify-center shadow-md border border-[#009A44]/20">
+                  <CheckCircle2 className="h-7 w-7 text-[#009A44]" />
                 </div>
                 <div className="space-y-2">
-                  <h2 className="text-2xl font-bold text-slate-900">Check Your Email</h2>
-                  <p className="text-sm text-gray-400 max-w-xs mx-auto">
-                    We've sent a reset code to <span className="font-medium text-slate-700">{sentEmail}</span>
+                  <h2 className="text-2xl font-bold text-[#1A2820]">Check Your Email</h2>
+                  <p className="text-sm text-[#4A5351] max-w-xs mx-auto">
+                    We've sent a recovery code to <span className="font-bold text-[#1A2820]">{sentEmail}</span>
                   </p>
                 </div>
               </div>
 
               {/* Info Box */}
-              <div className="mb-6 p-4 bg-blue-50 rounded-xl border border-blue-200 flex gap-3">
-                <AlertCircle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                <div className="text-sm text-blue-800">
-                  <p className="font-medium mb-1">Didn't receive the code?</p>
-                  <p>Check your spam folder or request a new code.</p>
+              <div className="mb-6 p-4 bg-[#EEF7F1]/55 rounded-xl border border-[#009A44]/20 flex gap-3">
+                <AlertCircle className="h-5 w-5 text-[#009A44] flex-shrink-0 mt-0.5" />
+                <div className="text-sm text-[#1A4A2E]">
+                  <p className="font-bold mb-1">Didn't receive the code?</p>
+                  <p className="text-xs text-[#4A7A5A]">Please check your spam/junk folder or try sending it again.</p>
                 </div>
               </div>
 
@@ -163,7 +167,7 @@ export function ForgotPasswordDialog({
               <div className="space-y-3">
                 <Button
                   type="button"
-                  className="w-full h-12 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-gray-900 font-semibold rounded-xl transition-all shadow-md hover:shadow-lg"
+                  className="w-full h-12 bg-[#009A44] hover:bg-[#007A34] text-white font-bold rounded-xl transition-all shadow-md hover:shadow-lg"
                   onClick={handleClose}
                 >
                   Proceed to Reset Password
@@ -171,7 +175,7 @@ export function ForgotPasswordDialog({
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full text-teal-600 hover:text-teal-700"
+                  className="w-full border-[#D6CFC4] text-[#4A5351] hover:bg-white/40"
                   onClick={handleReset}
                 >
                   <ArrowLeft className="mr-2 h-4 w-4" />

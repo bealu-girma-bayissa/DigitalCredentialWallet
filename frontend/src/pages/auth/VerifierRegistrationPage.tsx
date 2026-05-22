@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ChevronRight, ChevronLeft, Check, ArrowLeft, ShieldCheck, Landmark } from 'lucide-react';
+import {
+  ChevronRight, ChevronLeft, Check, ArrowLeft, ShieldCheck,
+  Landmark, User, Building2, ClipboardList, ShieldAlert, Search
+} from 'lucide-react';
 import { useRegistrationForm } from '@/modules/auth/hooks/useRegistrationForm';
 import { registrationHandlers } from '@/modules/auth/services/registration.handlers';
 import { registrationApi } from '@/modules/auth/services/registration.api';
@@ -16,11 +18,11 @@ import {
 import { Footer } from '@/shared/components/landing/Footer';
 
 const steps = [
-  { title: 'Account', description: 'Create your account', icon: '👤' },
-  { title: 'Organization', description: 'Organization info', icon: '🏢' },
-  { title: 'Use Case', description: 'Define use case', icon: '📋' },
-  { title: 'Authorization', description: 'Confirm authorization', icon: '✅' },
-  { title: 'Review', description: 'Review & submit', icon: '🔍' },
+  { title: 'Account', description: 'Create your account', icon: User },
+  { title: 'Organization', description: 'Organization info', icon: Building2 },
+  { title: 'Use Case', description: 'Define use case', icon: ClipboardList },
+  { title: 'Authorization', description: 'Confirm authorization', icon: ShieldAlert },
+  { title: 'Review', description: 'Review & submit', icon: Search },
 ];
 
 const FALLBACK_ORG_TYPES = [
@@ -171,10 +173,13 @@ export const VerifierRegistrationPage: React.FC = () => {
     else if (state.step === 5) await handleApplicationSubmit();
   };
 
+  const currentStep = steps[Math.min(state.step - 1, steps.length - 1)];
+  const CurrentStepIcon = currentStep.icon;
+
   return (
-    <div className="min-h-screen bg-[#FFFFFF]">
+    <div className="min-h-screen bg-gradient-to-b from-[#F7F5F0] via-[#F0EDE5] to-[#E8E4DB]">
       {/* ===== HEADER ===== */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-gray-200 shadow-sm">
+      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-[#D4A953]/15 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo & Brand */}
@@ -182,33 +187,26 @@ export const VerifierRegistrationPage: React.FC = () => {
               onClick={() => navigate('/')}
               className="flex items-center gap-3 group cursor-pointer"
             >
-              <div className="h-10 w-10 bg-[#0056D2] rounded-xl flex items-center justify-center shadow-md">
-                <ShieldCheck className="w-5 h-5 text-gray-900" />
-              </div>
+              <img
+                src="/ethiologo.png"
+                alt="Logo"
+                className="h-10 w-10 rounded-xl object-contain shadow-sm"
+              />
               <div className="text-left">
-                <h1 className="text-lg font-bold text-[#333333] leading-none">National Digital Wallet</h1>
-                <p className="text-xs font-semibold text-[#0056D2] uppercase tracking-wider">Ethiopia</p>
+                <h1 className="text-lg font-bold text-[#1A2820] leading-none">National Digital Wallet</h1>
+                <p className="text-xs font-semibold text-[#D4A953] uppercase tracking-wider">Ethiopia</p>
               </div>
             </button>
 
             {/* Navigation Links */}
             <nav className="hidden md:flex items-center gap-6">
-              <a
-                href="/"
-                className="text-sm font-medium text-[#666666] hover:text-[#0056D2] transition-colors"
-              >
+              <a href="/" className="text-sm font-medium text-[#4A5351] hover:text-[#D4A953] transition-colors">
                 Home
               </a>
-              <a
-                href="/auth/verifier-landing"
-                className="text-sm font-medium text-[#666666] hover:text-[#0056D2] transition-colors"
-              >
+              <a href="/auth/verifier-landing" className="text-sm font-medium text-[#4A5351] hover:text-[#D4A953] transition-colors">
                 Why Register?
               </a>
-              <a
-                href="#contact"
-                className="text-sm font-medium text-[#666666] hover:text-[#0056D2] transition-colors"
-              >
+              <a href="#contact" className="text-sm font-medium text-[#4A5351] hover:text-[#D4A953] transition-colors">
                 Support
               </a>
             </nav>
@@ -218,14 +216,14 @@ export const VerifierRegistrationPage: React.FC = () => {
               <Button
                 variant="ghost"
                 onClick={() => navigate('/?openLogin=true')}
-                className="text-[#666666] hover:text-[#0056D2] hover:bg-[#F8F9FA]"
+                className="text-[#4A5351] hover:text-[#D4A953] hover:bg-[#D4A953]/10"
               >
                 Sign In
               </Button>
               <Button
                 variant="outline"
                 onClick={() => navigate('/')}
-                className="border-gray-300 text-[#666666] hover:border-[#0056D2] hover:text-[#0056D2]"
+                className="border-[#D4A953]/40 text-[#4A5351] hover:border-[#D4A953] hover:text-[#D4A953]"
               >
                 <ArrowLeft className="w-4 h-4 mr-1" />
                 Home
@@ -236,28 +234,29 @@ export const VerifierRegistrationPage: React.FC = () => {
       </header>
 
       {/* ===== MAIN CONTENT ===== */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
         {/* Page Header */}
-        <div className="text-center mb-10 lg:mb-14">
-          <div className="inline-flex items-center gap-2 bg-[#F8F9FA] px-4 py-2 rounded-full mb-4 border border-gray-200">
+        <div className="text-center mb-8 lg:mb-10">
+          <div className="inline-flex items-center gap-2 bg-[#0056D2]/10 px-4 py-2 rounded-full mb-4 border border-[#0056D2]/20">
             <Landmark className="w-4 h-4 text-[#0056D2]" />
             <span className="text-sm font-semibold text-[#0056D2]">Verifier Registration</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#333333] mb-4">
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#1A2820] mb-3">
             Register as a Verifier
           </h1>
-          <p className="text-lg text-[#666666] max-w-2xl mx-auto">
+          <p className="text-base text-[#4A5351] max-w-xl mx-auto">
             Enable your organization to instantly verify digital credentials with confidence
           </p>
         </div>
 
-        {/* ===== ENHANCED STEP INDICATOR ===== */}
-        <div className="mb-10 lg:mb-14">
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-4 lg:p-6">
+        {/* ===== STEP INDICATOR ===== */}
+        <div className="mb-8 lg:mb-10">
+          <div className="bg-white rounded-2xl shadow-md border border-[#E2DDD4] p-4 lg:p-5">
             <div className="flex items-center justify-between">
               {steps.map((step, idx) => {
                 const isCompleted = idx + 1 < state.step;
                 const isCurrent = idx + 1 === state.step;
+                const StepIcon = step.icon;
 
                 return (
                   <div key={idx} className="flex items-center flex-1 last:flex-none">
@@ -265,37 +264,37 @@ export const VerifierRegistrationPage: React.FC = () => {
                     <div className="flex flex-col items-center">
                       <div
                         className={`
-                          w-10 h-10 lg:w-12 lg:h-12 rounded-full flex items-center justify-center 
-                          font-bold text-sm lg:text-base transition-all duration-300
-                          ${isCompleted 
-                            ? 'bg-[#0056D2] text-gray-900 shadow-md' 
-                            : isCurrent 
-                              ? 'bg-[#0056D2] text-gray-900 shadow-lg scale-110' 
-                              : 'bg-gray-200 text-[#999999]'
+                          w-10 h-10 lg:w-11 lg:h-11 rounded-full flex items-center justify-center 
+                          font-bold text-sm transition-all duration-300 shadow-sm
+                          ${isCompleted
+                            ? 'bg-[#009A44] text-white shadow-[#009A44]/30'
+                            : isCurrent
+                              ? 'bg-[#0056D2] text-white shadow-lg shadow-[#0056D2]/40 scale-110 ring-4 ring-[#0056D2]/20'
+                              : 'bg-[#F4F0EA] text-[#9CA3AF] border border-[#E2DDD4]'
                           }
                         `}
                       >
                         {isCompleted ? (
-                          <Check size={18} className="lg:w-5 lg:h-5" />
+                          <Check size={18} />
                         ) : (
-                          <span>{step.icon}</span>
+                          <StepIcon size={17} />
                         )}
                       </div>
                       {/* Step Label - Desktop */}
-                      <div className="hidden lg:block mt-3 text-center">
-                        <p className={`text-sm font-semibold ${isCurrent ? 'text-[#0056D2]' : isCompleted ? 'text-[#333333]' : 'text-[#999999]'}`}>
+                      <div className="hidden lg:block mt-2.5 text-center">
+                        <p className={`text-xs font-bold ${isCurrent ? 'text-[#0056D2]' : isCompleted ? 'text-[#009A44]' : 'text-[#9CA3AF]'}`}>
                           {step.title}
                         </p>
-                        <p className="text-xs text-gray-500 mt-0.5">{step.description}</p>
+                        <p className="text-[10px] text-[#9CA3AF] mt-0.5">{step.description}</p>
                       </div>
                     </div>
 
                     {/* Connector Line */}
                     {idx < steps.length - 1 && (
-                      <div className="flex-1 h-1 mx-2 lg:mx-4 rounded-full overflow-hidden">
+                      <div className="flex-1 h-0.5 mx-2 lg:mx-3 rounded-full overflow-hidden bg-[#E2DDD4]">
                         <div
-                          className={`h-full transition-all duration-500 ${
-                            idx + 1 < state.step ? 'bg-[#0056D2]' : 'bg-gray-200'
+                          className={`h-full rounded-full transition-all duration-700 ease-out ${
+                            idx + 1 < state.step ? 'bg-[#009A44]' : 'bg-transparent'
                           }`}
                           style={{ width: idx + 1 < state.step ? '100%' : '0%' }}
                         />
@@ -305,34 +304,42 @@ export const VerifierRegistrationPage: React.FC = () => {
                 );
               })}
             </div>
+            {/* Mobile: current step name */}
+            <div className="lg:hidden mt-3 pt-3 border-t border-[#E2DDD4] text-center">
+              <p className="text-sm font-bold text-[#1A2820]">
+                Step {state.step}: {currentStep.title}
+              </p>
+              <p className="text-xs text-[#9CA3AF]">{currentStep.description}</p>
+            </div>
           </div>
         </div>
 
         {/* ===== FORM CARD ===== */}
-        <Card className="border-0 shadow-xl rounded-2xl overflow-hidden mb-8">
-          {/* Card Header with Gradient */}
-          <div className="bg-[#0056D2] p-6 lg:p-8">
-            <CardHeader className="p-0">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-                  <span className="text-2xl">
-                    {steps[Math.min(state.step - 1, steps.length - 1)].icon}
-                  </span>
-                </div>
-                <div>
-                  <CardTitle className="text-2xl font-bold text-gray-900 font-poppins">
-                    {steps[Math.min(state.step - 1, steps.length - 1)].title}
-                  </CardTitle>
-                  <p className="text-gray-900/80 text-sm mt-1 font-roboto">
-                    {steps[Math.min(state.step - 1, steps.length - 1)].description}
-                  </p>
-                </div>
+        <div className="bg-white rounded-2xl shadow-lg border border-[#E2DDD4] overflow-hidden mb-6">
+          {/* Card Header */}
+          <div className="bg-gradient-to-r from-[#0056D2]/8 via-[#0056D2]/4 to-transparent border-b border-[#E2DDD4] p-5 lg:p-7">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 bg-[#0056D2]/12 rounded-xl flex items-center justify-center">
+                <CurrentStepIcon size={20} className="text-[#0056D2]" />
               </div>
-            </CardHeader>
+              <div>
+                <h2 className="text-xl font-bold text-[#1A2820]">
+                  {currentStep.title}
+                </h2>
+                <p className="text-sm text-[#7A8580] mt-0.5">
+                  {currentStep.description}
+                </p>
+              </div>
+              <div className="ml-auto hidden sm:block">
+                <span className="text-xs font-bold text-[#0056D2] bg-[#0056D2]/10 px-3 py-1.5 rounded-full">
+                  {state.step} of {steps.length}
+                </span>
+              </div>
+            </div>
           </div>
 
-          {/* Card Content */}
-          <CardContent className="p-6 lg:p-10 space-y-6 bg-white">
+          {/* Card Content — light background for visible inputs */}
+          <div className="p-5 lg:p-8 bg-[#FAFAF7]">
             {state.step === 1 && (
               <AccountCreationStep
                 data={state.accountData}
@@ -368,18 +375,18 @@ export const VerifierRegistrationPage: React.FC = () => {
             {state.step === 5 && (
               <ReviewStep organizationName={state.orgData.organization_name} />
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* ===== NAVIGATION BUTTONS ===== */}
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4 bg-white rounded-xl border border-[#E2DDD4] p-4 shadow-sm">
           <div>
             {state.step > 1 && (
               <Button
                 variant="outline"
                 onClick={() => setStep(state.step - 1)}
                 disabled={state.isLoading}
-                className="border-gray-300 text-[#666666] hover:border-[#0056D2] hover:text-[#0056D2] px-6"
+                className="border-[#D6CFC4] text-[#4A5351] hover:border-[#0056D2] hover:text-[#0056D2] px-5"
               >
                 <ChevronLeft size={18} className="mr-1" /> Back
               </Button>
@@ -389,7 +396,7 @@ export const VerifierRegistrationPage: React.FC = () => {
                 variant="ghost"
                 onClick={() => navigate('/auth/verifier-landing')}
                 disabled={state.isLoading}
-                className="text-[#666666] hover:text-[#0056D2]"
+                className="text-[#4A5351] hover:text-[#1A2820]"
               >
                 <ArrowLeft size={18} className="mr-1" /> Back to Landing
               </Button>
@@ -405,7 +412,7 @@ export const VerifierRegistrationPage: React.FC = () => {
                 }
               }}
               disabled={state.isLoading}
-              className="text-gray-600 hover:text-red-600"
+              className="text-[#9CA3AF] hover:text-red-500"
             >
               Cancel
             </Button>
@@ -413,7 +420,7 @@ export const VerifierRegistrationPage: React.FC = () => {
               <Button
                 onClick={handleContinue}
                 disabled={state.isLoading}
-                className="bg-[#0056D2] hover:bg-[#0044A8] text-gray-900 font-semibold px-8 py-6 text-lg shadow-md hover:shadow-lg transition-all duration-300"
+                className="bg-[#0056D2] hover:bg-[#004AB8] text-white font-semibold px-7 py-5 text-base shadow-md shadow-[#0056D2]/25 hover:shadow-lg hover:shadow-[#0056D2]/30 transition-all duration-300"
               >
                 {state.isLoading ? (
                   <span className="flex items-center gap-2">
@@ -433,7 +440,7 @@ export const VerifierRegistrationPage: React.FC = () => {
               <Button
                 onClick={handleContinue}
                 disabled={state.isLoading}
-                className="bg-[#0056D2] hover:bg-[#0044A8] text-gray-900 font-semibold px-8 py-6 text-lg shadow-md hover:shadow-lg transition-all duration-300"
+                className="bg-[#009A44] hover:bg-[#007A34] text-white font-semibold px-7 py-5 text-base shadow-md shadow-[#009A44]/25 hover:shadow-lg transition-all duration-300"
               >
                 {state.isLoading ? (
                   <span className="flex items-center gap-2">
@@ -444,7 +451,7 @@ export const VerifierRegistrationPage: React.FC = () => {
                     Submitting...
                   </span>
                 ) : (
-                  'Submit Application'
+                  '✓ Submit Application'
                 )}
               </Button>
             )}

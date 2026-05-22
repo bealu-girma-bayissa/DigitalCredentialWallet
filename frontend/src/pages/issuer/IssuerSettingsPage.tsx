@@ -95,15 +95,15 @@ export const IssuerSettingsPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-gray-50">
+      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-[#F7F5F0]">
         <div className="text-center space-y-6">
           <div className="relative">
-            <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
+            <div className="w-20 h-20 border-t-2 border-[#D4A953] rounded-full animate-spin mx-auto" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <Building2 className="w-8 h-8 text-indigo-400 animate-pulse" />
+              <Building2 className="w-8 h-8 text-[#D4A953] animate-pulse" />
             </div>
           </div>
-          <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+          <p className="text-[#7A8580] font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
             Accessing Institutional Records...
           </p>
         </div>
@@ -113,21 +113,21 @@ export const IssuerSettingsPage: React.FC = () => {
 
   if (!organization) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-10 font-poppins">
+      <div className="min-h-screen bg-[#F7F5F0] flex flex-col items-center justify-center p-10 font-poppins">
         <div className="relative group text-center space-y-8 max-w-lg">
-          <div className="absolute -inset-4 bg-indigo-500/10 rounded-full blur-3xl opacity-50" />
-          <div className="relative bg-white border border-gray-100 p-12 rounded-[64px] shadow-3xl backdrop-blur-3xl space-y-8">
-            <div className="p-8 bg-indigo-500/10 rounded-3xl w-fit mx-auto border border-indigo-500/20 shadow-inner">
-              <Building2 size={64} className="text-indigo-400" />
+          <div className="absolute -inset-4 bg-[#D4A953]/10 rounded-full blur-3xl opacity-50" />
+          <div className="relative bg-white border border-[#E2DDD4] p-12 rounded-[64px] shadow-3xl backdrop-blur-3xl space-y-8">
+            <div className="p-8 bg-[#D4A953]/10 rounded-3xl w-fit mx-auto border border-[#D4A953]/20 shadow-inner">
+              <Building2 size={64} className="text-[#D4A953]" />
             </div>
             <div className="space-y-3">
-              <h2 className="text-3xl font-bold text-gray-900 tracking-tight">No Authority Node Found</h2>
-              <p className="text-gray-400 font-medium leading-relaxed">
+              <h2 className="text-3xl font-bold text-[#1A2820] tracking-tight">No Authority Node Found</h2>
+              <p className="text-[#7A8580] font-medium leading-relaxed">
                 Your account is not currently associated with an authorized organization. 
                 Please initialize your institutional profile to continue.
               </p>
             </div>
-            <Button className="w-full h-16 bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold rounded-2xl shadow-2xl shadow-indigo-600/30 transition-all active:scale-95">
+            <Button className="w-full h-16 bg-[#D4A953] hover:bg-[#C49A45] text-[#1A2820] font-bold rounded-2xl shadow-2xl shadow-[#D4A953]/30 transition-all active:scale-95">
               Initialize Organization
             </Button>
           </div>
@@ -137,33 +137,33 @@ export const IssuerSettingsPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50  pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-[#F7F5F0]  pb-32 space-y-12 font-poppins">
       
       {/* Institutional Header HUD */}
       <div className="relative group">
-        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 pointer-events-none" />
+        <div className="absolute -inset-4 bg-gradient-to-r from-[#D4A953]/10 via-[#D4A953]/5 to-[#D4A953]/10 rounded-[60px] blur-3xl opacity-50 pointer-events-none" />
         
-        <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-gray-200 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
+        <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-[#E2DDD4] pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
           <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
-             <Building2 size={400} className="text-indigo-400" />
+             <Building2 size={400} className="text-[#D4A953]" />
           </div>
           
           <div className="max-w-[1500px] mx-auto relative z-10">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-16">
               <div className="space-y-8 max-w-3xl">
                 <div className="flex items-center gap-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
-                    <ShieldCheck className="w-4 h-4 text-indigo-400" />
-                    <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Authorized Issuer v2.0</span>
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#D4A953]/10 border border-[#D4A953]/20 shadow-inner">
+                    <ShieldCheck className="w-4 h-4 text-[#D4A953]" />
+                    <span className="text-[10px] font-black text-[#D4A953] uppercase tracking-widest">Authorized Issuer v2.0</span>
                   </div>
                   {getStatusBadge(organization.status)}
                 </div>
 
                 <div className="space-y-4">
-                  <h1 className="text-5xl lg:text-7xl font-bold text-gray-900 tracking-tight leading-[1.1]">
-                    Institutional <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-indigo-300 to-purple-400">Profile.</span>
+                  <h1 className="text-5xl lg:text-7xl font-bold text-[#1A2820] tracking-tight leading-[1.1]">
+                    Institutional <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D4A953] via-[#E8C878] to-[#C49A45]">Profile.</span>
                   </h1>
-                  <p className="text-gray-500 text-xl font-medium leading-relaxed max-w-2xl">
+                  <p className="text-[#7A8580] text-xl font-medium leading-relaxed max-w-2xl">
                     Manage your organization's legal identity and compliance parameters. 
                     These records define your authority within the trust ecosystem.
                   </p>
@@ -178,14 +178,14 @@ export const IssuerSettingsPage: React.FC = () => {
                     { label: 'Authorized Since', val: organization.created_at ? new Date(organization.created_at).toLocaleDateString() : 'N/A', icon: Clock, color: 'cyan' },
                     { label: 'Compliance Status', val: 'Verified', icon: BadgeCheck, color: 'purple' },
                   ].map((stat, i) => (
-                   <div key={i} className="bg-indigo-500/5 p-6 rounded-[32px] border border-gray-100 backdrop-blur-xl shadow-inner min-w-[160px] space-y-1">
+                   <div key={i} className="bg-[#C49A45]/5 p-6 rounded-[32px] border border-[#E2DDD4] backdrop-blur-xl shadow-inner min-w-[160px] space-y-1">
                      <stat.icon className={cn("w-5 h-5 mb-1", 
-                       stat.color === 'indigo' ? 'text-indigo-400' : 
+                       stat.color === 'indigo' ? 'text-[#D4A953]' : 
                        stat.color === 'emerald' ? 'text-emerald-400' : 
                        stat.color === 'cyan' ? 'text-cyan-400' : 'text-purple-400'
                      )} />
-                     <p className="text-xl font-black text-gray-900 truncate">{stat.val}</p>
-                     <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">{stat.label}</p>
+                     <p className="text-xl font-black text-[#1A2820] truncate">{stat.val}</p>
+                     <p className="text-[9px] font-black text-[#7A8580] uppercase tracking-widest">{stat.label}</p>
                    </div>
                  ))}
               </div>
@@ -201,19 +201,19 @@ export const IssuerSettingsPage: React.FC = () => {
             <div className="lg:col-span-8 space-y-12">
                
                {/* Organization Architecture Card */}
-               <Card className="bg-white border border-gray-100 rounded-[64px] overflow-hidden shadow-3xl backdrop-blur-3xl relative group">
+               <Card className="bg-white border border-[#E2DDD4] rounded-[64px] overflow-hidden shadow-3xl backdrop-blur-3xl relative group">
                   <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
                      <Activity size={200} />
                   </div>
                   
-                  <CardHeader className="p-12 border-b border-gray-100 bg-gray-50">
+                  <CardHeader className="p-12 border-b border-[#E2DDD4] bg-[#FAFAF7]">
                      <div className="flex items-center gap-6">
-                        <div className="p-5 bg-indigo-500/10 border border-indigo-500/20 rounded-3xl text-indigo-400 shadow-inner">
+                        <div className="p-5 bg-[#D4A953]/10 border border-[#D4A953]/20 rounded-3xl text-[#D4A953] shadow-inner">
                            <Building2 size={32} />
                         </div>
                         <div>
-                           <CardTitle className="text-3xl font-bold text-gray-900 tracking-tight">{organization.name}</CardTitle>
-                           <p className="text-gray-400 font-medium mt-1 uppercase tracking-[0.2em] text-[10px] font-black">Official Registered Entity</p>
+                           <CardTitle className="text-3xl font-bold text-[#1A2820] tracking-tight">{organization.name}</CardTitle>
+                           <p className="text-[#7A8580] font-medium mt-1 uppercase tracking-[0.2em] text-[10px] font-black">Official Registered Entity</p>
                         </div>
                      </div>
                   </CardHeader>
@@ -226,29 +226,29 @@ export const IssuerSettingsPage: React.FC = () => {
                           { label: 'Ecosystem Status', val: organization.status?.replace('_', ' ') || 'N/A', icon: Activity, color: 'emerald' },
                           { label: 'Genesis Date', val: organization.created_at ? new Date(organization.created_at).toLocaleDateString() : 'N/A', icon: Clock, color: 'purple' },
                         ].map((item, i) => (
-                          <div key={i} className="p-8 rounded-[40px] bg-gray-50 border border-gray-100 shadow-inner space-y-3 group/item hover:border-indigo-500/30 transition-all">
+                          <div key={i} className="p-8 rounded-[40px] bg-[#FAFAF7] border border-[#E2DDD4] shadow-inner space-y-3 group/item hover:border-[#D4A953]/30 transition-all">
                              <div className={cn("p-3 rounded-2xl w-fit", 
-                               item.color === 'indigo' ? 'bg-indigo-500/10 text-indigo-400' :
+                               item.color === 'indigo' ? 'bg-[#D4A953]/10 text-[#D4A953]' :
                                item.color === 'cyan' ? 'bg-cyan-500/10 text-cyan-400' :
                                item.color === 'emerald' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-purple-500/10 text-purple-400'
                              )}>
                                 <item.icon size={20} />
                              </div>
                              <div>
-                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{item.label}</p>
-                                <p className="text-xl font-bold text-gray-900 mt-1 capitalize">{item.val}</p>
+                                <p className="text-[10px] font-black text-[#7A8580] uppercase tracking-widest">{item.label}</p>
+                                <p className="text-xl font-bold text-[#1A2820] mt-1 capitalize">{item.val}</p>
                              </div>
                           </div>
                         ))}
                      </div>
 
                      {organization.use_case_description && (
-                       <div className="p-10 rounded-[48px] bg-indigo-500/5 border border-indigo-500/10 space-y-4">
+                       <div className="p-10 rounded-[48px] bg-[#C49A45]/5 border border-[#D4A953]/10 space-y-4">
                           <div className="flex items-center gap-3">
-                             <Layout className="w-5 h-5 text-indigo-400" />
-                             <h4 className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Authority Scope & Use Case</h4>
+                             <Layout className="w-5 h-5 text-[#D4A953]" />
+                             <h4 className="text-[10px] font-black text-[#D4A953] uppercase tracking-widest">Authority Scope & Use Case</h4>
                           </div>
-                          <p className="text-gray-500 font-medium leading-relaxed italic text-lg">
+                          <p className="text-[#7A8580] font-medium leading-relaxed italic text-lg">
                              "{organization.use_case_description}"
                           </p>
                        </div>
@@ -269,16 +269,16 @@ export const IssuerSettingsPage: React.FC = () => {
                         {organization.is_authorized_representative ? <BadgeCheck size={48} /> : <Clock size={48} />}
                      </div>
                      <div className="flex-1 space-y-2 text-center md:text-left">
-                        <h3 className="text-2xl font-bold text-gray-900 tracking-tight">
+                        <h3 className="text-2xl font-bold text-[#1A2820] tracking-tight">
                            {organization.is_authorized_representative ? "Authorized Representative Signal Active" : "Authorization Signal Pending"}
                         </h3>
-                        <p className="text-gray-400 font-medium max-w-xl">
+                        <p className="text-[#7A8580] font-medium max-w-xl">
                            {organization.is_authorized_representative 
                              ? "You have been cryptographically verified as an official representative of this institution. Full administrative protocols are enabled."
                              : "The system is awaiting manual verification of your representative status. Some administrative functions may be currently restricted."}
                         </p>
                      </div>
-                     <Button variant="outline" className="h-16 px-10 rounded-2xl border-gray-100 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold backdrop-blur-xl shrink-0">
+                     <Button variant="outline" className="h-16 px-10 rounded-2xl border-[#E2DDD4] bg-[#FAFAF7] hover:bg-[#F5F0E8] text-[#1A2820] font-bold backdrop-blur-xl shrink-0">
                         View Verification Data
                      </Button>
                   </CardContent>
@@ -289,10 +289,10 @@ export const IssuerSettingsPage: React.FC = () => {
             <div className="lg:col-span-4 space-y-10">
                
                {/* Contact Intelligence */}
-               <Card className="bg-white border border-gray-100 rounded-[48px] overflow-hidden shadow-2xl backdrop-blur-3xl">
-                  <CardHeader className="p-10 border-b border-gray-100 bg-gray-50">
-                     <CardTitle className="text-xl font-bold text-gray-900 flex items-center gap-4">
-                        <Mail className="w-6 h-6 text-indigo-400" />
+               <Card className="bg-white border border-[#E2DDD4] rounded-[48px] overflow-hidden shadow-2xl backdrop-blur-3xl">
+                  <CardHeader className="p-10 border-b border-[#E2DDD4] bg-[#FAFAF7]">
+                     <CardTitle className="text-xl font-bold text-[#1A2820] flex items-center gap-4">
+                        <Mail className="w-6 h-6 text-[#D4A953]" />
                         Communication Nodes
                      </CardTitle>
                   </CardHeader>
@@ -307,13 +307,13 @@ export const IssuerSettingsPage: React.FC = () => {
                            key={i} 
                            href={node.type === 'mailto' ? `mailto:${node.val}` : node.type === 'tel' ? `tel:${node.val}` : node.val}
                            target={node.type === 'link' ? '_blank' : undefined}
-                           className="flex items-center justify-between p-6 rounded-3xl bg-gray-50 border border-gray-100 hover:border-indigo-500/30 group transition-all"
+                           className="flex items-center justify-between p-6 rounded-3xl bg-[#FAFAF7] border border-[#E2DDD4] hover:border-[#D4A953]/30 group transition-all"
                          >
                            <div className="space-y-1">
-                              <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">{node.label}</p>
-                              <p className="text-sm font-bold  group-hover:text-indigo-300 transition-colors truncate max-w-[200px]">{node.val}</p>
+                              <p className="text-[9px] font-black text-[#7A8580] uppercase tracking-widest">{node.label}</p>
+                              <p className="text-sm font-bold  group-hover:text-[#D4A953] transition-colors truncate max-w-[200px]">{node.val}</p>
                            </div>
-                           <ArrowRight className="w-4 h-4 text-slate-700 group-hover:text-indigo-400 transition-all group-hover:translate-x-1" />
+                           <ArrowRight className="w-4 h-4 text-[#4A5351] group-hover:text-[#D4A953] transition-all group-hover:translate-x-1" />
                          </a>
                        )
                      ))}
@@ -321,46 +321,46 @@ export const IssuerSettingsPage: React.FC = () => {
                </Card>
 
                {/* Physical Jurisdiction */}
-               <Card className="bg-white border border-gray-100 rounded-[48px] overflow-hidden shadow-2xl backdrop-blur-3xl">
-                  <CardHeader className="p-10 border-b border-gray-100 bg-gray-50">
-                     <CardTitle className="text-xl font-bold text-gray-900 flex items-center gap-4">
-                        <MapPin className="w-6 h-6 text-indigo-400" />
+               <Card className="bg-white border border-[#E2DDD4] rounded-[48px] overflow-hidden shadow-2xl backdrop-blur-3xl">
+                  <CardHeader className="p-10 border-b border-[#E2DDD4] bg-[#FAFAF7]">
+                     <CardTitle className="text-xl font-bold text-[#1A2820] flex items-center gap-4">
+                        <MapPin className="w-6 h-6 text-[#D4A953]" />
                         Jurisdiction HUD
                      </CardTitle>
                   </CardHeader>
                   <CardContent className="p-10 space-y-6">
                      <div className="grid grid-cols-2 gap-4">
-                        <div className="p-6 rounded-3xl bg-gray-50 border border-gray-100 space-y-1">
-                           <Flag className="w-4 h-4 text-slate-600 mb-2" />
-                           <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Country</p>
-                           <p className="font-bold text-gray-900">{organization.country}</p>
+                        <div className="p-6 rounded-3xl bg-[#FAFAF7] border border-[#E2DDD4] space-y-1">
+                           <Flag className="w-4 h-4 text-[#7A8580] mb-2" />
+                           <p className="text-[9px] font-black text-[#7A8580] uppercase tracking-widest">Country</p>
+                           <p className="font-bold text-[#1A2820]">{organization.country}</p>
                         </div>
-                        <div className="p-6 rounded-3xl bg-gray-50 border border-gray-100 space-y-1">
-                           <Map className="w-4 h-4 text-slate-600 mb-2" />
-                           <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">City</p>
-                           <p className="font-bold text-gray-900">{organization.city}</p>
+                        <div className="p-6 rounded-3xl bg-[#FAFAF7] border border-[#E2DDD4] space-y-1">
+                           <Map className="w-4 h-4 text-[#7A8580] mb-2" />
+                           <p className="text-[9px] font-black text-[#7A8580] uppercase tracking-widest">City</p>
+                           <p className="font-bold text-[#1A2820]">{organization.city}</p>
                         </div>
                      </div>
-                     <div className="p-6 rounded-3xl bg-gray-50 border border-gray-100 space-y-1">
-                        <Terminal className="w-4 h-4 text-slate-600 mb-2" />
-                        <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Registered Physical Address</p>
-                        <p className="font-bold text-gray-900 text-sm leading-relaxed">{organization.address}</p>
+                     <div className="p-6 rounded-3xl bg-[#FAFAF7] border border-[#E2DDD4] space-y-1">
+                        <Terminal className="w-4 h-4 text-[#7A8580] mb-2" />
+                        <p className="text-[9px] font-black text-[#7A8580] uppercase tracking-widest">Registered Physical Address</p>
+                        <p className="font-bold text-[#1A2820] text-sm leading-relaxed">{organization.address}</p>
                      </div>
                   </CardContent>
                </Card>
 
                {/* Root Authority Badge */}
-               <div className="relative overflow-hidden rounded-[48px] bg-gradient-to-br from-indigo-600 to-indigo-800 p-10 text-gray-900 shadow-2xl">
+               <div className="relative overflow-hidden rounded-[48px] bg-gradient-to-br from-[#D4A953] to-[#1A3A2A] p-10 text-[#1A2820] shadow-2xl">
                   <div className="absolute top-0 right-0 p-10 opacity-10 rotate-12 pointer-events-none">
                     <Shield size={160} />
                   </div>
                   <div className="relative z-10 space-y-6">
                     <div className="h-14 w-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-                       <ShieldCheck className="text-gray-900" size={28} />
+                       <ShieldCheck className="text-[#1A2820]" size={28} />
                     </div>
                     <div className="space-y-2">
                       <h3 className="text-2xl font-bold tracking-tight">Root Authority</h3>
-                      <p className="text-indigo-100 text-sm font-medium leading-relaxed">
+                      <p className="text-[#D4A953]/80 text-sm font-medium leading-relaxed">
                         This institutional profile is anchored in the national trust registry. 
                         All data assets issued by this entity maintain global interoperability 
                         under W3C Verifiable Credentials standards.
