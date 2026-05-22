@@ -615,10 +615,10 @@ def generate_key_pair() -> Tuple[str, str]:
     This is a compatibility wrapper. Use KeyGenerationService instead.
     
     Returns:
-        Tuple[str, str]: (public_key_pem, private_key_pem)
+        Tuple[str, str]: (private_key_pem, public_key_pem)
     """
     keypair = KeyGenerationService.generate_ed25519_keypair()
-    return keypair.public_key_pem, keypair.private_key_pem
+    return keypair.private_key_pem, keypair.public_key_pem
 
 
 def encrypt_private_key(private_key_pem: str) -> str:

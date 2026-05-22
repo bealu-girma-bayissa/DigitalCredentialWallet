@@ -54,12 +54,15 @@ def nid_initiate_view(request):
     try:
         service = NationalIDService()
         result = service.check_fin(serializer.validated_data['fin'])
-        print(f"NID Check Result: {result.get('otp_for_testing')}")  # Debug log for NID response
-        return Response({
+        from django.conf import settings as django_settings
+
+        payload = {
             "status": "otp_sent",
             "masked_phone": result.get('phone', '****')[-4:].rjust(len(result.get('phone', '****')), '*'),
-            "otp_for_testing": result.get("otp_for_testing")
-        })
+        }
+        if django_settings.DEBUG:
+            payload["otp_for_testing"] = result.get("otp_for_testing")
+        return Response(payload)
     except NationalIDServiceError as e:
         return Response({"error": str(e)}, status=e.status_code)
     except ValueError as e:

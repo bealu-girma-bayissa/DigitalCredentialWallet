@@ -11,6 +11,7 @@
  * - Resolves DID documents for public keys
  */
 import { decodeJWT, JWTDecoded, JWTVerified, verifyJWT } from 'did-jwt';
+import { getPlatformDidResolver } from '../crypto/platformDidResolver';
 
 /**
  * Verify a JWT credential's signature and claims.
@@ -49,8 +50,7 @@ export async function verifyCredentialJWT(
     // 2. Resolve the issuer's DID document
     // 3. Verify the signature using the issuer's public key
     const verified = await verifyJWT(jwt, {
-      // Optional: Add resolver for custom DID methods
-      // resolver: customResolver,
+      resolver: getPlatformDidResolver(),
     });
 
     // Additional validation: check issuer if provided
