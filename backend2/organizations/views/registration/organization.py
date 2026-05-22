@@ -113,7 +113,7 @@ class OrganizationDetailsView(APIView):
 
         # Create organization
         try:
-            pub_key, priv_key = generate_key_pair()
+            priv_key, pub_key = generate_key_pair()
             org_did = generate_did(org_id=str(uuid.uuid4()))
             
             org = Organization.objects.create(

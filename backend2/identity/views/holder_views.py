@@ -97,7 +97,6 @@ def register_holder_view(request):
         import re
         raw_national_id = serializer.validated_data['national_id']
         national_id_normalized = re.sub(r'[^\d]', '', str(raw_national_id))
-        print(f"DEBUG: register_holder_view: raw={raw_national_id!r} normalized={national_id_normalized!r}")
         result = IdentityService().register_holder(
             national_id=national_id_normalized,
             otp=serializer.validated_data['otp'],

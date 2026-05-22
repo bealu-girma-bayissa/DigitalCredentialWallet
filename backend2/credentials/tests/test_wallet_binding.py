@@ -12,6 +12,11 @@ from identity.models import User, Wallet, DID, HolderIdentity
 from organizations.models import Organization, OrganizationType
 from credentials.models.types import CredentialType, CredentialSchema
 from common.crypto_utils import KeyGenerationService, encrypt_private_key
+from trust_registry.models import IssuerAccreditation
+from trust_registry.services import (
+    IssuerAccreditationService,
+    CredentialTypeAuthorizationService,
+)
 
 
 class CredentialWalletBindingTests(TestCase):
@@ -35,7 +40,11 @@ class CredentialWalletBindingTests(TestCase):
             organization_type=self.org_type,
             organization_did="did:web:nid.gov",
             public_key=keypair.public_key_pem,
-            private_key_encrypted=encrypted_private_key.decode('utf-8'),
+            private_key_encrypted=(
+                encrypted_private_key
+                if isinstance(encrypted_private_key, str)
+                else encrypted_private_key.decode('utf-8')
+            ),
             is_active=True
         )
         
@@ -90,6 +99,23 @@ class CredentialWalletBindingTests(TestCase):
         
         # Create credential schema
         from credentials.models.types import CredentialSchema
+        accreditation = IssuerAccreditation.objects.create(
+            issuer_did=self.organization.organization_did,
+            organization=self.organization,
+            status=IssuerAccreditation.Status.APPROVED,
+            trust_score=90,
+            valid_until=timezone.now() + timezone.timedelta(days=365),
+        )
+        auth = CredentialTypeAuthorizationService.authorize_credential_type(
+            issuer_accreditation=accreditation,
+            credential_type=self.credential_type,
+            valid_until=timezone.now() + timezone.timedelta(days=365),
+        )
+        CredentialTypeAuthorizationService.approve_authorization(
+            authorization=auth,
+            approved_by=self.issuer,
+        )
+
         self.schema = CredentialSchema.objects.create(
             credential_type=self.credential_type,
             schema_json={

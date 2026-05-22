@@ -8,12 +8,12 @@ Tests the complete credential lifecycle:
 4. Credential revocation with status list updates
 """
 
-import json
-from django.test import TestCase
+import jwt
+from django.test import TestCase, override_settings
 from django.utils import timezone
 from django.contrib.auth import get_user_model
 
-from credentials.models import Credential, CredentialType, CredentialSchema
+from credentials.models import Credential, CredentialType, CredentialSchema, StatusListEntry
 from credentials.services.issuer_service import IssuanceService
 from credentials.services.status_list_service import StatusListService
 from identity.models import User, Wallet, DID, HolderIdentity
@@ -21,7 +21,8 @@ from organizations.models import Organization, OrganizationType
 from trust_registry.models import IssuerAccreditation, CredentialTypeAuthorization
 from trust_registry.services import IssuerAccreditationService, CredentialTypeAuthorizationService
 from verification.services.engine import VerificationEngine
-from common.crypto_utils import KeyGenerationService, encrypt_private_key, SignatureService
+from common.crypto_utils import KeyGenerationService, encrypt_private_key
+from common.jwt_service import JWTService
 
 User = get_user_model()
 
@@ -160,17 +161,18 @@ class CredentialLifecycleTests(TestCase):
         self.assertIsNotNone(credential.id)
         self.assertEqual(credential.status, Credential.Status.ACTIVE)
 
-        # Verify credential JWT is signed
+        # Verify credential JWT is signed (compact JWT string)
         self.assertIsNotNone(credential.credential_jwt)
-        jwt_data = json.loads(credential.credential_jwt)
-        self.assertIn("payload", jwt_data)
-        self.assertIn("signature", jwt_data)
-
-        # Verify payload contains expected fields
-        payload = jwt_data["payload"]
-        self.assertEqual(payload["issuer"], self.issuer_org.organization_did)
-        self.assertEqual(payload["credentialSubject"]["id"], self.holder_did.did)
-        self.assertIn("University Degree", payload["type"])
+        self.assertEqual(credential.credential_jwt.count("."), 2)
+        payload = jwt.decode(
+            credential.credential_jwt,
+            options={"verify_signature": False},
+        )
+        self.assertEqual(payload["iss"], self.issuer_org.organization_did)
+        self.assertEqual(payload["sub"], self.holder_did.did)
+        self.assertIn("University Degree", payload["vc"]["type"])
+        self.assertIn("credentialStatus", payload["vc"])
+        self.assertTrue(StatusListEntry.objects.filter(credential=credential).exists())
 
     def test_credential_binding_to_wallet(self):
         """Test that credentials are bound to holder's wallet."""
@@ -212,8 +214,7 @@ class CredentialLifecycleTests(TestCase):
             expires_at=timezone.now() + timezone.timedelta(days=365)
         )
 
-        # Allocate credential to status list
-        entry = StatusListService.allocate_entry(credential)
+        entry = StatusListEntry.objects.get(credential=credential)
         self.assertIsNotNone(entry.id)
         self.assertFalse(StatusListService.is_revoked(credential))
 
@@ -245,17 +246,14 @@ class CredentialLifecycleTests(TestCase):
             expires_at=timezone.now() + timezone.timedelta(days=365)
         )
 
-        # Allocate to status list (not revoked)
-        StatusListService.allocate_entry(credential)
-
         # Verify credential
         engine = VerificationEngine()
         results = engine.verify(credential)
 
         # Verify all checks pass
         self.assertTrue(len(results) > 0)
-        for result in results:
-            self.assertTrue(result.success, f"Verification failed: {result.message}")
+        failed = [r for r in results if not r.success]
+        self.assertFalse(failed, f"Verification failed: {[r.message for r in failed]}")
 
     def test_credential_verification_fails_for_revoked(self):
         """Test that verification fails for revoked credentials."""
@@ -273,8 +271,6 @@ class CredentialLifecycleTests(TestCase):
             expires_at=timezone.now() + timezone.timedelta(days=365)
         )
 
-        # Allocate and revoke
-        StatusListService.allocate_entry(credential)
         StatusListService.revoke_credential(
             credential=credential,
             reason="Test revocation",
@@ -290,6 +286,7 @@ class CredentialLifecycleTests(TestCase):
         self.assertTrue(len(revocation_results) > 0)
         self.assertFalse(revocation_results[0].success)
 
+    @override_settings(TRUST_REGISTRY_ENFORCE_ISSUANCE=False)
     def test_credential_verification_fails_for_unapproved_issuer(self):
         """Test that verification fails if issuer is not accredited."""
         # Create unapproved issuer
@@ -319,9 +316,6 @@ class CredentialLifecycleTests(TestCase):
             expires_at=timezone.now() + timezone.timedelta(days=365)
         )
 
-        # Allocate to status list
-        StatusListService.allocate_entry(credential)
-
         # Verify credential
         engine = VerificationEngine()
         results = engine.verify(credential)
@@ -346,9 +340,6 @@ class CredentialLifecycleTests(TestCase):
             },
             expires_at=timezone.now() - timezone.timedelta(days=1)  # Already expired
         )
-
-        # Allocate to status list
-        StatusListService.allocate_entry(credential)
 
         # Verify credential
         engine = VerificationEngine()
@@ -383,7 +374,6 @@ class CredentialLifecycleTests(TestCase):
         self.assertEqual(wallet_creds.count(), 3)
 
         # Revoke one credential
-        StatusListService.allocate_entry(creds[0])
         StatusListService.revoke_credential(
             credential=creds[0],
             reason="Test",
@@ -445,11 +435,10 @@ class CredentialLifecycleTests(TestCase):
             expires_at=timezone.now() + timezone.timedelta(days=365)
         )
 
-        # Parse JWT
-        jwt_data = json.loads(credential.credential_jwt)
-        payload = jwt_data["payload"]
-        signature = jwt_data["signature"]
-
-        # Verify signature using issuer's public key
-        is_valid = SignatureService.verify_signature(payload, signature, self.issuer_org.public_key)
+        is_valid, payload = JWTService.verify_credential_jwt(
+            token=credential.credential_jwt,
+            issuer_public_key_pem=self.issuer_org.public_key,
+            issuer_did=self.issuer_org.organization_did,
+        )
         self.assertTrue(is_valid)
+        self.assertEqual(payload["iss"], self.issuer_org.organization_did)

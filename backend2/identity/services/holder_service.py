@@ -186,10 +186,6 @@ class HolderService:
                 raise ValueError("error_phone_mismatch_possible_fraud")
             
             # Verify OTP locally only (no external NID service call)
-            print(f"DEBUG RECOVERY: register_holder called for national_id: {national_id}, otp: {otp}, phone_number: {phone_number}")
-            matching_otps = list(OTPCode.objects.filter(national_id=national_id))
-            print(f"DEBUG RECOVERY: matching OTPCodes in DB: {[(o.code, o.expires_at, o.verified, o.is_valid()) for o in matching_otps]}")
-            
             otp_record = OTPCode.objects.filter(
                 national_id=national_id,
                 code=otp,
@@ -257,10 +253,6 @@ class HolderService:
             }
         
         # STEP 2: NEW REGISTRATION - Verify OTP locally
-        print(f"DEBUG NEW REG: register_holder called for national_id: {national_id}, otp: {otp}")
-        matching_otps = list(OTPCode.objects.filter(national_id=national_id))
-        print(f"DEBUG NEW REG: matching OTPCodes in DB: {[(o.code, o.expires_at, o.verified, o.is_valid()) for o in matching_otps]}")
-        
         otp_record = OTPCode.objects.filter(
             national_id=national_id,
             code=otp,
