@@ -27,6 +27,7 @@ const navItems = [
   { path: '/admin/users', icon: Users, label: 'Users' },
   { path: '/admin/audit', icon: FileText, label: 'Audit Logs' },
   { path: '/admin/reports', icon: BarChart3, label: 'Reports' },
+  { path: '/admin/send-notification', icon: Bell, label: 'Send Notification' },
 ];
 
 export const AdminLayout: React.FC = () => {
@@ -150,17 +151,6 @@ export const AdminLayout: React.FC = () => {
           </div>
           <div className="h-4 w-px bg-[#E2DDD4]" />
           
-          {/* Notification Bell */}
-          <button
-            onClick={() => navigate('/admin/send-notification')}
-            className="relative p-2 rounded-lg hover:bg-[#FAFAF7] transition-colors"
-            title="Notifications"
-          >
-            <Bell size={18} className="text-[#7A8580] hover:text-[#1A2820]" />
-          </button>
-          
-          <div className="h-4 w-px bg-[#E2DDD4]" />
-          
           {/* Profile Dropdown */}
           <div className="relative">
             <button
@@ -226,13 +216,6 @@ export const AdminLayout: React.FC = () => {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => navigate('/admin/send-notification')}
-              className="text-white/70 hover:text-white/90 transition-colors"
-              title="Notifications"
-            >
-              <Bell size={18} />
-            </button>
             <div className="relative">
               <button
                 onClick={() => setProfileOpen(!profileOpen)}
