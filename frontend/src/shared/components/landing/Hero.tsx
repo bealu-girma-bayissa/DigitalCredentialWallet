@@ -46,28 +46,7 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
       </div>
 
       {/* Right Logo with animated border ring - top left */}
-      <div className="absolute top-20 sm:top-24 left-4 sm:left-6 lg:left-8 z-30">
-        <div className="relative w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24">
-          {/* Animated rotating border ring */}
-          <div className="absolute inset-0 rounded-full border-2 border-transparent animate-spin-slow" 
-               style={{ borderImage: "linear-gradient(135deg, #D4A953, #02B3E4, #D4A953) 1" }} 
-          />
-          {/* Pulsing ring */}
-          <div className="absolute -inset-2 rounded-full border border-[#D4A953]/30 animate-ping-soft opacity-40" />
-          {/* Outer glow */}
-          <div className="absolute -inset-3 rounded-full bg-gradient-to-br from-[#D4A953]/10 to-[#02B3E4]/8 blur-sm animate-pulse" style={{ animationDuration: "2s" }} />
-          {/* Logo */}
-          <div className="relative w-full h-full rounded-full overflow-hidden border-2 border-[#D4A953]/30 bg-gradient-to-br from-[#1B2A2F] to-[#243B3F] p-1.5 shadow-2xl shadow-[#D4A953]/20 z-10">
-            <img src="/rightlogo.png" alt="Ethiopia Digital Identity Logo" className="w-full h-full object-contain rounded-full animate-float" style={{ animationDuration: "3s" }} />
-          </div>
-          {/* Hello Register label */}
-          <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap">
-            <span className="text-[8px] sm:text-[10px] font-bold text-[#D4A953] bg-[#1B2A2F]/80 backdrop-blur-sm px-2 py-0.5 rounded-full border border-[#D4A953]/20 animate-pulse" style={{ animationDuration: "2s" }}>
-Ethiopia Digital Identity
-            </span>
-          </div>
-        </div>
-      </div>
+      
 
       {/* Push below fixed header */}
       <div className="pt-16 sm:pt-20 flex flex-col flex-1">

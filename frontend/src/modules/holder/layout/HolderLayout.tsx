@@ -1,7 +1,5 @@
 /**
- * Holder Layout
- * 
- * Main layout for the holder module
+ * Holder Layout — matching Issuer layout, profile top-right
  */
 
 import React from 'react';
@@ -12,20 +10,23 @@ import {
   History,
   Bell,
   Settings,
-  LifeBuoy,
   LogOut,
   Menu,
   X,
   ChevronLeft,
-  Banknote,
   User,
+  ShieldCheck,
+  ChevronDown,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/app/providers/AuthProvider';
+import { cn } from '@/shared/utils/cn';
 
-function cn(...classes: (string | undefined | null | false)[]): string {
-  return classes.filter(Boolean).join(' ');
-}
+const navItems = [
+  { path: '/holder/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { path: '/holder/credentials', icon: Wallet, label: 'Credentials' },
+  { path: '/holder/verification-history', icon: History, label: 'Verification History' },
+];
 
 export const HolderLayout: React.FC = () => {
   const location = useLocation();
@@ -33,63 +34,55 @@ export const HolderLayout: React.FC = () => {
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const [sidebarExpanded, setSidebarExpanded] = React.useState(true);
+  const [profileOpen, setProfileOpen] = React.useState(false);
 
   const handleLogout = async () => {
     await logout();
     navigate('/');
   };
 
-  const navItems = [
-    { path: '/holder/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { path: '/holder/credentials', icon: Wallet, label: 'Credentials' },
-    { path: '/holder/verification-history', icon: History, label: 'Verification History' },
-    { path: '/holder/notifications', icon: Bell, label: 'Notifications' },
-    { path: '/holder/settings', icon: Settings, label: 'Settings' },
-    { path: '/holder/support', icon: LifeBuoy, label: 'Support' },
-  ];
-
   const closeSidebar = () => setSidebarOpen(false);
+  const displayName = user?.name || user?.email?.split('@')[0] || 'Holder';
 
   return (
     <div className="min-h-screen bg-[#F7F5F0] flex">
       {/* Mobile Overlay */}
       {sidebarOpen && (
-        <div
+        <div 
           className="fixed inset-0 bg-black/60 z-40 lg:hidden backdrop-blur-sm transition-opacity"
           onClick={closeSidebar}
         />
       )}
 
-      {/* Sidebar — Dark Green matching Issuer */}
-      <aside
-        className={cn(
-          'fixed lg:sticky lg:top-0 z-50 bg-gradient-to-b from-[#1A3A2A] to-[#234A38] transition-all duration-300 flex flex-col border-r border-[#D4A953]/15',
-          'w-64 h-screen overflow-y-auto',
-          sidebarExpanded ? 'lg:w-72' : 'lg:w-20',
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-        )}
-      >
+      {/* Sidebar — Dark Green matching Issuer, minimal */}
+      <aside className={cn(
+        "fixed lg:sticky lg:top-0 z-50 bg-gradient-to-b from-[#1A3A2A] to-[#234A38] transition-all duration-300 flex flex-col border-r border-[#D4A953]/15",
+        "h-screen overflow-y-auto",
+        sidebarExpanded ? 'w-64 lg:w-72' : 'w-64 lg:w-20',
+        sidebarOpen ? 'translate-x-0' : "-translate-x-full lg:translate-x-0"
+      )}>
+        {/* Header — Branding */}
         <div className="p-4 xs:p-5 sm:p-6 border-b border-[#D4A953]/15 flex items-center justify-between flex-shrink-0">
           {sidebarExpanded ? (
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 bg-[#D4A953]/15 rounded-lg flex items-center justify-center border border-[#D4A953]/30 shadow-sm">
+                <div className="h-10 w-10 bg-[#D4A953]/15 rounded-full flex items-center justify-center border border-[#D4A953]/30 shadow-sm">
                   <Wallet size={22} className="text-[#D4A953]" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h1 className="text-base font-extrabold text-white">My Wallet</h1>
+                    <h1 className="text-base font-extrabold text-white whitespace-nowrap">Credential Wallet</h1>
                     <span className="px-1.5 py-0.5 bg-[#D4A953]/15 text-[#D4A953] text-[9px] font-bold rounded border border-[#D4A953]/30">
                       HOLDER
                     </span>
                   </div>
-                  <p className="text-[10px] font-medium text-white/50 truncate">{user?.email}</p>
+                  <p className="text-[10px] font-medium text-white/50 truncate">Digital Identity Vault</p>
                 </div>
               </div>
             </div>
           ) : (
             <div className="flex items-center justify-center w-full">
-              <div className="h-10 w-10 bg-[#D4A953]/15 rounded-lg flex items-center justify-center border border-[#D4A953]/30 shadow-sm">
+              <div className="h-10 w-10 bg-[#D4A953]/15 rounded-full flex items-center justify-center border border-[#D4A953]/30 shadow-sm">
                 <Wallet size={20} className="text-[#D4A953]" />
               </div>
             </div>
@@ -101,10 +94,7 @@ export const HolderLayout: React.FC = () => {
               onClick={() => setSidebarExpanded(!sidebarExpanded)}
               className="text-white/50 hover:text-[#D4A953] hover:bg-white/5 hidden lg:flex h-8 w-8"
             >
-              <ChevronLeft
-                size={18}
-                className={cn('transition-transform', !sidebarExpanded && 'rotate-180')}
-              />
+              <ChevronLeft size={18} className={cn("transition-transform", !sidebarExpanded && "rotate-180")} />
             </Button>
             <Button
               variant="ghost"
@@ -117,51 +107,107 @@ export const HolderLayout: React.FC = () => {
           </div>
         </div>
 
+        {/* Navigation — core items only, NO logout */}
         <nav className="flex-1 p-3 xs:p-4 space-y-1.5 xs:space-y-1.5 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
+            
             return (
               <Link
                 key={item.path}
                 to={item.path}
                 onClick={closeSidebar}
                 className={cn(
-                  'flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 relative group',
+                  "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 relative group",
                   isActive
                     ? 'bg-[#D4A953]/15 text-[#D4A953] shadow-sm border border-[#D4A953]/20'
                     : 'text-white/60 hover:bg-white/5 hover:text-white',
-                  !sidebarExpanded && 'lg:justify-center lg:px-2'
+                  !sidebarExpanded && "lg:justify-center lg:px-2"
                 )}
                 title={!sidebarExpanded ? item.label : undefined}
               >
                 <Icon size={18} className={cn("flex-shrink-0", isActive ? "text-[#D4A953]" : "text-white/50")} />
-                {sidebarExpanded && (
-                  <span className="text-sm font-bold tracking-tight truncate">{item.label}</span>
+                {sidebarExpanded && <span className="text-sm font-bold tracking-tight truncate">{item.label}</span>}
+                {isActive && sidebarExpanded && (
+                  <span className="ml-auto h-2 w-2 rounded-full bg-[#D4A953] animate-pulse" />
                 )}
               </Link>
             );
           })}
         </nav>
-
-        <div className="p-4 border-t border-[#D4A953]/15 space-y-1.5 flex-shrink-0">
-          <button
-            onClick={handleLogout}
-            className={cn(
-              'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all duration-200',
-              !sidebarExpanded && 'lg:justify-center lg:px-2'
-            )}
-            title={!sidebarExpanded ? 'Logout' : undefined}
-          >
-            <LogOut size={18} className="flex-shrink-0" />
-            {sidebarExpanded && <span className="text-sm font-bold tracking-tight">Logout</span>}
-          </button>
-        </div>
+        {/* No footer — no logout in sidebar */}
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto bg-[#F7F5F0]">
-        {/* Mobile Header */}
+      <main className="flex-1 flex flex-col overflow-auto bg-[#F7F5F0] min-h-screen">
+        {/* Desktop Top Bar — profile, logout, notifications top-right */}
+        <div className="hidden lg:flex items-center justify-end gap-4 px-8 py-3 bg-white/80 backdrop-blur-sm border-b border-[#E2DDD4] sticky top-0 z-30">
+          <div className="flex items-center gap-2 text-[#7A8580] text-xs font-medium">
+            <ShieldCheck size={14} className="text-[#1A3A2A]" />
+            <span>Identity Secured</span>
+          </div>
+          <div className="h-4 w-px bg-[#E2DDD4]" />
+          
+          {/* Notification Bell */}
+          <button
+            onClick={() => navigate('/holder/notifications')}
+            className="relative p-2 rounded-lg hover:bg-[#FAFAF7] transition-colors"
+            title="Notifications"
+          >
+            <Bell size={18} className="text-[#7A8580] hover:text-[#1A2820]" />
+          </button>
+          
+          <div className="h-4 w-px bg-[#E2DDD4]" />
+          
+          {/* Profile Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setProfileOpen(!profileOpen)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-[#FAFAF7] transition-colors group"
+            >
+              <div className="h-7 w-7 rounded-full bg-[#D4A953]/20 flex items-center justify-center border border-[#D4A953]/30">
+                <User size={14} className="text-[#D4A953]" />
+              </div>
+              <span className="text-sm font-bold text-[#1A2820] truncate max-w-[120px]">{displayName}</span>
+              <ChevronDown size={14} className="text-[#7A8580] group-hover:text-[#1A2820] transition-colors" />
+            </button>
+            
+            {profileOpen && (
+              <>
+                <div className="fixed inset-0 z-10" onClick={() => setProfileOpen(false)} />
+                <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-[#E2DDD4] rounded-2xl shadow-xl z-20 overflow-hidden">
+                  <div className="p-5 border-b border-[#E2DDD4] bg-[#FAFAF7]">
+                    <p className="text-sm font-bold text-[#1A2820]">{displayName}</p>
+                    <p className="text-xs text-[#7A8580] mt-0.5 truncate">{user?.email}</p>
+                    <div className="flex items-center gap-1.5 mt-2">
+                      <span className="px-2 py-0.5 bg-[#D4A953]/15 text-[#D4A953] text-[9px] font-bold rounded border border-[#D4A953]/30">HOLDER</span>
+                      <span className="px-2 py-0.5 bg-[#1A3A2A]/10 text-[#1A3A2A] text-[9px] font-bold rounded border border-[#1A3A2A]/20">ACTIVE</span>
+                    </div>
+                  </div>
+                  <div className="p-2 space-y-1">
+                    <button
+                      onClick={() => { navigate('/holder/settings'); setProfileOpen(false); }}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-[#1A2820] hover:bg-[#FAFAF7] transition-colors"
+                    >
+                      <Settings size={16} className="text-[#D4A953]" />
+                      Settings
+                    </button>
+                    <button
+                      onClick={() => { handleLogout(); setProfileOpen(false); }}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-red-500 hover:bg-red-50 transition-colors"
+                    >
+                      <LogOut size={16} />
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Mobile Header — with profile & notifications top-right */}
         <div className="lg:hidden bg-gradient-to-r from-[#1A3A2A] to-[#234A38] border-b border-[#D4A953]/15 px-3 xs:px-4 py-2.5 xs:py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-sm">
           <Button
             variant="ghost"
@@ -172,12 +218,48 @@ export const HolderLayout: React.FC = () => {
             <Menu className="w-5 h-5 xs:w-6 xs:h-6" />
           </Button>
           <div className="flex items-center gap-2">
-            <h1 className="text-sm xs:text-base sm:text-base font-semibold text-white">My Wallet</h1>
+            <Wallet size={16} className="text-[#D4A953]" />
+            <h1 className="text-sm xs:text-base font-semibold text-white">Credential Wallet</h1>
             <span className="px-2 py-0.5 bg-[#D4A953]/15 text-[#D4A953] text-xs font-semibold rounded border border-[#D4A953]/30">
               HOLDER
             </span>
           </div>
-          <div className="w-9 xs:w-10" />
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => navigate('/holder/notifications')}
+              className="text-white/70 hover:text-white/90 transition-colors"
+              title="Notifications"
+            >
+              <Bell size={18} />
+            </button>
+            <div className="relative">
+              <button
+                onClick={() => setProfileOpen(!profileOpen)}
+                className="text-white/70 hover:text-white/90 transition-colors"
+                title="Profile"
+              >
+                <User size={20} />
+              </button>
+              {profileOpen && (
+                <div className="absolute right-0 top-full mt-2 w-56 bg-white border border-[#E2DDD4] rounded-2xl shadow-xl z-20 overflow-hidden">
+                  <div className="p-4 border-b border-[#E2DDD4] bg-[#FAFAF7]">
+                    <p className="text-sm font-bold text-[#1A2820]">{displayName}</p>
+                    <p className="text-xs text-[#7A8580] mt-0.5 truncate">{user?.email}</p>
+                  </div>
+                  <div className="p-2 space-y-1">
+                    <button onClick={() => { navigate('/holder/settings'); setProfileOpen(false); }} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-[#1A2820] hover:bg-[#FAFAF7] transition-colors">
+                      <Settings size={16} className="text-[#D4A953]" />
+                      Settings
+                    </button>
+                    <button onClick={() => { handleLogout(); setProfileOpen(false); }} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-red-500 hover:bg-red-50 transition-colors">
+                      <LogOut size={16} />
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
         <Outlet />
       </main>
