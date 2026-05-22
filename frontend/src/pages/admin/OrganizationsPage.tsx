@@ -133,15 +133,15 @@ export function AdminOrganizationsPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-gray-50">
+      <div className="flex items-center justify-center py-32 min-h-[70vh] bg-[#F7F5F0]">
         <div className="text-center space-y-6">
           <div className="relative">
-            <div className="w-20 h-20 border-t-2 border-indigo-500 rounded-full animate-spin mx-auto" />
+            <div className="w-20 h-20 border-t-2 border-[#D4A953] rounded-full animate-spin mx-auto" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <Building2 className="w-8 h-8 text-indigo-400 animate-pulse" />
+              <Building2 className="w-8 h-8 text-[#D4A953] animate-pulse" />
             </div>
           </div>
-          <p className="text-gray-500 font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
+          <p className="text-[#7A8580] font-poppins font-bold tracking-widest text-xs uppercase animate-pulse">
             Scanning Entity Registry...
           </p>
         </div>
@@ -150,82 +150,90 @@ export function AdminOrganizationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-32 space-y-12 font-poppins">
+    <div className="min-h-screen bg-[#F7F5F0] pb-32 space-y-12 font-poppins">
       
-      {/* High-Fidelity Header */}
-      <div className="relative group">
-        <div className="absolute -inset-4 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-indigo-500/10 rounded-[60px] blur-3xl opacity-50 transition-opacity duration-1000" />
-        
-        <div className="relative overflow-hidden rounded-b-[64px] bg-white border-b border-gray-200 pt-20 pb-28 px-10 lg:px-16 shadow-2xl backdrop-blur-3xl">
-          <div className="absolute top-0 right-0 p-16 opacity-5 pointer-events-none rotate-12">
-             <Layers size={400} className="text-indigo-400" />
-          </div>
-          
-          <div className="max-w-[1500px] mx-auto relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-12">
-            <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 shadow-inner">
-                <Building2 className="w-4 h-4 text-indigo-400" />
-                <span className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Global Entity Registry</span>
+      {/* Header */}
+      <div className="relative bg-white border-b border-[#E2DDD4] overflow-hidden">
+        <div className="absolute top-0 right-0 p-8 opacity-[0.02] pointer-events-none rotate-12">
+          <Layers size={280} className="text-[#D4A953]" />
+        </div>
+        <div className="absolute bottom-0 left-10 p-4 opacity-[0.02] pointer-events-none -rotate-12">
+          <Building2 size={180} className="text-[#D4A953]" />
+        </div>
+
+        <div className="relative max-w-[1500px] mx-auto px-6 lg:px-10 pt-12 pb-16">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
+            <div className="space-y-6 max-w-3xl flex-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4A953]/10 border border-[#D4A953]/20 shadow-inner">
+                  <Building2 className="w-3.5 h-3.5 text-[#D4A953]" />
+                  <span className="text-[9px] font-black text-[#D4A953] uppercase tracking-wider">Global Entity Registry</span>
+                </div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1A3A2A]/10 border border-[#1A3A2A]/20">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1A3A2A] animate-pulse" />
+                  <span className="text-[9px] font-black text-[#1A3A2A] uppercase tracking-wider">System Online</span>
+                </div>
               </div>
-              <h1 className="text-5xl lg:text-7xl font-bold text-gray-900 tracking-tight leading-[1.1]">
-                Institutional <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-indigo-400">Index.</span>
-              </h1>
-              <p className="text-gray-500 text-xl font-medium leading-relaxed max-w-2xl">
-                Comprehensive oversight of all organizations within the trust ecosystem. 
-                Manage authorization states, review compliance, and audit institutional nodes.
-              </p>
-            </div>
-            <div className="flex gap-4">
-              <Button 
-                onClick={reload}
-                variant="outline"
-                className="h-14 px-8 rounded-2xl border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 font-bold backdrop-blur-xl transition-all"
-              >
-                <Loader2 className={cn("w-5 h-5 mr-3", isProcessing && "animate-spin")} />
-                Refresh Registry
-              </Button>
+
+              <div className="space-y-2">
+                <p className="text-[#D4A953] text-xs font-bold uppercase tracking-widest leading-none">Entity Management</p>
+                <h1 className="text-3xl lg:text-4xl font-extrabold text-[#1A2820] tracking-tight">
+                  Institutional Index
+                </h1>
+                <p className="text-[#7A8580] text-sm lg:text-base font-medium leading-relaxed max-w-xl">
+                  Comprehensive oversight of all organizations within the trust ecosystem. 
+                  Manage authorization states, review compliance, and audit institutional nodes.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-4 pt-1">
+                <Button 
+                  onClick={reload}
+                  variant="outline"
+                  className="h-11 px-6 rounded-xl border-[#E2DDD4] bg-[#FAFAF7] hover:bg-[#F5F0E8] text-[#1A2820] font-bold text-sm shadow-sm transition-all"
+                >
+                  <Loader2 className={cn("w-4 h-4 mr-2", isProcessing && "animate-spin")} />
+                  Refresh Registry
+                </Button>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-[1500px] mx-auto px-10 lg:px-16 space-y-12">
+      <div className="max-w-[1500px] mx-auto px-6 lg:px-10 -mt-6 relative z-10 space-y-8">
         
         {/* Registry Health Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {[
-            { label: 'Total Entities', val: allOrganizations.length, icon: Building2, color: 'indigo' },
-            { label: 'Pending Review', val: statusCounts.submitted, icon: Clock, color: 'amber' },
-            { label: 'Authorized', val: statusCounts.approved, icon: Verified, color: 'emerald' },
-            { label: 'Revoked/Rejected', val: statusCounts.rejected, icon: XCircle, color: 'rose' },
+            { label: 'Total Entities', val: allOrganizations.length, icon: Building2, accent: 'bg-[#D4A953]/10 text-[#D4A953] border-[#D4A953]/20' },
+            { label: 'Pending Review', val: statusCounts.submitted, icon: Clock, accent: 'bg-amber-500/10 text-amber-500 border-amber-500/20' },
+            { label: 'Authorized', val: statusCounts.approved, icon: Verified, accent: 'bg-[#1A3A2A]/10 text-[#1A3A2A] border-[#1A3A2A]/20' },
+            { label: 'Revoked/Rejected', val: statusCounts.rejected, icon: XCircle, accent: 'bg-rose-500/10 text-rose-500 border-rose-500/20' },
           ].map((stat, i) => (
-            <div key={i} className="relative group p-8 rounded-[40px] bg-white border border-gray-100 hover:border-gray-200 transition-all shadow-inner overflow-hidden">
-               <div className={cn(
-                 "absolute top-0 right-0 p-8 opacity-5 pointer-events-none translate-x-4 translate-y-[-4px]",
-                 stat.color === 'indigo' && "text-indigo-400",
-                 stat.color === 'amber' && "text-amber-400",
-                 stat.color === 'emerald' && "text-emerald-400",
-                 stat.color === 'rose' && "text-rose-400"
-               )}>
-                  <stat.icon size={80} />
+            <div key={i} className="bg-white border border-[#E2DDD4] rounded-2xl p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden">
+               <div className="flex items-center justify-between mb-6">
+                 <div className={cn("h-12 w-12 rounded-full flex items-center justify-center transition-all duration-300 group-hover:scale-110", stat.accent)}>
+                   <stat.icon size={22} className="stroke-[2.25]" />
+                 </div>
                </div>
-               <div className="relative z-10 space-y-2">
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{stat.label}</p>
-                  <p className="text-4xl font-bold text-gray-900">{stat.val}</p>
+               <div className="space-y-1 font-poppins">
+                  <p className="text-4xl font-extrabold text-[#1A2820] tracking-tight">{stat.val}</p>
+                  <p className="text-[11px] font-bold text-[#7A8580] uppercase tracking-wider mt-0.5">{stat.label}</p>
                </div>
             </div>
           ))}
         </div>
 
-        {/* Search and Filter HUD */}
+        {/* Search and Filter */}
         <div className="flex flex-col lg:flex-row gap-6 items-center">
           <div className="flex-1 w-full relative group">
-            <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-400 transition-colors w-5 h-5" />
+            <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-[#7A8580] group-focus-within:text-[#D4A953] transition-colors w-5 h-5" />
             <Input
               placeholder="Filter by organization name, email, or registry ID..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-16 pl-16 rounded-[24px] bg-white border-gray-100 focus:ring-indigo-500/20 text-gray-900 font-medium"
+              className="h-14 pl-16 rounded-xl bg-white border-[#E2DDD4] focus:ring-[#D4A953]/20 text-[#1A2820] font-medium"
             />
           </div>
           <div className="flex gap-3 overflow-x-auto pb-2 w-full lg:w-auto no-scrollbar">
@@ -234,14 +242,14 @@ export function AdminOrganizationsPage() {
                 key={tab.key}
                 onClick={() => setStatusFilter(tab.key)}
                 className={cn(
-                  "h-14 px-6 rounded-2xl font-bold transition-all whitespace-nowrap",
+                  "h-12 px-5 rounded-xl font-bold transition-all whitespace-nowrap text-sm",
                   statusFilter === tab.key 
-                    ? "bg-indigo-600 text-gray-900 shadow-lg shadow-indigo-600/20" 
-                    : "bg-white border border-gray-100 text-gray-500 hover:text-gray-900"
+                    ? "bg-[#D4A953] text-[#1A2820] shadow-md" 
+                    : "bg-white border border-[#E2DDD4] text-[#7A8580] hover:text-[#1A2820]"
                 )}
               >
                 {tab.label}
-                <Badge className="ml-3 bg-white/10 text-gray-900 border-0 text-[10px]">
+                <Badge className="ml-2 bg-white/10 text-[#1A2820] border-0 text-[10px]">
                   {statusCounts[tab.key as keyof typeof statusCounts] ?? 0}
                 </Badge>
               </Button>
