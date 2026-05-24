@@ -75,6 +75,7 @@ const HolderVerificationHistory = lazy(() => import('@/pages/holder/Verification
 const HolderSettings = lazy(() => import('@/pages/holder/SettingsPage').then(m => ({ default: m.SettingsPage })));
 const HolderNotifications = lazy(() => import('@/pages/holder/NotificationsPage').then(m => ({ default: m.NotificationsPage })));
 const HolderShareLink = lazy(() => import('@/pages/holder/ShareLinkPage').then(m => ({ default: m.ShareLinkPage })));
+const HolderRequestCredential = lazy(() => import('@/pages/holder/RequestCredentialPage').then(m => ({ default: m.RequestCredentialPage })));
 
 // Public Pages
 const PublicVerify = lazy(() => import('@/pages/PublicVerifyPage').then(m => ({ default: m.PublicVerifyPage })));
@@ -186,6 +187,7 @@ const App: React.FC = () => {
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<HolderDashboard />} />
             <Route path="credentials" element={<HolderCredentials />} />
+            <Route path="request-credential" element={<HolderRequestCredential />} />
             <Route path="credentials/:credentialId" element={<HolderCredentialDetail />} />
             <Route path="verification-history" element={<HolderVerificationHistory />} />
             <Route path="notifications" element={<HolderNotifications />} />

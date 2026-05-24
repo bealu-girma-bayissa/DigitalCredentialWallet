@@ -180,7 +180,7 @@ export const CredentialsPage: React.FC = () => {
                 <Card className="bg-white border border-[#E2DDD4] rounded-2xl overflow-hidden h-full flex flex-col hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                   {/* Card Header */}
                   <div className="bg-gradient-to-r from-[#1A3A2A] to-[#234A38] p-5 flex items-center justify-between">
-                    <div className="h-10 w-10 rounded-full bg-[#D4A953]/15 flex items-center justify-center border border-[#D4A953]/30">
+                    <div className="h-10 w-10 rounded-xl bg-[#D4A953]/15 flex items-center justify-center border border-[#D4A953]/30 shadow-sm">
                       <FileText className="text-[#D4A953]" size={20} />
                     </div>
                     <Badge className={cn("font-bold text-[10px] tracking-widest px-3 py-1 rounded-full border-0", credential.status === 'active' ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400")}>
