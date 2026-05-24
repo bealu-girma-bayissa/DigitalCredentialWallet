@@ -247,328 +247,350 @@ export const CredentialDetailPage: React.FC = () => {
   if (!credential) return null;
 
   return (
-    <div className="space-y-12 pb-20 font-poppins">
+    <div className="space-y-8 pb-16 bg-[#F7F5F0] min-h-screen text-[#1A2820] font-poppins">
       
-      {/* Premium Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-        <div className="flex items-center gap-6">
-          <Button
-            variant="outline"
-            size="icon"
+      {/* Header */}
+      <div className="relative bg-white border-b border-[#E2DDD4] overflow-hidden">
+        <div className="absolute top-0 right-0 p-8 opacity-[0.02] pointer-events-none rotate-12">
+          <ShieldCheck size={280} className="text-[#D4A953]" />
+        </div>
+        <div className="absolute bottom-0 left-10 p-4 opacity-[0.02] pointer-events-none -rotate-12">
+          <FileText size={180} className="text-[#D4A953]" />
+        </div>
+        <div className="relative max-w-[1280px] mx-auto px-6 lg:px-10 pt-6 pb-10">
+          <Button 
+            variant="ghost" 
+            className="mb-4 text-[#7A8580] hover:text-[#1A2820] hover:bg-[#F7F5F0] px-0" 
             onClick={() => navigate('/holder/credentials')}
-            className="h-14 w-14 rounded-2xl border-slate-200 hover:bg-slate-50 shadow-sm"
           >
-            <ArrowLeft className="w-6 h-6 text-slate-600" />
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Credentials
           </Button>
-          <div className="space-y-1">
-            <h1 className="text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight">
-              {credential.type}
-            </h1>
-            <div className="flex items-center gap-2 text-gray-400 font-medium">
-              <Building2 size={16} />
-              <span>{credential.organization?.name || 'Verified Issuer'}</span>
-              <span className="h-1 w-1 rounded-full bg-slate-300 mx-1" />
-              <Badge className="bg-emerald-500 text-gray-900 font-black text-[10px] tracking-widest px-2">
-                {credential.status.toUpperCase()}
-              </Badge>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
+            <div className="space-y-3 max-w-3xl flex-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4A953]/10 border border-[#D4A953]/20 shadow-inner">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#D4A953]" />
+                  <span className="text-[9px] font-black text-[#D4A953] uppercase tracking-wider">Credential Detail</span>
+                </div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1A3A2A]/10 border border-[#1A3A2A]/20">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1A3A2A] animate-pulse" />
+                  <span className="text-[9px] font-black text-[#1A3A2A] uppercase tracking-wider">Verified Secure</span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <h1 className="text-2xl lg:text-3xl font-extrabold text-[#1A2820] tracking-tight">
+                  {credential.type}
+                </h1>
+                <div className="text-[#7A8580] text-xs lg:text-sm font-medium flex flex-wrap items-center gap-2 mt-1">
+                  <Building2 className="w-4 h-4 text-[#D4A953]" />
+                  <span>Issued by {credential.organization?.name || 'Verified Issuer'}</span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#E2DDD4]" />
+                  <span className="font-bold">Status:</span> 
+                  <Badge className={cn("font-bold text-[9px] tracking-wider px-2 py-0.5 rounded-full border-0 shadow-none", credential.status === 'active' ? "bg-[#1A3A2A]/10 text-[#1A3A2A]" : "bg-rose-500/10 text-rose-500")}>
+                    {credential.status.toUpperCase()}
+                  </Badge>
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex gap-3">
+              <Button 
+                className="h-10 px-5 rounded-xl bg-[#D4A953] hover:bg-[#C49A45] text-[#1A2820] font-bold text-xs shadow-md transition-all hover:scale-[1.02] active:scale-95 group"
+                onClick={handleShareCredential}
+              >
+                <Share2 className="w-3.5 h-3.5 mr-2 group-hover:scale-110 transition-transform duration-300" />
+                Secure Share
+              </Button>
+              <Button 
+                variant="outline"
+                className="h-10 px-5 rounded-xl border-[#E2DDD4] bg-[#FAFAF7] hover:bg-[#F5F0E8] text-[#1A2820] font-bold text-xs shadow-sm transition-all"
+              >
+                <Download className="w-3.5 h-3.5 mr-2 text-[#D4A953]" />
+                Export
+              </Button>
             </div>
           </div>
-        </div>
-        <div className="flex gap-4">
-          <Button 
-            className="h-14 px-8 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold text-base shadow-xl shadow-indigo-600/20 transition-all active:scale-95"
-            onClick={handleShareCredential}
-          >
-            <Share2 className="w-5 h-5 mr-3" />
-            Secure Share
-          </Button>
-          <Button 
-            variant="outline"
-            className="h-14 px-8 rounded-2xl border-slate-200 font-bold text-slate-700"
-          >
-            <Download className="w-5 h-5 mr-3" />
-            Export
-          </Button>
         </div>
       </div>
 
       {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-        
-        {/* Left Column: The Card Experience */}
-        <div className="lg:col-span-8 space-y-12">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 -mt-4 relative z-10 space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
-          {/* Real-time Verification Pulse */}
-          <div className={cn(
-            "p-6 rounded-[32px] flex items-center justify-between transition-all duration-500",
-            isVerifying ? "bg-slate-100" : "bg-emerald-500/10 border border-emerald-500/20"
-          )}>
-            <div className="flex items-center gap-4">
-              <div className={cn(
-                "h-10 w-10 rounded-full flex items-center justify-center",
-                isVerifying ? "bg-slate-200 animate-pulse" : "bg-emerald-500 text-gray-900"
-              )}>
-                {isVerifying ? <Activity size={20} /> : <ShieldCheck size={20} />}
-              </div>
-              <div>
-                <p className="text-xs font-black text-gray-400 uppercase tracking-widest">Trust Status</p>
-                <p className={cn(
-                  "font-bold",
-                  isVerifying ? "text-gray-400" : "text-emerald-700"
+          {/* Left Column: The Card Experience */}
+          <div className="lg:col-span-8 space-y-6">
+            
+            {/* Real-time Verification Pulse */}
+            <div className={cn(
+              "p-5 rounded-2xl flex items-center justify-between transition-all duration-500 border",
+              isVerifying ? "bg-[#FAFAF7] border-[#E2DDD4]" : "bg-[#1A3A2A]/5 border-[#1A3A2A]/20"
+            )}>
+              <div className="flex items-center gap-4">
+                <div className={cn(
+                  "h-10 w-10 rounded-full flex items-center justify-center transition-all",
+                  isVerifying ? "bg-[#FAFAF7] border border-[#E2DDD4] animate-pulse" : "bg-[#1A3A2A] text-white"
                 )}>
-                  {isVerifying ? "Verifying with Registry..." : "Verified via Cryptographic Proof"}
-                </p>
+                  {isVerifying ? <Activity size={18} className="text-[#D4A953]" /> : <ShieldCheck size={18} />}
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold text-[#7A8580] uppercase tracking-widest leading-none">Trust Status</p>
+                  <p className={cn(
+                    "font-bold text-sm mt-1",
+                    isVerifying ? "text-[#7A8580]" : "text-[#1A2820]"
+                  )}>
+                    {isVerifying ? "Verifying with Registry..." : "Verified via Cryptographic Proof"}
+                  </p>
+                </div>
+              </div>
+              {!isVerifying && (
+                <span className="text-[9px] font-black text-[#1A3A2A] uppercase tracking-widest px-3 py-1 bg-[#1A3A2A]/10 border border-[#1A3A2A]/20 rounded-full">
+                  Registry Match: 100%
+                </span>
+              )}
+            </div>
+
+            {/* Holographic Credential Container */}
+            <div className="relative group">
+              <div className="absolute -inset-1 bg-gradient-to-br from-[#D4A953]/30 via-[#1A3A2A]/10 to-[#D4A953]/20 rounded-[28px] opacity-10 blur-xl group-hover:opacity-20 transition-opacity" />
+              <div className="relative bg-white border border-[#E2DDD4] rounded-2xl shadow-sm overflow-hidden">
+                 
+                 {/* Card Top Banner */}
+                 <div className="h-32 bg-[#1A3A2A] p-8 flex items-center justify-between relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+                      <Fingerprint size={120} className="text-white" />
+                    </div>
+                    <div className="relative z-10 flex items-center gap-4">
+                       <div className="h-14 w-14 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
+                          <Verified className="text-[#D4A953]" size={28} />
+                       </div>
+                       <div>
+                          <h2 className="text-xl font-bold text-white tracking-tight leading-none">{credential.type}</h2>
+                          <p className="text-white/60 font-bold text-[10px] uppercase tracking-widest mt-2">National Trust Network</p>
+                       </div>
+                    </div>
+                    <Badge className="bg-[#D4A953]/20 text-[#D4A953] border border-[#D4A953]/30 font-black text-[9px] tracking-widest">
+                      SECURE OBJECT
+                    </Badge>
+                 </div>
+
+                 {/* Card Content - Document View */}
+                 <CardContent className="p-8 space-y-8">
+                    
+                    {/* Holder Spotlight */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      <div className="space-y-4">
+                        <h3 className="text-xs font-bold text-[#7A8580] uppercase tracking-widest border-b border-[#E2DDD4] pb-2">Holder Claims</h3>
+                        <div className="space-y-4">
+                          {Object.entries(credential.claims || {}).map(([key, value]) => (
+                            <div key={key} className="space-y-1">
+                              <p className="text-[10px] font-bold text-[#7A8580] uppercase tracking-widest">{formatFieldLabel(key)}</p>
+                              <p className="text-base font-extrabold text-[#1A2820]">{formatFieldValue(value)}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="space-y-4">
+                        <h3 className="text-xs font-bold text-[#7A8580] uppercase tracking-widest border-b border-[#E2DDD4] pb-2">Issuance Context</h3>
+                        <div className="space-y-4">
+                          <div className="space-y-1">
+                            <p className="text-[10px] font-bold text-[#7A8580] uppercase tracking-widest">Issued On</p>
+                            <p className="text-base font-extrabold text-[#1A2820]">{formatDate(credential.issued_at)}</p>
+                          </div>
+                          <div className="space-y-1">
+                            <p className="text-[10px] font-bold text-[#7A8580] uppercase tracking-widest">Expiry</p>
+                            <p className="text-base font-extrabold text-[#1A2820]">{credential.expires_at ? formatDate(credential.expires_at) : 'Perpetual'}</p>
+                          </div>
+                          <div className="space-y-1">
+                            <p className="text-[10px] font-bold text-[#7A8580] uppercase tracking-widest">Security Level</p>
+                            <div className="flex items-center gap-2 text-[#D4A953] font-bold text-sm">
+                               <Lock size={14} />
+                               <span>Hardware-Bound Signature</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Chain of Trust Graphic */}
+                    <div className="p-6 bg-[#FAFAF7] rounded-xl border border-[#E2DDD4]">
+                      <h4 className="text-xs font-bold text-[#7A8580] uppercase tracking-widest mb-6 flex items-center gap-2">
+                        <Cpu size={14} className="text-[#D4A953]" />
+                        Chain of Trust Verification
+                      </h4>
+                      <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative">
+                         <div className="flex flex-col items-center gap-1 z-10">
+                            <div className="h-10 w-10 rounded-full bg-white border border-[#E2DDD4] flex items-center justify-center text-[#7A8580] shadow-sm">
+                              <Building2 size={16} />
+                            </div>
+                            <span className="text-[9px] font-bold text-[#7A8580] uppercase">Issuer</span>
+                         </div>
+                         <div className="hidden md:block flex-1 h-[2px] bg-gradient-to-r from-[#E2DDD4] via-[#D4A953] to-[#E2DDD4]" />
+                         <div className="flex flex-col items-center gap-1 z-10">
+                            <div className="h-12 w-12 rounded-full bg-[#1A3A2A] flex items-center justify-center text-white shadow-md">
+                              <ShieldCheck size={22} />
+                            </div>
+                            <span className="text-[9px] font-bold text-[#1A3A2A] uppercase">Registry Verified</span>
+                         </div>
+                         <div className="hidden md:block flex-1 h-[2px] bg-gradient-to-r from-[#E2DDD4] via-[#D4A953] to-[#E2DDD4]" />
+                         <div className="flex flex-col items-center gap-1 z-10">
+                            <div className="h-10 w-10 rounded-full bg-white border border-[#E2DDD4] flex items-center justify-center text-[#7A8580] shadow-sm">
+                              <Smartphone size={16} />
+                            </div>
+                            <span className="text-[9px] font-bold text-[#7A8580] uppercase">You (Holder)</span>
+                         </div>
+                      </div>
+                    </div>
+                 </CardContent>
+
+                 {/* Card Footer Info */}
+                 <div className="bg-[#FAFAF7] p-5 flex items-center justify-between border-t border-[#E2DDD4]">
+                    <div className="flex items-center gap-2">
+                      <Key className="text-[#7A8580]" size={14} />
+                      <code className="text-[9px] font-bold text-[#7A8580] font-mono tracking-tighter">DID:IDN:{credential.id?.substring(0, 32) || 'N/A'}...</code>
+                    </div>
+                    <Button variant="ghost" size="sm" onClick={handleCopyCredentialId} className="h-8 px-4 rounded-lg text-[#D4A953] hover:text-[#C49A45] hover:bg-[#D4A953]/5 font-bold text-[10px] uppercase tracking-widest transition-all">
+                      Copy Metadata
+                    </Button>
+                 </div>
               </div>
             </div>
-            {!isVerifying && (
-              <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest px-3 py-1 bg-emerald-500/10 rounded-full">
-                Registry Match: 100%
-              </span>
-            )}
           </div>
 
-          {/* Holographic Credential Container */}
-          <div className="relative group">
-            <div className="absolute -inset-1 bg-gradient-to-br from-indigo-500 via-emerald-500 to-purple-500 rounded-[48px] opacity-10 blur-xl group-hover:opacity-20 transition-opacity" />
-            <div className="relative bg-white border border-slate-200 rounded-[40px] shadow-2xl overflow-hidden">
-               
-               {/* Card Top Banner */}
-               <div className="h-32 bg-white p-10 flex items-center justify-between relative overflow-hidden">
-                  <div className="absolute top-0 right-0 p-4 opacity-5">
-                    <Fingerprint size={120} className="text-gray-900" />
-                  </div>
-                  <div className="relative z-10 flex items-center gap-6">
-                     <div className="h-16 w-16 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-gray-200">
-                        <Verified className="text-indigo-400" size={32} />
-                     </div>
-                     <div>
-                        <h2 className="text-2xl font-bold text-gray-900 tracking-tight leading-none">{credential.type}</h2>
-                        <p className="text-gray-500 font-bold text-xs uppercase tracking-widest mt-2">National Trust Network</p>
-                     </div>
-                  </div>
-                  <Badge className="bg-white/10 text-gray-900 border-white/20 font-black text-[10px] tracking-widest">
-                    SECURE OBJECT
-                  </Badge>
+          {/* Right Column: Forensic Sideboard */}
+          <div className="lg:col-span-4 space-y-6">
+            
+            {/* QR Code Presentation */}
+            <Card className="bg-white text-[#1A2820] rounded-2xl border border-[#E2DDD4] overflow-hidden relative shadow-sm">
+               <div className="absolute top-0 right-0 p-4 opacity-[0.02] pointer-events-none">
+                 <QrCode size={160} />
                </div>
-
-               {/* Card Content - Document View */}
-               <CardContent className="p-10 space-y-12">
-                  
-                  {/* Holder Spotlight */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-                    <div className="space-y-6">
-                      <h3 className="text-xs font-black text-gray-500 uppercase tracking-widest border-b border-slate-100 pb-2">Holder Claims</h3>
-                      <div className="space-y-6">
-                        {Object.entries(credential.claims || {}).map(([key, value]) => (
-                          <div key={key} className="space-y-1">
-                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{formatFieldLabel(key)}</p>
-                            <p className="text-lg font-bold text-slate-900">{formatFieldValue(value)}</p>
-                          </div>
-                        ))}
+               <CardHeader className="p-6 pb-4 border-b border-[#E2DDD4]">
+                  <CardTitle className="text-base font-extrabold flex items-center gap-2 text-[#1A2820]">
+                    <QrCode className="text-[#D4A953] w-5 h-5" />
+                    Instant Verification
+                  </CardTitle>
+               </CardHeader>
+               <CardContent className="p-6 space-y-6">
+                  <div className="bg-[#FAFAF7] p-4 rounded-xl flex items-center justify-center border border-[#E2DDD4] relative overflow-hidden shadow-inner aspect-square">
+                    {qrCode && !isGeneratingQR ? (
+                      <img src={qrCode} alt="Verification QR" className="w-full h-full grayscale" />
+                    ) : (
+                      <div className="h-48 flex flex-col items-center justify-center gap-2 text-[#7A8580]">
+                         <Cpu className="animate-spin text-[#D4A953]" />
+                         <span className="text-[10px] font-bold">Generating Secure Pattern</span>
                       </div>
-                    </div>
-                    <div className="space-y-6">
-                      <h3 className="text-xs font-black text-gray-500 uppercase tracking-widest border-b border-slate-100 pb-2">Issuance Context</h3>
-                      <div className="space-y-6">
-                        <div className="space-y-1">
-                          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Issued On</p>
-                          <p className="text-lg font-bold text-slate-900">{formatDate(credential.issued_at)}</p>
-                        </div>
-                        <div className="space-y-1">
-                          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Expiry</p>
-                          <p className="text-lg font-bold text-slate-900">{credential.expires_at ? formatDate(credential.expires_at) : 'Perpetual'}</p>
-                        </div>
-                        <div className="space-y-1">
-                          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Security Level</p>
-                          <div className="flex items-center gap-2 text-indigo-600">
-                             <Lock size={16} />
-                             <span className="font-bold">Hardware-Bound Signature</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    )}
                   </div>
-
-                  {/* Chain of Trust Graphic */}
-                  <div className="p-8 bg-slate-50 rounded-[32px] border border-slate-100">
-                    <h4 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-6 flex items-center gap-2">
-                      <Cpu size={14} className="text-indigo-400" />
-                      Chain of Trust Verification
-                    </h4>
-                    <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative">
-                       <div className="flex flex-col items-center gap-2 z-10">
-                          <div className="h-12 w-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-gray-500 shadow-sm">
-                            <Building2 size={20} />
-                          </div>
-                          <span className="text-[10px] font-bold text-gray-400 uppercase">Issuer</span>
-                       </div>
-                       <div className="hidden md:block flex-1 h-0.5 bg-gradient-to-r from-slate-200 via-indigo-500 to-slate-200" />
-                       <div className="flex flex-col items-center gap-2 z-10">
-                          <div className="h-16 w-16 rounded-full bg-indigo-600 flex items-center justify-center text-gray-900 shadow-lg shadow-indigo-600/30">
-                            <ShieldCheck size={28} />
-                          </div>
-                          <span className="text-[10px] font-bold text-indigo-600 uppercase">Registry Verified</span>
-                       </div>
-                       <div className="hidden md:block flex-1 h-0.5 bg-gradient-to-r from-slate-200 via-indigo-500 to-slate-200" />
-                       <div className="flex flex-col items-center gap-2 z-10">
-                          <div className="h-12 w-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-gray-500 shadow-sm">
-                            <Smartphone size={20} />
-                          </div>
-                          <span className="text-[10px] font-bold text-gray-400 uppercase">You (Holder)</span>
-                       </div>
-                    </div>
+                  <div className="space-y-4">
+                    <p className="text-xs text-[#7A8580] font-medium leading-relaxed">
+                      Verifiers can scan this code to perform an instant cryptographic handshake with the registry.
+                    </p>
+                    <Button 
+                      variant="outline" 
+                      onClick={handleDownloadQR}
+                      className="w-full h-11 rounded-xl border-[#E2DDD4] bg-[#FAFAF7] text-[#1A2820] hover:bg-[#F5F0E8] font-bold text-xs"
+                    >
+                      <Download className="mr-2 w-3.5 h-3.5 text-[#D4A953]" /> Save to Device
+                    </Button>
                   </div>
                </CardContent>
+            </Card>
 
-               {/* Card Footer Info */}
-               <div className="bg-slate-50 p-6 flex items-center justify-between border-t border-slate-100">
-                  <div className="flex items-center gap-3">
-                    <Key className="text-gray-500" size={16} />
-                    <code className="text-[10px] font-bold text-gray-400 font-mono tracking-tighter">DID:IDN:{credential.id?.substring(0, 32) || 'N/A'}...</code>
-                  </div>
-                  <Button variant="ghost" size="sm" onClick={handleCopyCredentialId} className="h-8 px-4 rounded-full text-indigo-600 font-bold text-[10px] uppercase tracking-widest">
-                    Copy Metadata
-                  </Button>
-               </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Forensic Sideboard */}
-        <div className="lg:col-span-4 space-y-12">
-          
-          {/* QR Code Presentation */}
-          <Card className="bg-white text-gray-900 rounded-[40px] border-0 overflow-hidden relative group">
-             <div className="absolute top-0 right-0 p-4 opacity-5">
-               <QrCode size={160} />
-             </div>
-             <CardHeader className="p-10 pb-6 border-b border-gray-100">
-                <CardTitle className="text-xl font-bold flex items-center gap-3">
-                  <QrCode className="text-indigo-400" />
-                  Instant Verification
-                </CardTitle>
-             </CardHeader>
-             <CardContent className="p-10 space-y-8">
-                <div className="bg-white p-4 rounded-[32px] flex items-center justify-center shadow-2xl relative overflow-hidden group-hover:scale-105 transition-transform">
-                  {qrCode && !isGeneratingQR ? (
-                    <img src={qrCode} alt="Verification QR" className="w-full h-full grayscale hover:grayscale-0 transition-all" />
-                  ) : (
-                    <div className="h-48 flex flex-col items-center justify-center gap-2 text-gray-500">
-                       <Cpu className="animate-spin" />
-                       <span className="text-[10px] font-bold">Generating Secure Pattern</span>
-                    </div>
-                  )}
-                </div>
-                <div className="space-y-4">
-                  <p className="text-xs text-gray-500 font-medium leading-relaxed">
-                    Verifiers can scan this code to perform an instant cryptographic handshake with the registry.
-                  </p>
-                  <Button 
-                    variant="outline" 
-                    onClick={handleDownloadQR}
-                    className="w-full h-14 rounded-2xl border-gray-200 bg-gray-50 text-gray-900 hover:bg-gray-100 font-bold"
-                  >
-                    <Download className="mr-3" /> Save to Device
-                  </Button>
-                </div>
-             </CardContent>
-          </Card>
-
-          {/* Share Timeline */}
-          <div className="space-y-6">
-            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-3 px-2">
-              <History className="text-indigo-600" size={20} />
-              Disclosure History
-            </h3>
-            <div className="space-y-6 relative pl-8 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-100">
-               {accessRecords.length > 0 ? (
-                 accessRecords.slice(0, 5).map((record) => (
-                   <div key={record.id} className="relative group">
-                     <div className={cn(
-                       "absolute left-[-26px] top-1.5 h-4 w-4 rounded-full border-4 border-white z-10 transition-colors",
-                       record.status === 'active' ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" : "bg-slate-300"
-                     )} />
-                     <div className="space-y-1">
-                       <p className="text-sm font-bold text-slate-900 leading-none">{record.verifierName}</p>
-                       <p className="text-xs text-gray-400 font-medium line-clamp-1">{record.purpose}</p>
-                       <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest pt-1">
-                         {new Date(record.sharedAt).toLocaleDateString()} • {record.status.toUpperCase()}
-                       </p>
+            {/* Share Timeline */}
+            <div className="space-y-4">
+              <h3 className="text-base font-extrabold text-[#1A2820] flex items-center gap-2 px-2">
+                <History className="text-[#D4A953] w-5 h-5" />
+                Disclosure History
+              </h3>
+              <div className="bg-white border border-[#E2DDD4] rounded-2xl p-6 space-y-6 shadow-sm">
+                <div className="space-y-6 relative pl-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-[1px] before:bg-[#E2DDD4]">
+                   {accessRecords.length > 0 ? (
+                     accessRecords.slice(0, 4).map((record) => (
+                       <div key={record.id} className="relative group">
+                         <div className={cn(
+                           "absolute left-[-22px] top-1 h-3.5 w-3.5 rounded-full border-2 border-white z-10 transition-colors",
+                           record.status === 'active' ? "bg-emerald-500 shadow-sm" : "bg-[#7A8580]"
+                         )} />
+                         <div className="space-y-1">
+                           <p className="text-xs font-bold text-[#1A2820] leading-none">{record.verifierName}</p>
+                           <p className="text-[10px] text-[#7A8580] font-medium truncate max-w-[200px]">{record.purpose}</p>
+                           <p className="text-[9px] font-black text-[#D4A953] uppercase tracking-widest pt-0.5">
+                             {new Date(record.sharedAt).toLocaleDateString()} • {record.status.toUpperCase()}
+                           </p>
+                         </div>
+                       </div>
+                     ))
+                   ) : (
+                     <div className="text-center py-6 text-[#7A8580] w-full pl-0 before:hidden">
+                        <Users size={28} className="mx-auto mb-2 opacity-20 text-[#7A8580]" />
+                        <p className="text-[9px] font-black uppercase tracking-widest">No disclosure events</p>
                      </div>
-                   </div>
-                 ))
-               ) : (
-                 <div className="text-center py-12 text-gray-600">
-                    <Users size={32} className="mx-auto mb-2 opacity-20" />
-                    <p className="text-[10px] font-black uppercase tracking-widest">No disclosure events</p>
-                 </div>
-               )}
+                   )}
+                </div>
+              </div>
             </div>
-            {accessRecords.length > 5 && (
-              <Button variant="ghost" className="w-full text-indigo-600 font-bold text-xs uppercase tracking-widest">
-                View Full Audit Trail
+
+            {/* Destructive Actions */}
+            <div className="pt-4 border-t border-[#E2DDD4]">
+              <Button 
+                variant="ghost" 
+                className="w-full h-11 rounded-xl text-rose-500 hover:bg-rose-500/10 font-bold justify-start gap-3 group text-xs"
+              >
+                <Trash2 className="group-hover:scale-110 transition-transform w-4 h-4 text-rose-500" />
+                Revoke & Delete from Vault
               </Button>
-            )}
-          </div>
+            </div>
 
-          {/* Destructive Actions */}
-          <div className="pt-8 border-t border-slate-100">
-            <Button 
-              variant="ghost" 
-              className="w-full h-14 rounded-2xl text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-bold justify-start gap-4 group"
-            >
-              <Trash2 className="group-hover:scale-110 transition-transform" />
-              Revoke & Delete from Vault
-            </Button>
           </div>
-
         </div>
       </div>
 
       {/* Share Dialog - Premium Selective Disclosure */}
       <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
-        <DialogContent className="max-w-4xl rounded-[40px] border-gray-100 bg-gray-50 p-0 overflow-hidden text-gray-900">
+        <DialogContent className="max-w-4xl rounded-2xl border border-[#E2DDD4] bg-[#F7F5F0] p-0 overflow-hidden text-[#1A2820]">
           <div className="grid grid-cols-1 lg:grid-cols-2">
             
             {/* Control Console */}
-            <div className="p-10 space-y-10 border-r border-gray-100">
-              <div className="space-y-2">
-                <h2 className="text-3xl font-bold tracking-tight">Selective Disclosure</h2>
-                <p className="text-gray-500 text-sm font-medium">Choose only the attributes you wish to share with the verifier.</p>
+            <div className="p-8 space-y-6 border-r border-[#E2DDD4]">
+              <div className="space-y-1">
+                <h2 className="text-xl font-extrabold text-[#1A2820] tracking-tight">Selective Disclosure</h2>
+                <p className="text-[#7A8580] text-xs font-medium">Choose only the attributes you wish to share with the verifier.</p>
               </div>
 
               <div className="space-y-6">
                  {shareStep === 'fields' ? (
                    <>
-                     <div className="space-y-4 max-h-[300px] overflow-y-auto custom-scrollbar pr-2">
+                     <div className="space-y-3 max-h-[260px] overflow-y-auto pr-2">
                        {Object.keys(credential.claims || {}).map(field => (
                          <div key={field} className={cn(
-                           "p-5 rounded-3xl border transition-all cursor-pointer group flex items-center justify-between",
-                           selectedFields.includes(field) ? "bg-indigo-600 border-indigo-400 shadow-lg shadow-indigo-600/20" : "bg-gray-50 border-gray-200 hover:border-white/20"
+                           "p-4 rounded-xl border transition-all cursor-pointer group flex items-center justify-between",
+                           selectedFields.includes(field) ? "bg-[#D4A953]/10 border-[#D4A953]" : "bg-white border-[#E2DDD4] hover:border-[#D4A953]/50"
                          )} onClick={() => toggleField(field)}>
                            <div className="space-y-1">
-                             <p className={cn("text-[10px] font-black uppercase tracking-widest", selectedFields.includes(field) ? "text-indigo-200" : "text-gray-400")}>
+                             <p className={cn("text-[9px] font-bold uppercase tracking-wider", selectedFields.includes(field) ? "text-[#D4A953]" : "text-[#7A8580]")}>
                                {formatFieldLabel(field)}
                              </p>
-                             <p className="font-bold text-gray-900">{formatFieldValue((credential.claims || {})[field])}</p>
+                             <p className="font-extrabold text-sm text-[#1A2820]">{formatFieldValue((credential.claims || {})[field])}</p>
                            </div>
                            <Checkbox 
                              checked={selectedFields.includes(field)} 
-                             className={cn("h-6 w-6 rounded-lg border-white/20", selectedFields.includes(field) && "bg-white border-white")} 
+                             className={cn("h-5 w-5 rounded border-[#E2DDD4]", selectedFields.includes(field) && "bg-[#D4A953] border-[#C49A45] text-[#1A2820]")} 
                            />
                          </div>
                        ))}
                      </div>
-                     <div className="space-y-4 pt-4">
-                        <Label className="text-xs font-black uppercase tracking-widest text-gray-400">Disclosure Expiry</Label>
+                     <div className="space-y-3 pt-3 border-t border-[#E2DDD4]">
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-[#7A8580]">Disclosure Expiry</Label>
                         <div className="grid grid-cols-3 gap-2">
                           {['1', '7', '30'].map(d => (
                             <button 
                               key={d}
+                              type="button"
                               onClick={() => setExpiresIn(d)}
                               className={cn(
-                                "h-12 rounded-xl border font-bold text-xs transition-all",
-                                expiresIn === d ? "bg-indigo-600 border-indigo-400 text-gray-900" : "bg-gray-50 border-gray-200 text-gray-500"
+                                "h-10 rounded-xl border font-bold text-xs transition-all",
+                                expiresIn === d ? "bg-[#D4A953] border-[#C49A45] text-[#1A2820]" : "bg-white border-[#E2DDD4] text-[#7A8580] hover:bg-[#FAFAF7]"
                               )}
                             >
                               {d} Days
@@ -578,32 +600,32 @@ export const CredentialDetailPage: React.FC = () => {
                      </div>
                    </>
                  ) : (
-                   <div className="space-y-8 flex flex-col items-center justify-center py-12">
-                      <div className="h-20 w-20 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 border border-emerald-500/20">
-                         <Zap size={40} className="animate-pulse" />
+                   <div className="space-y-6 flex flex-col items-center justify-center py-8">
+                      <div className="h-16 w-16 rounded-full bg-[#1A3A2A]/10 border border-[#1A3A2A]/20 flex items-center justify-center text-[#1A3A2A]">
+                         <Zap size={28} className="animate-pulse" />
                       </div>
-                      <div className="text-center space-y-2">
-                        <p className="text-xl font-bold">Secure Payload Generated</p>
-                        <p className="text-gray-500 text-sm font-medium">Your ephemeral disclosure link is active.</p>
+                      <div className="text-center space-y-1">
+                        <p className="text-lg font-bold text-[#1A2820]">Secure Payload Generated</p>
+                        <p className="text-[#7A8580] text-xs font-medium">Your ephemeral disclosure link is active.</p>
                       </div>
-                      <div className="w-full space-y-4">
-                         <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200 flex items-center justify-between">
-                            <span className="text-xs font-mono text-gray-500">{generatedShare?.shortCode}</span>
-                            <Button variant="ghost" size="sm" onClick={handleCopyCode} className="text-indigo-400 font-bold text-[10px]">COPY CODE</Button>
+                      <div className="w-full space-y-3">
+                         <div className="p-4 bg-white rounded-xl border border-[#E2DDD4] flex items-center justify-between">
+                            <span className="text-xs font-mono font-bold text-[#1A2820]">{generatedShare?.shortCode}</span>
+                            <Button variant="ghost" size="sm" onClick={handleCopyCode} className="text-[#D4A953] hover:text-[#C49A45] font-bold text-[10px]">COPY CODE</Button>
                          </div>
-                         <Button onClick={handleCopyLink} className="w-full h-14 rounded-2xl bg-white text-slate-900 font-bold">Copy Full Access Link</Button>
+                         <Button onClick={handleCopyLink} className="w-full h-12 rounded-xl bg-[#D4A953] hover:bg-[#C49A45] text-[#1A2820] font-bold text-sm">Copy Full Access Link</Button>
                       </div>
                    </div>
                  )}
               </div>
 
               {shareStep === 'fields' && (
-                <div className="flex gap-4">
-                  <Button variant="ghost" onClick={handleCloseShareDialog} className="flex-1 h-14 rounded-2xl text-gray-500 hover:text-gray-900 hover:bg-gray-50 font-bold">Cancel</Button>
+                <div className="flex gap-3 pt-4 border-t border-[#E2DDD4]">
+                  <Button variant="ghost" onClick={handleCloseShareDialog} className="flex-1 h-12 rounded-xl text-[#7A8580] hover:text-[#1A2820] hover:bg-[#FAFAF7] font-bold text-xs">Cancel</Button>
                   <Button 
                     onClick={handleGenerateShare} 
                     disabled={selectedFields.length === 0 || isGenerating}
-                    className="flex-[2] h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-gray-900 font-bold"
+                    className="flex-[2] h-12 rounded-xl bg-[#D4A953] hover:bg-[#C49A45] text-[#1A2820] font-bold text-xs"
                   >
                     {isGenerating ? "Locking Payload..." : "Generate Disclosure"}
                   </Button>
@@ -612,27 +634,27 @@ export const CredentialDetailPage: React.FC = () => {
             </div>
 
             {/* Visual Preview Side */}
-            <div className="hidden lg:flex p-10 bg-gradient-to-br from-indigo-600 to-purple-700 flex-col items-center justify-center space-y-8">
+            <div className="hidden lg:flex p-8 bg-gradient-to-br from-[#1A3A2A] to-[#234A38] flex-col items-center justify-center space-y-6">
                <div className="relative">
-                  <div className="absolute -inset-10 bg-white/10 blur-[60px] rounded-full animate-pulse" />
-                  <div className="relative bg-white/10 backdrop-blur-3xl border border-white/20 p-8 rounded-[48px] shadow-2xl">
+                  <div className="absolute -inset-10 bg-white/5 blur-[40px] rounded-full animate-pulse" />
+                  <div className="relative bg-white/10 backdrop-blur-md border border-white/20 p-6 rounded-2xl shadow-xl">
                     {shareStep === 'generated' && generatedShare ? (
-                      <img src={generatedShare.qr_data_url} alt="Share QR" className="w-48 h-48 grayscale invert" />
+                      <img src={generatedShare.qr_data_url} alt="Share QR" className="w-40 h-40 grayscale invert" />
                     ) : (
-                      <div className="h-48 w-48 flex items-center justify-center">
-                        <ShieldCheck size={80} className="text-gray-900/20" />
+                      <div className="h-40 w-40 flex items-center justify-center border-2 border-dashed border-white/20 rounded-xl">
+                        <ShieldCheck size={64} className="text-white/20" />
                       </div>
                     )}
                   </div>
                </div>
-               <div className="text-center space-y-4 max-w-[280px]">
-                  <h3 className="text-xl font-bold">Privacy Guaranteed</h3>
-                  <p className="text-gray-900/70 text-sm leading-relaxed">
+               <div className="text-center space-y-2 max-w-[240px]">
+                  <h3 className="text-base font-bold text-white">Privacy Guaranteed</h3>
+                  <p className="text-white/70 text-xs leading-relaxed">
                     This presentation uses Zero-Knowledge proofs where possible. Only the selected data is decrypted by the verifier.
                   </p>
                </div>
                {shareStep === 'generated' && (
-                 <Button variant="outline" onClick={handleDownloadShareQR} className="border-white/20 bg-white/10 hover:bg-white/20 text-gray-900 font-bold h-12 px-6 rounded-xl">
+                 <Button variant="outline" onClick={handleDownloadShareQR} className="border-white/20 bg-white/10 hover:bg-white/20 text-white font-bold h-11 px-6 rounded-xl text-xs transition-all">
                    Download Disclosure QR
                  </Button>
                )}
@@ -644,3 +666,5 @@ export const CredentialDetailPage: React.FC = () => {
     </div>
   );
 };
+
+
