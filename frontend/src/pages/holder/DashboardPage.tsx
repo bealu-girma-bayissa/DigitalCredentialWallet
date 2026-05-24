@@ -244,7 +244,7 @@ export const DashboardPage: React.FC = () => {
                   >
                     <div className="bg-white border border-[#E2DDD4] rounded-2xl p-8 space-y-6 h-full shadow-sm hover:shadow-md transition-all hover:translate-y-[-2px]">
                       <div className="flex items-start justify-between">
-                        <div className="h-14 w-14 rounded-full bg-[#D4A953]/10 flex items-center justify-center border border-[#D4A953]/20">
+                        <div className="h-14 w-14 rounded-xl bg-[#D4A953]/10 flex items-center justify-center border border-[#D4A953]/20 shadow-sm">
                           <FileText className="text-[#D4A953]" size={28} />
                         </div>
                         <div className={cn(

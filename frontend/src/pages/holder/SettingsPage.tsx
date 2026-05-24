@@ -142,74 +142,74 @@ export const SettingsPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 -mt-6 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 -mt-8 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
         {/* Left Sidebar: Identity Spotlight */}
-        <div className="lg:col-span-4 space-y-8">
-          <Card className="bg-white border-0 rounded-[40px] overflow-hidden text-gray-900 shadow-2xl relative group">
+        <div className="lg:col-span-4 space-y-6">
+          <Card className="bg-white border border-[#E2DDD4] rounded-2xl overflow-hidden text-[#1A2820] shadow-sm relative group">
              <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
-               <Fingerprint size={120} />
+                <Fingerprint size={120} className="text-[#1A2820]" />
              </div>
-             <CardContent className="p-10 space-y-8">
+             <CardContent className="p-8 space-y-6">
                 <div className="flex flex-col items-center text-center space-y-4">
                    <div className="relative">
-                      <div className="h-24 w-24 rounded-3xl bg-indigo-500/20 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+                      <div className="h-24 w-24 rounded-2xl bg-[#D4A953]/10 border border-[#D4A953]/20 flex items-center justify-center text-[#D4A953]">
                         <User size={40} />
                       </div>
-                      <div className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-emerald-500 border-4 border-slate-900 flex items-center justify-center text-gray-900">
+                      <div className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full bg-[#1A3A2A] border-4 border-white flex items-center justify-center text-white">
                         <ShieldCheck size={14} />
                       </div>
                    </div>
                    <div>
-                      <h3 className="text-xl font-bold">{profile?.name || 'Identity Holder'}</h3>
-                      <p className="text-gray-500 text-sm font-medium">{profile?.email}</p>
+                      <h3 className="text-lg font-extrabold text-[#1A2820]">{profile?.name || 'Identity Holder'}</h3>
+                      <p className="text-[#7A8580] text-xs font-medium">{profile?.email}</p>
                    </div>
                 </div>
 
-                <div className="space-y-4 pt-4">
-                   <div className="p-5 bg-gray-50 rounded-3xl border border-gray-100 flex items-center justify-between">
+                <div className="space-y-3 pt-4 border-t border-[#E2DDD4]">
+                   <div className="p-4 bg-[#FAFAF7] rounded-xl border border-[#E2DDD4] flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                         <Activity className="text-emerald-400" size={18} />
-                         <span className="text-xs font-bold uppercase tracking-widest text-gray-600">Security Score</span>
+                         <Activity className="text-[#1A3A2A]" size={16} />
+                         <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A8580]">Security Score</span>
                       </div>
-                      <span className="text-lg font-black text-emerald-400">98%</span>
+                      <span className="text-base font-extrabold text-[#1A3A2A]">98%</span>
                    </div>
-                   <div className="p-5 bg-gray-50 rounded-3xl border border-gray-100 flex items-center justify-between">
+                   <div className="p-4 bg-[#FAFAF7] rounded-xl border border-[#E2DDD4] flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                         <History className="text-indigo-400" size={18} />
-                         <span className="text-xs font-bold uppercase tracking-widest text-gray-600">Last Sync</span>
+                         <History className="text-[#D4A953]" size={16} />
+                         <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A8580]">Last Sync</span>
                       </div>
-                      <span className="text-[10px] font-black text-gray-500">2M AGO</span>
+                      <span className="text-[9px] font-black text-[#7A8580] uppercase tracking-wider">2M AGO</span>
                    </div>
                 </div>
 
-                <Button className="w-full h-14 rounded-2xl bg-white text-slate-900 hover:bg-slate-100 font-bold">
+                <Button className="w-full h-11 rounded-xl bg-white border border-[#E2DDD4] hover:bg-rose-500/10 text-rose-500 font-bold text-xs transition-colors mt-2">
                    <LogOut className="w-4 h-4 mr-2" /> Sign Out from Vault
                 </Button>
              </CardContent>
           </Card>
 
           {/* Security Checklist */}
-          <div className="bg-slate-50 border border-slate-100 rounded-[40px] p-8 space-y-6">
-             <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                <ShieldCheck className="text-indigo-600" size={16} />
+          <div className="bg-[#FAFAF7] border border-[#E2DDD4] rounded-2xl p-6 space-y-4">
+             <h4 className="text-xs font-bold text-[#7A8580] uppercase tracking-widest flex items-center gap-2">
+                <ShieldCheck className="text-[#D4A953]" size={15} />
                 Vault Compliance
              </h4>
-             <div className="space-y-4">
+             <div className="space-y-3">
                 {[
                   { label: 'E2E Encryption', active: true },
                   { label: 'DID Hardware Bound', active: true },
                   { label: 'Biometric Lock', active: false },
                 ].map((item, idx) => (
                   <div key={idx} className="flex items-center justify-between group">
-                    <span className="text-sm font-bold text-slate-600">{item.label}</span>
+                    <span className="text-xs font-bold text-[#1A2820]">{item.label}</span>
                     {item.active ? (
-                      <div className="h-6 w-6 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600">
-                        <CheckCircle2 size={14} />
+                      <div className="h-6 w-6 rounded-full bg-[#1A3A2A]/10 flex items-center justify-center text-[#1A3A2A]">
+                        <CheckCircle2 size={13} />
                       </div>
                     ) : (
-                      <Button variant="ghost" className="h-6 px-3 rounded-full text-[10px] font-black uppercase text-indigo-600 hover:bg-indigo-50">Enable</Button>
+                      <Button variant="ghost" className="h-6 px-3 rounded-full text-[9px] font-black uppercase text-[#D4A953] hover:text-[#C49A45] hover:bg-[#D4A953]/5 animate-none">Enable</Button>
                     )}
                   </div>
                 ))}
@@ -219,8 +219,8 @@ export const SettingsPage: React.FC = () => {
 
         {/* Right Content Area: Multi-step Settings */}
         <div className="lg:col-span-8">
-          <Tabs defaultValue="identity" className="space-y-12">
-            <TabsList className="bg-white border border-slate-200 rounded-[28px] p-1 h-14 shadow-sm w-full lg:w-auto">
+          <Tabs defaultValue="identity" className="space-y-6">
+            <TabsList className="bg-[#FAFAF7] border border-[#E2DDD4] rounded-xl p-1 h-12 shadow-sm w-full lg:w-auto flex">
               {[
                 { val: 'identity', label: 'Identity', icon: Fingerprint },
                 { val: 'notifications', label: 'Alerts', icon: Bell },
@@ -230,52 +230,52 @@ export const SettingsPage: React.FC = () => {
                 <TabsTrigger 
                   key={t.val}
                   value={t.val} 
-                  className="rounded-[24px] px-8 h-full data-[state=active]:bg-white data-[state=active]:text-gray-900 font-bold transition-all gap-2"
+                  className="rounded-lg px-6 h-full data-[state=active]:bg-[#D4A953] data-[state=active]:text-[#1A2820] font-bold text-[#7A8580] transition-all gap-2 text-xs flex-1 sm:flex-initial"
                 >
-                  <t.icon size={16} />
-                  <span className="hidden sm:inline">{t.label}</span>
+                  <t.icon size={14} />
+                  <span>{t.label}</span>
                 </TabsTrigger>
               ))}
             </TabsList>
 
             {/* Identity Tab Content */}
-            <TabsContent value="identity" className="space-y-12 mt-0 focus-visible:outline-none">
+            <TabsContent value="identity" className="space-y-6 mt-0 focus-visible:outline-none">
               
               {/* National ID Verified Badge */}
               {profile?.national_id_verified && (
-                <div className="p-8 rounded-[40px] bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent border border-emerald-500/20 flex flex-col md:flex-row items-center justify-between gap-8">
-                  <div className="flex items-center gap-6">
-                    <div className="h-16 w-16 rounded-3xl bg-emerald-500 flex items-center justify-center text-gray-900 shadow-lg shadow-emerald-500/20">
-                      <ShieldCheck size={32} />
+                <div className="p-6 rounded-2xl bg-gradient-to-br from-[#1A3A2A]/10 via-transparent to-transparent border border-[#1A3A2A]/20 flex flex-col md:flex-row items-center justify-between gap-6">
+                  <div className="flex items-center gap-4">
+                    <div className="h-12 w-12 rounded-xl bg-[#1A3A2A] flex items-center justify-center text-white shadow-md shadow-[#1A3A2A]/20">
+                      <ShieldCheck size={24} />
                     </div>
                     <div>
-                      <h3 className="text-xl font-bold text-slate-900">National ID Verified</h3>
-                      <p className="text-gray-400 font-medium">Your identity is linked to the eKYC national registry.</p>
+                      <h3 className="text-base font-bold text-[#1A2820]">National ID Verified</h3>
+                      <p className="text-[#7A8580] text-xs font-medium mt-1">Your identity is linked to the eKYC national registry.</p>
                     </div>
                   </div>
-                  <Button variant="outline" className="h-12 px-6 rounded-xl border-emerald-500/30 text-emerald-700 font-bold hover:bg-emerald-500/10">View Certificate</Button>
+                  <Button variant="outline" className="h-10 px-5 rounded-xl border-[#1A3A2A]/30 text-[#1A3A2A] font-bold hover:bg-[#1A3A2A]/10 text-xs">View Certificate</Button>
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <Card className="bg-white border border-slate-200 rounded-[40px] shadow-sm p-10 space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card className="bg-white border border-[#E2DDD4] rounded-2xl shadow-sm p-6 space-y-4">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">National ID Number</p>
-                    <p className="text-lg font-bold text-slate-900 font-mono tracking-widest">{profile?.national_id || 'NOT_LINKED'}</p>
+                    <p className="text-[10px] font-bold text-[#7A8580] uppercase tracking-widest">National ID Number</p>
+                    <p className="text-base font-extrabold text-[#1A2820] font-mono tracking-widest">{profile?.national_id || 'NOT_LINKED'}</p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Phone Registration</p>
-                    <p className="text-lg font-bold text-slate-900">{profile?.phone_number || 'N/A'}</p>
+                    <p className="text-[10px] font-bold text-[#7A8580] uppercase tracking-widest">Phone Registration</p>
+                    <p className="text-base font-extrabold text-[#1A2820]">{profile?.phone_number || 'N/A'}</p>
                   </div>
                 </Card>
-                <Card className="bg-white border border-slate-200 rounded-[40px] shadow-sm p-10 space-y-6">
+                <Card className="bg-white border border-[#E2DDD4] rounded-2xl shadow-sm p-6 space-y-4">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Wallet Architecture</p>
-                    <p className="text-lg font-bold text-slate-900">Decentralized E2E</p>
+                    <p className="text-[10px] font-bold text-[#7A8580] uppercase tracking-widest">Wallet Architecture</p>
+                    <p className="text-base font-extrabold text-[#1A2820]">Decentralized E2E</p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Device Binding</p>
-                    <div className="flex items-center gap-2 text-indigo-600 font-bold">
+                    <p className="text-[10px] font-bold text-[#7A8580] uppercase tracking-widest">Device Binding</p>
+                    <div className="flex items-center gap-2 text-[#D4A953] font-extrabold text-base">
                       <Smartphone size={16} />
                       <span>{profile?.wallet?.device_id?.substring(0, 8) || 'BOUND'}</span>
                     </div>
@@ -284,32 +284,32 @@ export const SettingsPage: React.FC = () => {
               </div>
 
               {/* DID Controller Section */}
-              <Card className="bg-slate-50 border border-slate-100 rounded-[40px] overflow-hidden">
-                <CardHeader className="p-10 border-b border-slate-200 bg-white">
+              <Card className="bg-[#FAFAF7] border border-[#E2DDD4] rounded-2xl overflow-hidden shadow-sm">
+                <CardHeader className="p-6 border-b border-[#E2DDD4] bg-white">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-xl font-bold flex items-center gap-3">
-                      <Key className="text-indigo-600" />
+                    <CardTitle className="text-base font-extrabold flex items-center gap-3 text-[#1A2820]">
+                      <Key className="text-[#D4A953]" size={18} />
                       Decentralized Identifier
                     </CardTitle>
-                    <Badge variant="outline" className="border-indigo-200 text-indigo-600 font-black text-[10px]">ECDSA SECP256K1</Badge>
+                    <Badge variant="outline" className="border-[#D4A953]/20 text-[#D4A953] font-bold text-[9px] uppercase tracking-wider">ECDSA SECP256K1</Badge>
                   </div>
                 </CardHeader>
-                <CardContent className="p-10 space-y-8">
+                <CardContent className="p-6 space-y-6">
                   <div className="space-y-4">
                     <div className="relative group">
-                       <div className="p-6 bg-white rounded-3xl text-gray-900 font-mono text-sm break-all leading-relaxed">
+                       <div className="p-5 bg-white rounded-xl border border-[#E2DDD4] text-[#1A2820] font-mono text-xs md:text-sm break-all leading-relaxed pr-16">
                           {showFullDID ? profile?.did : `${profile?.did?.substring(0, 64)}...`}
                        </div>
-                       <div className="absolute top-4 right-4 flex gap-2">
-                          <Button size="icon" variant="ghost" onClick={() => setShowFullDID(!showFullDID)} className="h-10 w-10 text-gray-500 hover:text-gray-900">
-                             {showFullDID ? <EyeOff size={18} /> : <Eye size={18} />}
+                       <div className="absolute top-3 right-3 flex gap-1">
+                          <Button size="icon" variant="ghost" onClick={() => setShowFullDID(!showFullDID)} className="h-8 w-8 text-[#7A8580] hover:text-[#1A2820] hover:bg-[#FAFAF7] rounded-lg">
+                             {showFullDID ? <EyeOff size={16} /> : <Eye size={16} />}
                           </Button>
-                          <Button size="icon" variant="ghost" onClick={() => handleCopyToClipboard(profile?.did || '', 'DID')} className="h-10 w-10 text-gray-500 hover:text-gray-900">
-                             <Copy size={18} />
+                          <Button size="icon" variant="ghost" onClick={() => handleCopyToClipboard(profile?.did || '', 'DID')} className="h-8 w-8 text-[#7A8580] hover:text-[#1A2820] hover:bg-[#FAFAF7] rounded-lg">
+                             <Copy size={16} />
                           </Button>
                        </div>
                     </div>
-                    <p className="text-xs text-gray-400 font-medium leading-relaxed">
+                    <p className="text-[10px] text-[#7A8580] font-medium leading-relaxed">
                       This is your cryptographically unique identity string. It is the root of all your verified credentials and cannot be modified.
                     </p>
                   </div>
@@ -318,56 +318,56 @@ export const SettingsPage: React.FC = () => {
             </TabsContent>
 
             {/* Notifications Tab Content */}
-            <TabsContent value="notifications" className="space-y-12 mt-0 focus-visible:outline-none">
-              <div className="space-y-8">
+            <TabsContent value="notifications" className="space-y-6 mt-0 focus-visible:outline-none">
+              <div className="space-y-4">
                  {[
                    { id: 'notificationsEnabled', label: 'Master Notification System', desc: 'Enable all system-wide alerts and security warnings.' },
                    { id: 'emailNotifications', label: 'Email Dispatch', desc: 'Receive high-importance reports and access logs via email.' },
                    { id: 'pushNotifications', label: 'Push Handlers', desc: 'Real-time mobile and desktop notifications for disclosure events.' },
                  ].map((opt) => (
-                   <div key={opt.id} className="p-8 bg-white border border-slate-200 rounded-[40px] flex items-center justify-between gap-8 group hover:border-indigo-200 transition-all">
-                      <div className="space-y-1">
-                        <h4 className="text-xl font-bold text-slate-900">{opt.label}</h4>
-                        <p className="text-gray-400 font-medium">{opt.desc}</p>
-                      </div>
-                      <Switch 
-                        checked={(notificationForm as any)[opt.id]} 
-                        onCheckedChange={(val) => setNotificationForm(p => ({ ...p, [opt.id]: val }))}
-                      />
-                   </div>
-                 ))}
-                 <Button onClick={handleNotificationsSave} className="w-full h-16 rounded-[24px] bg-white text-gray-900 font-bold text-lg shadow-xl hover:bg-slate-800 transition-all">
-                    Update Alerts System
-                 </Button>
+                    <div key={opt.id} className="p-6 bg-white border border-[#E2DDD4] rounded-2xl flex items-center justify-between gap-6 group hover:border-[#D4A953]/50 transition-all shadow-sm">
+                       <div className="space-y-1">
+                         <h4 className="text-base font-extrabold text-[#1A2820]">{opt.label}</h4>
+                         <p className="text-[#7A8580] text-xs font-medium">{opt.desc}</p>
+                       </div>
+                       <Switch 
+                         checked={(notificationForm as any)[opt.id]} 
+                         onCheckedChange={(val) => setNotificationForm(p => ({ ...p, [opt.id]: val }))}
+                       />
+                    </div>
+                  ))}
+                  <Button onClick={handleNotificationsSave} className="w-full h-12 rounded-xl bg-[#D4A953] hover:bg-[#C49A45] text-[#1A2820] font-bold text-sm shadow-md transition-all hover:scale-[1.01] active:scale-95 mt-4">
+                     Update Alerts System
+                  </Button>
               </div>
             </TabsContent>
 
             {/* Privacy Tab Content */}
-            <TabsContent value="privacy" className="space-y-12 mt-0 focus-visible:outline-none">
-               <Card className="bg-white border border-slate-200 rounded-[40px] p-10 space-y-10">
-                  <div className="space-y-6">
-                    <Label className="text-lg font-bold text-slate-900">Visibility & Trust Level</Label>
+            <TabsContent value="privacy" className="space-y-6 mt-0 focus-visible:outline-none">
+               <Card className="bg-white border border-[#E2DDD4] rounded-2xl p-6 space-y-6 shadow-sm">
+                  <div className="space-y-4">
+                    <Label className="text-base font-extrabold text-[#1A2820]">Visibility & Trust Level</Label>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                        {['private', 'restricted', 'public'].map((lvl) => (
                          <div 
                            key={lvl}
                            onClick={() => setPrivacyForm(p => ({ ...p, privacyLevel: lvl as any }))}
                            className={cn(
-                             "p-6 rounded-[28px] border-2 cursor-pointer transition-all space-y-2",
-                             privacyForm.privacyLevel === lvl ? "bg-indigo-600 border-indigo-400 text-gray-900" : "bg-slate-50 border-transparent text-gray-400 hover:border-slate-200"
+                             "p-5 rounded-xl border-2 cursor-pointer transition-all space-y-2",
+                             privacyForm.privacyLevel === lvl ? "bg-[#D4A953] border-[#C49A45] text-[#1A2820]" : "bg-[#FAFAF7] border-transparent text-[#7A8580] hover:border-[#E2DDD4] hover:bg-white"
                            )}
                          >
-                            <p className="font-black text-[10px] uppercase tracking-widest">{lvl}</p>
-                            <p className="text-xs font-medium">{lvl === 'private' ? 'Invisible to Registry' : lvl === 'restricted' ? 'Verified Only' : 'Open Search'}</p>
-                         </div>
+                             <p className="font-black text-[9px] uppercase tracking-widest">{lvl}</p>
+                             <p className="text-xs font-medium">{lvl === 'private' ? 'Invisible to Registry' : lvl === 'restricted' ? 'Verified Only' : 'Open Search'}</p>
+                          </div>
                        ))}
                     </div>
                   </div>
 
-                  <div className="p-8 bg-white rounded-[32px] text-gray-900 flex items-center justify-between gap-8">
+                  <div className="p-4 bg-[#FAFAF7] rounded-xl border border-[#E2DDD4] text-[#1A2820] flex items-center justify-between gap-6">
                      <div className="space-y-1">
-                        <h4 className="text-lg font-bold">Auto-Handshake Protocol</h4>
-                        <p className="text-gray-500 text-sm">Automatically respond to verification requests from high-trust institutions.</p>
+                        <h4 className="text-sm font-bold text-[#1A2820]">Auto-Handshake Protocol</h4>
+                        <p className="text-[#7A8580] text-xs font-medium">Automatically respond to verification requests from high-trust institutions.</p>
                      </div>
                      <Switch 
                        checked={privacyForm.autoShareEnabled} 
@@ -375,30 +375,30 @@ export const SettingsPage: React.FC = () => {
                      />
                   </div>
 
-                  <Button onClick={handlePrivacySave} className="w-full h-16 rounded-[24px] bg-white text-gray-900 font-bold text-lg shadow-xl hover:bg-slate-800 transition-all">
+                  <Button onClick={handlePrivacySave} className="w-full h-12 rounded-xl bg-[#D4A953] hover:bg-[#C49A45] text-[#1A2820] font-bold text-sm shadow-md transition-all hover:scale-[1.01] active:scale-95">
                     Save Privacy Configuration
-                 </Button>
+                  </Button>
                </Card>
             </TabsContent>
 
             {/* Danger / System Tab Content */}
-            <TabsContent value="security" className="space-y-12 mt-0 focus-visible:outline-none">
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <Card className="bg-white border border-slate-200 rounded-[40px] p-10 space-y-6">
-                     <h4 className="text-xl font-bold flex items-center gap-3">
-                       <Download className="text-indigo-600" />
+            <TabsContent value="security" className="space-y-6 mt-0 focus-visible:outline-none">
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Card className="bg-white border border-[#E2DDD4] rounded-2xl p-6 space-y-4 shadow-sm">
+                     <h4 className="text-base font-extrabold flex items-center gap-2 text-[#1A2820]">
+                       <Download className="text-[#D4A953] w-5 h-5" />
                        Vault Export
                      </h4>
-                     <p className="text-gray-400 text-sm leading-relaxed">Download a cryptographically sealed package containing all your credentials and identity metadata.</p>
-                     <Button variant="outline" className="h-14 w-full rounded-2xl font-bold border-slate-200">Seal & Download</Button>
+                     <p className="text-[#7A8580] text-xs leading-relaxed">Download a cryptographically sealed package containing all your credentials and identity metadata.</p>
+                     <Button variant="outline" className="h-11 w-full rounded-xl font-bold border-[#E2DDD4] bg-[#FAFAF7] text-[#1A2820] hover:bg-[#F5F0E8] text-xs mt-2">Seal & Download</Button>
                   </Card>
-                  <Card className="bg-rose-500/5 border border-rose-500/10 rounded-[40px] p-10 space-y-6">
-                     <h4 className="text-xl font-bold text-rose-600 flex items-center gap-3">
-                       <ShieldAlert className="text-rose-600" />
+                  <Card className="bg-rose-500/5 border border-rose-500/10 rounded-2xl p-6 space-y-4 shadow-sm">
+                     <h4 className="text-base font-extrabold text-rose-500 flex items-center gap-2">
+                       <ShieldAlert className="text-rose-500 w-5 h-5" />
                        Purge Identity
                      </h4>
-                     <p className="text-rose-900/60 text-sm leading-relaxed">Irreversibly delete all cryptographic keys and credentials from this device. Cannot be undone.</p>
-                     <Button className="h-14 w-full rounded-2xl bg-rose-600 hover:bg-rose-700 text-gray-900 font-bold">Initiate Purge</Button>
+                     <p className="text-rose-950/60 text-xs leading-relaxed">Irreversibly delete all cryptographic keys and credentials from this device. Cannot be undone.</p>
+                     <Button className="h-11 w-full rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs mt-2">Initiate Purge</Button>
                   </Card>
                </div>
             </TabsContent>
