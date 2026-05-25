@@ -99,7 +99,7 @@ const VerificationRequestItem: React.FC<VerificationRequestItemProps> = ({ reque
     return (
         <div
             onClick={onClick}
-            className="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow cursor-pointer"
+            className="p-4 border border-[#E2DDD4] rounded-xl hover:border-[#D4A953]/40 hover:shadow-md transition-all cursor-pointer bg-white"
         >
             <div className="flex items-start justify-between">
                 <div className="flex items-start gap-3 flex-1">
@@ -107,7 +107,7 @@ const VerificationRequestItem: React.FC<VerificationRequestItemProps> = ({ reque
                         {getStatusIcon(request.status)}
                     </div>
                     <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900">
+                        <h3 className="font-bold text-[#1A2820]">
                             {request.purpose || 'Verification Request'}
                         </h3>
                         <div className="mt-1 flex items-center gap-2 flex-wrap">

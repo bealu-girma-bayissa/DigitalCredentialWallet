@@ -24,6 +24,7 @@ import {
 import { AnalyticsFilters } from '@/modules/verifier/features/analytics/analytics.types';
 import { Loader } from '@/shared/components/Loader';
 import { toast } from 'sonner';
+import { VerifierPageShell } from '@/modules/verifier/layout/VerifierPageShell';
 
 export function VerifierAnalyticsPage() {
   const today = new Date().toISOString().split('T')[0];
@@ -44,20 +45,18 @@ export function VerifierAnalyticsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <div className="bg-white border-b border-slate-200 shadow-sm">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-indigo-100 rounded-lg">
-                <BarChart3 className="w-6 h-6 text-indigo-600" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-slate-900">Verification Analytics</h1>
-                <p className="text-sm text-slate-600">Insights and trends for credential verifications</p>
+    <VerifierPageShell
+      title="Verification Analytics"
+      description="Insights and trends for credential verifications."
+      maxWidth="full"
+    >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div className="flex items-center gap-3 sm:hidden">
+              <div className="p-2 bg-[#D4A953]/10 rounded-lg border border-[#D4A953]/20">
+                <BarChart3 className="w-6 h-6 text-[#D4A953]" />
               </div>
             </div>
+            <div className="hidden sm:block" />
             <div className="flex items-center gap-2">
               <select
                 value={exportFormat}
@@ -67,7 +66,7 @@ export function VerifierAnalyticsPage() {
                 <option value="pdf">PDF</option>
                 <option value="csv">CSV</option>
               </select>
-              <Button onClick={handleExport} disabled={exportMutation.isPending} className="bg-indigo-600 hover:bg-indigo-700">
+              <Button onClick={handleExport} disabled={exportMutation.isPending} className="bg-[#D4A953] hover:bg-[#C49A45] text-[#1A2820] font-bold">
                 <Download className="w-4 h-4 mr-2" />
                 {exportMutation.isPending ? 'Exporting...' : 'Export'}
               </Button>
@@ -92,12 +91,10 @@ export function VerifierAnalyticsPage() {
                 className="h-9 w-36"
               />
             </div>
-            <Button variant="outline" size="sm"><Filter className="w-4 h-4 mr-2" />Apply</Button>
+            <Button variant="outline" size="sm" className="border-[#E2DDD4]"><Filter className="w-4 h-4 mr-2" />Apply</Button>
           </div>
-        </div>
-      </div>
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <div className="space-y-6">
         {summaryLoading ? <Loader /> : summary && (
           <>
             {/* Summary Cards */}
@@ -278,6 +275,6 @@ export function VerifierAnalyticsPage() {
           </>
         )}
       </div>
-    </div>
+    </VerifierPageShell>
   );
 }

@@ -147,7 +147,8 @@
     .animate-slide-in-down,
     .animate-scale-in,
     .animate-shimmer,
-    .animate-dashflow {
+    .animate-dashflow,
+    .animate-pulse {
       animation: none;
     }
   }

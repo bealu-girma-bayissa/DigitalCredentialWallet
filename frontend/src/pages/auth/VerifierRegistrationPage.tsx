@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import {
   ChevronRight, ChevronLeft, Check, ArrowLeft, ShieldCheck,
@@ -206,9 +206,9 @@ export const VerifierRegistrationPage: React.FC = () => {
               <a href="/auth/verifier-landing" className="text-sm font-medium text-[#4A5351] hover:text-[#D4A953] transition-colors">
                 Why Register?
               </a>
-              <a href="#contact" className="text-sm font-medium text-[#4A5351] hover:text-[#D4A953] transition-colors">
+              <Link to="/support" className="text-sm font-medium text-[#4A5351] hover:text-[#D4A953] transition-colors">
                 Support
-              </a>
+              </Link>
             </nav>
 
             {/* Action Buttons */}

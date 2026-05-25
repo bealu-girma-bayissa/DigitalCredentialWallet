@@ -37,6 +37,7 @@ interface VerificationResultProps {
     checks: ValidityCheck[];
   }>;
   onReset: () => void;
+  onViewHistory?: () => void;
 }
 
 export function VerificationResult({
@@ -45,6 +46,7 @@ export function VerificationResult({
   credentialDisclosures,
   validityChecks,
   onReset,
+  onViewHistory,
 }: VerificationResultProps) {
   const isVerified = status === 'verified';
 
@@ -198,13 +200,23 @@ export function VerificationResult({
       )}
 
       {/* Actions */}
-      <Button
-        onClick={onReset}
-        variant="outline"
-        className="w-full"
-      >
-        Verify Another Credential
-      </Button>
+      <div className="flex flex-col sm:flex-row gap-3">
+        {onViewHistory && (
+          <Button
+            onClick={onViewHistory}
+            className="flex-1 bg-[#D4A953] hover:bg-[#C49A45] text-[#1A2820] font-bold"
+          >
+            View in history
+          </Button>
+        )}
+        <Button
+          onClick={onReset}
+          variant="outline"
+          className="flex-1 border-[#E2DDD4]"
+        >
+          Verify another credential
+        </Button>
+      </div>
     </div>
   );
 }

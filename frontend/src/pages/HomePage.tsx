@@ -41,6 +41,15 @@ export default function HomePage() {
     }
   }, [searchParams, setShowLoginDialog]);
 
+  React.useEffect(() => {
+    const hash = window.location.hash.replace('#', '');
+    if (!hash) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const handleLoginClick = () => {
     setShowLoginDialog(true);
   };
@@ -65,8 +74,8 @@ export default function HomePage() {
     document.getElementById('role-selection')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleDownloadForm = () => {
-    // Download form functionality if needed
+  const scrollToFeatures = () => {
+    document.getElementById('features')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const openIssuerRegistration = () => {
@@ -85,7 +94,7 @@ export default function HomePage() {
     <div className="min-h-screen relative bg-[#131917] text-[#F0EDE5] font-sans">
       <div className="relative z-10">
         <Header onLoginClick={handleLoginClick} onRegisterClick={scrollToRoles} />
-        <Hero onApplyClick={scrollToRoles} onDownloadForm={handleDownloadForm} />
+        <Hero onApplyClick={scrollToRoles} onLearnMoreClick={scrollToFeatures} />
         <Features />
         <Process />
         <Stats />

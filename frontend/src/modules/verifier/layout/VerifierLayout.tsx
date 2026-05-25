@@ -4,6 +4,8 @@ import {
   LayoutDashboard, 
   ShieldCheck, 
   History,
+  ClipboardList,
+  BarChart3,
   Bell,
   Settings,
   LogOut,
@@ -20,7 +22,9 @@ import { cn } from '@/shared/utils/cn';
 const navItems = [
   { path: '/verifier/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { path: '/verifier/verify', icon: ShieldCheck, label: 'Verify Credential' },
+  { path: '/verifier/requests', icon: ClipboardList, label: 'Requests' },
   { path: '/verifier/history', icon: History, label: 'History' },
+  { path: '/verifier/analytics', icon: BarChart3, label: 'Analytics' },
 ];
 
 export const VerifierLayout: React.FC = () => {
@@ -106,7 +110,10 @@ export const VerifierLayout: React.FC = () => {
         <nav className="flex-1 p-3 xs:p-4 space-y-1.5 xs:space-y-1.5 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = location.pathname === item.path;
+            const isActive =
+              item.path === '/verifier/history'
+                ? location.pathname.startsWith('/verifier/history')
+                : location.pathname === item.path;
             
             return (
               <Link

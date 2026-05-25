@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useCreateVerificationRequest } from '../verification.hook';
 import type { CreateVerificationRequestForm } from '../verification.types';
+import type { VerificationRequest } from '../verification.api';
 
 interface VerificationRequestFormProps {
-    onSuccess?: () => void;
+    onSuccess?: (request: VerificationRequest) => void;
     onError?: (error: Error) => void;
 }
 
@@ -56,12 +57,12 @@ export const VerificationRequestForm: React.FC<VerificationRequestFormProps> = (
         }
 
         try {
-            await createRequest.mutateAsync({
+            const created = await createRequest.mutateAsync({
                 required_claims: formData.required_claims,
                 purpose: formData.purpose,
                 expires_in_minutes: formData.expires_in_minutes,
             });
-            onSuccess?.();
+            onSuccess?.(created);
             setFormData({ required_claims: [], purpose: '', expires_in_minutes: 60 });
             setSelectedClaims(new Set());
         } catch (error) {
@@ -73,21 +74,21 @@ export const VerificationRequestForm: React.FC<VerificationRequestFormProps> = (
         <form onSubmit={handleSubmit} className="space-y-6">
             {/* Purpose */}
             <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-bold text-[#1A2820] mb-2">
                     Purpose of Verification
                 </label>
                 <textarea
                     value={formData.purpose}
                     onChange={(e) => setFormData(prev => ({ ...prev, purpose: e.target.value }))}
                     placeholder="e.g., KYC verification, Account opening, etc."
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-2 border border-[#E2DDD4] rounded-lg focus:ring-2 focus:ring-[#D4A953]/50 focus:border-[#D4A953] bg-[#FAFAF7]"
                     rows={3}
                 />
             </div>
 
             {/* Required Claims */}
             <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">
+                <label className="block text-sm font-bold text-[#1A2820] mb-3">
                     Required Claims
                 </label>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -97,9 +98,9 @@ export const VerificationRequestForm: React.FC<VerificationRequestFormProps> = (
                                 type="checkbox"
                                 checked={selectedClaims.has(claim)}
                                 onChange={() => handleClaimToggle(claim)}
-                                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                                className="w-4 h-4 text-[#D4A953] border-[#E2DDD4] rounded focus:ring-2 focus:ring-[#D4A953]/50"
                             />
-                            <span className="text-sm text-gray-700 capitalize">
+                            <span className="text-sm text-[#1A2820] capitalize">
                                 {claim.replace(/_/g, ' ')}
                             </span>
                         </label>
@@ -109,13 +110,13 @@ export const VerificationRequestForm: React.FC<VerificationRequestFormProps> = (
 
             {/* Expiration */}
             <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-bold text-[#1A2820] mb-2">
                     Expires In (minutes)
                 </label>
                 <select
                     value={formData.expires_in_minutes}
                     onChange={(e) => setFormData(prev => ({ ...prev, expires_in_minutes: parseInt(e.target.value) }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-2 border border-[#E2DDD4] rounded-lg focus:ring-2 focus:ring-[#D4A953]/50 focus:border-[#D4A953] bg-[#FAFAF7]"
                 >
                     <option value={15}>15 minutes</option>
                     <option value={30}>30 minutes</option>
@@ -129,7 +130,7 @@ export const VerificationRequestForm: React.FC<VerificationRequestFormProps> = (
             <button
                 type="submit"
                 disabled={createRequest.isPending}
-                className="w-full px-4 py-2 bg-blue-600 text-gray-900 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                className="w-full px-4 py-3 bg-[#D4A953] text-[#1A2820] rounded-xl hover:bg-[#C49A45] disabled:opacity-50 disabled:cursor-not-allowed font-bold"
             >
                 {createRequest.isPending ? 'Creating...' : 'Create Verification Request'}
             </button>

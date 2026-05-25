@@ -13,6 +13,7 @@ import {
   Activity,
   ChevronRight,
   Globe,
+  ClipboardList,
 } from 'lucide-react';
 import { useDashboard } from '@/modules/verifier/features/dashboard/dashboard.hook';
 import { useVerifierProfile } from '@/modules/verifier/features/profile';
@@ -219,6 +220,18 @@ export function VerifierDashboardPage() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <button
+                  onClick={() => navigate('/verifier/requests')}
+                  className="relative rounded-2xl p-6 text-left transition-all duration-300 group overflow-hidden border bg-white border-[#E2DDD4] hover:border-[#D4A953]/40 hover:shadow-lg hover:-translate-y-1"
+                >
+                  <div className="h-12 w-12 rounded-full flex items-center justify-center mb-4 transition-all duration-300 group-hover:scale-110 bg-[#1A3A2A]/10 text-[#1A3A2A] border border-[#1A3A2A]/20">
+                    <ClipboardList size={22} className="stroke-[2]" />
+                  </div>
+                  <p className="text-base font-bold tracking-tight font-poppins text-[#1A2820]">Verification Requests</p>
+                  <p className="text-xs mt-1.5 leading-relaxed font-medium text-[#7A8580]">Create and share holder requests</p>
+                  <ChevronRight className="absolute top-6 right-6 w-4 h-4 opacity-0 group-hover:opacity-100 transition-all group-hover:translate-x-1 duration-300 text-[#D4A953]" />
+                </button>
+
+                <button
                   onClick={() => navigate('/verifier/verify')}
                   className="relative rounded-2xl p-6 text-left transition-all duration-300 group overflow-hidden border bg-white border-[#E2DDD4] hover:border-[#D4A953]/40 hover:shadow-lg hover:-translate-y-1"
                 >
@@ -239,6 +252,18 @@ export function VerifierDashboardPage() {
                   </div>
                   <p className="text-base font-bold tracking-tight font-poppins text-[#1A2820]">View History</p>
                   <p className="text-xs mt-1.5 leading-relaxed font-medium text-[#7A8580]">Browse past verification records</p>
+                  <ChevronRight className="absolute top-6 right-6 w-4 h-4 opacity-0 group-hover:opacity-100 transition-all group-hover:translate-x-1 duration-300 text-[#D4A953]" />
+                </button>
+
+                <button
+                  onClick={() => navigate('/verifier/analytics')}
+                  className="relative rounded-2xl p-6 text-left transition-all duration-300 group overflow-hidden border bg-white border-[#E2DDD4] hover:border-[#D4A953]/40 hover:shadow-lg hover:-translate-y-1 sm:col-span-2"
+                >
+                  <div className="h-12 w-12 rounded-full flex items-center justify-center mb-4 transition-all duration-300 group-hover:scale-110 bg-[#1A3A2A]/10 text-[#1A3A2A] border border-[#1A3A2A]/20">
+                    <TrendingUp size={22} className="stroke-[2]" />
+                  </div>
+                  <p className="text-base font-bold tracking-tight font-poppins text-[#1A2820]">Analytics</p>
+                  <p className="text-xs mt-1.5 leading-relaxed font-medium text-[#7A8580]">Trends, success rates, and exports</p>
                   <ChevronRight className="absolute top-6 right-6 w-4 h-4 opacity-0 group-hover:opacity-100 transition-all group-hover:translate-x-1 duration-300 text-[#D4A953]" />
                 </button>
               </div>
@@ -287,29 +312,29 @@ export function VerifierDashboardPage() {
               </CardContent>
             </Card>
 
-            {/* System Status */}
+            {/* Portal shortcuts */}
             <Card className="bg-white border border-[#E2DDD4] rounded-2xl overflow-hidden shadow-sm">
               <CardHeader className="p-5 border-b border-[#E2DDD4] bg-[#FAFAF7]">
                 <CardTitle className="text-xs font-bold text-[#7A8580] flex items-center gap-2 uppercase tracking-widest font-poppins">
                   <Activity className="w-4 h-4 text-[#D4A953]" />
-                  System Status
+                  Portal shortcuts
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#7A8580] font-poppins">API Status</span>
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-[#1A3A2A]"></div>
-                    <span className="text-xs font-bold text-[#1A3A2A] font-poppins">Operational</span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#7A8580] font-poppins">Database</span>
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-[#1A3A2A]"></div>
-                    <span className="text-xs font-bold text-[#1A3A2A] font-poppins">Connected</span>
-                  </div>
-                </div>
+              <CardContent className="p-5 space-y-3">
+                <button
+                  type="button"
+                  onClick={() => navigate('/verifier/requests')}
+                  className="w-full text-left text-sm font-bold text-[#1A2820] hover:text-[#D4A953] transition-colors"
+                >
+                  Manage verification requests →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/verifier/analytics')}
+                  className="w-full text-left text-sm font-bold text-[#1A2820] hover:text-[#D4A953] transition-colors"
+                >
+                  Open analytics dashboard →
+                </button>
               </CardContent>
             </Card>
 

@@ -45,7 +45,11 @@ pip install -r requirements.txt
 # Run migrations
 python manage.py migrate
 
-# Create admin user
+# Seed org types + default portal test users (README accounts)
+python manage.py seed_org_types
+python manage.py create_test_users
+
+# Or create a custom superuser
 python manage.py createsuperuser
 
 # Run development server

@@ -10,9 +10,9 @@ const stats = [
   },
   {
     icon: Users2,
-    value: "50k+",
-    label: "Active Citizens",
-    description: "Trusted by thousands of residents across the nation.",
+    value: "4 Roles",
+    label: "Ecosystem",
+    description: "Built for holders, issuers, verifiers, and platform administrators.",
   },
   {
     icon: TrendingUp,
@@ -57,7 +57,7 @@ export function Stats() {
     <section id="stats" className="relative pt-8 sm:pt-12 lg:pt-16 pb-12 xs:pb-16 sm:pb-20 md:pb-24 lg:pb-28 bg-[#121816] border-t border-[#D4A953]/20 overflow-hidden">
       {/* Decorative warm glows */}
       <div className="absolute top-1/2 left-0 w-72 h-72 bg-[#D4A953]/10 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute top-1/3 right-0 w-96 h-96 bg-[#02B3E4]/5 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/3 right-0 w-96 h-96 bg-[#D4A953]/5 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 lg:px-8 z-10">
         {/* Header */}

@@ -66,6 +66,7 @@ const VerifierHistoryDetail = lazy(() => import('@/pages/verifier/HistoryDetailP
 const VerifierSettings = lazy(() => import('@/pages/verifier/SettingsPage').then(m => ({ default: m.VerifierSettingsPage })));
 const VerifierAnalytics = lazy(() => import('@/pages/verifier/AnalyticsPage').then(m => ({ default: m.VerifierAnalyticsPage })));
 const VerifierNotifications = lazy(() => import('@/pages/verifier/NotificationsPage').then(m => ({ default: m.VerifierNotificationsPage })));
+const VerifierRequests = lazy(() => import('@/pages/verifier/RequestsPage').then(m => ({ default: m.VerifierRequestsPage })));
 
 // Holder Pages
 const HolderDashboard = lazy(() => import('@/pages/holder/DashboardPage').then(m => ({ default: m.DashboardPage })));
@@ -167,6 +168,7 @@ const App: React.FC = () => {
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<VerifierDashboard />} />
             <Route path="verify" element={<VerifyCredential />} />
+            <Route path="requests" element={<VerifierRequests />} />
             <Route path="history" element={<VerifierHistory />} />
             <Route path="history/:resultId" element={<VerifierHistoryDetail />} />
             <Route path="analytics" element={<VerifierAnalytics />} />

@@ -6,6 +6,8 @@
  */
 
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { VerifierPageShell } from '@/modules/verifier/layout/VerifierPageShell';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
@@ -54,6 +56,7 @@ interface VerificationData {
 }
 
 export function VerifyCredentialPage() {
+  const navigate = useNavigate();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<'manual' | 'upload' | 'camera'>('manual');
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
@@ -200,33 +203,34 @@ export function VerifyCredentialPage() {
 
   if (verificationData) {
     return (
-      <div className="p-6 lg:p-8 max-w-4xl mx-auto">
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-gray-900">Verification Result</h1>
-          <p className="text-gray-600 mt-2">Review the verification details below</p>
-        </div>
+      <VerifierPageShell
+        title="Verification Result"
+        description="Review the verification details below."
+        maxWidth="lg"
+      >
         <VerificationResult
           status={verificationData.status}
           verifiedClaims={verificationData.verified_claims}
           credentialDisclosures={verificationData.credential_disclosures}
           validityChecks={verificationData.validity_checks}
           onReset={handleReset}
+          onViewHistory={
+            verificationData.verification_result_id
+              ? () => navigate(`/verifier/history/${verificationData.verification_result_id}`)
+              : undefined
+          }
         />
-      </div>
+      </VerifierPageShell>
     );
   }
 
   return (
-    <div className="p-6 lg:p-8 max-w-4xl mx-auto">
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <ShieldCheck className="h-8 w-8 text-[#009A44]" />
-          <h1 className="text-3xl font-bold text-gray-900">Verify Credential</h1>
-        </div>
-        <p className="text-gray-600">Scan or enter a credential to verify its authenticity</p>
-      </div>
-
-      <Card>
+    <VerifierPageShell
+      title="Verify Credential"
+      description="Scan or enter a credential to verify its authenticity."
+      maxWidth="lg"
+    >
+      <Card className="border border-[#E2DDD4] rounded-2xl shadow-sm">
         <CardHeader>
           <CardTitle>Verification Methods</CardTitle>
         </CardHeader>
@@ -295,6 +299,6 @@ export function VerifyCredentialPage() {
           )}
         </CardContent>
       </Card>
-    </div>
+    </VerifierPageShell>
   );
 }

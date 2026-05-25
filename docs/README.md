@@ -4,7 +4,11 @@ This folder contains reference documentation for the Digital Credential Wallet s
 
 ## Contents
 
-- `portal-flows.md` — Detailed portal and system flow descriptions for Admin, Issuer, Holder, and Verifier.
+- **`PROJECT_COMPLETE_FLOWS.md`** — **Master reference:** all end-to-end flows (backend APIs, web routes, mobile routes, models, scenarios). Start here for the full picture.
+- `portal-flows.md` — High-level portal and actor behavior (Admin, Issuer, Holder, Verifier).
+- `API_SOURCE_OF_TRUTH.md` — API contract reference.
+- `SRS.md` — Software requirements specification.
+- `reports/` — Module analysis reports (backend, frontend, mobile).
 
 ## About the System
 
@@ -46,5 +50,6 @@ The system includes four primary portals:
 
 ## How to Use This Folder
 
-- Start with `portal-flows.md` to understand the end-to-end interaction model.
+- Start with **`PROJECT_COMPLETE_FLOWS.md`** for complete step-by-step flows across backend, web, and mobile.
+- Use `portal-flows.md` for a shorter actor-focused overview.
 - Use these docs as a quick reference when exploring the codebase or onboarding new contributors.

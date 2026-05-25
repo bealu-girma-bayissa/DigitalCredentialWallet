@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,12 +7,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Loader } from '@/shared/components/Loader';
 import { useVerifierProfile, useUpdateVerifierProfile, useVerifierApiKeys } from '@/modules/verifier/features/profile';
 import { ProfileCard, ApiKeysList } from '@/modules/verifier/features/profile/components';
-import { Settings, ArrowLeft } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Settings } from 'lucide-react';
+import { VerifierPageShell } from '@/modules/verifier/layout/VerifierPageShell';
 import { toast } from 'sonner';
 
 export function VerifierSettingsPage() {
-  const navigate = useNavigate();
   const { data: profile, isLoading: profileLoading } = useVerifierProfile();
   const { data: apiKeysData, isLoading: keysLoading } = useVerifierApiKeys();
   const updateProfile = useUpdateVerifierProfile();
@@ -25,6 +24,16 @@ export function VerifierSettingsPage() {
   });
 
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (!profile) return;
+    setFormData({
+      verifier_type: profile.verifier_type || '',
+      purpose: profile.purpose || '',
+      contact_email: profile.contact_email || '',
+      contact_phone: profile.contact_phone || '',
+    });
+  }, [profile]);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -51,33 +60,11 @@ export function VerifierSettingsPage() {
   if (profileLoading) return <Loader />;
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="max-w-[1200px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate('/verifier')}
-              className="gap-2"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back
-            </Button>
-            <div>
-              <h1 className="text-3xl font-bold text-slate-900 flex items-center gap-2">
-                <Settings className="w-8 h-8 text-violet-600" />
-                Verifier Settings
-              </h1>
-              <p className="text-slate-600 mt-1">
-                Manage your verifier profile and API keys
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Content */}
+    <VerifierPageShell
+      title="Settings"
+      description="Manage your verifier profile, contact details, and API keys."
+      maxWidth="full"
+    >
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column - Profile & Settings */}
           <div className="lg:col-span-2 space-y-6">
@@ -85,9 +72,10 @@ export function VerifierSettingsPage() {
             {profile && <ProfileCard profile={profile} />}
 
             {/* Settings Form */}
-            <Card className="border-0 shadow-lg">
-              <CardHeader className="border-b bg-gradient-to-r from-slate-50 to-white">
-                <CardTitle className="text-lg font-bold text-slate-800">
+            <Card className="border border-[#E2DDD4] shadow-sm rounded-2xl">
+              <CardHeader className="border-b border-[#E2DDD4] bg-[#FAFAF7] rounded-t-2xl">
+                <CardTitle className="text-lg font-bold text-[#1A2820] flex items-center gap-2">
+                  <Settings className="w-5 h-5 text-[#D4A953]" />
                   Profile Settings
                 </CardTitle>
               </CardHeader>
@@ -141,11 +129,11 @@ export function VerifierSettingsPage() {
                   />
                 </div>
 
-                <div className="pt-4 border-t border-slate-200">
+                <div className="pt-4 border-t border-[#E2DDD4]">
                   <Button
                     onClick={handleSave}
                     disabled={isSaving || updateProfile.isPending}
-                    className="w-full"
+                    className="w-full bg-[#D4A953] hover:bg-[#C49A45] text-[#1A2820] font-bold"
                   >
                     {isSaving || updateProfile.isPending ? 'Saving...' : 'Save Changes'}
                   </Button>
@@ -162,7 +150,6 @@ export function VerifierSettingsPage() {
             />
           </div>
         </div>
-      </div>
-    </div>
+    </VerifierPageShell>
   );
 }

@@ -1,196 +1,181 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useVerificationRequests, useVerificationResults, useVerificationStats } from '../verification.hook';
 import { VerificationRequestForm } from '../components/VerificationRequestForm';
 import { VerificationRequestsList } from '../components/VerificationRequestsList';
-import type { VerificationRequestItem } from '../verification.types';
+import { RequestQrDialog } from '../components/RequestQrDialog';
+import { VerifierPageShell } from '@/modules/verifier/layout/VerifierPageShell';
+import type { VerificationRequest } from '../verification.api';
+import { cn } from '@/shared/utils/cn';
 
 export const VerificationPortalPage: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'create' | 'requests' | 'results'>('requests');
     const [page, setPage] = useState(1);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [qrRequest, setQrRequest] = useState<{ id: string; code?: string } | null>(null);
 
     const { data: requestsData } = useVerificationRequests(page, 50);
     const { data: resultsData } = useVerificationResults(page, 50);
     const stats = useVerificationStats(requestsData?.requests || [], resultsData?.results || []);
 
-    const handleCreateSuccess = () => {
+    const handleCreateSuccess = (request: VerificationRequest) => {
         setSuccessMessage('Verification request created successfully');
+        setQrRequest({ id: request.id });
         setActiveTab('requests');
-        setTimeout(() => setSuccessMessage(null), 3000);
+        setTimeout(() => setSuccessMessage(null), 5000);
     };
 
     const handleError = (error: Error) => {
         setErrorMessage(error.message);
-        setTimeout(() => setErrorMessage(null), 3000);
+        setTimeout(() => setErrorMessage(null), 5000);
     };
 
-    return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div>
-                <h1 className="text-3xl font-bold text-gray-900">Verification Portal</h1>
-                <p className="text-gray-600 mt-2">Create and manage verification requests</p>
-            </div>
+    const tabClass = (tab: typeof activeTab) =>
+        cn(
+            'py-3 px-1 border-b-2 font-bold text-sm transition-colors',
+            activeTab === tab
+                ? 'border-[#D4A953] text-[#1A2820]'
+                : 'border-transparent text-[#7A8580] hover:text-[#1A2820]'
+        );
 
-            {/* Messages */}
+    return (
+        <VerifierPageShell
+            title="Verification Requests"
+            description="Create requests for holders to present credentials, track status, and review outcomes."
+        >
             {successMessage && (
-                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                    <p className="text-green-800">{successMessage}</p>
+                <div className="mb-4 p-4 bg-[#1A3A2A]/10 border border-[#1A3A2A]/20 rounded-xl">
+                    <p className="text-[#1A3A2A] text-sm font-medium">{successMessage}</p>
                 </div>
             )}
             {errorMessage && (
-                <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                    <p className="text-red-800">{errorMessage}</p>
+                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-xl">
+                    <p className="text-red-800 text-sm">{errorMessage}</p>
                 </div>
             )}
 
-            {/* Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
                 <StatCard label="Total Requests" value={stats.total_requests} />
-                <StatCard label="Pending" value={stats.pending_requests} color="amber" />
-                <StatCard label="Completed" value={stats.completed_requests} color="green" />
-                <StatCard label="Successful" value={stats.successful_verifications} color="green" />
+                <StatCard label="Pending" value={stats.pending_requests} variant="amber" />
+                <StatCard label="Completed" value={stats.completed_requests} variant="green" />
+                <StatCard label="Successful" value={stats.successful_verifications} variant="gold" />
             </div>
 
-            {/* Tabs */}
-            <div className="border-b border-gray-200">
-                <div className="flex gap-8">
-                    <button
-                        onClick={() => setActiveTab('requests')}
-                        className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                            activeTab === 'requests'
-                                ? 'border-blue-600 text-blue-600'
-                                : 'border-transparent text-gray-600 hover:text-gray-900'
-                        }`}
-                    >
-                        Verification Requests ({stats.total_requests})
+            <div className="border-b border-[#E2DDD4] mb-6">
+                <div className="flex flex-wrap gap-6">
+                    <button type="button" onClick={() => setActiveTab('requests')} className={tabClass('requests')}>
+                        Requests ({stats.total_requests})
                     </button>
-                    <button
-                        onClick={() => setActiveTab('results')}
-                        className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                            activeTab === 'results'
-                                ? 'border-blue-600 text-blue-600'
-                                : 'border-transparent text-gray-600 hover:text-gray-900'
-                        }`}
-                    >
-                        Verification Results ({stats.total_verifications})
+                    <button type="button" onClick={() => setActiveTab('results')} className={tabClass('results')}>
+                        Results ({stats.total_verifications})
                     </button>
-                    <button
-                        onClick={() => setActiveTab('create')}
-                        className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                            activeTab === 'create'
-                                ? 'border-blue-600 text-blue-600'
-                                : 'border-transparent text-gray-600 hover:text-gray-900'
-                        }`}
-                    >
+                    <button type="button" onClick={() => setActiveTab('create')} className={tabClass('create')}>
                         Create Request
                     </button>
                 </div>
             </div>
 
-            {/* Content */}
-            <div className="bg-white rounded-lg shadow p-6">
+            <div className="bg-white border border-[#E2DDD4] rounded-2xl shadow-sm p-6">
                 {activeTab === 'create' && (
                     <div className="max-w-2xl">
-                        <h2 className="text-xl font-semibold text-gray-900 mb-4">Create Verification Request</h2>
-                        <VerificationRequestForm
-                            onSuccess={handleCreateSuccess}
-                            onError={handleError}
-                        />
+                        <h2 className="text-lg font-bold text-[#1A2820] mb-4">Create verification request</h2>
+                        <VerificationRequestForm onSuccess={handleCreateSuccess} onError={handleError} />
                     </div>
                 )}
 
                 {activeTab === 'requests' && (
                     <div>
-                        <h2 className="text-xl font-semibold text-gray-900 mb-4">Verification Requests</h2>
+                        <h2 className="text-lg font-bold text-[#1A2820] mb-4">Active requests</h2>
                         <VerificationRequestsList page={page} pageSize={50} />
-
-                        {/* Pagination */}
                         {requestsData && requestsData.hasMore && (
-                            <div className="mt-6 flex justify-between items-center border-t pt-4">
-                                <button
-                                    onClick={() => setPage(p => Math.max(1, p - 1))}
-                                    disabled={page === 1}
-                                    className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-                                >
-                                    Previous
-                                </button>
-                                <span className="text-gray-600">Page {page}</span>
-                                <button
-                                    onClick={() => setPage(p => p + 1)}
-                                    className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
-                                >
-                                    Next
-                                </button>
-                            </div>
+                            <Pagination page={page} onPrev={() => setPage((p) => Math.max(1, p - 1))} onNext={() => setPage((p) => p + 1)} />
                         )}
                     </div>
                 )}
 
                 {activeTab === 'results' && (
                     <div>
-                        <h2 className="text-xl font-semibold text-gray-900 mb-4">Verification Results</h2>
+                        <h2 className="text-lg font-bold text-[#1A2820] mb-4">Verification results</h2>
                         <VerificationResultsList results={resultsData?.results || []} />
-
-                        {/* Pagination */}
                         {resultsData && resultsData.hasMore && (
-                            <div className="mt-6 flex justify-between items-center border-t pt-4">
-                                <button
-                                    onClick={() => setPage(p => Math.max(1, p - 1))}
-                                    disabled={page === 1}
-                                    className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-                                >
-                                    Previous
-                                </button>
-                                <span className="text-gray-600">Page {page}</span>
-                                <button
-                                    onClick={() => setPage(p => p + 1)}
-                                    className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
-                                >
-                                    Next
-                                </button>
-                            </div>
+                            <Pagination page={page} onPrev={() => setPage((p) => Math.max(1, p - 1))} onNext={() => setPage((p) => p + 1)} />
                         )}
                     </div>
                 )}
             </div>
-        </div>
+
+            {qrRequest && (
+                <RequestQrDialog
+                    requestId={qrRequest.id}
+                    requestCode={qrRequest.code}
+                    onClose={() => setQrRequest(null)}
+                />
+            )}
+        </VerifierPageShell>
     );
 };
 
 interface StatCardProps {
     label: string;
     value: number;
-    color?: 'green' | 'amber' | 'red' | 'gray' | 'blue';
+    variant?: 'green' | 'amber' | 'gold' | 'default';
 }
 
-const StatCard: React.FC<StatCardProps> = ({ label, value, color = 'blue' }) => {
-    const colorClasses: Record<string, string> = {
-        green: 'bg-green-50 text-green-700',
-        amber: 'bg-amber-50 text-amber-700',
-        red: 'bg-red-50 text-red-700',
-        gray: 'bg-gray-50 text-gray-700',
-        blue: 'bg-blue-50 text-blue-700',
+const StatCard: React.FC<StatCardProps> = ({ label, value, variant = 'default' }) => {
+    const styles: Record<string, string> = {
+        default: 'bg-white border-[#E2DDD4] text-[#1A2820]',
+        green: 'bg-[#1A3A2A]/10 border-[#1A3A2A]/20 text-[#1A3A2A]',
+        amber: 'bg-amber-500/10 border-amber-500/20 text-amber-700',
+        gold: 'bg-[#D4A953]/10 border-[#D4A953]/30 text-[#1A2820]',
     };
-
     return (
-        <div className={`p-4 rounded-lg ${colorClasses[color]}`}>
-            <p className="text-sm font-medium opacity-75">{label}</p>
-            <p className="text-2xl font-bold mt-1">{value}</p>
+        <div className={cn('p-4 rounded-xl border', styles[variant])}>
+            <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">{label}</p>
+            <p className="text-2xl font-extrabold mt-1">{value}</p>
         </div>
     );
 };
 
+function Pagination({ page, onPrev, onNext }: { page: number; onPrev: () => void; onNext: () => void }) {
+    return (
+        <div className="mt-6 flex justify-between items-center border-t border-[#E2DDD4] pt-4">
+            <button
+                type="button"
+                onClick={onPrev}
+                disabled={page === 1}
+                className="px-4 py-2 border border-[#E2DDD4] rounded-lg text-[#1A2820] hover:bg-[#FAFAF7] disabled:opacity-50 text-sm font-medium"
+            >
+                Previous
+            </button>
+            <span className="text-[#7A8580] text-sm">Page {page}</span>
+            <button
+                type="button"
+                onClick={onNext}
+                className="px-4 py-2 border border-[#E2DDD4] rounded-lg text-[#1A2820] hover:bg-[#FAFAF7] text-sm font-medium"
+            >
+                Next
+            </button>
+        </div>
+    );
+}
+
 interface VerificationResultsListProps {
-    results: any[];
+    results: Array<{
+        id: string;
+        credential_type?: string;
+        holder_did?: string;
+        is_valid: boolean;
+        verified_at: string;
+        error?: string;
+    }>;
 }
 
 const VerificationResultsList: React.FC<VerificationResultsListProps> = ({ results }) => {
     if (results.length === 0) {
         return (
             <div className="text-center py-12">
-                <p className="text-gray-600">No verification results yet</p>
+                <p className="text-[#7A8580]">No verification results yet</p>
             </div>
         );
     }
@@ -198,30 +183,38 @@ const VerificationResultsList: React.FC<VerificationResultsListProps> = ({ resul
     return (
         <div className="space-y-3">
             {results.map((result) => (
-                <div key={result.id} className="p-4 border border-gray-200 rounded-lg">
-                    <div className="flex items-start justify-between">
+                <div
+                    key={result.id}
+                    className="p-4 border border-[#E2DDD4] rounded-xl hover:border-[#D4A953]/40 transition-colors"
+                >
+                    <div className="flex items-start justify-between gap-4">
                         <div>
-                            <h3 className="font-semibold text-gray-900">
-                                {result.credential_type || 'Credential Verification'}
+                            <h3 className="font-bold text-[#1A2820]">
+                                {result.credential_type || 'Credential verification'}
                             </h3>
-                            <p className="text-sm text-gray-600 mt-1">
-                                Holder: {result.holder_did || 'Unknown'}
-                            </p>
+                            <p className="text-sm text-[#7A8580] mt-1">Holder: {result.holder_did || 'Unknown'}</p>
                         </div>
-                        <div className={`px-3 py-1 rounded text-sm font-semibold ${
-                            result.is_valid
-                                ? 'bg-green-100 text-green-800'
-                                : 'bg-red-100 text-red-800'
-                        }`}>
+                        <span
+                            className={cn(
+                                'px-3 py-1 rounded-lg text-xs font-bold',
+                                result.is_valid
+                                    ? 'bg-[#1A3A2A]/10 text-[#1A3A2A]'
+                                    : 'bg-red-100 text-red-800'
+                            )}
+                        >
                             {result.is_valid ? 'Valid' : 'Invalid'}
-                        </div>
+                        </span>
                     </div>
-                    <p className="text-xs text-gray-500 mt-2">
+                    <p className="text-xs text-[#7A8580] mt-2">
                         Verified: {new Date(result.verified_at).toLocaleString()}
                     </p>
-                    {result.error && (
-                        <p className="text-sm text-red-600 mt-2">{result.error}</p>
-                    )}
+                    {result.error && <p className="text-sm text-red-600 mt-2">{result.error}</p>}
+                    <Link
+                        to={`/verifier/history/${result.id}`}
+                        className="inline-block mt-3 text-sm font-bold text-[#D4A953] hover:underline"
+                    >
+                        View in history →
+                    </Link>
                 </div>
             ))}
         </div>

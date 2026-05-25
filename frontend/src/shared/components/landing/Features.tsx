@@ -63,10 +63,10 @@ const features = [
 
 export function Features() {
   return (
-    <section id="features" className="relative py-16 sm:py-20 md:py-24 lg:py-28 bg-gradient-to-br from-[#2A2F] via-[#3B3F] to-[#C4A4E] border-t border-[#D4A953]/20 overflow-hidden">
+    <section id="features" className="relative py-16 sm:py-20 md:py-24 lg:py-28 bg-gradient-to-br from-[#1B2A2F] via-[#243B3F] to-[#2C4A4E] border-t border-[#D4A953]/20 overflow-hidden">
       {/* Decorative warm glows */}
       <div className="absolute top-1/2 left-0 w-72 h-72 bg-[#D4A953]/10 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute top-1/3 right-0 w-96 h-96 bg-[#02B3E4]/5 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/3 right-0 w-96 h-96 bg-[#D4A953]/5 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
         {/* Header */}

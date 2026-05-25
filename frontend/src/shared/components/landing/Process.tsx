@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { UserPlus, Building2, Upload, ShieldCheck, ArrowRight } from "lucide-react";
 
 const steps = [
@@ -41,7 +42,7 @@ export function Process() {
     <section id="process" className="relative pt-12 xs:pt-16 sm:pt-20 md:pt-24 lg:pt-28 pb-8 sm:pb-12 lg:pb-16 bg-[#161E1C] border-t border-[#D4A953]/20 overflow-hidden">
       {/* Decorative background glows */}
       <div className="absolute top-1/4 right-0 w-80 h-80 bg-[#D4A953]/10 rounded-full blur-[110px] pointer-events-none" />
-      <div className="absolute bottom-0 left-10 w-96 h-96 bg-[#02B3E4]/5 rounded-full blur-[130px] pointer-events-none" />
+      <div className="absolute bottom-0 left-10 w-96 h-96 bg-[#D4A953]/5 rounded-full blur-[130px] pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto px-2 xs:px-3 sm:px-4 md:px-6 lg:px-8 z-10">
         {/* Section header */}
@@ -91,7 +92,7 @@ export function Process() {
         {/* Bottom callout */}
         <div className="mt-12 sm:mt-16 md:mt-24 rounded-2xl bg-[#131917] border border-[#D4A953]/30 shadow-lg text-[#F0EDE5] p-8 md:p-10 flex flex-col lg:flex-row items-center justify-between gap-8 relative overflow-hidden">
           <div className="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-[#D4A953]/10 rounded-full blur-2xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 -mb-10 -ml-10 w-32 h-32 bg-[#02B3E4]/10 rounded-full blur-xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 -mb-10 -ml-10 w-32 h-32 bg-[#D4A953]/10 rounded-full blur-xl pointer-events-none" />
 
           <div className="max-w-xl space-y-3 text-center lg:text-left relative z-10 flex-1">
             <h4 className="text-2xl sm:text-3xl font-bold font-sans">Need help with the process?</h4>
@@ -101,10 +102,13 @@ export function Process() {
           </div>
 
           <div className="relative z-10">
-            <a href="#contact" className="inline-flex items-center gap-2 bg-[#D4A953] hover:bg-[#E8C97A] text-[#131917] px-6 py-3.5 rounded-xl font-bold transition-all shadow-[0_4px_14px_0_rgb(212,169,83,0.39)] whitespace-nowrap font-sans">
+            <Link
+              to="/support"
+              className="inline-flex items-center gap-2 bg-[#D4A953] hover:bg-[#E8C97A] text-[#131917] px-6 py-3.5 rounded-xl font-bold transition-all shadow-[0_4px_14px_0_rgb(212,169,83,0.39)] whitespace-nowrap font-sans"
+            >
               Contact Support
               <ArrowRight className="w-4 h-4" />
-            </a>
+            </Link>
           </div>
 
           <div className="flex flex-row items-center justify-center lg:justify-end gap-6 sm:gap-10 shrink-0 relative z-10">

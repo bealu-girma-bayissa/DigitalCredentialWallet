@@ -281,7 +281,8 @@ pip install -r requirements.txt
 
 # Apply migrations & create test data
 python manage.py migrate
-python create_test_users.py
+python manage.py seed_org_types
+python manage.py create_test_users
 
 # Start server
 python manage.py runserver
@@ -291,12 +292,14 @@ python manage.py runserver
 
 ### Default Test Accounts
 
-| Role     | Email                      | Password     | Portal                        |
+| Role     | Email                      | Password     | Web route (after login)       |
 |----------|----------------------------|--------------|-------------------------------|
-| Admin    | admin@system.com           | admin123     | `frontend/admin-portal.html`  |
-| Holder   | holder@example.com         | password123  | `frontend/holder.html`        |
-| Issuer   | issuer@university.edu      | password123  | `frontend/issuer.html`        |
-| Verifier | verifier@government.gov    | password123  | `frontend/verifier.html`      |
+| Admin    | admin@system.com           | admin123     | `/admin/dashboard`            |
+| Holder   | holder@example.com         | password123  | `/holder/dashboard`           |
+| Issuer   | issuer@university.edu      | password123  | `/issuer/dashboard`           |
+| Verifier | verifier@government.gov    | password123  | `/verifier/dashboard`         |
+
+Create these accounts with: `python manage.py create_test_users` (from `backend2/`).
 
 ## Deployment
 
