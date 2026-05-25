@@ -208,22 +208,7 @@ export const VerifyPage: React.FC = () => {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-              {[
-                { label: 'Latency', value: '< 200ms', icon: Activity },
-                { label: 'Proof Level', value: 'ZKP / ECDSA', icon: Lock },
-                { label: 'Security', value: 'HARDWARE', icon: Cpu },
-              ].map((stat, idx) => (
-                <div key={idx} className="p-6 bg-white border border-[#E2DDD4] rounded-2xl shadow-sm space-y-3">
-                  <stat.icon className="w-5 h-5 text-[#D4A953]" />
-                  <div className="space-y-0.5">
-                    <p className="text-[10px] font-bold text-[#7A8580] uppercase tracking-widest">{stat.label}</p>
-                    <p className="text-xl font-bold text-[#1A2820]">{stat.value}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
+         
             {/* Verification Workflow */}
             <div className="space-y-4">
               <h4 className="text-[10px] font-bold text-[#7A8580] uppercase tracking-widest px-4">Verification Workflow</h4>

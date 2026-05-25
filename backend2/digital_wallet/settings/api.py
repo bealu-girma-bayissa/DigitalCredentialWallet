@@ -52,3 +52,21 @@ CORS_ALLOWED_ORIGINS = _valid_origins or [
 CSRF_TRUSTED_ORIGINS = _get_list('CSRF_TRUSTED_ORIGINS')
 
 NID_SERVICE_URL = os.getenv('NID_SERVICE_URL', 'http://localhost:8001/nid')
+
+# --- Email Configuration ---
+EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+EMAIL_HOST = os.getenv('EMAIL_HOST', '')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() in ('true', '1', 'yes')
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@digitalwallet.gov')
+
+# --- CAPTCHA Configuration ---
+RECAPTCHA_SITE_KEY = os.getenv('RECAPTCHA_SITE_KEY', '')
+RECAPTCHA_SECRET_KEY = os.getenv('RECAPTCHA_SECRET_KEY', '')
+
+# --- Encryption ---
+# Optional: explicit encryption key for private key storage.
+# If not set, a key is derived from SECRET_KEY via HKDF.
+ENCRYPTION_KEY = os.getenv('ENCRYPTION_KEY', '')

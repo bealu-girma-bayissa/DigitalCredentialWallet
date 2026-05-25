@@ -30,7 +30,7 @@ const slides = [
     tags: ["Bulk Issuance", "Template System", "Audit Trail"],
   },
   {
-    image: "/ethiologo.png",
+    image: "/imagecopy.png",
     title: "Built for Ethiopia",
     subtitle: "National Digital Identity Ecosystem",
     description: "A sovereign digital credential infrastructure powering the nation's transition to a trusted digital economy.",
@@ -76,7 +76,7 @@ export function Hero({ onApplyClick, onDownloadForm }: HeroProps) {
     if (isAutoPlaying) {
       intervalRef.current = setInterval(() => {
         setCurrentSlide(prev => (prev + 1) % slides.length);
-      }, 5000);
+      }, 1000);
     }
   };
 

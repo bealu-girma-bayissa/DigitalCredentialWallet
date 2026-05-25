@@ -22,6 +22,7 @@ from .verification_result_views import (
     VerificationDetailView,
     VerificationResultSummaryView,
     VerifiedPresentationView,
+    PresentationVerificationResultView,
 )
 from .analytics_views import VerificationAnalyticsSummaryView, VerificationAnalyticsTrendsView
 from .bulk_views import BulkVerificationView, BulkVerificationJobView, BulkVerificationResultsView
@@ -49,6 +50,7 @@ __all__ = [
     "VerificationDetailView",
     "VerificationResultSummaryView",
     "VerifiedPresentationView",
+    "PresentationVerificationResultView",
     "VerificationAnalyticsSummaryView",
     "VerificationAnalyticsTrendsView",
     "BulkVerificationView",
