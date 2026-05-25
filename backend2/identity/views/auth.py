@@ -18,11 +18,13 @@ from ..serializers import (
 from ..services import IdentityService
 from ..services.registration_service import check_organization_on_login
 from ..services.nid_integration import NationalIDServiceError
+from common.rate_limit import rate_limit
 
 
 # --- SHARED LOGIN ---
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@rate_limit(max_requests=10, window_seconds=60)
 def login_view(request):
     serializer = LoginSerializer(data=request.data, context={'request': request})
     serializer.is_valid(raise_exception=True)
@@ -184,10 +186,11 @@ class UserDetailView(generics.RetrieveAPIView):
 # --- PASSWORD MANAGEMENT ---
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@rate_limit(max_requests=3, window_seconds=300, key_func=lambda r: f"forgot_pwd:{r.data.get('email', r.META.get('REMOTE_ADDR', 'unknown'))}")
 def forgot_password_view(request):
     serializer = ForgotPasswordSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
-    code = IdentityService().request_password_reset(serializer.validated_data['email'])
+    IdentityService().request_password_reset(serializer.validated_data['email'])
     return Response({"message": "If email exists, reset code sent."})
 
 

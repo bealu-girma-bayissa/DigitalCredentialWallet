@@ -22,6 +22,7 @@ from datetime import datetime
 
 from cryptography.hazmat.primitives import serialization, hashes
 from cryptography.hazmat.primitives.asymmetric import ed25519
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.backends import default_backend
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
@@ -254,21 +255,37 @@ class KeyStorageService:
     @staticmethod
     def _get_encryption_key() -> bytes:
         """
-        Get the encryption key from Django settings.
+        Derive a Fernet-compatible encryption key from Django SECRET_KEY using HKDF.
+        
+        This avoids using the SECRET_KEY directly as an encryption key,
+        providing proper key separation. If ENCRYPTION_KEY is set in
+        settings, it is used directly instead.
         
         Returns:
-            bytes: Encryption key
+            bytes: 32-byte encryption key
             
         Raises:
             ImproperlyConfigured: If SECRET_KEY is not configured
         """
+        encryption_key = getattr(settings, "ENCRYPTION_KEY", None)
+        if encryption_key:
+            if isinstance(encryption_key, str):
+                return encryption_key.encode("utf-8")
+            return encryption_key
+
         secret_key = settings.SECRET_KEY
         if not secret_key:
             raise ImproperlyConfigured("Django SECRET_KEY must be configured")
         
-        # Use first 32 bytes of SECRET_KEY for Fernet encryption
-        # Fernet requires exactly 32 bytes
-        return secret_key[:32].encode() if isinstance(secret_key, str) else secret_key[:32]
+        secret_bytes = secret_key.encode("utf-8") if isinstance(secret_key, str) else secret_key
+        hkdf = HKDF(
+            algorithm=hashes.SHA256(),
+            length=32,
+            salt=None,
+            info=b"digital-wallet-encryption-key",
+            backend=default_backend(),
+        )
+        return hkdf.derive(secret_bytes)
     
     @staticmethod
     def encrypt_private_key(private_key_pem: str) -> bytes:

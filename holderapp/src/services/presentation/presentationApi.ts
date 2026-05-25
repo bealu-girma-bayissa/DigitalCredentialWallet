@@ -75,6 +75,12 @@ class PresentationApi {
         if (!token) throw new Error('Not authenticated.');
         return await this.apiClient.get<any>(`/verification/presentations/${presentationId}/verification-result/`, token);
     }
+
+    async verifyPresentation(presentationId: string): Promise<any> {
+        const token = await authService.getToken();
+        if (!token) throw new Error('Not authenticated.');
+        return await this.apiClient.get<any>(`/verification/verify/${presentationId}/`, token);
+    }
 }
 
 export const presentationApi = new PresentationApi();

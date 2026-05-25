@@ -133,8 +133,6 @@ class HolderService:
             'phone_number': phone_number,
             'masked_phone': f"{'*' * (len(phone_number) - 4)}{phone_number[-4:]}",
         }
-        if settings.DEBUG:
-            result['otp_for_testing'] = otp_code
         return result
     
     @transaction.atomic
