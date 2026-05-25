@@ -249,7 +249,95 @@ class VerifiedPresentationView(APIView):
         except ValueError as exc:
             return Response({"error": str(exc)}, status=status.HTTP_404_NOT_FOUND)
         except Exception as exc:
-            # Log the error here for production
             import traceback
             traceback.print_exc()
             return Response({"error": str(exc)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+class PresentationVerificationResultView(APIView):
+    """
+    GET /api/verification/presentations/<uuid:pk>/verification-result/
+    
+    Retrieves an existing verification result for a presentation.
+    Unlike VerifiedPresentationView, this does NOT trigger a new
+    verification — it only returns the most recent stored result.
+    
+    Returns 404 if no verification has been performed yet.
+    """
+    permission_classes = []
+
+    @extend_schema(
+        responses={
+            200: OpenApiResponse(
+                description="Existing verification result for the presentation."
+            ),
+            404: OpenApiResponse(description="No verification result found."),
+        }
+    )
+    def get(self, request, pk):
+        from verification.models import Presentation
+
+        try:
+            presentation = Presentation.objects.get(pk=pk)
+        except Presentation.DoesNotExist:
+            return Response(
+                {"error": "Presentation not found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        try:
+            result = presentation.verification_result
+        except VerificationResult.DoesNotExist:
+            return Response(
+                {"error": "No verification result found for this presentation"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        credential_disclosures = [
+            {
+                "credential_id": str(pc.credential.id),
+                "credential_uuid": str(pc.credential.credential_uuid),
+                "credential_type": pc.credential.credential_type.name,
+                "disclosed_claims": pc.disclosed_claims or [],
+                "issuer_org": pc.credential.organization.name,
+                "expires_at": pc.credential.expires_at.isoformat() if pc.credential.expires_at else None,
+                "credential_status": pc.credential.status,
+            }
+            for pc in presentation.credentials.select_related(
+                "credential",
+                "credential__credential_type",
+                "credential__organization",
+            ).all()
+        ]
+
+        validity_checks = []
+        for cred_log in result.verification_log or []:
+            if not isinstance(cred_log, dict):
+                continue
+            transformed_checks = []
+            for check in cred_log.get("checks", []):
+                transformed_checks.append({
+                    "name": check.get("name"),
+                    "status": "passed" if check.get("success") else "failed",
+                    "message": check.get("message"),
+                })
+            validity_checks.append({
+                "credential_id": cred_log.get("credential_id"),
+                "credential_type": cred_log.get("credential_type"),
+                "issuer": cred_log.get("issuer"),
+                "checks": transformed_checks,
+            })
+
+        status_map = {"success": "verified", "failure": "failed"}
+
+        response_data = {
+            "verification_result_id": str(result.id),
+            "presentation_id": str(presentation.id),
+            "holder_did": presentation.holder_did,
+            "status": status_map.get(result.status, result.status),
+            "verified_claims": result.verified_claims or {},
+            "credential_disclosures": credential_disclosures,
+            "validity_checks": validity_checks,
+        }
+
+        return Response(response_data, status=status.HTTP_200_OK)

@@ -130,6 +130,18 @@ class Wallet(models.Model):
 
 
 class DID(models.Model):
+    """
+    Wallet-level DID for holders.
+    
+    NOTE: There is also a DID registry model in the `dids` app
+    (`dids.models.DID`) used for organization/issuer DIDs with
+    full DID Documents. This model is simpler — it links a DID
+    string to a holder's wallet for credential storage and presentation.
+    
+    The two models serve different purposes:
+    - identity.DID: Wallet-bound, for holder credential management
+    - dids.DID: Registry with DID Documents, for issuer/org identity
+    """
     DID_KEY = "key"
     DID_WEB = "web"
     DID_ION = "ion"
@@ -151,8 +163,8 @@ class DID(models.Model):
 
     class Meta:
         db_table = "dids"
-        verbose_name = "DID"
-        verbose_name_plural = "DIDs"
+        verbose_name = "Wallet DID"
+        verbose_name_plural = "Wallet DIDs"
         ordering = ["-created_at"]
 
     def __str__(self):
@@ -160,6 +172,12 @@ class DID(models.Model):
 
 
 class DIDKey(models.Model):
+    """
+    Wallet-level DID key for holders.
+    
+    See note on DID above about the relationship between
+    wallet-level DIDs (identity app) and registry DIDs (dids app).
+    """
     ED25519 = "Ed25519"
     SECP256K1 = "secp256k1"
     RSA = "RSA"
@@ -181,8 +199,8 @@ class DIDKey(models.Model):
 
     class Meta:
         db_table = "did_keys"
-        verbose_name = "DID Key"
-        verbose_name_plural = "DID Keys"
+        verbose_name = "Wallet DID Key"
+        verbose_name_plural = "Wallet DID Keys"
 
     def __str__(self):
         return f"{self.did.did}#{self.key_id}"

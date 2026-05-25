@@ -1,5 +1,3 @@
-import json
-
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -10,6 +8,7 @@ from ..services.nid_integration import (
     NIDCheckFINSerializer,
     NIDVerifyOTPSerializer,
 )
+from common.rate_limit import rate_limit
 
 def _extract_nid_payload(request):
     """Accept JSON, form data, or raw JSON bodies from manual API tools."""
@@ -46,6 +45,7 @@ def _extract_nid_payload(request):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@rate_limit(max_requests=3, window_seconds=60, key_func=lambda r: f"nid_init:{r.data.get('fin', r.META.get('REMOTE_ADDR', 'unknown'))}")
 def nid_initiate_view(request):
     """Trigger the NID OTP for a citizen's FIN."""
     serializer = NIDCheckFINSerializer(data=_extract_nid_payload(request))
@@ -54,14 +54,11 @@ def nid_initiate_view(request):
     try:
         service = NationalIDService()
         result = service.check_fin(serializer.validated_data['fin'])
-        from django.conf import settings as django_settings
 
         payload = {
             "status": "otp_sent",
             "masked_phone": result.get('phone', '****')[-4:].rjust(len(result.get('phone', '****')), '*'),
         }
-        if django_settings.DEBUG:
-            payload["otp_for_testing"] = result.get("otp_for_testing")
         return Response(payload)
     except NationalIDServiceError as e:
         return Response({"error": str(e)}, status=e.status_code)

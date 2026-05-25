@@ -48,6 +48,7 @@ from verification.views import (
     # Presentations
     PresentationListCreateView,
     PresentationDetailView,
+    PresentationVerificationResultView,
     # Verification Results
     VerificationCreateView,
     VerificationListView,
@@ -121,6 +122,7 @@ urlpatterns = [
     # ── Presentations ──────────────────────────────────────────────────
     path('presentations/', PresentationListCreateView.as_view(), name='presentation-list-create'),
     path('presentations/<uuid:pk>/', PresentationDetailView.as_view(), name='presentation-detail'),
+    path('presentations/<uuid:pk>/verification-result/', PresentationVerificationResultView.as_view(), name='presentation-verification-result'),
 
     # ── Verification Results ───────────────────────────────────────────
     path('', VerificationCreateView.as_view(), name='verification-create'),

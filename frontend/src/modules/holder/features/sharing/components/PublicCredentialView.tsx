@@ -1,24 +1,9 @@
-/**
- * Public credential view page (no authentication required)
- * Displays shared credential with verification status
- */
-
 import React, { useEffect } from 'react';
-import {
-  Container,
-  Paper,
-  Box,
-  Typography,
-  Card,
-  CardContent,
-  Chip,
-  Grid,
-  Alert,
-  CircularProgress,
-  Button,
-  Divider,
-} from '@mui/material';
-import { CheckCircle, Error, Schedule } from '@mui/icons-material';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { Separator } from '@/components/ui/separator';
+import { Loader2, CheckCircle, XCircle, Clock } from 'lucide-react';
 import { useSharing } from '../sharing.hook';
 
 interface PublicCredentialViewProps {
@@ -34,7 +19,6 @@ export const PublicCredentialView: React.FC<PublicCredentialViewProps> = ({ shar
         await getSharedCredential(shareToken);
         await verifySharedCredential(shareToken);
       } catch (err) {
-        // Error is handled by the hook
       }
     };
 
@@ -43,228 +27,194 @@ export const PublicCredentialView: React.FC<PublicCredentialViewProps> = ({ shar
 
   if (loading) {
     return (
-      <Container maxWidth="md" sx={{ py: 4, display: 'flex', justifyContent: 'center' }}>
-        <CircularProgress />
-      </Container>
+      <div className="container mx-auto max-w-3xl py-8 flex justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
     );
   }
 
   if (error || !sharedCredential) {
     return (
-      <Container maxWidth="md" sx={{ py: 4 }}>
-        <Alert severity="error">
-          {error || 'Credential not found or no longer shared'}
+      <div className="container mx-auto max-w-3xl py-8">
+        <Alert variant="destructive">
+          <AlertTitle>Error</AlertTitle>
+          <AlertDescription>
+            {error || 'Credential not found or no longer shared'}
+          </AlertDescription>
         </Alert>
-      </Container>
+      </div>
     );
   }
 
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'active':
-        return <CheckCircle sx={{ color: 'success.main' }} />;
+        return <CheckCircle className="h-6 w-6 text-green-600" />;
       case 'revoked':
-        return <Error sx={{ color: 'error.main' }} />;
+        return <XCircle className="h-6 w-6 text-red-600" />;
       case 'expired':
-        return <Schedule sx={{ color: 'warning.main' }} />;
+        return <Clock className="h-6 w-6 text-amber-600" />;
       default:
         return null;
     }
   };
 
-  const getStatusColor = (status: string): 'success' | 'error' | 'warning' | 'default' => {
+  const getBadgeVariant = (status: string): 'default' | 'destructive' | 'secondary' | 'outline' => {
     switch (status) {
       case 'active':
-        return 'success';
-      case 'revoked':
-        return 'error';
-      case 'expired':
-        return 'warning';
-      default:
         return 'default';
+      case 'revoked':
+        return 'destructive';
+      case 'expired':
+        return 'secondary';
+      default:
+        return 'outline';
     }
   };
 
   return (
-    <Container maxWidth="md" sx={{ py: 4 }}>
-      <Paper sx={{ p: 4 }}>
-        {/* Header */}
-        <Box sx={{ mb: 4 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+    <div className="container mx-auto max-w-3xl py-8">
+      <div className="rounded-lg border bg-card p-8 shadow-sm">
+        <div className="mb-6">
+          <div className="flex items-center gap-3 mb-2">
             {getStatusIcon(sharedCredential.status)}
-            <Typography variant="h4">
+            <h1 className="text-2xl font-bold">
               {sharedCredential.metadata?.title || sharedCredential.type}
-            </Typography>
-            <Chip
-              label={sharedCredential.status.toUpperCase()}
-              color={getStatusColor(sharedCredential.status)}
-              size="small"
-            />
-          </Box>
+            </h1>
+            <Badge variant={getBadgeVariant(sharedCredential.status)}>
+              {sharedCredential.status.toUpperCase()}
+            </Badge>
+          </div>
           {sharedCredential.metadata?.description && (
-            <Typography variant="body2" color="textSecondary">
+            <p className="text-sm text-muted-foreground">
               {sharedCredential.metadata.description}
-            </Typography>
+            </p>
           )}
-        </Box>
+        </div>
 
-        <Divider sx={{ mb: 3 }} />
+        <Separator className="mb-6" />
 
-        {/* Verification Status */}
         {verification && (
-          <Box sx={{ mb: 4 }}>
-            <Typography variant="h6" gutterBottom>
-              Verification Status
-            </Typography>
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
-                <Card variant="outlined">
-                  <CardContent>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      {verification.is_valid ? (
-                        <CheckCircle sx={{ color: 'success.main' }} />
-                      ) : (
-                        <Error sx={{ color: 'error.main' }} />
-                      )}
-                      <Typography>
-                        {verification.is_valid ? 'Valid Credential' : 'Invalid Credential'}
-                      </Typography>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Card variant="outlined">
-                  <CardContent>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      {verification.issuer_accredited ? (
-                        <CheckCircle sx={{ color: 'success.main' }} />
-                      ) : (
-                        <Error sx={{ color: 'error.main' }} />
-                      )}
-                      <Typography>
-                        {verification.issuer_accredited ? 'Issuer Accredited' : 'Issuer Not Accredited'}
-                      </Typography>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Card variant="outlined">
-                  <CardContent>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      {verification.not_revoked ? (
-                        <CheckCircle sx={{ color: 'success.main' }} />
-                      ) : (
-                        <Error sx={{ color: 'error.main' }} />
-                      )}
-                      <Typography>
-                        {verification.not_revoked ? 'Not Revoked' : 'Revoked'}
-                      </Typography>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Card variant="outlined">
-                  <CardContent>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      {verification.not_expired ? (
-                        <CheckCircle sx={{ color: 'success.main' }} />
-                      ) : (
-                        <Error sx={{ color: 'error.main' }} />
-                      )}
-                      <Typography>
-                        {verification.not_expired ? 'Not Expired' : 'Expired'}
-                      </Typography>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-            </Grid>
-          </Box>
+          <div className="mb-6">
+            <h2 className="text-lg font-semibold mb-3">Verification Status</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Card>
+                <CardContent className="flex items-center gap-2 p-4">
+                  {verification.is_valid ? (
+                    <CheckCircle className="h-5 w-5 text-green-600" />
+                  ) : (
+                    <XCircle className="h-5 w-5 text-red-600" />
+                  )}
+                  <p className="text-sm">
+                    {verification.is_valid ? 'Valid Credential' : 'Invalid Credential'}
+                  </p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="flex items-center gap-2 p-4">
+                  {verification.issuer_accredited ? (
+                    <CheckCircle className="h-5 w-5 text-green-600" />
+                  ) : (
+                    <XCircle className="h-5 w-5 text-red-600" />
+                  )}
+                  <p className="text-sm">
+                    {verification.issuer_accredited ? 'Issuer Accredited' : 'Issuer Not Accredited'}
+                  </p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="flex items-center gap-2 p-4">
+                  {verification.not_revoked ? (
+                    <CheckCircle className="h-5 w-5 text-green-600" />
+                  ) : (
+                    <XCircle className="h-5 w-5 text-red-600" />
+                  )}
+                  <p className="text-sm">
+                    {verification.not_revoked ? 'Not Revoked' : 'Revoked'}
+                  </p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="flex items-center gap-2 p-4">
+                  {verification.not_expired ? (
+                    <CheckCircle className="h-5 w-5 text-green-600" />
+                  ) : (
+                    <XCircle className="h-5 w-5 text-red-600" />
+                  )}
+                  <p className="text-sm">
+                    {verification.not_expired ? 'Not Expired' : 'Expired'}
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
         )}
 
-        <Divider sx={{ mb: 3 }} />
+        <Separator className="mb-6" />
 
-        {/* Credential Details */}
-        <Box sx={{ mb: 4 }}>
-          <Typography variant="h6" gutterBottom>
-            Credential Details
-          </Typography>
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
-              <Typography variant="subtitle2" color="textSecondary">
-                Issuer
-              </Typography>
-              <Typography variant="body2">
-                {sharedCredential.issuer.name}
-              </Typography>
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <Typography variant="subtitle2" color="textSecondary">
-                Issued Date
-              </Typography>
-              <Typography variant="body2">
+        <div className="mb-6">
+          <h2 className="text-lg font-semibold mb-3">Credential Details</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <p className="text-xs text-muted-foreground font-medium">Issuer</p>
+              <p className="text-sm">{sharedCredential.issuer.name}</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground font-medium">Issued Date</p>
+              <p className="text-sm">
                 {new Date(sharedCredential.issued_at).toLocaleDateString()}
-              </Typography>
-            </Grid>
+              </p>
+            </div>
             {sharedCredential.expires_at && (
-              <Grid item xs={12} sm={6}>
-                <Typography variant="subtitle2" color="textSecondary">
+              <div>
+                <p className="text-xs text-muted-foreground font-medium">
                   Expiration Date
-                </Typography>
-                <Typography variant="body2">
+                </p>
+                <p className="text-sm">
                   {new Date(sharedCredential.expires_at).toLocaleDateString()}
-                </Typography>
-              </Grid>
+                </p>
+              </div>
             )}
-          </Grid>
-        </Box>
+          </div>
+        </div>
 
-        {/* Claims */}
         {Object.keys(sharedCredential.claims).length > 0 && (
-          <Box sx={{ mb: 4 }}>
-            <Typography variant="h6" gutterBottom>
-              Claims
-            </Typography>
-            <Paper sx={{ p: 2, bgcolor: 'background.default' }}>
+          <div className="mb-6">
+            <h2 className="text-lg font-semibold mb-3">Claims</h2>
+            <div className="rounded-lg border bg-muted/50 p-4">
               {Object.entries(sharedCredential.claims).map(([key, value]) => (
-                <Box key={key} sx={{ mb: 1 }}>
-                  <Typography variant="subtitle2" color="textSecondary">
-                    {key}
-                  </Typography>
-                  <Typography variant="body2">
+                <div key={key} className="mb-2 last:mb-0">
+                  <p className="text-xs text-muted-foreground font-medium">{key}</p>
+                  <p className="text-sm">
                     {typeof value === 'object' ? JSON.stringify(value) : String(value)}
-                  </Typography>
-                </Box>
+                  </p>
+                </div>
               ))}
-            </Paper>
-          </Box>
+            </div>
+          </div>
         )}
 
-        {/* QR Code */}
         {sharedCredential.qr_code && (
-          <Box sx={{ mb: 4 }}>
-            <Typography variant="h6" gutterBottom>
-              QR Code
-            </Typography>
-            <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+          <div className="mb-6">
+            <h2 className="text-lg font-semibold mb-3">QR Code</h2>
+            <div className="flex justify-center">
               <img
                 src={sharedCredential.qr_code}
                 alt="Credential QR Code"
-                style={{ width: 200, height: 200 }}
+                className="w-48 h-48"
               />
-            </Box>
-          </Box>
+            </div>
+          </div>
         )}
 
-        {/* Footer */}
-        <Divider sx={{ mb: 3 }} />
-        <Typography variant="caption" color="textSecondary">
-          Verified on {new Date(verification?.verification_timestamp || Date.now()).toLocaleString()}
-        </Typography>
-      </Paper>
-    </Container>
+        <Separator className="mb-4" />
+        <p className="text-xs text-muted-foreground">
+          Verified on{' '}
+          {new Date(
+            verification?.verification_timestamp || Date.now()
+          ).toLocaleString()}
+        </p>
+      </div>
+    </div>
   );
 };

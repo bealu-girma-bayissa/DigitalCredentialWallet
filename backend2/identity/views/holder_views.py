@@ -6,17 +6,19 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
-from datetime import timedelta
-from django.conf import settings
 
 from ..serializers import MobileHolderRegistrationSerializer
 from ..serializers import HolderIdentitySerializer
 from ..services import IdentityService
 from ..services.nid_integration import NationalIDServiceError
+from common.rate_limit import rate_limit
+from common.captcha import require_captcha
 
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@rate_limit(max_requests=3, window_seconds=60, key_func=lambda r: f"otp:{r.data.get('national_id', r.META.get('REMOTE_ADDR', 'unknown'))}")
+@require_captcha()
 def request_otp_view(request):
     """
     Step 1: Request OTP for holder registration/recovery
@@ -57,8 +59,6 @@ def request_otp_view(request):
             "account_exists": existing_user is not None,
             "message": "Account found. Please provide your phone number for verification." if existing_user else "OTP sent to your registered phone number.",
         }
-        if settings.DEBUG:
-            payload["otp_for_testing"] = result.get('otp_for_testing')
         return Response(payload)
     except NationalIDServiceError as e:
         return Response({
@@ -74,6 +74,8 @@ def request_otp_view(request):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@rate_limit(max_requests=5, window_seconds=300, key_func=lambda r: f"register:{r.data.get('national_id', r.META.get('REMOTE_ADDR', 'unknown'))}")
+@require_captcha()
 def register_holder_view(request):
     """
     Step 2: Register holder with National ID + OTP (NO email/password)
@@ -110,11 +112,8 @@ def register_holder_view(request):
         identity = user.identity
         is_recovery = result.get('is_recovery', False)
         
-        # Generate JWT tokens for immediate API access with practically permanent lifetime (10 years)
         refresh = RefreshToken.for_user(user)
-        refresh.set_exp(lifetime=timedelta(days=3650))
         access_token = refresh.access_token
-        access_token.set_exp(lifetime=timedelta(days=3650))
         
         # Return COMPLETE data for local storage
         response_data = {
@@ -192,6 +191,8 @@ def register_holder_view(request):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@rate_limit(max_requests=5, window_seconds=300, key_func=lambda r: f"register_web:{r.data.get('national_id', r.META.get('REMOTE_ADDR', 'unknown'))}")
+@require_captcha()
 def register_web_holder_view(request):
     """
     Web Registration: Register using NID + OTP, and establish login credentials.
@@ -297,11 +298,8 @@ def sync_data_view(request):
         token_hash = hashlib.sha256(sync_token.encode()).hexdigest()
         user = User.objects.get(sync_token=token_hash, role='holder')
         
-        # Issue fresh permanent JWT tokens during sync
         refresh = RefreshToken.for_user(user)
-        refresh.set_exp(lifetime=timedelta(days=3650))
         access_token = refresh.access_token
-        access_token.set_exp(lifetime=timedelta(days=3650))
         
         result['tokens'] = {
             "refresh": str(refresh),

@@ -55,14 +55,9 @@ class IdentityService:
         """Sync data for offline-first mobile app"""
         return self.sync_service.sync_data(sync_token, last_sync_timestamp, offline_actions)
     
-    # --- CREDENTIAL MANAGEMENT (Delegate to CredentialService) ---
-    def check_credential_status(self, credential_id):
-        """Check credential status"""
-        return self.credential_service.check_credential_status(credential_id)
-    
-    def revoke_credential(self, credential_id, reason):
-        """Revoke a credential"""
-        return self.credential_service.revoke_credential(credential_id, reason)
+    # --- CREDENTIAL MANAGEMENT ---
+    # Credential operations are handled by the credentials app directly.
+    # This service focuses on identity, auth, and wallet management.
     
     # --- LEGACY HOLDER REGISTRATION (For backward compatibility with web) ---
     @transaction.atomic
@@ -228,11 +223,12 @@ class IdentityService:
         return True
 
     def request_password_reset(self, email):
-        """Generates a code and saves it to cache for 10 minutes."""
-        code = secrets.token_hex(3).upper() # 6 chars
+        """Generates a code and sends it via email."""
+        code = secrets.token_hex(3).upper()
         cache.set(f"password_reset_{email}", code, 600)
-        # In real app: send_mail(code, email)
-        return code
+        from common.email_service import EmailService
+        EmailService.send_password_reset_code(email, code)
+        return True
 
     def reset_password(self, email, code, new_password):
         """Verifies code and resets password."""
@@ -243,7 +239,7 @@ class IdentityService:
         user = User.objects.get(email=email)
         user.set_password(new_password)
         user.save()
-        cache.delete(f"pwd_reset_{email}")
+        cache.delete(f"password_reset_{email}")
         return True
 
     # --- MOBILE HOLDER SERVICES (DID-based - kept for compatibility) ---

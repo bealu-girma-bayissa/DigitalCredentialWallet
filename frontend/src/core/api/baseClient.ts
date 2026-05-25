@@ -56,7 +56,9 @@ baseClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (status === 403) {
+    if (status === 429) {
+      toast.error('Too many requests. Please wait a moment before trying again.');
+    } else if (status === 403) {
       const errorCode = error.response?.data?.error;
       const suppressedCodes = ['PENDING_APPROVAL', 'REJECTED'];
       if (!errorCode || !suppressedCodes.includes(errorCode)) {
