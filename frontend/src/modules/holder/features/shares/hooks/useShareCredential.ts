@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import QRCode from 'qrcode';
 import { sharesApi } from '../shares.api';
 import type { SharePresentationPayload } from '../shares.types';
 
@@ -51,7 +52,7 @@ export const useShareCredential = () => {
     const baseUrl = window.location.origin;
     const shareLink = `${baseUrl}/verify/p/${presentation.id}`;
     const shortCode = presentation.id.split('-').pop() || presentation.id.substring(0, 8);
-    const qrDataUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(shareLink)}`;
+    const qrDataUrl = await QRCode.toDataURL(shareLink, { width: 300, margin: 2 });
 
     return {
       id: presentation.id,
