@@ -70,3 +70,7 @@ RECAPTCHA_SECRET_KEY = os.getenv('RECAPTCHA_SECRET_KEY', '')
 # Optional: explicit encryption key for private key storage.
 # If not set, a key is derived from SECRET_KEY via HKDF.
 ENCRYPTION_KEY = os.getenv('ENCRYPTION_KEY', '')
+
+# --- Public sharing ---
+# Lifetime for credential share tokens to limit link replay windows.
+CREDENTIAL_SHARE_TOKEN_TTL_MINUTES = int(os.getenv('CREDENTIAL_SHARE_TOKEN_TTL_MINUTES', '60'))

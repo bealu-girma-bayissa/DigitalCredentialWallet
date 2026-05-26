@@ -31,7 +31,7 @@ class CredentialVerificationViewSet(viewsets.ViewSet):
     - GET /verify/{credential_id}/statistics/ - Get verification statistics
     """
     
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
     
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -72,7 +72,7 @@ class CredentialVerificationViewSet(viewsets.ViewSet):
         serializer = CredentialVerificationSerializer(result)
         return Response(serializer.data)
     
-    @action(detail=False, methods=['get'], permission_classes=[AllowAny])
+    @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
     def verify_by_id(self, request):
         """
         Verify a credential by its ID (API verification).
@@ -102,7 +102,7 @@ class CredentialVerificationViewSet(viewsets.ViewSet):
         serializer = CredentialVerificationSerializer(result)
         return Response(serializer.data)
     
-    @action(detail=False, methods=['get'], permission_classes=[AllowAny])
+    @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
     def status(self, request):
         """
         Get verification status of a credential.
@@ -128,7 +128,7 @@ class CredentialVerificationViewSet(viewsets.ViewSet):
         serializer = CredentialVerificationStatusSerializer(result)
         return Response(serializer.data)
     
-    @action(detail=False, methods=['get'], permission_classes=[AllowAny])
+    @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
     def history(self, request):
         """
         Get verification history for a credential.
@@ -157,7 +157,7 @@ class CredentialVerificationViewSet(viewsets.ViewSet):
         )
         return Response(serializer.data)
     
-    @action(detail=False, methods=['get'], permission_classes=[AllowAny])
+    @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
     def statistics(self, request):
         """
         Get verification statistics for a credential.

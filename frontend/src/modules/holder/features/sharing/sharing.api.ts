@@ -5,6 +5,16 @@
 
 import { apiClient } from '@/services/api';
 
+const SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{32,128}$/;
+
+function sanitizeShareToken(shareToken: string): string {
+  const normalized = shareToken.trim();
+  if (!SHARE_TOKEN_PATTERN.test(normalized)) {
+    throw new Error('Invalid share token format.');
+  }
+  return encodeURIComponent(normalized);
+}
+
 export interface ShareCredentialRequest {
   credential_id: string;
   metadata?: {
@@ -103,7 +113,8 @@ class SharingApi {
    * Get a shared credential (public endpoint)
    */
   async getSharedCredential(shareToken: string): Promise<SharedCredentialData> {
-    const response = await apiClient.get(`/credentials/share/${shareToken}/`, {
+    const safeToken = sanitizeShareToken(shareToken);
+    const response = await apiClient.get(`/credentials/share/${safeToken}/`, {
       headers: { Authorization: '' }, // Public endpoint
     });
     return response.data;
@@ -113,7 +124,8 @@ class SharingApi {
    * Verify a shared credential (public endpoint)
    */
   async verifySharedCredential(shareToken: string): Promise<VerificationResult> {
-    const response = await apiClient.get(`/credentials/share/${shareToken}/verify/`, {
+    const safeToken = sanitizeShareToken(shareToken);
+    const response = await apiClient.get(`/credentials/share/${safeToken}/verify/`, {
       headers: { Authorization: '' }, // Public endpoint
     });
     return response.data;
@@ -123,7 +135,8 @@ class SharingApi {
    * Get QR code for a shared credential (public endpoint)
    */
   async getSharedCredentialQR(shareToken: string): Promise<{ qr_code: string }> {
-    const response = await apiClient.get(`/credentials/share/${shareToken}/qr/`, {
+    const safeToken = sanitizeShareToken(shareToken);
+    const response = await apiClient.get(`/credentials/share/${safeToken}/qr/`, {
       headers: { Authorization: '' }, // Public endpoint
     });
     return response.data;

@@ -7,6 +7,16 @@ import { ApiClient } from '../api/client';
 import { getApiConfig } from '../api/config';
 import { authService } from '../auth';
 
+const SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{32,128}$/;
+
+function sanitizeShareToken(shareToken: string): string {
+  const normalized = shareToken.trim();
+  if (!SHARE_TOKEN_PATTERN.test(normalized)) {
+    throw new Error('Invalid share token format.');
+  }
+  return encodeURIComponent(normalized);
+}
+
 export interface SharedCredentialData {
   id: string;
   credential_uuid: string;
@@ -60,7 +70,8 @@ class VerificationApi {
 
   async getSharedCredential(shareToken: string): Promise<SharedCredentialData> {
     try {
-      return await this.apiClient.get<SharedCredentialData>(`/credentials/share/${shareToken}/`);
+      const safeToken = sanitizeShareToken(shareToken);
+      return await this.apiClient.get<SharedCredentialData>(`/credentials/share/${safeToken}/`);
     } catch (error) {
       console.error('[VerificationApi] Error getting shared credential:', error);
       throw error;
@@ -69,7 +80,8 @@ class VerificationApi {
 
   async verifySharedCredential(shareToken: string): Promise<VerificationResult> {
     try {
-      return await this.apiClient.post<VerificationResult>(`/credentials/share/${shareToken}/verify/`, {});
+      const safeToken = sanitizeShareToken(shareToken);
+      return await this.apiClient.get<VerificationResult>(`/credentials/share/${safeToken}/verify/`);
     } catch (error) {
       console.error('[VerificationApi] Error verifying credential:', error);
       throw error;
@@ -78,7 +90,8 @@ class VerificationApi {
 
   async getSharedCredentialQR(shareToken: string): Promise<{ qr_code: string }> {
     try {
-      return await this.apiClient.get<{ qr_code: string }>(`/credentials/share/${shareToken}/qr/`);
+      const safeToken = sanitizeShareToken(shareToken);
+      return await this.apiClient.get<{ qr_code: string }>(`/credentials/share/${safeToken}/qr/`);
     } catch (error) {
       console.error('[VerificationApi] Error getting QR code:', error);
       throw error;
