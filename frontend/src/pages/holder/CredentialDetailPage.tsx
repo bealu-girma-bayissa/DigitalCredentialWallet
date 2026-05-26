@@ -8,6 +8,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useCredentialDetail } from '@/modules/holder';
+import QRCode from 'qrcode';
 import { sharesApi } from '@/modules/holder/features/shares/shares.api';
 import { formatFieldLabel, formatFieldValue, formatDate } from '@/core/utils/credentialFormatting';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -97,9 +98,8 @@ export const CredentialDetailPage: React.FC = () => {
       try {
         const baseUrl = window.location.origin;
         const verificationUrl = `${baseUrl}/verify/p/${credentialId}`;
-        const encodedData = encodeURIComponent(verificationUrl);
-        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodedData}`;
-        setQrCode(qrUrl);
+        const qrDataUrl = await QRCode.toDataURL(verificationUrl, { width: 300, margin: 2 });
+        setQrCode(qrDataUrl);
       } catch (error) {
         console.error('Failed to generate QR code:', error);
       } finally {
@@ -208,12 +208,12 @@ export const CredentialDetailPage: React.FC = () => {
       const baseUrl = window.location.origin;
       const shareLink = `${baseUrl}/verify/p/${presentation.id}`;
       const shortCode = presentation.id?.split('-').pop() || presentation.id?.substring(0, 8) || 'SHARE';
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(shareLink)}`;
+      const qrDataUrl = await QRCode.toDataURL(shareLink, { width: 300, margin: 2 });
 
       setGeneratedShare({
         id: presentation.id,
         url: shareLink,
-        qr_data_url: qrUrl,
+        qr_data_url: qrDataUrl,
         shortCode,
         expiresAt: new Date(Date.now() + expiresInMinutes * 60 * 1000).toISOString(),
       });

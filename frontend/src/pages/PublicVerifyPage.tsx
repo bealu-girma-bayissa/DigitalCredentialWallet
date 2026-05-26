@@ -184,7 +184,7 @@ export const PublicVerifyPage: React.FC = () => {
                 className="h-10 w-10 rounded-xl object-contain shadow-sm"
               />
               <div className="text-left">
-                <h1 className="text-lg font-bold text-[#1A2820] leading-none">National Digital Wallet</h1>
+                <h1 className="text-lg font-bold text-white leading-none">National Digital Wallet</h1>
                 <p className="text-xs font-semibold text-[#D4A953] uppercase tracking-wider">Ethiopia</p>
               </div>
             </button>

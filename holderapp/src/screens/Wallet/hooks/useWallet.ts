@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import QRCode from 'qrcode';
 import { credentialService } from '../../../services/credentials';
 import type { DecentralizedCredential } from '@/src/types/credential';
 
@@ -29,6 +30,7 @@ export function useWallet() {
     const [credentials, setCredentials] = useState<DecentralizedCredential[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [qrByOrganization, setQrByOrganization] = useState<Record<string, string>>({});
 
     const loadCredentials = useCallback(async () => {
         setIsLoading(true);
@@ -58,24 +60,32 @@ export function useWallet() {
         }));
     }, [credentials]);
 
-    const qrByOrganization = useMemo(() => {
-        const groups = credentials.reduce<Record<string, DecentralizedCredential[]>>((acc, credential) => {
-            const key = credential.render_metadata.issuer_name || 'unknown';
-            if (!acc[key]) acc[key] = [];
-            acc[key].push(credential);
-            return acc;
-        }, {});
-
-        return Object.entries(groups).reduce<Record<string, string>>((acc, [organizationId, orgCredentials]) => {
-            const holderDid = orgCredentials.find((c) => c.holder_did)?.holder_did ?? 'unknown';
-            const payload = buildOrganizationBundlePayload(organizationId, holderDid, orgCredentials);
-            acc[organizationId] = `https://api.qrserver.com/v1/create-qr-code/?size=${QR_SIZE}x${QR_SIZE}&data=${encodeURIComponent(payload)}`;
-            return acc;
-        }, {});
-    }, [credentials]);
-
     const holderDid = useMemo(() => {
         return credentials.find((c) => c.holder_did)?.holder_did ?? 'Not available';
+    }, [credentials]);
+
+    useEffect(() => {
+        const generateQrCodes = async () => {
+            const groups = credentials.reduce<Record<string, DecentralizedCredential[]>>((acc, credential) => {
+                const key = credential.render_metadata.issuer_name || 'unknown';
+                if (!acc[key]) acc[key] = [];
+                acc[key].push(credential);
+                return acc;
+            }, {});
+
+            const results: Record<string, string> = {};
+            for (const [organizationId, orgCredentials] of Object.entries(groups)) {
+                const holderDidValue = orgCredentials.find((c) => c.holder_did)?.holder_did ?? 'unknown';
+                const payload = buildOrganizationBundlePayload(organizationId, holderDidValue, orgCredentials);
+                try {
+                    results[organizationId] = await QRCode.toDataURL(payload, { width: QR_SIZE, margin: 1 });
+                } catch {
+                    results[organizationId] = '';
+                }
+            }
+            setQrByOrganization(results);
+        };
+        generateQrCodes();
     }, [credentials]);
 
     return {

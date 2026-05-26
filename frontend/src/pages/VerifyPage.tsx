@@ -141,7 +141,7 @@ export const VerifyPage: React.FC = () => {
       timestamp: Date.now(),
       status: 'pending'
     };
-    setScanHistory([newEntry, ...scanHistory.slice(0, 9)]);
+    setScanHistory([newEntry, ...scanHistory.slice(0, 49)]);
   };
 
   const handleVerify = () => {

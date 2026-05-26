@@ -682,3 +682,20 @@ def sign_data(data: Dict[str, Any], private_key_pem: str) -> str:
         str: Signature as hex string
     """
     return SignatureService.sign_data(data, private_key_pem)
+
+
+def verify_signature(data: Dict[str, Any], signature_hex: str, public_key_pem: str) -> bool:
+    """
+    Legacy function: Verify an Ed25519 signature.
+
+    This is a compatibility wrapper. Use SignatureService instead.
+
+    Args:
+        data: Data that was signed (will be JSON-serialized)
+        signature_hex: Signature as hex string
+        public_key_pem: Public key in PEM format
+
+    Returns:
+        bool: True if signature is valid, False otherwise
+    """
+    return SignatureService.verify_signature(data, signature_hex, public_key_pem)
