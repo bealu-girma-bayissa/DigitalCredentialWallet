@@ -15,12 +15,24 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
-import { Check, ChevronRight, ChevronLeft, FileText, CheckCircle2, AlertTriangle, ShieldCheck, UserCheck, Fingerprint } from 'lucide-react';
+import {
+  Check,
+  ChevronRight,
+  ChevronLeft,
+  FileText,
+  CheckCircle2,
+  AlertTriangle,
+  ShieldCheck,
+  User,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  Info,
+} from 'lucide-react';
 import { toast } from 'sonner';
-import { baseClient } from '@/core/api/baseClient';
 
 interface FulfillRequestModalProps {
   request: CredentialRequest | null;
@@ -46,9 +58,6 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
   const [claims, setClaims] = useState<Record<string, any>>({});
   const [isProcessing, setIsProcessing] = useState(false);
   const [issuanceResult, setIssuanceResult] = useState<any>(null);
-  const [nationalId, setNationalId] = useState('');
-  const [isLookingUp, setIsLookingUp] = useState(false);
-  const [holderProfile, setHolderProfile] = useState<any>(null);
 
   // Initialize claims from request data when transitioning to 'claims' step
   useEffect(() => {
@@ -63,63 +72,6 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
     }
   }, [currentStep, request]);
 
-  // Look up holder by national ID from HolderIdentity model
-  const handleNationalIdLookup = async () => {
-    const fin = nationalId.trim();
-    if (!fin) {
-      toast.error('Please enter a National ID');
-      return;
-    }
-    setIsLookingUp(true);
-    try {
-      const response = await baseClient.get(`/issuer/holder-lookup/?national_id=${encodeURIComponent(fin)}`);
-      const data = response.data;
-      if (!data || data.error) {
-        toast.error('Holder not found for this National ID');
-        setHolderProfile(null);
-        return;
-      }
-      
-      const identity = data.identity || {};
-      const profile = {
-        id: data.id,
-        full_name: identity.full_name || data.username,
-        fin: data.national_id,
-        gender: identity.gender,
-        dob: identity.dob,
-        address: identity.address,
-        phone: data.phone_number,
-        photo: identity.photo,
-        user_id: data.id,
-      };
-      
-      setHolderProfile(profile);
-      toast.success(`Found holder: ${profile.full_name}`);
-      
-      // Auto-fill claims from the holder profile
-      if (selectedTemplate) {
-        const autoFilled: Record<string, any> = {
-          full_name: profile.full_name,
-          fin: profile.fin,
-          gender: profile.gender,
-          dob: profile.dob,
-          address: profile.address,
-          phone: profile.phone,
-        };
-        setClaims(autoFilled);
-      }
-    } catch (error: any) {
-      if (error.response?.status === 404) {
-        toast.error('Holder not found for this National ID');
-      } else {
-        toast.error('Failed to look up National ID');
-      }
-      setHolderProfile(null);
-    } finally {
-      setIsLookingUp(false);
-    }
-  };
-
   // Reset state when modal opens/closes
   useEffect(() => {
     if (isOpen) {
@@ -127,8 +79,6 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
       setSelectedTemplate(null);
       setClaims({});
       setIssuanceResult(null);
-      setNationalId('');
-      setHolderProfile(null);
     }
   }, [isOpen]);
 
@@ -170,7 +120,6 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
         template_id: selectedTemplate?.id,
         request_id: request.id,
         credential_data: claims,
-        holder_national_id: holderProfile?.fin || nationalId || undefined,
       };
       
       const defaultExpiry = new Date();
@@ -213,6 +162,23 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
     </div>
   );
 
+  // Build requester details from request data
+  const requesterInfo = React.useMemo(() => {
+    if (!request) return null;
+    const identityClaims = request.identity_claims || {};
+    const additionalClaims = request.additional_claims || {};
+    const submittedData = request.submitted_data || {};
+    
+    return {
+      name: request.holder_name || identityClaims.full_name || identityClaims.name || submittedData.full_name || submittedData.name || 'Unknown Holder',
+      email: identityClaims.email || submittedData.email || '',
+      phone: identityClaims.phone || identityClaims.phone_number || submittedData.phone || '',
+      address: identityClaims.address || submittedData.address || '',
+      dob: identityClaims.dob || identityClaims.date_of_birth || submittedData.dob || '',
+      nationalId: identityClaims.national_id || identityClaims.fin || submittedData.national_id || submittedData.fin || '',
+    };
+  }, [request]);
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0 border-none shadow-2xl">
@@ -222,7 +188,7 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
             Fulfill Credential Request
           </DialogTitle>
           <DialogDescription>
-            Approving and issuing credential for {request.holder_name || request.holder_id}
+            Approving and issuing credential for {requesterInfo?.name}
           </DialogDescription>
         </DialogHeader>
 
@@ -239,37 +205,65 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
                 </div>
               </div>
 
-              {/* National ID Lookup */}
-              <div className="bg-gray-50 border border-gray-200 p-4 rounded-lg mb-4">
-                <Label className="text-xs font-bold text-gray-700 flex items-center gap-2 mb-2">
-                  <Fingerprint className="w-4 h-4 text-indigo-500" />
-                  Look Up Holder by National ID
-                </Label>
-                <div className="flex gap-2">
-                  <Input
-                    value={nationalId}
-                    onChange={(e) => setNationalId(e.target.value)}
-                    placeholder="Enter National ID (e.g. 123456789012)"
-                    className="flex-1"
-                  />
-                  <Button
-                    onClick={handleNationalIdLookup}
-                    disabled={isLookingUp || !nationalId.trim()}
-                    variant="outline"
-                    className="shrink-0"
-                  >
-                    <UserCheck className="w-4 h-4 mr-2" />
-                    {isLookingUp ? 'Searching...' : 'Look Up'}
-                  </Button>
-                </div>
-                {holderProfile && (
-                  <div className="mt-3 p-3 bg-green-50 border border-green-100 rounded-lg">
-                    <p className="text-sm font-bold text-green-800">{holderProfile.full_name}</p>
-                    <p className="text-xs text-green-700">FIN: {holderProfile.fin} | DOB: {holderProfile.dob}</p>
+              {/* Requester Details - Displayed from request data (no National ID lookup needed) */}
+              {requesterInfo && (
+                <div className="bg-indigo-50 border border-indigo-100 p-4 rounded-lg mb-4">
+                  <Label className="text-xs font-bold text-indigo-700 flex items-center gap-2 mb-3">
+                    <User className="w-4 h-4 text-indigo-500" />
+                    Requester Details
+                  </Label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="flex items-center gap-2">
+                      <User className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                      <span className="text-xs text-indigo-800">
+                        <span className="font-semibold">Name:</span> {requesterInfo.name}
+                      </span>
+                    </div>
+                    {requesterInfo.email && (
+                      <div className="flex items-center gap-2">
+                        <Mail className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                        <span className="text-xs text-indigo-800">
+                          <span className="font-semibold">Email:</span> {requesterInfo.email}
+                        </span>
+                      </div>
+                    )}
+                    {requesterInfo.phone && (
+                      <div className="flex items-center gap-2">
+                        <Phone className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                        <span className="text-xs text-indigo-800">
+                          <span className="font-semibold">Phone:</span> {requesterInfo.phone}
+                        </span>
+                      </div>
+                    )}
+                    {requesterInfo.nationalId && (
+                      <div className="flex items-center gap-2">
+                        <Info className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                        <span className="text-xs text-indigo-800">
+                          <span className="font-semibold">National ID:</span> {requesterInfo.nationalId}
+                        </span>
+                      </div>
+                    )}
+                    {requesterInfo.dob && (
+                      <div className="flex items-center gap-2">
+                        <Calendar className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                        <span className="text-xs text-indigo-800">
+                          <span className="font-semibold">DOB:</span> {requesterInfo.dob}
+                        </span>
+                      </div>
+                    )}
+                    {requesterInfo.address && (
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                        <span className="text-xs text-indigo-800">
+                          <span className="font-semibold">Address:</span> {requesterInfo.address}
+                        </span>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
 
+              {/* Template Selection */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {activeTemplates.map((template) => (
                   <div
@@ -282,7 +276,22 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
                       {selectedTemplate?.id === template.id && <CheckCircle2 className="h-5 w-5 text-[#009A44]" />}
                     </div>
                     <p className="text-xs text-gray-500 mt-1">{template.description}</p>
-                    <div className="mt-4">
+                    {/* Show template schema fields preview */}
+                    {template.schema_data?.properties && (
+                      <div className="mt-3 flex flex-wrap gap-1">
+                        {Object.keys(template.schema_data.properties).slice(0, 4).map((fieldName) => (
+                          <Badge key={fieldName} variant="secondary" className="text-[9px] px-1.5 py-0">
+                            {fieldName.replace(/_/g, ' ')}
+                          </Badge>
+                        ))}
+                        {Object.keys(template.schema_data.properties).length > 4 && (
+                          <Badge variant="outline" className="text-[9px] px-1.5 py-0">
+                            +{Object.keys(template.schema_data.properties).length - 4} more
+                          </Badge>
+                        )}
+                      </div>
+                    )}
+                    <div className="mt-2">
                       <Badge variant="outline" className="text-[10px]">{template.version}</Badge>
                     </div>
                   </div>
@@ -306,9 +315,7 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
                 <div>
                   <h4 className="text-sm font-semibold text-[#008239]">Step 2: Verify & Edit Claims</h4>
                   <p className="text-xs text-[#008239]">
-                    {holderProfile 
-                      ? 'Data was auto-filled from National ID lookup. Verify accuracy before final issuance.'
-                      : 'Data has been pre-filled from the holder\'s request. Please verify accuracy before final issuance.'}
+                    Data has been pre-filled from the holder's request. Verify all fields below and edit if needed before final issuance.
                   </p>
                 </div>
               </div>
@@ -340,8 +347,10 @@ export const FulfillRequestModal: React.FC<FulfillRequestModalProps> = ({
                     </div>
                     <div>
                       <Label className="text-[10px] uppercase text-gray-400">Recipient</Label>
-                      <p className="font-bold text-sm">{request.holder_name || holderProfile?.full_name || 'Holder'}</p>
-                      {holderProfile && <p className="text-xs text-gray-500">National ID: {holderProfile.fin}</p>}
+                      <p className="font-bold text-sm">{requesterInfo?.name}</p>
+                      {requesterInfo?.nationalId && (
+                        <p className="text-xs text-gray-500">National ID: {requesterInfo.nationalId}</p>
+                      )}
                       <p className="text-[10px] font-mono text-gray-500 truncate">{request.holder_id}</p>
                     </div>
                   </CardContent>
