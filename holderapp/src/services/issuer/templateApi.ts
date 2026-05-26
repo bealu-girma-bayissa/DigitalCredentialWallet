@@ -56,8 +56,10 @@ class TemplateApi {
 
   async listTemplates(page = 1): Promise<{ count: number; results: CredentialTemplate[] }> {
     try {
-      const response = await this.apiClient.get('/issuer/templates/', { params: { page } });
-      return response.data;
+      const response = await this.apiClient.get<{ count: number; results: CredentialTemplate[] }>(
+        `/issuer/templates/?page=${page}`
+      );
+      return response;
     } catch (error) {
       console.error('[TemplateApi] Error listing templates:', error);
       throw error;
@@ -71,8 +73,8 @@ class TemplateApi {
     version?: number;
   }): Promise<CredentialTemplate> {
     try {
-      const response = await this.apiClient.post('/issuer/templates/', data);
-      return response.data;
+      const response = await this.apiClient.post<CredentialTemplate>('/issuer/templates/', data);
+      return response;
     } catch (error) {
       console.error('[TemplateApi] Error creating template:', error);
       throw error;
@@ -81,8 +83,8 @@ class TemplateApi {
 
   async getTemplate(templateId: string): Promise<CredentialTemplate> {
     try {
-      const response = await this.apiClient.get(`/issuer/templates/${templateId}/`);
-      return response.data;
+      const response = await this.apiClient.get<CredentialTemplate>(`/issuer/templates/${templateId}/`);
+      return response;
     } catch (error) {
       console.error('[TemplateApi] Error getting template:', error);
       throw error;
@@ -94,8 +96,8 @@ class TemplateApi {
     data: Partial<CredentialTemplate>
   ): Promise<CredentialTemplate> {
     try {
-      const response = await this.apiClient.put(`/issuer/templates/${templateId}/`, data);
-      return response.data;
+      const response = await this.apiClient.patch<CredentialTemplate>(`/issuer/templates/${templateId}/`, data);
+      return response;
     } catch (error) {
       console.error('[TemplateApi] Error updating template:', error);
       throw error;
@@ -104,8 +106,8 @@ class TemplateApi {
 
   async deactivateTemplate(templateId: string): Promise<{ message: string }> {
     try {
-      const response = await this.apiClient.delete(`/issuer/templates/${templateId}/`);
-      return response.data;
+      const response = await this.apiClient.delete<{ message: string }>(`/issuer/templates/${templateId}/`);
+      return response;
     } catch (error) {
       console.error('[TemplateApi] Error deactivating template:', error);
       throw error;
@@ -117,11 +119,11 @@ class TemplateApi {
     sampleData: Record<string, any>
   ): Promise<TemplatePreview> {
     try {
-      const response = await this.apiClient.post(
+      const response = await this.apiClient.post<TemplatePreview>(
         `/issuer/templates/${templateId}/preview/`,
         { sample_data: sampleData }
       );
-      return response.data;
+      return response;
     } catch (error) {
       console.error('[TemplateApi] Error previewing template:', error);
       throw error;
@@ -137,8 +139,8 @@ class TemplateApi {
       formData.append('csv_file', csvFile);
       formData.append('template_id', templateId);
 
-      const response = await this.apiClient.post('/issuer/bulk/validate/', formData);
-      return response.data;
+      const response = await this.apiClient.postFormData<BulkUploadValidation>('/issuer/bulk/validate/', formData);
+      return response;
     } catch (error) {
       console.error('[TemplateApi] Error validating CSV:', error);
       throw error;
@@ -154,8 +156,8 @@ class TemplateApi {
       formData.append('csv_file', csvFile);
       formData.append('template_id', templateId);
 
-      const response = await this.apiClient.post('/issuer/bulk/upload/', formData);
-      return response.data;
+      const response = await this.apiClient.postFormData<BulkUploadResult>('/issuer/bulk/upload/', formData);
+      return response;
     } catch (error) {
       console.error('[TemplateApi] Error uploading CSV:', error);
       throw error;

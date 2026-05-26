@@ -54,15 +54,15 @@ class VerificationService:
         verification_log = []
         verified_claims = {}
 
-        presentation_creds = presentation.credentials.select_related(
+        presentation_creds = list(presentation.credentials.select_related(
             "credential",
             "credential__organization",
             "credential__credential_type",
         ).prefetch_related(
             "credential__claim_values",
-        ).all()
+        ).all())
 
-        if not presentation_creds.exists():
+        if not presentation_creds:
             is_overall_valid = False
             verification_log.append({
                 "status": "error",
@@ -144,6 +144,14 @@ class VerificationService:
                 metadata={"status": result_status, "is_valid": is_overall_valid}
             )
 
+        self._record_verifier_history(
+            verifier_user=verifier_user,
+            presentation=presentation,
+            presentation_creds=presentation_creds,
+            verification_log=verification_log,
+            result=result,
+        )
+
         return result
 
     def _fetch_presentation(self, presentation_id) -> Presentation:
@@ -191,3 +199,52 @@ class VerificationService:
             entity_id=entity_id,
             metadata=metadata
         )
+
+    def _record_verifier_history(self, verifier_user, presentation, presentation_creds, verification_log, result) -> None:
+        """Persist legacy verifier history rows so results are visible in history screens."""
+        if verifier_user is None:
+            return
+
+        try:
+            verifier_profile = verifier_user.verifier_profile
+        except Exception:
+            return
+
+        from verification.services.verifier_service import VerifierService
+
+        verifier_service = VerifierService()
+        checks_by_credential_id = {}
+        for cred_log in verification_log or []:
+            if isinstance(cred_log, dict) and cred_log.get("credential_id"):
+                checks_by_credential_id[str(cred_log.get("credential_id"))] = cred_log.get("checks") or []
+
+        for presentation_credential in presentation_creds:
+            credential = presentation_credential.credential
+            checks = checks_by_credential_id.get(str(credential.id), [])
+            mapped_result = self._map_history_result(checks)
+            verification_method = "qr" if presentation.is_holder_initiated else "url"
+            verifier_service.record_verification(
+                verifier=verifier_profile,
+                credential=credential,
+                result=mapped_result,
+                verification_method=verification_method,
+            )
+
+    def _map_history_result(self, checks) -> str:
+        """Map rule checks to legacy verifier history result vocabulary."""
+        if not checks:
+            return "invalid"
+
+        if all(bool(check.get("success")) for check in checks if isinstance(check, dict)):
+            return "valid"
+
+        for check in checks:
+            if not isinstance(check, dict):
+                continue
+            if check.get("success"):
+                continue
+            if check.get("name") == "revocation_check":
+                return "revoked"
+            if check.get("name") == "expiry_check":
+                return "expired"
+        return "invalid"
