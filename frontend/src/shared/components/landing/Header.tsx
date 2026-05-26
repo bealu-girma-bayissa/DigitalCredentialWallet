@@ -55,7 +55,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
         {/* Logo */}
         <div className="flex items-center gap-3">
           <div className="relative h-12 w-12 sm:h-14 sm:w-14 rounded-full overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-[#02B3E4] via-[#0050FF] to-[#02B3E4] animate-spin" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#02B3E4] via-[#0050FF] to-[#02B3E4]" />
             <img src="/ethiologo.png" alt="Ethiopia Logo" className="relative h-10 w-10 sm:h-12 sm:w-12 object-contain m-1 rounded-full bg-white/10" />
           </div>
           <div>

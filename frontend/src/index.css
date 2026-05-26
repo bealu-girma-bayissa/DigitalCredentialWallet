@@ -108,6 +108,11 @@
     50% { transform: scale(1.3); opacity: 0.2; }
   }
 
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
   .animate-float {
     animation: float 6s ease-in-out infinite;
   }
@@ -140,6 +145,10 @@
     animation: ping-soft 3s ease-in-out infinite;
   }
 
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+  }
+
   /* Respect user preference for reduced motion */
   @media (prefers-reduced-motion: reduce) {
     .animate-float,
@@ -147,7 +156,8 @@
     .animate-slide-in-down,
     .animate-scale-in,
     .animate-shimmer,
-    .animate-dashflow {
+    .animate-dashflow,
+    .animate-fade-in {
       animation: none;
     }
   }
