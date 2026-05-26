@@ -20,6 +20,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { Html5Qrcode } from 'html5-qrcode';
+import { extractPresentationId, isValidUUID } from '@/modules/verifier/features/verify/verify.utils';
 
 interface ScanHistory {
   id: string;
@@ -35,7 +36,6 @@ export const VerifyPage: React.FC = () => {
   const [showHistory, setShowHistory] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
   const [isInitializing, setIsInitializing] = useState(false);
-  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const scannerRef = useRef<Html5Qrcode | null>(null);
 
   useEffect(() => {
@@ -119,14 +119,12 @@ export const VerifyPage: React.FC = () => {
 
   const processQRCode = (data: string) => {
     try {
-      let id = data;
-      if (data.includes('/verify/p/')) {
-        id = data.split('/verify/p/')[1].split('?')[0].split('#')[0];
+      const id = extractPresentationId(data);
+      if (!id || !isValidUUID(id)) {
+        addToHistory(data.trim() || 'invalid-input', 'error');
+        return;
       }
-      const uuidMatch = data.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
-      if (uuidMatch) id = uuidMatch[0];
-      if (!id || id.length < 8) return;
-      addToHistory(id);
+      addToHistory(id, 'success');
       stopScanner();
       navigate(`/verify/p/${id}`);
     } catch (err) {
@@ -134,22 +132,24 @@ export const VerifyPage: React.FC = () => {
     }
   };
 
-  const addToHistory = (id: string) => {
+  const addToHistory = (id: string, status: ScanHistory['status'] = 'pending') => {
     const newEntry: ScanHistory = {
       id: Date.now().toString(),
       presentationId: id,
       timestamp: Date.now(),
-      status: 'pending'
+      status
     };
-    setScanHistory([newEntry, ...scanHistory.slice(0, 49)]);
+    setScanHistory((prev) => [newEntry, ...prev.slice(0, 49)]);
   };
 
   const handleVerify = () => {
     if (presentationId.trim()) {
-      let id = presentationId;
-      const uuidMatch = id.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
-      if (uuidMatch) id = uuidMatch[0];
-      addToHistory(id);
+      const id = extractPresentationId(presentationId);
+      if (!id || !isValidUUID(id)) {
+        addToHistory(presentationId.trim(), 'error');
+        return;
+      }
+      addToHistory(id, 'success');
       navigate(`/verify/p/${id}`);
     }
   };
@@ -353,6 +353,15 @@ export const VerifyPage: React.FC = () => {
                         <p className="text-[10px] font-mono text-[#7A8580] truncate">{item.presentationId}</p>
                         <p className="text-[10px] font-bold text-[#D4A953] uppercase tracking-widest">
                           {new Date(item.timestamp).toLocaleTimeString()}
+                        </p>
+                        <p className={`text-[10px] font-bold uppercase tracking-widest ${
+                          item.status === 'success'
+                            ? 'text-[#009A44]'
+                            : item.status === 'error'
+                              ? 'text-red-500'
+                              : 'text-[#7A8580]'
+                        }`}>
+                          {item.status}
                         </p>
                       </div>
                       <ChevronRight className="text-[#B0ABA3] group-hover:text-[#D4A953] transition-colors" size={16} />

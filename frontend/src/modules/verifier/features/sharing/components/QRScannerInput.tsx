@@ -13,6 +13,30 @@ interface QRScannerInputProps {
   onCredentialScanned?: (shareToken: string) => void;
 }
 
+const SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{32,128}$/;
+
+function extractShareToken(value: string): string | null {
+  const raw = value.trim();
+  if (!raw) return null;
+  if (SHARE_TOKEN_PATTERN.test(raw)) return raw;
+
+  try {
+    const url = new URL(raw);
+    const pathParts = url.pathname.split('/').filter(Boolean);
+    const shareIdx = pathParts.indexOf('share');
+    if (shareIdx >= 0 && pathParts[shareIdx + 1]) {
+      const token = pathParts[shareIdx + 1];
+      if (SHARE_TOKEN_PATTERN.test(token)) return token;
+    }
+    const token = url.searchParams.get('share_token') || url.searchParams.get('token');
+    if (token && SHARE_TOKEN_PATTERN.test(token)) return token;
+  } catch {
+    // no-op; treated as invalid token format
+  }
+
+  return null;
+}
+
 export const QRScannerInput: React.FC<QRScannerInputProps> = ({ onCredentialScanned }) => {
   const { scanCredentialQR, loading, error } = useVerifierSharing();
   const [qrData, setQrData] = useState('');
@@ -27,12 +51,10 @@ export const QRScannerInput: React.FC<QRScannerInputProps> = ({ onCredentialScan
       const result = await scanCredentialQR(qrData);
       setScanned(true);
       
-      // Extract share token from URL if needed
-      const shareToken = qrData.includes('/share/') 
-        ? qrData.split('/share/')[1].split('/')[0]
-        : qrData;
-      
-      onCredentialScanned?.(shareToken);
+      const shareToken = extractShareToken(result.share_url || qrData);
+      if (shareToken) {
+        onCredentialScanned?.(shareToken);
+      }
     } catch (err) {
       // Error is handled by the hook
     }

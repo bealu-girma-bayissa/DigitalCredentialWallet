@@ -7,11 +7,46 @@ from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from django.shortcuts import get_object_or_404
+from urllib.parse import urlparse, parse_qs
 
 from ..models import Credential
-from ..serializers import CredentialSerializer
 from ..services.sharing_service import CredentialSharingService
+
+
+def _extract_share_token_from_qr_data(qr_data: str) -> str | None:
+    """Extract and validate a share token from either raw token or URL QR data."""
+    if not isinstance(qr_data, str):
+        return None
+
+    raw = qr_data.strip()
+    if not raw:
+        return None
+
+    if CredentialSharingService.is_valid_share_token(raw):
+        return raw
+
+    try:
+        parsed = urlparse(raw)
+    except Exception:
+        return None
+
+    query_params = parse_qs(parsed.query or "")
+    for key in ("share_token", "token"):
+        values = query_params.get(key)
+        if values:
+            candidate = values[0].strip()
+            if CredentialSharingService.is_valid_share_token(candidate):
+                return candidate
+
+    segments = [segment for segment in (parsed.path or "").split("/") if segment]
+    if "share" in segments:
+        idx = segments.index("share")
+        if idx + 1 < len(segments):
+            candidate = segments[idx + 1].strip()
+            if CredentialSharingService.is_valid_share_token(candidate):
+                return candidate
+
+    return None
 
 
 @api_view(['GET'])
@@ -46,7 +81,7 @@ def get_shared_credential(request, share_token):
     return Response(credential_data, status=status.HTTP_200_OK)
 
 
-@api_view(['GET'])
+@api_view(['GET', 'POST'])
 @permission_classes([AllowAny])
 def verify_shared_credential(request, share_token):
     """
@@ -126,10 +161,8 @@ def scan_credential_qr(request):
             status=status.HTTP_400_BAD_REQUEST
         )
     
-    # Extract share token from URL
-    try:
-        share_token = qr_data.split('/share/')[-1].rstrip('/')
-    except Exception:
+    share_token = _extract_share_token_from_qr_data(qr_data)
+    if not share_token:
         return Response(
             {'error': 'Invalid QR code format'},
             status=status.HTTP_400_BAD_REQUEST

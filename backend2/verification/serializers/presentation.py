@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from uuid import UUID
 from urllib.parse import parse_qs, urlparse
 
@@ -89,6 +90,9 @@ class VerifierScanPresentationSerializer(serializers.Serializer):
     """
     Serializer used by Verifier when scanning/pasting the holder's presentation.
     """
+    UUID_PATTERN = re.compile(
+        r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+    )
     presentation_id = serializers.UUIDField(
         required=False,
         allow_null=True,
@@ -125,18 +129,47 @@ class VerifierScanPresentationSerializer(serializers.Serializer):
         except (TypeError, ValueError):
             pass
 
+        def _as_uuid(candidate):
+            try:
+                return UUID(str(candidate))
+            except (TypeError, ValueError):
+                return None
+
         parsed = urlparse(text)
         query = parse_qs(parsed.query)
-        candidate = (
-            query.get("id", [None])[0]
-            or query.get("presentation_id", [None])[0]
-            or parsed.path.rstrip("/").split("/")[-1]
-        )
 
-        try:
-            return UUID(str(candidate))
-        except (TypeError, ValueError):
-            return None
+        candidates = [
+            query.get("id", [None])[0],
+            query.get("presentation_id", [None])[0],
+            query.get("presentationId", [None])[0],
+        ]
+
+        for nested_param in (
+            "request_uri",
+            "presentation_uri",
+            "url",
+            "link",
+            "target",
+            "redirect_uri",
+        ):
+            nested = query.get(nested_param, [None])[0]
+            if nested:
+                nested_match = self._extract_uuid_from_text(nested)
+                if nested_match is not None:
+                    return nested_match
+
+        path_segments = [segment for segment in parsed.path.rstrip("/").split("/") if segment]
+        candidates.extend(path_segments[-2:])
+
+        for candidate in candidates:
+            parsed_uuid = _as_uuid(candidate)
+            if parsed_uuid is not None:
+                return parsed_uuid
+
+        match = self.UUID_PATTERN.search(text)
+        if match:
+            return _as_uuid(match.group(0))
+        return None
 
     def _extract_uuid_from_image(self, image_file):
         try:

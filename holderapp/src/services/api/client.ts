@@ -91,6 +91,13 @@ export class ApiClient {
   }
 
   /**
+   * Make a PATCH request
+   */
+  async patch<T>(path: string, body?: unknown, token?: string): Promise<T> {
+    return this.makeRequest<T>(path, 'PATCH', body, token);
+  }
+
+  /**
    * Make a DELETE request
    */
   async delete<T>(path: string, token?: string): Promise<T> {

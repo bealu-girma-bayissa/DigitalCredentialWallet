@@ -5,10 +5,13 @@ Handles share token generation, QR code generation, and public verification.
 
 import json
 import qrcode
+import re
 from io import BytesIO
 from base64 import b64encode
+from datetime import timedelta
 from typing import Optional, Dict, Any
 from django.utils import timezone
+from django.conf import settings
 from django.core.exceptions import ValidationError
 
 from ..models import Credential
@@ -17,6 +20,41 @@ from verification.services.engine import VerificationEngine
 
 class CredentialSharingService:
     """Service for managing credential sharing and public access."""
+    SHARE_TOKEN_PATTERN = re.compile(r'^[A-Za-z0-9_-]{32,128}$')
+
+    @staticmethod
+    def is_valid_share_token(share_token: str) -> bool:
+        """Validate share token format to reduce abuse and malformed lookups."""
+        if not isinstance(share_token, str):
+            return False
+        return bool(CredentialSharingService.SHARE_TOKEN_PATTERN.fullmatch(share_token.strip()))
+
+    @staticmethod
+    def _get_share_token_ttl_minutes() -> int:
+        """Get configured share token TTL in minutes with safe fallback."""
+        configured = getattr(settings, 'CREDENTIAL_SHARE_TOKEN_TTL_MINUTES', 60)
+        try:
+            ttl = int(configured)
+        except (TypeError, ValueError):
+            ttl = 60
+        return max(ttl, 1)
+
+    @staticmethod
+    def _is_share_token_expired(credential: Credential) -> bool:
+        """Check whether a share token exceeded its allowed age."""
+        if not credential.share_created_at:
+            return False
+        ttl_minutes = CredentialSharingService._get_share_token_ttl_minutes()
+        return timezone.now() > (credential.share_created_at + timedelta(minutes=ttl_minutes))
+
+    @staticmethod
+    def _mask_holder_did(holder_did: str) -> str:
+        """Return a privacy-preserving DID representation for public responses."""
+        if not holder_did:
+            return ""
+        if len(holder_did) <= 18:
+            return holder_did
+        return f"{holder_did[:12]}...{holder_did[-6:]}"
     
     @staticmethod
     def enable_sharing(credential: Credential, metadata: Optional[Dict[str, Any]] = None) -> str:
@@ -69,6 +107,9 @@ class CredentialSharingService:
         Returns:
             The credential if found and shareable, None otherwise
         """
+        if not CredentialSharingService.is_valid_share_token(share_token):
+            return None
+
         try:
             credential = Credential.objects.get(
                 share_token=share_token,
@@ -78,6 +119,11 @@ class CredentialSharingService:
             
             # Check expiration
             if credential.expires_at and credential.expires_at < timezone.now():
+                return None
+
+            if CredentialSharingService._is_share_token_expired(credential):
+                credential.disable_sharing()
+                credential.save(update_fields=['is_shareable', 'share_token', 'share_created_at'])
                 return None
             
             return credential
@@ -162,7 +208,7 @@ class CredentialSharingService:
                 'name': credential.organization.name,
                 'did': credential.issuer_did,
             },
-            'holder_did': credential.holder_did,
+            'holder_did': CredentialSharingService._mask_holder_did(credential.holder_did),
             'issued_at': credential.issued_at.isoformat(),
             'expires_at': credential.expires_at.isoformat() if credential.expires_at else None,
             'status': credential.status,

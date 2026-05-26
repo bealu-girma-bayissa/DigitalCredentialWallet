@@ -7,6 +7,7 @@ import {
   VerificationRequestResult,
   QRData
 } from './verify.types';
+import { extractPresentationId, isValidUUID } from './verify.utils';
 
 export const verifyApi = {
   /**
@@ -36,34 +37,24 @@ export const verifyApi = {
    * - qr_content: Raw QR code content
    */
   scanPresentation: async (payload: ScanRequestPayload): Promise<ScanResult> => {
-    console.log('Sending scan request:', payload);
     try {
-      // Extract presentation ID from various input formats
-      let presentationId = payload.presentation_id;
-      
+      let presentationId = payload.presentation_id?.trim();
+
       if (!presentationId && payload.presentation_link) {
-        // Extract UUID from URL like /verify/p/{id}
-        const match = payload.presentation_link.match(/\/verify\/p\/([a-f0-9-]+)/i);
-        if (match) {
-          presentationId = match[1];
-        }
-      }
-      
-      if (!presentationId && payload.qr_content) {
-        // Extract UUID from QR content
-        const match = payload.qr_content.match(/\/verify\/p\/([a-f0-9-]+)/i);
-        if (match) {
-          presentationId = match[1];
-        }
+        const extracted = extractPresentationId(payload.presentation_link);
+        if (isValidUUID(extracted)) presentationId = extracted;
       }
 
-      if (!presentationId) {
+      if (!presentationId && payload.qr_content) {
+        const extracted = extractPresentationId(payload.qr_content);
+        if (isValidUUID(extracted)) presentationId = extracted;
+      }
+
+      if (!presentationId || !isValidUUID(presentationId)) {
         throw new Error('Could not extract presentation ID from input');
       }
 
-      // Use the public verify endpoint
       const response = await baseClient.get<ScanResult>(`/verification/verify/${presentationId}/`);
-      console.log('Scan response:', response.data);
       return response.data;
     } catch (error: any) {
       console.error('Scan error:', error.response?.data || error.message);

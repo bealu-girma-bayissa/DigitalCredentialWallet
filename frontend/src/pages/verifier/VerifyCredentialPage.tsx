@@ -26,6 +26,7 @@ import {
   VerificationResult 
 } from '@/modules/verifier/features/verify/components';
 import { verifyApi } from '@/modules/verifier/features/verify/verify.api';
+import { extractPresentationId as extractPresentationIdFromInput, isValidUUID } from '@/modules/verifier/features/verify/verify.utils';
 import jsQR from 'jsqr';
 
 interface VerificationData {
@@ -68,29 +69,22 @@ export function VerifyCredentialPage() {
   // Extract presentation ID from URL or text
   const extractPresentationId = (input: string): string | null => {
     if (!input) return null;
-    
-    // Case 1: Direct UUID format
-    const uuidRegex = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-    const uuidMatch = input.match(uuidRegex);
-    if (uuidMatch) {
-      return uuidMatch[0];
-    }
 
     // Case 2: JSON credential object - extract id field
     if (input.trim().startsWith('{')) {
       try {
         const jsonData = JSON.parse(input);
         const id = jsonData.id || jsonData.presentation_id || jsonData.credential_id;
-        if (id && typeof id === 'string') {
-          const match = id.match(uuidRegex);
-          if (match) return match[0];
+        if (id && typeof id === 'string' && isValidUUID(id)) {
+          return id;
         }
       } catch (parseErr) {
         console.error('Failed to parse JSON:', parseErr);
       }
     }
 
-    return null;
+    const extracted = extractPresentationIdFromInput(input);
+    return isValidUUID(extracted) ? extracted : null;
   };
 
   // Handle QR code from image
