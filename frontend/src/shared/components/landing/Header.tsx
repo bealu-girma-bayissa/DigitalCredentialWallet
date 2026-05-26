@@ -51,13 +51,8 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-3" aria-label="National Digital Wallet home">
           <div className="relative h-12 w-12 sm:h-14 sm:w-14 rounded-full overflow-hidden">
-<<<<<<< HEAD
-            <div className="absolute inset-0 bg-gradient-to-r from-[#D4A953] via-[#C49A45] to-[#D4A953] animate-spin" style={{ animationDuration: "8s" }} />
-            <img src="/ethiologo.png" alt="" className="relative h-10 w-10 sm:h-12 sm:w-12 object-contain m-1 rounded-full bg-white/10" aria-hidden />
-=======
             <div className="absolute inset-0 bg-gradient-to-r from-[#02B3E4] via-[#0050FF] to-[#02B3E4]" />
             <img src="/ethiologo.png" alt="Ethiopia Logo" className="relative h-10 w-10 sm:h-12 sm:w-12 object-contain m-1 rounded-full bg-white/10" />
->>>>>>> newportal
           </div>
           <div>
             <h1 className="text-base sm:text-lg font-bold leading-none tracking-tight text-[#F0EDE5] font-sans">
