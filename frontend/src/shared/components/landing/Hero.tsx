@@ -31,7 +31,7 @@ const slides = [
     tags: ["Bulk Issuance", "Template System", "Audit Trail"],
   },
   {
-    image: "/imagecopy.png",
+    image: "/imagecopy3.png",
     title: "Built for Ethiopia",
     subtitle: "National Digital Identity Ecosystem",
     description: "A sovereign digital credential infrastructure powering the nation's transition to a trusted digital economy.",
@@ -82,7 +82,7 @@ export function Hero({ onApplyClick, onLearnMoreClick }: HeroProps) {
     if (isAutoPlaying) {
       intervalRef.current = setInterval(() => {
         setCurrentSlide(prev => (prev + 1) % slides.length);
-      }, 1000);
+      }, 5000);
     }
   };
 
@@ -154,18 +154,30 @@ export function Hero({ onApplyClick, onLearnMoreClick }: HeroProps) {
               >
                 <div className="group relative rounded-3xl sm:rounded-[40px] border-[3px] border-[#D4A953]/20 bg-gradient-to-b from-[#243B3F] to-[#1B2A2F] p-2 sm:p-3 shadow-2xl shadow-[#D4A953]/10 transition-all duration-500">
                   <div className="absolute -inset-0.5 bg-gradient-to-br from-[#D4A953] via-[#02B3E4] to-[#D4A953] rounded-[36px] sm:rounded-[44px] blur-sm opacity-15 group-hover:opacity-35 transition-opacity duration-500 pointer-events-none" />
+<<<<<<< HEAD
                   <div className="rounded-2xl sm:rounded-[32px] overflow-hidden relative">
                     <img src={slide.image} alt="" aria-hidden="true" className="w-full h-[200px] sm:h-[260px] md:h-[320px] lg:h-[380px] object-cover rounded-2xl sm:rounded-[32px] transition-all duration-700" style={{ filter: "brightness(0.5)" }} />
+=======
+                  <div key={currentSlide} className="rounded-2xl sm:rounded-[32px] overflow-hidden relative animate-fade-in">
+                    <img src={slide.image} alt={slide.title} className="w-full h-[240px] sm:h-[300px] md:h-[380px] lg:h-[460px] object-cover rounded-2xl sm:rounded-[32px]" style={{ filter: "brightness(0.55)" }} />
+>>>>>>> newportal
                     <div className="absolute inset-0 bg-gradient-to-tr from-[#D4A953]/8 via-transparent to-transparent pointer-events-none" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#1B2A2F]/80 via-[#1B2A2F]/30 to-transparent pointer-events-none" />
                     {/* Overlay text */}
                     <div className="absolute inset-0 flex flex-col items-center justify-center p-6 sm:p-10 pointer-events-none">
                       <div className="max-w-lg text-center">
+<<<<<<< HEAD
                         
                         <h2 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-extrabold text-white leading-tight mb-3 drop-shadow-lg">{slide.title}</h2>
                         <p className="text-[#D4A953] text-sm sm:text-base md:text-lg font-bold mb-2 tracking-wide">{slide.subtitle}</p>
                         <p className="text-[#F0EDE5]/80 text-xs sm:text-sm md:text-base max-w-md mx-auto leading-relaxed">{slide.description}</p>
                         <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
+=======
+                        <h2 className="animate-slide-in-up text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-white leading-tight mb-3 drop-shadow-lg">{slide.title}</h2>
+                        <p className="animate-slide-in-up text-[#D4A953] text-sm sm:text-base md:text-lg font-bold mb-2 tracking-wide" style={{ animationDelay: "0.15s" }}>{slide.subtitle}</p>
+                        <p className="animate-slide-in-up text-[#F0EDE5]/80 text-xs sm:text-sm md:text-base max-w-md mx-auto leading-relaxed" style={{ animationDelay: "0.3s" }}>{slide.description}</p>
+                        <div className="animate-slide-in-up flex flex-wrap items-center justify-center gap-2 mt-4" style={{ animationDelay: "0.45s" }}>
+>>>>>>> newportal
                           {slide.tags.map((tag, i) => (
                             <span key={i} className="text-[9px] sm:text-[10px] font-bold bg-[#1B2A2F]/70 backdrop-blur-md px-3 py-1 rounded-full border border-[#D4A953]/20 text-[#D4A953]">{tag}</span>
                           ))}
