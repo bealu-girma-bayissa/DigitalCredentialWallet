@@ -41,13 +41,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
   ];
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? "bg-[#131917]/90 backdrop-blur-md border-b border-[#D4A953]/15 shadow-lg shadow-black/20"
-          : "bg-[#131917]/40 backdrop-blur-sm border-b border-[#D4A953]/10"
-      }`}
-    >
+    <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-500 bg-[#131917] border-b border-[#D4A953]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-3" aria-label="National Digital Wallet home">
           <div className="relative h-12 w-12 sm:h-14 sm:w-14 rounded-full overflow-hidden">
@@ -119,7 +113,7 @@ export function Header({ onLoginClick, onRegisterClick, onLanguageChange }: Head
       </div>
 
       {mobileOpen && (
-        <div className="lg:hidden bg-[#131917]/95 backdrop-blur-lg border-t border-[#D4A953]/15 shadow-2xl px-4 py-4 space-y-3">
+        <div className="lg:hidden bg-[#131917] border-t border-[#D4A953]/15 px-4 py-4 space-y-3">
           {navLinks.map((link) => (
             <Link
               key={link.label}
